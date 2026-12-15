@@ -111,3 +111,22 @@ test('alerte : silencieuse au chargement (prix déjà dans la zone)', () => {
   assert.equal(r.entered, false);
   assert.equal(r.zone.type, 'supply');
 });
+
+test('zoneHistory : cycle de vie complet (création, entrées, cassure)', () => {
+  const cs = [...bullishSetup(), c(128, 128, 100.5, 120), c(120, 125, 110, 124), c(124, 124, 96, 97)];
+  const h = Z.zoneHistory(cs).filter(z => z.type === 'demand');
+  assert.equal(h.length, 1);
+  const z = h[0];
+  assert.equal(z.departIndex, 22);
+  assert.equal(z.baseLen, 2);
+  assert.deepEqual(z.touches, [25, 27]);     // 2e entrée = bougie qui casse la zone
+  assert.equal(z.brokenIndex, 27);
+  assert.equal(Z.scoreAt(z, 25), 92);        // au moment de la 1re entrée : 0 test connu
+  assert.equal(Z.scoreAt(z, 26), 77);        // ensuite : 1 test
+});
+
+test('zoneHistory : zone jamais cassée → brokenIndex Infinity', () => {
+  const z = Z.zoneHistory(bullishSetup())[0];
+  assert.equal(z.brokenIndex, Infinity);
+  assert.deepEqual(z.touches, []);
+});

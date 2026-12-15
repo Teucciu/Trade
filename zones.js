@@ -37,14 +37,17 @@
   }
 
   /**
-   * @param candles bougies CLÔTURÉES {time, open, high, low, close}
-   * @returns zones encore valides, triées par note décroissante
+   * Historique complet des zones (y compris celles cassées), pour le backtest.
+   * Chaque zone : {type, top, bottom, startIndex, startTime, departIndex, baseLen,
+   *   ratio, touches: indices des bougies qui ENTRENT dans la zone,
+   *   brokenIndex: bougie dont la clôture casse la zone (Infinity sinon)}.
+   * Une zone n'existe qu'APRÈS la clôture de sa bougie de départ (departIndex).
    */
-  function detectZones(candles, opts) {
+  function zoneHistory(candles, opts) {
     const o = Object.assign({}, DEFAULTS, opts || {});
     if (!candles || candles.length < o.period + 1) return [];
     const a = atr(candles, o.period);
-    const found = [];
+    const out = [];
 
     for (let i = 1; i < candles.length; i++) {
       const ref = a[i - 1]; // ATR avant le départ, pour ne pas qu'il gonfle sa propre référence
@@ -74,27 +77,52 @@
       }
       if (!(top > bottom)) continue;
 
-      // suivi après le départ : tests et invalidation
-      let tests = 0, wasIn = false, broken = false;
+      // suivi après le départ : entrées dans la zone et cassure
+      const touches = [];
+      let wasIn = false, brokenIndex = Infinity;
       for (let j = i + 1; j < candles.length; j++) {
         const k = candles[j];
-        if (bullish ? k.close < bottom : k.close > top) { broken = true; break; }
         const isIn = bullish ? k.low <= top : k.high >= bottom;
-        if (isIn && !wasIn) tests++;
+        if (isIn && !wasIn) touches.push(j);
         wasIn = isIn;
+        if (bullish ? k.close < bottom : k.close > top) { brokenIndex = j; break; }
       }
-      if (broken) continue;
 
-      found.push({
+      out.push({
         type: bullish ? 'demand' : 'supply',
         top, bottom,
         startIndex: s,
         startTime: candles[s].time,
         departIndex: i,
-        tests,
-        score: scoreOf(range / ref, tests, baseLen),
+        baseLen,
+        ratio: range / ref,
+        touches,
+        brokenIndex,
       });
     }
+    return out;
+  }
+
+  /** Score d'une zone tel qu'on le connaissait juste avant la bougie `j`. */
+  function scoreAt(z, j) {
+    let tests = 0;
+    for (const t of z.touches) if (t < j) tests++;
+    return scoreOf(z.ratio, tests, z.baseLen);
+  }
+
+  /**
+   * @param candles bougies CLÔTURÉES {time, open, high, low, close}
+   * @returns zones encore valides, triées par note décroissante
+   */
+  function detectZones(candles, opts) {
+    const found = zoneHistory(candles, opts)
+      .filter(z => z.brokenIndex === Infinity)
+      .map(z => ({
+        type: z.type, top: z.top, bottom: z.bottom,
+        startIndex: z.startIndex, startTime: z.startTime, departIndex: z.departIndex,
+        tests: z.touches.length,
+        score: scoreOf(z.ratio, z.touches.length, z.baseLen),
+      }));
 
     // chevauchements de même type : on garde la meilleure note
     found.sort((x, y) => y.score - x.score || y.departIndex - x.departIndex);
@@ -151,7 +179,7 @@
     };
   }
 
-  const api = { DEFAULTS, atr, detectZones, nearestZones, zoneAt, createAlerter };
+  const api = { DEFAULTS, atr, zoneHistory, scoreAt, scoreOf, detectZones, nearestZones, zoneAt, createAlerter };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Zones = api;
 })(typeof window !== 'undefined' ? window : globalThis);
