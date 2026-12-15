@@ -200,3 +200,30 @@ test('positionValue : montant investi → quantité, valeur nette, P&L en USDT (
   assert.equal(L.positionValue({ entry: 100 }, 110, 0.1), null);
   assert.equal(L.positionValue({ entry: 100, amount: 0 }, 110, 0.1), null);
 });
+
+// ---------- relecture v4 : zones d'achat cohérentes avec le bandeau ----------
+const lv = (bottom, top, touches, side) => ({ bottom, top, price: (bottom + top) / 2, touches, side });
+const flat = Array.from({ length: 50 }, (_, i) => bar(i, 100, 100.2, 99.8, 100));
+
+test('buyZonesFrom : objectif = résistance suivante (comme le bandeau), support le plus proche toujours listé', () => {
+  const levels = [lv(80, 81, 9, 's'), lv(85, 86, 8, 's'), lv(90, 91, 7, 's'), lv(97, 98, 2, 's'), lv(104, 105, 3, 'r')];
+  const z = L.buyZonesFrom(flat, levels, 100, 1, S(), flat.length - 1);
+  assert.equal(z.length, 3);
+  assert.ok(z.some(x => x.level.top === 98), 'support le plus proche absent : ' + z.map(x => x.level.top));
+  for (const x of z) assert.equal(x.target, 104, 'objectif ' + x.target + ' pour la zone ' + x.level.top);
+});
+
+test('buyZonesFrom : une zone au gain trop faible passe après celles qui rapportent assez', () => {
+  const levels = [lv(85, 86, 8, 's'), lv(90, 91, 7, 's'), lv(97, 98, 9, 's'), lv(98.5, 99, 3, 'r')];
+  const z = L.buyZonesFrom(flat, levels, 100, 1, S(), flat.length - 1);
+  assert.equal(z[z.length - 1].level.top, 98, z.map(x => x.level.top + ':' + x.netPct.toFixed(2)).join(' '));
+});
+
+test('bounceStats : bougie qui traverse la zone et clôture dessous = cassure, pas un rebond', () => {
+  const cs = [];
+  for (let i = 0; i < 20; i++) cs.push(bar(i, 110, 111, 109, 110));
+  cs.push(bar(20, 110, 110, 94, 95));                                       // traverse 100–102 et clôture dessous
+  for (let i = 21; i < 140; i++) cs.push(bar(i, 115, 120, 114, 118));       // remonte fort ensuite
+  const st = L.bounceStats(cs, { top: 102, bottom: 100 }, S(), cs.length - 1);
+  assert.deepEqual([st.tests, st.bounces], [1, 0]);
+});

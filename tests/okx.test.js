@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const M = require('../okx.js');
 M.config.pauseMs = 0; // pas d'attente entre les pages pendant les tests
+M.config.retryMs = 0;
 
 const H = 3600e3;
 
@@ -30,13 +31,20 @@ test('parseWs : message de bougie → bougies ; pong et événements ignorés', 
 });
 
 // --- faux serveur OKX : bougies du plus récent au plus ancien, la plus récente encore ouverte ---
-function fakeOkx(t, { now = 10000 * H, step = H, errorOnce = null } = {}) {
+function fakeOkx(t, { now = 10000 * H, step = H, errorOnce = null, failOnce = null, onCall = null } = {}) {
   const calls = [];
   const prev = globalThis.fetch;
   let errored = false;
   const lastOpen = Math.floor(now / step) * step; // bougie en cours
   globalThis.fetch = async url => {
     calls.push(url);
+    if (onCall) onCall(url);
+    if (failOnce && !errored) {
+      errored = true;
+      if (failOnce === 'network') throw new TypeError('Load failed');
+      const status = failOnce === 'http429' ? 429 : 503;
+      return { ok: false, status, json: async () => ({ code: status === 429 ? '50011' : '50001', msg: 'x', data: [] }) };
+    }
     if (errorOnce && !errored) { errored = true; return { ok: true, status: 200, json: async () => ({ code: errorOnce, msg: 'x', data: [] }) }; }
     const u = new URL(url), q = u.searchParams;
     const limit = Math.min(300, +q.get('limit') || 100);
@@ -152,4 +160,24 @@ test('flux : silence de 30 s → reconnexion ; 2 échecs → hôte de repli ; re
   stop();
   t.mock.timers.tick(120000);
   assert.equal(FakeWS.all.length, 3);
+});
+
+for (const failOnce of ['http429', 'http503', 'network']) {
+  test(`requête réessayée après une panne passagère (${failOnce}) : le chargement aboutit`, async t => {
+    const calls = fakeOkx(t, { failOnce });
+    const rows = await M.fetchCandles('BTCUSDT', '1h', 400);
+    assert.equal(rows.length, 400);
+    assert.equal(calls.length, 3);
+  });
+}
+
+test('deux chargements en même temps respectent ensemble le rythme OKX (file unique)', async t => {
+  const stamps = [];
+  fakeOkx(t, { onCall: () => stamps.push(Date.now()) });
+  M.config.pauseMs = 40;
+  t.after(() => { M.config.pauseMs = 0; });
+  await Promise.all([M.fetchCandles('BTCUSDT', '1h', 900), M.fetchCandles('ETHUSDT', '1h', 900)]);
+  assert.equal(stamps.length, 6); // 3 pages de 300 par actif
+  stamps.sort((a, b) => a - b);
+  for (let i = 1; i < stamps.length; i++) assert.ok(stamps[i] - stamps[i - 1] >= 35, 'écart ' + (stamps[i] - stamps[i - 1]) + ' ms');
 });

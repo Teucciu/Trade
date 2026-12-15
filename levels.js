@@ -194,8 +194,8 @@
     let tests = 0, bounces = 0, sum = 0;
     for (let j = from; j <= end; j++) {
       if (!(candles[j].low <= level.top && candles[j - 1].low > level.top)) continue;
-      let maxHigh = -Infinity, broken = false;
-      const last = Math.min(end, j + HORIZON);
+      let maxHigh = -Infinity, broken = candles[j].close < level.bottom; // traverser la zone en clôturant dessous = cassure
+      const last = broken ? j : Math.min(end, j + HORIZON);
       for (let k = j + 1; k <= last; k++) {
         if (candles[k].close < level.bottom) { broken = true; break; }
         maxHigh = Math.max(maxHigh, candles[k].high);
@@ -209,25 +209,37 @@
     return { tests, bounces, avgBouncePct: tests ? sum / tests : 0 };
   }
 
-  /** Zones d'achat : supports sous le prix (≤ 3), classés par solidité = (rebonds + 1) / (arrivées + 2). */
+  /**
+   * Zones d'achat : supports sous le prix (≤ 3). Objectif = bas de la résistance suivante (comme le bandeau).
+   * Classement : d'abord celles qui rapportent au moins le gain minimum, puis par solidité = (rebonds + 1) / (arrivées + 2).
+   * Le support le plus proche (celui du bandeau et de la ligne Entry) est toujours dans la liste.
+   */
   function buyZonesFrom(candles, levels, price, a, s, end) {
     const fee = (s.feePct == null ? 0.1 : s.feePct) / 100;
-    const zones = levels.filter(l => l.side === 's').map(l => {
+    const minProfit = s.minProfitPct == null ? 1 : s.minProfitPct;
+    const supports = levels.filter(l => l.side === 's');
+    const zones = supports.map(l => {
       const entry = l.top;
       let next = null;
-      for (const o of levels) if (o !== l && o.bottom > entry && (!next || o.bottom < next.bottom)) next = o;
+      for (const o of levels) if (o.side === 'r' && o.bottom > entry && (!next || o.bottom < next.bottom)) next = o;
       const target = next ? next.bottom : entry + 3 * a;
       const st = bounceStats(candles, l, s, end);
+      const netPct = ((target / entry) * (1 - fee) ** 2 - 1) * 100;
       return {
-        level: l, entry, target,
-        netPct: ((target / entry) * (1 - fee) ** 2 - 1) * 100,
+        level: l, entry, target, netPct,
         distancePct: Math.max(0, ((price - entry) / price) * 100),
         tests: st.tests, bounces: st.bounces, avgBouncePct: st.avgBouncePct,
         solidity: (st.bounces + 1) / (st.tests + 2),
       };
     });
-    zones.sort((x, y) => y.solidity - x.solidity || y.level.touches - x.level.touches || x.distancePct - y.distancePct);
-    return zones.slice(0, 3);
+    const order = (x, y) => (y.netPct >= minProfit) - (x.netPct >= minProfit) ||
+      y.solidity - x.solidity || y.level.touches - x.level.touches || x.distancePct - y.distancePct;
+    zones.sort(order);
+    const top = zones.slice(0, 3);
+    let nearest = null;
+    for (const z of zones) if (!nearest || z.level.price > nearest.level.price) nearest = z;
+    if (nearest && !top.includes(nearest)) { top[top.length - 1] = nearest; top.sort(order); }
+    return top;
   }
 
   /** Position avec montant investi (USDT) : quantité, valeur si on vendait maintenant, P&L en USDT. Sans montant : null. */
@@ -283,7 +295,7 @@
     return Object.assign(out, planFromLevels(levels, price, a, tr, s, candles, end));
   }
 
-  const api = { K, TOL, MIN_CANDLES, pivots, levelsAt, sideOf, planFromLevels, bounceStats, positionValue, findLevels, ema, emas, trendAt, trend, consolidations, advise };
+  const api = { K, TOL, MIN_CANDLES, pivots, levelsAt, sideOf, planFromLevels, bounceStats, buyZonesFrom, positionValue, findLevels, ema, emas, trendAt, trend, consolidations, advise };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Levels = api;
 })(typeof window !== 'undefined' ? window : globalThis);

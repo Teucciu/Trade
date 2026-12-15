@@ -13,13 +13,19 @@
   const BAR = { '5m': '5m', '15m': '15m', '1h': '1H', '4h': '4H', '1d': '1Dutc' };
   const INTERVAL_MS = { '5m': 300e3, '15m': 900e3, '1h': 3600e3, '4h': 14400e3, '1d': 86400e3 };
   const PAGE = 300;
-  const config = { pauseMs: 105 }; // OKX : 20 requêtes / 2 s sur l'historique → au moins 105 ms entre deux requêtes
+  // OKX : 20 requêtes / 2 s sur l'historique → au moins 105 ms entre deux requêtes ; retryMs : attente avant de réessayer
+  const config = { pauseMs: 105, retryMs: 1000, retries: 3 };
 
   const instId = symbol => symbol.replace(/USDT$/, '-USDT');
   const sleep = ms => new Promise(r => setTimeout(r, ms));
-  let lastRequest = 0;
-  // n'attend que le reste du délai minimum (une requête lente a déjà « payé » l'attente)
-  const pace = () => { const wait = lastRequest + config.pauseMs - Date.now(); return wait > 0 ? sleep(wait) : null; };
+  // File unique pour toutes les requêtes (chart + backtest en même temps) : chacune attend son tour,
+  // seulement le reste du délai minimum depuis la précédente.
+  let lastRequest = 0, slot = Promise.resolve();
+  const pace = () => (slot = slot.then(async () => {
+    const wait = lastRequest + config.pauseMs - Date.now();
+    if (wait > 0) await sleep(wait);
+    lastRequest = Date.now();
+  }));
 
   function parseRow(r) {
     return {
@@ -36,19 +42,25 @@
     return m.data.map(parseRow);
   }
 
-  async function getJson(path, attempt = 0) {
-    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timer = ctrl ? setTimeout(() => ctrl.abort(), 10000) : null;
-    let body;
-    lastRequest = Date.now();
-    try {
-      const res = await fetch(REST + path, ctrl ? { signal: ctrl.signal } : undefined);
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      body = await res.json();
-    } finally { if (timer) clearTimeout(timer); }
-    if (body.code === '0') return body.data;
-    if (body.code === '50011' && attempt < 3) { if (config.pauseMs) await sleep(1000 * (attempt + 1)); return getJson(path, attempt + 1); }
-    throw new Error('OKX ' + body.code + ' ' + (body.msg || ''));
+  /** GET avec réessai (jusqu'à config.retries fois) si OKX limite (429 / 50011), est en panne (5xx) ou si le réseau coupe. */
+  async function getJson(path) {
+    for (let attempt = 0; ; attempt++) {
+      await pace();
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 10000) : null;
+      let res, body, err;
+      try {
+        res = await fetch(REST + path, ctrl ? { signal: ctrl.signal } : undefined);
+        if (res.ok) body = await res.json();
+      } catch (e) { err = e; } finally { if (timer) clearTimeout(timer); }
+      if (body && body.code === '0') return body.data;
+      const passing = err || res.status === 429 || res.status >= 500 || (body && body.code === '50011');
+      if (!passing || attempt >= config.retries) {
+        if (err) throw err;
+        throw new Error(body ? 'OKX ' + body.code + ' ' + (body.msg || '') : 'HTTP ' + res.status);
+      }
+      if (config.retryMs) await sleep(config.retryMs * (attempt + 1));
+    }
   }
 
   const candlesPath = (symbol, interval, limit) => `/candles?instId=${instId(symbol)}&bar=${BAR[interval]}&limit=${limit}`;
@@ -61,7 +73,6 @@
     for (const r of rows) byTime.set(+r[0], r);
     while (byTime.size < limit && rows.length) {
       const oldest = Math.min(...byTime.keys());
-      if (config.pauseMs) await pace();
       rows = await getJson(historyPath(symbol, interval, oldest));
       const before = byTime.size;
       for (const r of rows) if (!byTime.has(+r[0])) byTime.set(+r[0], r);
@@ -93,7 +104,6 @@
       if (onProgress) onProgress(Math.min(1, byTime.size / total));
       if (!rows.length || oldest <= start || oldest >= after || byTime.size >= maxCandles) break;
       after = oldest;
-      if (config.pauseMs) await pace();
     }
     if (onProgress) onProgress(1);
     const candles = [...byTime.keys()].sort((a, b) => a - b).map(t => parseRow(byTime.get(t)).candle);
