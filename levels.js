@@ -73,15 +73,29 @@
     return out;
   }
 
-  /** Tendance : pente de l'EMA 50 sur 20 bougies, rapportée à l'ATR. */
-  function trendAt(emaArr, atrArr, end) {
-    if (end < 70 || !(atrArr[end] > 0)) return 'range';
-    const slope = (emaArr[end] - emaArr[end - 20]) / atrArr[end];
+  /**
+   * Tendance : EMA 50 nettement sous (ou au-dessus de) l'EMA 200 → baisse (ou hausse) durable ;
+   * sinon pente de l'EMA 50 sur 20 bougies, rapportée à l'ATR (mouvement rapide).
+   */
+  function trendAt(e50, e200, atrArr, end) {
+    const a = atrArr[end];
+    if (end < 70 || !(a > 0)) return 'range';
+    if (end >= 200) {
+      const gap = (e50[end] - e200[end]) / a;
+      if (gap < -2) return 'down';
+      if (gap > 2) return 'up';
+    }
+    const slope = (e50[end] - e50[end - 20]) / a;
     return slope > 3 ? 'up' : slope < -3 ? 'down' : 'range';
+  }
+  function emas(candles) {
+    const closes = candles.map(k => k.close);
+    return { e50: ema(closes, 50), e200: ema(closes, 200) };
   }
   function trend(candles, end) {
     end = end == null ? candles.length - 1 : end;
-    return trendAt(ema(candles.map(k => k.close), 50), Z.atr(candles), end);
+    const { e50, e200 } = emas(candles);
+    return trendAt(e50, e200, Z.atr(candles), end);
   }
 
   /** Zones de stagnation : fenêtres de `window` bougies dont l'amplitude ≤ maxAtr × ATR médian. */
@@ -115,6 +129,31 @@
     return boxes.slice(-o.max);
   }
 
+  /** Plan d'achat (sans position) à partir de niveaux déjà calculés. Partagé par advise() et le backtest. */
+  function planFromLevels(levels, price, a, tr, s) {
+    const fee = (s.feePct == null ? 0.1 : s.feePct) / 100;
+    const minProfit = (s.minProfitPct == null ? 1 : s.minProfitPct) / 100;
+    let support = null;
+    for (const l of levels) if (l.bottom <= price && (!support || l.price > support.price)) support = l;
+    if (!support) return { state: 'none', support: null };
+    const entry = support.top;
+    let resistance = null;
+    const floor = Math.max(price, entry);
+    for (const l of levels) if (l.bottom > floor && (!resistance || l.price < resistance.price)) resistance = l;
+    const target = resistance ? resistance.bottom : entry + 3 * a;
+    const netPct = ((target / entry) * (1 - fee) ** 2 - 1) * 100; // Binance spot : frais sur les coins reçus puis sur les USDT reçus
+    const plan = {
+      support, resistance, entry, target, netPct,
+      stop: s.stopPct > 0 ? entry * (1 - s.stopPct / 100) : null,
+      distancePct: Math.max(0, ((price - entry) / price) * 100),
+    };
+    if (tr === 'down' && s.avoidDowntrend) plan.state = 'downtrend';
+    else if (netPct < minProfit * 100) plan.state = 'tooNarrow';
+    else if (price <= entry) plan.state = 'buy';
+    else plan.state = 'wait';
+    return plan;
+  }
+
   /**
    * Conseil Spot (achat seulement).
    * Sans position : entrée = haut du support le plus proche sous le prix, objectif = bas de la résistance au-dessus.
@@ -132,43 +171,30 @@
     const atrArr = Z.atr(candles);
     const a = atrArr[end];
     const levels = levelsAt(pivots(candles), end, a, s);
-    const tr = trendAt(ema(candles.map(k => k.close), 50), atrArr, end);
+    const { e50, e200 } = emas(candles);
+    const tr = trendAt(e50, e200, atrArr, end);
     const out = Object.assign(base, { trend: tr, levels, boxes: consolidations(candles, { lookback: s.lookback || 300 }) });
 
     const support = levels.filter(l => l.bottom <= price).sort((x, y) => y.price - x.price)[0] || null;
     out.support = support;
 
     if (position && position.entry > 0) {
-      const breakEven = (position.entry * (1 + fee)) / (1 - fee);
+      const breakEven = position.entry / (1 - fee) ** 2;
       const minSell = breakEven * (1 + minProfit);
       const resistance = levels.filter(l => l.bottom > price).sort((x, y) => x.price - y.price)[0] || null;
       const target = resistance ? Math.max(resistance.bottom, minSell) : minSell;
       return Object.assign(out, {
         resistance, breakEven, minSell, target, entry: position.entry,
-        pnlPct: ((price * (1 - fee)) / (position.entry * (1 + fee)) - 1) * 100,
+        pnlPct: ((price / position.entry) * (1 - fee) ** 2 - 1) * 100,
         distancePct: ((target - price) / price) * 100,
         state: price >= target ? 'sell' : 'hold',
       });
     }
 
-    if (!support) return out;
-    const entry = support.top;
-    const resistance = levels.filter(l => l.bottom > Math.max(price, entry)).sort((x, y) => x.price - y.price)[0] || null;
-    const target = resistance ? resistance.bottom : entry + 3 * a;
-    const netPct = ((target * (1 - fee)) / (entry * (1 + fee)) - 1) * 100;
-    Object.assign(out, {
-      resistance, entry, target, netPct,
-      stop: s.stopPct > 0 ? entry * (1 - s.stopPct / 100) : null,
-      distancePct: Math.max(0, ((price - entry) / price) * 100),
-    });
-    if (tr === 'down' && s.avoidDowntrend) out.state = 'downtrend';
-    else if (netPct < minProfit * 100) out.state = 'tooNarrow';
-    else if (price <= entry) out.state = 'buy';
-    else out.state = 'wait';
-    return out;
+    return Object.assign(out, planFromLevels(levels, price, a, tr, s));
   }
 
-  const api = { K, TOL, pivots, levelsAt, findLevels, ema, trendAt, trend, consolidations, advise };
+  const api = { K, TOL, MIN_CANDLES, pivots, levelsAt, planFromLevels, findLevels, ema, emas, trendAt, trend, consolidations, advise };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Levels = api;
 })(typeof window !== 'undefined' ? window : globalThis);

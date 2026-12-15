@@ -1,0 +1,139 @@
+/*
+ * Backtest Spot (achat seulement) : acheter au support, revendre à l'objectif, recommencer.
+ * Aucune information future : le plan de la bougie j n'utilise que les bougies ≤ j−1
+ * (pivots confirmés, ATR, EMA). Pas de stop par défaut (stop optionnel).
+ */
+(function (root) {
+  'use strict';
+
+  const node = typeof module !== 'undefined' && module.exports;
+  const Z = node ? require('./zones.js') : root.Zones;
+  const L = node ? require('./levels.js') : root.Levels;
+
+  const DEFAULT_SPOT = {
+    name: 'Range — acheter les creux',
+    interval: '1h',
+    lookback: 300,          // bougies analysées pour trouver les niveaux
+    minTouches: 2,          // touches minimum pour qu'un niveau compte
+    tolerance: 'normal',    // tight | normal | wide : largeur des niveaux
+    minProfitPct: 1,        // gain net minimum visé, en %
+    avoidDowntrend: true,   // ne pas acheter en tendance baissière
+    stopPct: 0,             // 0 = pas de stop loss
+    allocationPct: 100,     // % du capital par achat
+    feePct: 0.1,            // frais par ordre, en %
+    months: 3,
+  };
+
+  // premier indice de `arr` (trié par .index) dont index ≥ x
+  function lowerBound(arr, x) {
+    let lo = 0, hi = arr.length;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m].index < x) lo = m + 1; else hi = m; }
+    return lo;
+  }
+
+  function runSpotBacktest(candles, strategy, opts) {
+    const s = Object.assign({}, DEFAULT_SPOT, strategy);
+    const o = Object.assign({ startIndex: 0, capital: 10000 }, opts || {});
+    const n = candles.length;
+    const fee = s.feePct / 100, alloc = Math.min(1, Math.max(0.01, s.allocationPct / 100));
+    const minProfit = s.minProfitPct / 100;
+    const start = Math.max(o.startIndex, L.MIN_CANDLES);
+    const trades = [];
+    const empty = { trades, equity: [], stats: stats([], o.capital, o.capital, 0, 0, 0, null, 0, 0) };
+    if (n <= start) return empty;
+
+    const atrArr = Z.atr(candles);
+    const { e50, e200 } = L.emas(candles);
+    const piv = L.pivots(candles); // déjà triés par index
+    const lookback = s.lookback || 300;
+
+    let cash = o.capital, pos = null;
+    let peak = o.capital, mdd = 0, barsIn = 0, worstMae = 0;
+    const curve = [];
+    const step = Math.max(1, Math.ceil((n - start) / 400));
+
+    const exit = (j, price, outcome) => {
+      const proceeds = pos.qty * price * (1 - fee);
+      cash += proceeds;
+      trades.push({
+        entryIndex: pos.entryIndex, exitIndex: j, entryTime: candles[pos.entryIndex].time, exitTime: candles[j].time,
+        entry: pos.entry, exit: price, target: pos.target, outcome,
+        netPct: (proceeds / pos.spend - 1) * 100,
+        bars: j - pos.entryIndex,
+        maePct: (pos.minLow / pos.entry - 1) * 100,
+      });
+      pos = null;
+    };
+
+    for (let j = start; j < n; j++) {
+      const k = candles[j];
+      if (pos) {
+        pos.minLow = Math.min(pos.minLow, k.low);
+        if (pos.stop && k.open <= pos.stop) exit(j, k.open, 'stop');
+        else if (pos.stop && k.low <= pos.stop) exit(j, pos.stop, 'stop');
+        else if (k.high >= pos.target) exit(j, pos.target, 'target');
+      } else {
+        const end = j - 1, a = atrArr[end];
+        if (a > 0) {
+          const from = lowerBound(piv, end - lookback), to = lowerBound(piv, end + 1);
+          const levels = L.levelsAt(piv.slice(from, to), end, a, s);
+          const plan = L.planFromLevels(levels, candles[end].close, a, L.trendAt(e50, e200, atrArr, end), s);
+          if (plan.state === 'buy' || plan.state === 'wait') {
+            const fill = k.open <= plan.entry ? k.open : k.low <= plan.entry ? plan.entry : null;
+            if (fill != null) {
+              const spend = cash * alloc;
+              const minSell = (fill / (1 - fee) ** 2) * (1 + minProfit);
+              pos = {
+                entryIndex: j, entry: fill, spend, qty: (spend * (1 - fee)) / fill, minLow: k.low,
+                target: Math.max(plan.target, minSell),
+                stop: s.stopPct > 0 ? fill * (1 - s.stopPct / 100) : null,
+              };
+              cash -= spend;
+              // bougie d'achat : stop d'abord (prudent) ; objectif seulement si la clôture l'a dépassé
+              if (pos.stop && k.low <= pos.stop) exit(j, pos.stop, 'stop');
+              else if (k.close >= pos.target) exit(j, pos.target, 'target');
+            }
+          }
+        }
+      }
+      if (pos) { barsIn++; worstMae = Math.min(worstMae, (pos.minLow / pos.entry - 1) * 100); }
+      const equity = cash + (pos ? pos.qty * k.close * (1 - fee) : 0); // valeur si on vendait maintenant
+      peak = Math.max(peak, equity);
+      mdd = Math.max(mdd, (peak - equity) / peak);
+      if ((j - start) % step === 0 || j === n - 1) curve.push({ time: k.time, value: equity });
+    }
+
+    const last = candles[n - 1];
+    const finalEquity = curve[curve.length - 1].value;
+    const open = pos ? {
+      entry: pos.entry, entryTime: candles[pos.entryIndex].time, target: pos.target, bars: n - 1 - pos.entryIndex,
+      unrealizedPct: ((pos.qty * last.close * (1 - fee)) / pos.spend - 1) * 100,
+    } : null;
+    const buyHoldPct = ((last.close / candles[start].open) * (1 - fee) ** 2 - 1) * 100;
+    return { trades, equity: curve, stats: stats(trades, finalEquity, o.capital, mdd, worstMae, barsIn, open, n - start, buyHoldPct) };
+  }
+
+  function stats(trades, finalEquity, capital, mdd, worstMae, barsIn, open, totalBars, buyHoldPct) {
+    const nT = trades.length;
+    const wins = trades.filter(t => t.netPct > 0).length;
+    const bars = trades.map(t => t.bars).concat(open ? [open.bars] : []);
+    return {
+      trades: nT,
+      wins,
+      winRate: nT ? (wins / nT) * 100 : 0,
+      avgNetPct: nT ? trades.reduce((a, t) => a + t.netPct, 0) / nT : 0,
+      returnPct: (finalEquity / capital - 1) * 100,
+      buyHoldPct,
+      maxDrawdownPct: mdd * 100,
+      worstMaePct: worstMae,
+      avgBars: bars.length ? bars.reduce((a, b) => a + b, 0) / bars.length : 0,
+      maxBars: bars.length ? Math.max(...bars) : 0,
+      timeInMarketPct: totalBars ? (barsIn / totalBars) * 100 : 0,
+      openAtEnd: open,
+    };
+  }
+
+  const api = { DEFAULT_SPOT, runSpotBacktest };
+  if (node) module.exports = api;
+  else root.SpotBacktest = api;
+})(typeof window !== 'undefined' ? window : globalThis);

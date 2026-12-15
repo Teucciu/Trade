@@ -66,7 +66,7 @@ test('advise : au milieu du range → attendre le support, objectif sous la rés
   assert.equal(a.state, 'wait');
   assert.ok(Math.abs(a.entry - 100.3) < 1.2, String(a.entry));
   assert.ok(Math.abs(a.target - 109.7) < 1.2, String(a.target));
-  const net = (a.target * 0.999) / (a.entry * 1.001) - 1;
+  const net = (a.target / a.entry) * 0.999 ** 2 - 1; // modèle Binance spot
   assert.ok(Math.abs(a.netPct - net * 100) < 1e-9);
   assert.ok(a.distancePct > 0);
   assert.equal(a.stop, null);
@@ -86,11 +86,11 @@ test('advise : prix sur le support → buy ; écart trop faible → tooNarrow ; 
 test('advise avec position : prix de revente minimum (frais), tenir puis vendre', () => {
   const cs = rangeMarket(205);
   const a = L.advise(cs, 104, S(), { entry: 102 });
-  const be = (102 * 1.001) / 0.999;
+  const be = 102 / 0.999 ** 2;
   assert.ok(Math.abs(a.breakEven - be) < 1e-9);
   assert.ok(a.target >= be * 1.01 - 1e-9);   // jamais sous le minimum de gain
   assert.equal(a.state, 'hold');
-  assert.ok(Math.abs(a.pnlPct - ((104 * 0.999) / (102 * 1.001) - 1) * 100) < 1e-9);
+  assert.ok(Math.abs(a.pnlPct - ((104 / 102) * 0.999 ** 2 - 1) * 100) < 1e-9);
   assert.equal(L.advise(cs, a.target + 0.01, S(), { entry: 102 }).state, 'sell');
   // en perte : on tient, jamais de conseil de vente à perte
   assert.equal(L.advise(cs, 95, S(), { entry: 102 }).state, 'hold');
@@ -105,4 +105,11 @@ test('stop optionnel : renvoyé seulement s\'il est demandé', () => {
 test('historique trop court → none, sans erreur', () => {
   assert.equal(L.advise(rangeMarket(10), 105, S()).state, 'none');
   assert.deepEqual(L.findLevels([], S()), []);
+});
+
+test('tendance : baisse lente mais durable (EMA 50 nettement sous EMA 200) → down', () => {
+  // -0,15 par bougie avec bruit : pente courte faible, mais baisse continue sur 300 bougies
+  const out = []; let p = 200;
+  for (let i = 0; i < 300; i++) { const o = p, c = p - 0.15 + Math.sin(i * 1.7) * 0.9; out.push({ time: i, open: o, high: Math.max(o, c) + 0.5, low: Math.min(o, c) - 0.5, close: c }); p = c; }
+  assert.equal(L.trend(out), 'down');
 });
