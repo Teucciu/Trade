@@ -1,0 +1,77 @@
+:root {
+  color-scheme: dark;
+  --bg: #0e1014;
+  --panel: #161920;
+  --line: #262a33;
+  --ink: #e9ebef;
+  --muted: #8b93a1;
+  --buy: #1fbf75;
+  --sell: #f0525c;
+  --accent: #5b8cff;
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  display: flex; flex-direction: column;
+}
+header {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px;
+  padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel);
+}
+h1 { margin: 0; font-size: 20px; font-weight: 700; display: flex; gap: 12px; align-items: baseline; }
+.price { font-variant-numeric: tabular-nums; font-size: 22px; }
+.price.up { color: var(--buy); } .price.down { color: var(--sell); }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+button, select {
+  font: inherit; color: var(--ink); background: transparent; border: 0;
+  padding: 7px 12px; min-height: 36px; cursor: pointer;
+}
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; font-weight: 600; }
+button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.sel { display: inline-flex; gap: 6px; align-items: center; color: var(--muted); font-size: 14px; }
+select { border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 14px; }
+.toggle { border: 1px solid var(--line); border-radius: 8px; }
+.toggle[aria-pressed="true"] { border-color: var(--buy); color: var(--buy); }
+.status { font-size: 13px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+.status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.status.live::before { background: var(--buy); box-shadow: 0 0 6px var(--buy); }
+.status.err::before { background: var(--sell); }
+
+.banner { padding: 10px 16px; font-weight: 600; }
+.banner.demand { background: color-mix(in srgb, var(--buy) 22%, var(--bg)); }
+.banner.supply { background: color-mix(in srgb, var(--sell) 22%, var(--bg)); }
+.banner.flash { animation: flash 0.6s 3; }
+@keyframes flash { 50% { filter: brightness(1.8); } }
+@media (prefers-reduced-motion: reduce) { .banner.flash { animation: none; } }
+
+main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 320px; min-height: 0; }
+.chart-wrap { position: relative; min-height: 420px; }
+#chart { position: absolute; inset: 0; }
+#overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+aside { border-left: 1px solid var(--line); background: var(--panel); padding: 14px 16px; overflow-y: auto; }
+h2 { margin: 0 0 10px; font-size: 15px; color: var(--muted); font-weight: 600; }
+.zones { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.zones li { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--bg); }
+.zones li.inside { border-color: var(--ink); }
+.zones .empty { color: var(--muted); }
+.zrow { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.tag { font-weight: 700; }
+.tag.demand { color: var(--buy); } .tag.supply { color: var(--sell); }
+.range { font-variant-numeric: tabular-nums; }
+.meta { font-size: 13px; color: var(--muted); }
+.bar { height: 5px; border-radius: 3px; background: var(--line); margin-top: 6px; overflow: hidden; }
+.bar i { display: block; height: 100%; }
+.bar i.demand { background: var(--buy); } .bar i.supply { background: var(--sell); }
+details { margin-top: 16px; font-size: 14px; color: var(--muted); }
+summary { cursor: pointer; color: var(--ink); min-height: 32px; }
+.g { color: var(--buy); } .r { color: var(--sell); }
+.disclaimer { font-size: 13px; color: var(--muted); margin-top: 16px; }
+
+@media (max-width: 860px) {
+  main { grid-template-columns: minmax(0, 1fr); grid-template-rows: 60vh auto; }
+  aside { border-left: 0; border-top: 1px solid var(--line); }
+}

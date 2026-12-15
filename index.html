@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zones d'achat et de vente — BTC · ETH</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Zones <span id="price" class="price">—</span></h1>
+  <div class="controls">
+    <div class="seg" id="symbols" role="group" aria-label="Actif">
+      <button data-v="BTCUSDT">BTC</button>
+      <button data-v="ETHUSDT">ETH</button>
+    </div>
+    <div class="seg" id="intervals" role="group" aria-label="Unité de temps">
+      <button data-v="5m">5 min</button>
+      <button data-v="15m">15 min</button>
+      <button data-v="1h">1 h</button>
+      <button data-v="4h">4 h</button>
+      <button data-v="1d">1 j</button>
+    </div>
+    <label class="sel">Détection
+      <select id="sensitivity">
+        <option value="2.4">Stricte (zones fortes)</option>
+        <option value="1.8">Normale</option>
+        <option value="1.4">Large (plus de zones)</option>
+      </select>
+    </label>
+    <button id="alerts" class="toggle" aria-pressed="false">Alertes : désactivées</button>
+    <span id="status" class="status">Chargement…</span>
+  </div>
+</header>
+
+<div id="banner" class="banner" hidden></div>
+
+<main>
+  <section class="chart-wrap">
+    <div id="chart"></div>
+    <canvas id="overlay"></canvas>
+  </section>
+  <aside>
+    <h2>Zones les plus proches</h2>
+    <ol id="zones" class="zones"><li class="empty">Analyse en cours…</li></ol>
+    <details>
+      <summary>Comment lire les zones</summary>
+      <p><b class="g">Zone d'achat</b> (demande) : le prix a hésité puis est reparti violemment à la hausse. Les acheteurs y ont laissé des ordres : le prix a tendance à y rebondir.</p>
+      <p><b class="r">Zone de vente</b> (offre) : le prix a hésité puis a chuté violemment. Les vendeurs y attendent souvent : le prix a tendance à y buter.</p>
+      <p><b>Note /100</b> : plus le départ a été violent, plus la base était courte et moins la zone a été retestée, plus la note est haute. Une zone déjà testée plusieurs fois est usée.</p>
+      <p>Une zone disparaît dès qu'une bougie clôture de l'autre côté. Seules les bougies clôturées servent à la détection.</p>
+    </details>
+    <p class="disclaimer">Outil d'aide à l'analyse, pas un conseil financier. Les zones ne garantissent pas un rebond.</p>
+  </aside>
+</main>
+
+<script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
+<script src="zones.js"></script>
+<script src="binance.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
