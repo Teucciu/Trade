@@ -19,6 +19,7 @@
     minProfitPct: 1,        // gain net minimum visé, en %
     avoidDowntrend: true,   // ne pas acheter en tendance baissière
     stopPct: 0,             // 0 = pas de stop loss
+    confirm: 'none',        // none | candle | volume : attendre une bougie de rebond avant d'acheter
     allocationPct: 100,     // % du capital par achat
     feePct: 0.1,            // frais par ordre, en %
     months: 3,
@@ -78,21 +79,27 @@
           const from = lowerBound(piv, end - lookback), to = lowerBound(piv, end + 1);
           const levels = L.levelsAt(piv.slice(from, to), end, a, s);
           const plan = L.planFromLevels(levels, candles[end].close, a, L.trendAt(e50, e200, atrArr, end), s, candles, end);
-          if (plan.state === 'buy' || plan.state === 'wait') {
-            const fill = k.open <= plan.entry ? k.open : k.low <= plan.entry ? plan.entry : null;
-            if (fill != null) {
-              const spend = cash * alloc;
-              const minSell = (fill / (1 - fee) ** 2) * (1 + minProfit);
-              pos = {
-                entryIndex: j, entry: fill, spend, qty: (spend * (1 - fee)) / fill, minLow: k.low,
-                target: Math.max(plan.target, minSell),
-                stop: s.stopPct > 0 ? fill * (1 - s.stopPct / 100) : null,
-              };
-              cash -= spend;
-              // bougie d'achat : stop d'abord (prudent) ; objectif seulement si la clôture l'a dépassé
-              if (pos.stop && k.low <= pos.stop) exit(j, pos.stop, 'stop');
-              else if (k.close >= pos.target) exit(j, pos.target, 'target');
-            }
+          const mode = s.confirm && s.confirm !== 'none' ? s.confirm : null;
+          let fill = null;
+          if (mode) {
+            // confirmation : la bougie précédente a rebondi sur la zone → achat à l'ouverture de celle-ci
+            if ((plan.state === 'buy' || plan.state === 'wait') && L.isRebound(candles, end, plan.support, mode) &&
+                candles[end].close <= plan.support.top + a && ((plan.target / k.open) * (1 - fee) ** 2 - 1) >= minProfit) fill = k.open;
+          } else if (plan.state === 'buy' || plan.state === 'wait') {
+            fill = k.open <= plan.entry ? k.open : k.low <= plan.entry ? plan.entry : null;
+          }
+          if (fill != null) {
+            const spend = cash * alloc;
+            const minSell = (fill / (1 - fee) ** 2) * (1 + minProfit);
+            pos = {
+              entryIndex: j, entry: fill, spend, qty: (spend * (1 - fee)) / fill, minLow: k.low,
+              target: Math.max(plan.target, minSell),
+              stop: s.stopPct > 0 ? fill * (1 - s.stopPct / 100) : null,
+            };
+            cash -= spend;
+            // bougie d'achat : stop d'abord (prudent) ; objectif seulement si la clôture l'a dépassé
+            if (pos.stop && k.low <= pos.stop) exit(j, pos.stop, 'stop');
+            else if (k.close >= pos.target) exit(j, pos.target, 'target');
           }
         }
       }

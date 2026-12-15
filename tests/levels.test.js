@@ -260,3 +260,86 @@ test('ltMatch : une zone qui chevauche un niveau long terme est confirmée', () 
   assert.equal(L.ltMatch(lv(110, 112, 3, 's'), lt), null);
   assert.equal(L.ltMatch(lv(110, 112, 3, 's'), []), null);
 });
+
+// ---------- v6 : confirmation de rebond, chance de gain ----------
+const vbar = (i, o, h, l, c, v) => Object.assign(bar(i, o, h, l, c), { volume: v });
+const Z102 = { top: 102, bottom: 100 };
+
+test('isRebound : bougie qui descend dans la zone et clôture au-dessus (volume en option)', () => {
+  const cs = [];
+  for (let i = 0; i < 20; i++) cs.push(vbar(i, 110, 111, 109, 110, 10));
+  cs.push(vbar(20, 104, 104.5, 101, 103, 15));   // rebond, volume 1,5 × la moyenne
+  cs.push(vbar(21, 104, 105, 103, 104.5, 15));   // ne touche pas la zone
+  cs.push(vbar(22, 103, 103, 101, 101.5, 15));   // clôture dans la zone
+  cs.push(vbar(23, 102, 103.5, 101, 103, 5));    // rebond mais volume faible
+  assert.equal(L.isRebound(cs, 20, Z102, 'candle'), true);
+  assert.equal(L.isRebound(cs, 21, Z102, 'candle'), false);
+  assert.equal(L.isRebound(cs, 22, Z102, 'candle'), false);
+  assert.equal(L.isRebound(cs, 20, Z102, 'volume'), true);
+  assert.equal(L.isRebound(cs, 23, Z102, 'candle'), true);
+  assert.equal(L.isRebound(cs, 23, Z102, 'volume'), false);
+  const noVol = cs.map(c => Object.assign({}, c, { volume: undefined }));
+  assert.equal(L.isRebound(noVol, 20, Z102, 'volume'), false);
+});
+
+// suite d'épisodes : au-dessus (110), arrivée dans la zone 100–102, puis gain (monte à 108) ou cassure (clôture 95)
+function episodes(kinds, tail = 400) {
+  const cs = []; let i = 0;
+  const push = (o, h, l, c) => cs.push(vbar(i++, o, h, l, c, 10));
+  for (const k of kinds) {
+    for (let n = 0; n < 5; n++) push(110, 111, 109, 110);
+    push(110, 110, 101, 101.5);                                  // arrivée dans la zone
+    if (k === 'win') { push(101.5, 103.5, 101, 103); push(103, 108.5, 102.5, 108); }       // rebond puis objectif 107
+    else if (k === 'break') { push(101.5, 101.5, 94, 95); for (let n = 0; n < 3; n++) push(95, 96, 94, 95); push(95, 110, 95, 110); }
+    else if (k === 'breakAfterRebound') { push(101.5, 103.5, 101, 103); push(103, 103, 94, 95); push(95, 110, 95, 110); }
+  }
+  for (let n = 0; n < tail; n++) push(110, 111, 109, 110);
+  return cs;
+}
+
+test('winStats : part des arrivées qui atteignent l\'objectif avant de casser la zone', () => {
+  const cs = episodes(['win', 'win', 'break', 'win']);
+  const w = L.winStats(cs, Z102, 107, S({ lookback: 2000 }), cs.length - 1);
+  assert.deepEqual([w.cases, w.wins], [4, 3]);
+  assert.ok(Math.abs(w.prob - ((3 + 1) / (4 + 2)) * 100) < 1e-9);
+});
+
+test('winStats : arrivée récente encore indécise ignorée', () => {
+  const cs = episodes(['win'], 0);
+  for (let n = 0; n < 5; n++) cs.push(vbar(cs.length, 110, 111, 109, 110, 10));
+  cs.push(vbar(cs.length, 110, 110, 101, 101.5, 10));          // vient d'arriver
+  const w = L.winStats(cs, Z102, 107, S({ lookback: 2000 }), cs.length - 1);
+  assert.equal(w.cases, 1);
+});
+
+test('winStats en mode confirmation : une cassure sans rebond n\'est pas un trade', () => {
+  const cs = episodes(['win', 'break', 'breakAfterRebound']);
+  const w = L.winStats(cs, Z102, 107, S({ lookback: 2000, confirm: 'candle' }), cs.length - 1);
+  assert.deepEqual([w.cases, w.wins], [2, 1]);
+  const plain = L.winStats(cs, Z102, 107, S({ lookback: 2000 }), cs.length - 1);
+  assert.deepEqual([plain.cases, plain.wins], [3, 1]);
+});
+
+test('advise en mode confirmation : dans la zone sans rebond → confirm ; rebond → buy au prix actuel', () => {
+  const cs = rangeMarket(214);
+  const sup = L.findLevels(cs, S()).find(l => Math.abs(l.price - 100) < 1.5);
+  const s = S({ confirm: 'candle' });
+  const into = cs.concat([bar(214, 104, 104, sup.top - 0.1, sup.top - 0.05)]);   // descend dans la zone, clôture dedans
+  const a = L.advise(into, sup.top - 0.05, s);
+  assert.equal(a.state, 'confirm', JSON.stringify([a.state, a.entry]));
+  const reb = into.concat([bar(215, sup.top - 0.05, sup.top + 0.8, sup.bottom + 0.05, sup.top + 0.6)]);   // rebond
+  const price = sup.top + 0.7;
+  const b = L.advise(reb, price, s);
+  assert.equal(b.state, 'buy', JSON.stringify([b.state, b.entry]));
+  assert.equal(b.entry, price);
+  assert.ok(b.target > price && b.netPct >= 1);
+});
+
+test('zones d\'achat : chance de gain jointe ; advise expose celle de la zone conseillée', () => {
+  const cs = rangeMarket(400);
+  const sup = L.findLevels(cs, S()).find(l => Math.abs(l.price - 100) < 1.5);
+  const a = L.advise(cs, sup.top + 0.5, S());
+  for (const z of a.buyZones) assert.ok(z.win && z.win.cases >= 0 && z.win.prob > 0 && z.win.prob < 100);
+  assert.ok(a.win && a.win.cases >= 3, JSON.stringify(a.win));
+  assert.ok(a.win.prob > 50, JSON.stringify(a.win));
+});

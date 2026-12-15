@@ -192,3 +192,11 @@ test('fetchTicker : dernier prix (taux USDT → EUR) ; erreur OKX → exception'
   globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => ({ code: '51001', msg: 'x', data: [] }) });
   await assert.rejects(M.fetchTicker('XXX-EUR'));
 });
+
+test('limitOrder : prix et quantité au pas OKX, minimum respecté', () => {
+  assert.deepEqual(M.limitOrder('BTCUSDT', 'buy', 44690.87, 500), { price: 44690.8, qty: 0.01118, ok: true });
+  assert.deepEqual(M.limitOrder('ETHUSDT', 'buy', 1400.129, 5), { price: 1400.12, qty: 0.0035, ok: true });
+  assert.equal(M.limitOrder('BTCUSDT', 'buy', 44690, 0.3).ok, false);           // < 0,00001 BTC
+  assert.deepEqual(M.limitOrder('BTCUSDT', 'sell', 45437.21, 0.011284), { price: 45437.3, qty: 0.01128, ok: true });
+  assert.deepEqual(M.limitOrder('BTCUSDT', 'sell', 45437.2, 0.01), { price: 45437.2, qty: 0.01, ok: true });   // déjà au pas : inchangé
+});

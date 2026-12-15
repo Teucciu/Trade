@@ -82,3 +82,16 @@ test('historique trop court → aucun trade, sans erreur', () => {
   assert.equal(r.trades.length, 0);
   assert.equal(r.stats.trades, 0);
 });
+
+test('backtest en mode confirmation : achat à l\'ouverture qui suit une bougie de rebond', () => {
+  const cs = rangeMarket(400);
+  const r = SB.runSpotBacktest(cs, S({ confirm: 'candle' }), { startIndex: 60 });
+  assert.ok(r.trades.length >= 3, String(r.trades.length));
+  for (const t of r.trades) {
+    const prev = cs[t.entryIndex - 1];
+    assert.equal(t.entry, cs[t.entryIndex].open);
+    assert.ok(prev.close > prev.low && prev.low < t.entry);
+  }
+  const plain = SB.runSpotBacktest(cs, S(), { startIndex: 60 }).trades;
+  assert.ok(plain.some(t => t.entry !== cs[t.entryIndex].open), 'sans confirmation : achat limite au haut de la zone');
+});

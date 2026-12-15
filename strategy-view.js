@@ -26,9 +26,9 @@
     // 2e strategy fournie : la plus solide du comparatif sur données réelles (BTC et ETH, 12 mois, 15m à 1D)
     presets: () => [SPOT.defaults(), Object.assign({}, SpotBacktest.DEFAULT_SPOT, {
       name: I18n.getLang() === 'en' ? 'Range 1h — careful (3% stop)' : 'Range 1h — prudent (stop 3 %)',
-      minTouches: 3, minProfitPct: 3, stopPct: 3, months: 12,
+      minTouches: 3, minProfitPct: 3, stopPct: 3, months: 12, confirm: 'candle', // rebond confirmé : un peu mieux en 1h (comparatif 12 mois)
     })],
-    fields: ['interval', 'lookback', 'minTouches', 'tolerance', 'minProfitPct', 'avoidDowntrend', 'stopPct', 'allocationPct', 'feePct', 'months'],
+    fields: ['interval', 'lookback', 'minTouches', 'tolerance', 'minProfitPct', 'avoidDowntrend', 'confirm', 'stopPct', 'allocationPct', 'feePct', 'months'],
     numeric: ['minProfitPct', 'stopPct', 'allocationPct', 'feePct'],
     normalize(s) {
       const d = SpotBacktest.DEFAULT_SPOT;
@@ -41,6 +41,7 @@
         tolerance: pick(s.tolerance, ['tight', 'normal', 'wide'], d.tolerance),
         minProfitPct: clamp(s.minProfitPct, 0.1, 20, d.minProfitPct),
         avoidDowntrend: s.avoidDowntrend == null ? d.avoidDowntrend : s.avoidDowntrend === true || s.avoidDowntrend === 'true',
+        confirm: pick(s.confirm, ['none', 'candle', 'volume'], d.confirm),
         stopPct: clamp(s.stopPct, 0, 50, d.stopPct),
         allocationPct: clamp(s.allocationPct, 1, 100, d.allocationPct),
         feePct: clamp(s.feePct, 0, 1, d.feePct),
@@ -51,6 +52,8 @@
       const parts = [TF[s.interval], t('ss.minProfit', { p: App.num(s.minProfitPct, 1) }),
         s.stopPct > 0 ? t('ss.stop', { p: App.num(s.stopPct, 1) }) : t('ss.noStop')];
       if (s.avoidDowntrend) parts.push(t('ss.avoid'));
+      if (s.confirm === 'candle') parts.push(t('ss.confirm'));
+      if (s.confirm === 'volume') parts.push(t('ss.confirmVol'));
       parts.push(t('st.months', { n: s.months }));
       return parts.join(' · ');
     },
@@ -95,6 +98,8 @@
     let l;
     try { l = JSON.parse(localStorage.getItem(K.key) || 'null'); } catch (e) { l = null; }
     if (!Array.isArray(l)) l = (K.presets ? K.presets() : [K.defaults()]).map(x => Object.assign({ id: uid() }, x));
+    // v6 : la strategy prudente fournie (jamais modifiée sur ce point) passe en « attendre un rebond »
+    for (const x of l) if (x && x.confirm == null && x.stopPct === 3 && x.minTouches === 3 && x.minProfitPct === 3 && /prudent|careful/i.test(x.name || '')) x.confirm = 'candle';
     lists[kind] = l.filter(x => x && typeof x === 'object').map(K.normalize);
   }
   function save(kind) { try { localStorage.setItem(KINDS[kind].key, JSON.stringify(lists[kind])); } catch (e) { /* reste en mémoire */ } }

@@ -34,6 +34,9 @@ Pas de stop loss par défaut : l'app ne conseille jamais de revendre à perte.
 | **Graphique** | Les 3 supports (vert, **S**) et les 3 résistances (rouge, **R**) les plus proches ; **3×** = nombre de touches ; zones de stagnation en gris pointillé ; lignes **Entry**, **Take profit**, **Stop** (si choisi) et **Mon achat**. |
 | **Analyse** | Tendance (Uptrend / Downtrend / Range), support le plus proche, Entry conseillée, Take profit, gain net après frais. |
 | **Zones d'achat** | Jusqu'à 3 supports sous le prix, du plus solide au moins solide. Pour chacun : **Rebonds 4/5** (sur 5 descentes dans la zone, 4 sont remontées d'au moins le gain minimum avant de casser la zone), rebond moyen, touches, distance, plan Entry → Take profit et gain net. |
+| **Zones d'achat : chance de gain** | Pour chaque zone : sur les fois passées où le prix est descendu dedans, part de celles qui ont atteint l'**objectif** avant de casser la zone (ou le stop), ex. *Chance de gain : 67 % (6 cas)*. Calcul prudent (gains + 1) / (cas + 2) ; moins de 3 cas : « historique insuffisant ». |
+| **Budget et ordre à passer** | Indiquez votre **budget par achat (USDT)** : chaque zone donne l'**Achat limite** (prix au pas OKX, quantité = budget / prix) avec des boutons **Copier**. Avec une position : la **Vente limite** à l'objectif avec la quantité détenue. |
+| **EMA · Volume** (boutons) | Moyennes mobiles EMA 10, 20, 50, 200 sur le graphique ; volume en direct sous les bougies. |
 | **Long terme** (bouton) | Ajoute les supports et résistances trouvés sur **3 ans de bougies 1D**, seulement ceux touchés **au moins 4 fois** : en ambre (**LT · 9×**), les 3 plus proches de chaque côté, sur tous les timeframes. Hors de l'écran, une étiquette en haut / en bas donne le plus proche et sa distance. Une zone d'achat posée sur un de ces niveaux est marquée **confirmé long terme**. |
 | **Ma position** | Touchez **J'ai acheté**, indiquez votre prix et, si vous voulez, le **montant investi en USDT**. Les montants s'affichent **en €** (taux USDT → EUR d'OKX, mis à jour chaque minute), avec l'USDT en petit. L'app affiche le P&L en % et en €, la quantité achetée, la valeur actuelle, le gain à l'objectif, le **seuil de rentabilité** (frais compris), la **vente minimum** et l'objectif. **J'ai vendu** efface la position. Une position par actif, enregistrée sur l'appareil. |
 | **Alertes** | Bip + notification quand on passe en **zone d'achat**, ou quand l'**objectif est atteint** si vous avez une position. ⚠️ L'app doit être **ouverte à l'écran** : iOS met les apps web en pause en arrière-plan. |
@@ -61,10 +64,13 @@ touches minimum, largeur des niveaux, gain minimum, filtre de tendance, stop los
 | Touches minimum, largeur des niveaux | 2, Normale |
 | Gain net minimum par trade | 1 % (frais déduits) |
 | En tendance baissière | Ne pas acheter |
+| Avant d'acheter | Acheter dans la zone (ordre limite) ; ou **attendre une bougie de rebond** (descente dans la zone, clôture au-dessus), avec ou sans volume au-dessus de la moyenne |
 | Stop loss | 0 = aucun |
 | Part du capital par achat, frais | 100 %, 0,1 % par ordre (OKX spot : 0,08 % en ordre limite, 0,1 % au marché) |
 
-Une 2e strategy est fournie : **« Range 1h — prudent (stop 3 %) »** (3 touches minimum, gain minimum 3 %, stop loss 3 %).
+Une 2e strategy est fournie : **« Range 1h — prudent (stop 3 %) »** (3 touches minimum, gain minimum 3 %, stop loss 3 %, attend une bougie de rebond).
+Sur 12 mois de BTC et ETH en 1h, attendre le rebond a un peu limité les pertes de cette strategy (−1,4 % au lieu de −2,1 % en moyenne,
+pire période −6,3 % au lieu de −9,2 %) ; sans stop, ça ne changeait rien ; ajouter le volume donnait le même résultat avec moins de trades.
 C'est le réglage le plus solide d'un comparatif sur l'historique réel (BTC et ETH, 12 mois, timeframes 5m à 1D,
 deux périodes séparées). Sur cette année de baisse, aucun réglage n'a vraiment gagné d'argent, mais celui-ci a limité
 la perte à environ −3 % quand le marché perdait −18 % à −44 %. Sans stop loss, les positions restaient bloquées

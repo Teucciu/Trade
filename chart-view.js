@@ -13,6 +13,10 @@
   const SHOWN = 3;      // supports / résistances dessinés de chaque côté du prix
 
   let chart, series, canvas, ctx;
+  // EMA 10 / 20 / 50 / 200 et volume (boutons d'affichage)
+  const EMA_P = [10, 20, 50, 200];
+  const EMA_COL = { 10: '#0ea5e9', 20: '#8b5cf6', 50: '#ec4899', 200: null }; // 200 : couleur du texte (thème)
+  let emaSeries = {}, emaPrev = {}, volSeries = null;
   let closed = [];        // bougies clôturées (servent à l'analyse)
   let live = null;        // bougie en cours
   let analysis = null;    // résultat de Levels.advise
@@ -59,6 +63,9 @@
       handleScale: { axisPressedMouseMove: true },
     });
     series = chart.addCandlestickSeries({ borderVisible: false });
+    for (const p of EMA_P) emaSeries[p] = chart.addLineSeries({ lineWidth: p === 200 ? 2 : 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, visible: false });
+    volSeries = chart.addHistogramSeries({ priceScaleId: 'vol', priceFormat: { type: 'volume' }, priceLineVisible: false, lastValueVisible: false, visible: false });
+    chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.8, bottom: 0 } });
     applyColors();
     applyLocale();
     canvas = $('overlay');
@@ -76,6 +83,9 @@
       crosshair: { vertLine: { color: c.text, labelBackgroundColor: c.line }, horzLine: { color: c.text, labelBackgroundColor: c.line } },
     });
     series.applyOptions({ upColor: c.up, downColor: c.down, wickUpColor: c.up, wickDownColor: c.down });
+    for (const p of EMA_P) emaSeries[p].applyOptions({ color: EMA_COL[p] || c.ink });
+    document.querySelector('#ema-legend .e200').style.color = c.ink;
+    setIndicatorData();
     priceLinesKey = ''; updatePriceLines();
   }
 
@@ -194,7 +204,7 @@
       if (pos) {
         want.push({ price: pos.entry, color: c.ink, title: t('chart.mine'), style: 0 });
         if (a.target) want.push({ price: a.target, color: c.up, title: t('chart.target'), style: 2 });
-      } else if (a.entry && ['buy', 'wait', 'tooNarrow'].includes(a.state)) {
+      } else if (a.entry && ['buy', 'wait', 'tooNarrow', 'confirm'].includes(a.state)) {
         want.push({ price: a.entry, color: c.accent, title: t('chart.entry'), style: 2 });
         if (a.target) want.push({ price: a.target, color: c.up, title: t('chart.target'), style: 2 });
         if (a.stop) want.push({ price: a.stop, color: c.down, title: t('chart.stop'), style: 2 });
@@ -209,6 +219,42 @@
     }));
   }
 
+  // ---------- EMA et volume ----------
+  const volBar = (k, c) => ({ time: k.time, value: k.volume || 0, color: Theme.rgba(k.close >= k.open ? c.up : c.down, 0.45) });
+  function setIndicatorData() {
+    if (!series) return;
+    const all = live ? closed.concat([live]) : closed, c = col();
+    const closes = closed.map(k => k.close);
+    for (const p of EMA_P) {
+      const e = closes.length ? Levels.ema(closes, p) : [];
+      emaPrev[p] = e.length ? e[e.length - 1] : null;
+      const pts = closed.map((k, i) => ({ time: k.time, value: e[i] })).slice(Math.min(p, Math.max(0, closed.length - 1))); // départ après p bougies
+      if (live && emaPrev[p] != null) pts.push({ time: live.time, value: liveEma(p, live.close) });
+      emaSeries[p].setData(pts);
+    }
+    volSeries.setData(all.map(k => volBar(k, c)));
+  }
+  const liveEma = (p, close) => { const m = 2 / (p + 1); return close * m + emaPrev[p] * (1 - m); };
+  function updateIndicators(k, isClosed) {
+    for (const p of EMA_P) {
+      if (emaPrev[p] == null) continue;
+      const v = liveEma(p, k.close);
+      emaSeries[p].update({ time: k.time, value: v });
+      if (isClosed) emaPrev[p] = v;
+    }
+    volSeries.update(volBar(k, col()));
+  }
+  function syncViews() {
+    for (const [id, key] of [['tg-ema', 'ema'], ['tg-volume', 'volume'], ['longterm', 'longTerm']]) $(id).setAttribute('aria-pressed', String(!!prefs[key]));
+    $('tg-ema').textContent = t('tg.ema'); $('tg-volume').textContent = t('tg.volume'); $('longterm').textContent = t('lt.toggle');
+    if (!series) return;
+    for (const p of EMA_P) emaSeries[p].applyOptions({ visible: !!prefs.ema });
+    volSeries.applyOptions({ visible: !!prefs.volume });
+    $('ema-legend').hidden = !prefs.ema;
+    // place pour le volume sous les bougies
+    series.priceScale().applyOptions({ scaleMargins: { top: 0.08, bottom: prefs.volume ? 0.24 : 0.08 } });
+  }
+
   // ---------- analyse ----------
   function analyze(silent) {
     analysis = lastPrice == null ? null : Levels.advise(closed, lastPrice, Strategies.activeSpot(), App.position());
@@ -220,10 +266,14 @@
 
   function stateText(a) {
     if (!a) return t(closed.length ? 'state.none' : 'state.loading');
-    if (a.state === 'wait') return t('state.wait', { price: App.price(a.entry) });
-    if (a.state === 'hold') return t('state.hold', { price: App.price(a.target) });
-    return t('state.' + a.state);
+    let txt;
+    if (a.state === 'wait') txt = t('state.wait', { price: App.price(a.entry) });
+    else if (a.state === 'hold') txt = t('state.hold', { price: App.price(a.target) });
+    else txt = t('state.' + a.state);
+    if (['buy', 'wait', 'confirm'].includes(a.state) && a.win && a.win.cases >= 3) txt += ' · ' + t('sp.chanceShort', { p: Math.round(a.win.prob) });
+    return txt;
   }
+  const chanceText = w => (!w ? null : w.cases >= 3 ? t('sp.chanceVal', { p: Math.round(w.prob), n: w.cases }) : t('sp.chanceFew', { n: w.cases }));
 
   function kv(dl, rows) {
     dl.textContent = '';
@@ -263,14 +313,63 @@
         [t('sp.target'), a.target ? App.price(a.target) : null],
         [t('sp.stop'), a.entry ? (a.stop ? App.price(a.stop) : t('sp.noStop')) : null],
         [t('sp.net'), a.netPct != null ? App.pct(a.netPct, 2) : null, a.netPct != null ? pctCls(a.netPct) : ''],
+        [t('sp.chance'), a.entry && a.state !== 'downtrend' ? chanceText(a.win) : null],
         [t('sp.distance'), a.distancePct != null && a.state === 'wait' ? App.num(a.distancePct, 2) + ' %' : null],
       ]);
     } else kv($('sp-kv'), []);
+    renderOrder();
     renderZones();
     renderPosition();
     renderLevels();
     renderLT();
     renderBanner();
+  }
+
+  // ---------- ordre à passer (OKX) ----------
+  const confirmMode = () => (Strategies.activeSpot().confirm || 'none') !== 'none';
+  const LOT_MIN = { BTCUSDT: 0.00001, ETHUSDT: 0.0001 };
+  function copyBtn(value) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'copy'; b.dataset.copy = String(value); b.textContent = t('ord.copy');
+    return b;
+  }
+  // « Achat limite · Prix 44 690,8 [Copier] · Quantité 0,01118 BTC [Copier] »
+  function orderLine(side, price, amount) {
+    const o = Market.limitOrder(prefs.symbol, side, price, amount);
+    const div = document.createElement('div');
+    div.className = 'ordline';
+    if (!o.ok) { div.classList.add('warn'); div.textContent = t('ord.tooSmall', { min: LOT_MIN[prefs.symbol], coin: coin() }); return div; }
+    const decs = x => (String(x).split('.')[1] || '').length;
+    const head = document.createElement('b'); head.textContent = t(side === 'buy' ? 'ord.buy' : 'ord.sell');
+    div.appendChild(head);
+    // tableau : libellé | valeur | Copier
+    for (const [label, value, raw] of [[t('ord.price'), App.num(o.price, decs(o.price)) + ' USDT', o.price], [t('ord.qty'), `${App.num(o.qty, decs(o.qty))} ${coin()}`, o.qty]]) {
+      const l = document.createElement('span'); l.className = 'olab'; l.textContent = label;
+      const v = document.createElement('span'); v.className = 'oval'; v.textContent = value;
+      div.append(l, v, copyBtn(raw));
+    }
+    return div;
+  }
+  let orderKey = '';
+  function renderOrder() {
+    const box = $('sp-order'), a = analysis, pos = App.position();
+    let what = null; // [type, price, amount]
+    if (a && pos) {
+      if (a.target) what = pos.amount > 0 ? ['sell', a.target, (pos.amount * (1 - fee() / 100)) / pos.entry] : ['noAmount'];
+    } else if (a && a.entry) {
+      if (a.state === 'confirm' || (confirmMode() && a.state === 'wait')) what = ['wait'];
+      else if (['buy', 'wait'].includes(a.state)) what = prefs.budget > 0 ? ['buy', a.entry, prefs.budget] : ['hint'];
+    }
+    const key = JSON.stringify([I18n.getLang(), prefs.symbol, what && what[0], what && what[1] ? Market.limitOrder(prefs.symbol, what[0] === 'sell' ? 'sell' : 'buy', what[1], what[2]) : null]);
+    if (key === orderKey) return;
+    orderKey = key;
+    box.textContent = '';
+    box.hidden = !what;
+    if (!what) return;
+    const h = document.createElement('p'); h.className = 'ordtitle'; h.textContent = t('ord.title');
+    box.appendChild(h);
+    if (what[0] === 'buy' || what[0] === 'sell') box.appendChild(orderLine(what[0], what[1], what[2]));
+    else { const n = document.createElement('p'); n.className = 'fine'; n.textContent = t({ wait: 'ord.wait', hint: 'bz.budgetHint', noAmount: 'ord.noAmount' }[what[0]]); box.appendChild(n); }
   }
 
   // ---------- zones d'achat ----------
@@ -281,10 +380,11 @@
     const zs = a ? a.buyZones : [];
     // reconstruit seulement si le contenu change (pas à chaque tick)
     const lts = prefs.longTerm ? ltLevels : [];
-    const key = JSON.stringify([I18n.getLang(), lastPrice == null, zs.map(z => [z.entry, z.target, z.tests, z.bounces, z.distancePct.toFixed(2), !!Levels.ltMatch(z.level, lts)])]);
+    const key = JSON.stringify([I18n.getLang(), lastPrice == null, zs.map(z => [z.entry, z.target, z.tests, z.bounces, z.distancePct.toFixed(2), !!Levels.ltMatch(z.level, lts), z.win && z.win.cases, z.win && Math.round(z.win.prob)]), prefs.budget, confirmMode()]);
     if (key === zonesKey) return;
     zonesKey = key;
     ol.textContent = '';
+    $('bz-budget').closest('.budget').hidden = !zs.length;
     if (!zs.length) {
       const li = document.createElement('li');
       li.className = 'empty';
@@ -310,6 +410,12 @@
       const pln = li.querySelector('.pln');
       pln.textContent = `${t('bz.plan', { e: App.price(z.entry), t: App.price(z.target) })} · ${t('bz.net', { p: App.pct(z.netPct, 2) })}`;
       if (z.netPct < minProfit) { const w = document.createElement('span'); w.className = 'warn'; w.textContent = t('bz.narrow'); pln.append(' ', w); }
+      const ch = document.createElement('div');
+      ch.className = 'meta chance';
+      ch.textContent = `${t('sp.chance')} : ${chanceText(z.win)}`;
+      pln.after(ch);
+      // ordre limite au haut de la zone (pas en mode confirmation : on attend le rebond)
+      if (!confirmMode() && prefs.budget > 0 && z.netPct >= minProfit) ch.after(orderLine('buy', z.entry, prefs.budget));
       li.querySelector('.bar i').style.width = Math.round(z.solidity * 100) + '%';
       ol.appendChild(li);
     });
@@ -462,11 +568,6 @@
     }
   }
   function refreshLT() { updateLT(); zonesKey = ''; ltKey = ''; renderAll(); }
-  function syncLTButton() {
-    const b = $('longterm');
-    b.setAttribute('aria-pressed', String(!!prefs.longTerm));
-    b.textContent = t('lt.toggle');
-  }
 
   // ---------- taux € ----------
   async function refreshEur() {
@@ -559,6 +660,7 @@
     if (live && k.time > live.time) { resync(myGen); return; } // clôture manquée : historique exact
     if (closed.length && k.time <= closed[closed.length - 1].time) return; // bougie déjà clôturée (message en retard)
     series.update(toBar(k));
+    updateIndicators(k, isClosed);
     setPrice(k.close);
     if (isClosed) {
       closed.push(k);
@@ -573,6 +675,7 @@
     live = rows.length ? rows[rows.length - 1] : null;
     closed = rows.slice(0, -1);
     series.setData(rows.map(toBar));
+    setIndicatorData();
     if (live) setPrice(live.close);
     analyze(true);
   }
@@ -596,6 +699,8 @@
     $('pair').textContent = App.symbolName();
     $('price').textContent = '—';
     series.setData([]);
+    for (const p of EMA_P) emaSeries[p].setData([]);
+    volSeries.setData([]);
     updatePriceLines();
     renderAll();
     setStatus('loading');
@@ -659,14 +764,36 @@
     document.addEventListener('pointerdown', () => { if (prefs.alerts) ensureAudio(); }, { passive: true });
     syncAlerts();
 
+    $('tg-ema').addEventListener('click', () => { prefs.ema = !prefs.ema; App.save(); syncViews(); });
+    $('tg-volume').addEventListener('click', () => { prefs.volume = !prefs.volume; App.save(); syncViews(); });
+    syncViews();
+    const bud = $('bz-budget');
+    bud.value = prefs.budget > 0 ? String(prefs.budget).replace('.', I18n.getLang() === 'fr' ? ',' : '.') : '';
+    bud.addEventListener('change', () => {
+      const v = readNumber(bud.value);
+      prefs.budget = bud.value.trim() !== '' && v > 0 ? v : null;
+      if (bud.value.trim() !== '' && !(v > 0)) bud.value = '';
+      App.save(); zonesKey = ''; orderKey = ''; renderAll();
+    });
+    // boutons Copier (ordre OKX) : valeur brute avec un point décimal
+    document.getElementById('view-chart').addEventListener('click', async e => {
+      const b = e.target.closest('button.copy');
+      if (!b) return;
+      try { await navigator.clipboard.writeText(b.dataset.copy); } catch (err) {
+        const ta = document.createElement('textarea'); ta.value = b.dataset.copy; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (e2) { /* ignore */ } ta.remove();
+      }
+      b.textContent = t('ord.copied');
+      setTimeout(() => { b.textContent = t('ord.copy'); }, 1500);
+    });
+
     $('longterm').addEventListener('click', () => {
-      prefs.longTerm = !prefs.longTerm; App.save(); syncLTButton();
+      prefs.longTerm = !prefs.longTerm; App.save(); syncViews();
       if (!prefs.longTerm) { clearTimeout(ltRetry); ltStatus = 'off'; refreshLT(); return; }
       const s0 = prefs.symbol;
       ltStatus = 'loading'; refreshLT();
       loadLT().then(() => { if (s0 === prefs.symbol) refreshLT(); });
     });
-    syncLTButton();
 
     refreshEur();
     setInterval(() => { if (!document.hidden) refreshEur(); }, 60000);
@@ -718,7 +845,8 @@
     if (!chart) return;
     applyLocale();
     syncAlerts();
-    syncLTButton();
+    syncViews();
+    orderKey = '';
     setStatus(statusCode);
     priceLinesKey = ''; updatePriceLines();
     renderAll();

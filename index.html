@@ -60,7 +60,12 @@
       </div>
       <button type="button" id="sp-chip" class="chip"></button>
       <button type="button" id="alerts" class="toggle" aria-pressed="false" data-i18n="alerts.off">Alertes : OFF</button>
-      <button type="button" id="longterm" class="toggle" aria-pressed="false" data-i18n="lt.toggle">Long terme</button>
+    </div>
+    <div class="toolbar views" role="group">
+      <button type="button" id="tg-ema" class="toggle small" aria-pressed="false" data-i18n="tg.ema">EMA</button>
+      <button type="button" id="tg-volume" class="toggle small" aria-pressed="false" data-i18n="tg.volume">Volume</button>
+      <button type="button" id="longterm" class="toggle small" aria-pressed="false" data-i18n="lt.toggle">Long terme</button>
+      <span id="ema-legend" class="ema-legend" hidden><i class="e10">10</i><i class="e20">20</i><i class="e50">50</i><i class="e200">200</i></span>
     </div>
     <div id="banner" class="banner" hidden></div>
     <div class="chart-layout">
@@ -73,9 +78,11 @@
           <div class="panel-head"><h2 data-i18n="sp.analysis">Analyse</h2><span id="sp-trend" class="pill"></span></div>
           <p id="sp-verdict" class="verdict" data-i18n="state.loading">Analyse en cours…</p>
           <dl id="sp-kv" class="kv"></dl>
+          <div id="sp-order" class="order" hidden></div>
         </section>
         <section class="panel" id="sp-zones">
           <div class="panel-head"><h2 data-i18n="bz.title">Zones d'achat</h2></div>
+          <label class="budget"><span data-i18n="bz.budget">Mon budget par achat (USDT)</span><input id="bz-budget" type="text" inputmode="decimal" autocomplete="off" placeholder="USDT"></label>
           <ol id="bz-list" class="bz"></ol>
         </section>
         <section class="panel" id="sp-position">
@@ -107,6 +114,9 @@
             <li><span data-i18n-html="lg.x"></span></li>
             <li><i class="sw box"></i><span data-i18n-html="lg.box"></span></li>
             <li><i class="sw lt"></i><span data-i18n-html="lg.lt"></span></li>
+            <li><span data-i18n-html="lg.win"></span></li>
+            <li><span data-i18n-html="lg.ema"></span></li>
+            <li><span data-i18n-html="lg.vol"></span></li>
             <li><span data-i18n-html="lg.lines"></span></li>
             <li><span data-i18n-html="lg.bounce"></span></li>
           </ul>
@@ -165,6 +175,13 @@
           </select>
         </label>
       </div>
+      <label><span data-i18n="fs.confirm">Avant d'acheter</span>
+        <select name="confirm">
+          <option value="none" data-i18n="cf.none">Acheter dans la zone (ordre limite)</option>
+          <option value="candle" data-i18n="cf.candle">Attendre une bougie de rebond</option>
+          <option value="volume" data-i18n="cf.volume">Rebond + volume au-dessus de la moyenne</option>
+        </select>
+      </label>
       <div class="note"><b data-i18n="f.entry">Entry</b> — <span data-i18n="fs.entryText"></span></div>
       <div class="row2">
         <label><span data-i18n="fs.stop">Stop loss</span><input name="stopPct" type="number" inputmode="decimal" min="0" max="50" step="0.5"></label>
@@ -201,7 +218,7 @@
         <ol id="bt-trades" class="trades"></ol>
         <details>
           <summary data-i18n="bt.rules">Règles de simulation</summary>
-          <p data-i18n="bt.spotRule1"></p><p data-i18n="bt.spotRule2"></p><p data-i18n="bt.spotRule3"></p><p data-i18n="bt.spotRule4"></p>
+          <p data-i18n="bt.spotRule1"></p><p data-i18n="bt.spotRule2"></p><p data-i18n="bt.spotRule3"></p><p data-i18n="bt.spotRule4"></p><p data-i18n="bt.spotRule5"></p>
         </details>
       </div>
     </div>
@@ -227,6 +244,10 @@
       <section><h2 data-i18n="g.zones.t"></h2><p data-i18n-html="g.zones.1"></p><p data-i18n-html="g.zones.2"></p><p data-i18n-html="g.zones.3"></p></section>
       <section><h2 data-i18n="g.pos.t"></h2><p data-i18n-html="g.pos.1"></p><p data-i18n-html="g.pos.2"></p></section>
       <section><h2 data-i18n="g.st.t"></h2><p data-i18n-html="g.st.1"></p><p data-i18n-html="g.st.2"></p></section>
+      <section><h2 data-i18n="g.confirm.t"></h2><p data-i18n-html="g.confirm.1"></p><p data-i18n-html="g.confirm.2"></p></section>
+      <section><h2 data-i18n="g.win.t"></h2><p data-i18n-html="g.win.1"></p></section>
+      <section><h2 data-i18n="g.order.t"></h2><p data-i18n-html="g.order.1"></p></section>
+      <section><h2 data-i18n="g.ind.t"></h2><p data-i18n-html="g.ind.1"></p></section>
       <section><h2 data-i18n="g.lt.t"></h2><p data-i18n-html="g.lt.1"></p><p data-i18n-html="g.lt.2"></p></section>
       <section><h2 data-i18n="g.eur.t"></h2><p data-i18n-html="g.eur.1"></p></section>
       <section><h2 data-i18n="g.alerts.t"></h2><p data-i18n-html="g.alerts.1"></p></section>

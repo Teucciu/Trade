@@ -210,6 +210,65 @@
   }
 
   /**
+   * Bougie de rebond sur une zone : elle descend dans la zone (plus bas ≤ haut) et clôture au-dessus.
+   * mode 'volume' : en plus, volume ≥ moyenne des 20 bougies précédentes (sans données de volume : non).
+   */
+  function isRebound(candles, j, level, mode) {
+    const c = candles[j];
+    if (!c || !(c.low <= level.top && c.close > level.top)) return false;
+    if (mode !== 'volume') return true;
+    if (!(c.volume > 0)) return false;
+    let sum = 0, n = 0;
+    for (let k = Math.max(0, j - 20); k < j; k++) if (candles[k].volume > 0) { sum += candles[k].volume; n++; }
+    return n > 0 && c.volume >= sum / n;
+  }
+
+  const WIN_HORIZON = 300; // bougies laissées à un trade pour atteindre l'objectif
+
+  /**
+   * Chance de gain d'une zone : sur les arrivées passées (bougies ≤ end), part des entrées qui ont atteint `target`
+   * avant une clôture sous la zone (ou le stop), dans WIN_HORIZON bougies. Sans confirmation : achat au haut de la zone.
+   * Avec confirmation (s.confirm 'candle' | 'volume') : seulement si une bougie de rebond suit l'arrivée, achat à
+   * l'ouverture suivante. Trade encore indécis (trop récent) : ignoré. prob = (gains + 1) / (cas + 2), en %.
+   */
+  function winStats(candles, level, target, s, end) {
+    s = s || {};
+    const mode = s.confirm && s.confirm !== 'none' ? s.confirm : null;
+    const stopPct = s.stopPct > 0 ? s.stopPct / 100 : 0;
+    const from = Math.max(1, end - (s.lookback || 300));
+    let cases = 0, wins = 0;
+    for (let j = from; j <= end; j++) {
+      if (!(candles[j].low <= level.top && candles[j - 1].low > level.top)) continue;
+      let entryIdx, entry;
+      if (!mode) {
+        if (candles[j].close < level.bottom) { cases++; continue; } // traversée et cassée tout de suite
+        entryIdx = j + 1; entry = level.top;
+      } else {
+        let r = -1;
+        for (let k = j, last = Math.min(end, j + HORIZON); k <= last; k++) {
+          if (candles[k].close < level.bottom) break;          // cassée avant tout rebond : pas d'achat
+          if (isRebound(candles, k, level, mode)) { r = k; break; }
+        }
+        if (r < 0 || r + 1 > end) continue;                    // pas de rebond, ou achat pas encore possible
+        entryIdx = r + 1; entry = candles[r + 1].open;
+      }
+      const stop = stopPct ? entry * (1 - stopPct) : null;
+      let result = null;
+      const last = Math.min(end, entryIdx + WIN_HORIZON);
+      for (let k = entryIdx; k <= last && !result; k++) {
+        const c = candles[k];
+        if (stop && c.low <= stop) result = 'loss';            // prudent : le stop d'abord
+        else if (c.high >= target) result = 'win';
+        else if (c.close < level.bottom) result = 'loss';
+      }
+      if (!result && entryIdx + WIN_HORIZON > end) continue;   // trop récent pour conclure
+      cases++;
+      if (result === 'win') wins++;
+    }
+    return { cases, wins, prob: ((wins + 1) / (cases + 2)) * 100 };
+  }
+
+  /**
    * Zones d'achat : supports sous le prix (≤ 3). Objectif = bas de la résistance suivante (comme le bandeau).
    * Classement : d'abord celles qui rapportent au moins le gain minimum, puis par solidité = (rebonds + 1) / (arrivées + 2).
    * Le support le plus proche (celui du bandeau et de la ligne Entry) est toujours dans la liste.
@@ -226,7 +285,7 @@
       const st = bounceStats(candles, l, s, end);
       const netPct = ((target / entry) * (1 - fee) ** 2 - 1) * 100;
       return {
-        level: l, entry, target, netPct,
+        level: l, entry, target, netPct, win: winStats(candles, l, target, s, end),
         distancePct: Math.max(0, ((price - entry) / price) * 100),
         tests: st.tests, bounces: st.bounces, avgBouncePct: st.avgBouncePct,
         solidity: (st.bounces + 1) / (st.tests + 2),
@@ -308,10 +367,22 @@
       });
     }
 
-    return Object.assign(out, planFromLevels(levels, price, a, tr, s, candles, end));
+    const plan = planFromLevels(levels, price, a, tr, s, candles, end);
+    Object.assign(out, plan);
+    if (plan.support && plan.target) out.win = winStats(candles, plan.support, plan.target, s, end);
+    const mode = s.confirm && s.confirm !== 'none' ? s.confirm : null;
+    if (mode && plan.support && (plan.state === 'buy' || plan.state === 'wait')) {
+      // attendre une bougie de rebond : la dernière bougie clôturée doit avoir rebondi sur la zone
+      if (isRebound(candles, end, plan.support, mode) && price <= plan.support.top + a) {
+        const netPct = ((plan.target / price) * (1 - fee) ** 2 - 1) * 100;
+        Object.assign(out, { entry: price, netPct, distancePct: 0, state: netPct >= minProfit * 100 ? 'buy' : 'tooNarrow',
+          stop: s.stopPct > 0 ? price * (1 - s.stopPct / 100) : null });
+      } else if (plan.state === 'buy') out.state = 'confirm';
+    }
+    return out;
   }
 
-  const api = { K, TOL, MIN_CANDLES, pivots, levelsAt, sideOf, planFromLevels, bounceStats, buyZonesFrom, positionValue, longTermLevels, ltMatch, findLevels, ema, emas, trendAt, trend, consolidations, advise };
+  const api = { K, TOL, MIN_CANDLES, pivots, levelsAt, sideOf, planFromLevels, bounceStats, buyZonesFrom, positionValue, longTermLevels, ltMatch, isRebound, winStats, findLevels, ema, emas, trendAt, trend, consolidations, advise };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Levels = api;
 })(typeof window !== 'undefined' ? window : globalThis);

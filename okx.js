@@ -71,6 +71,19 @@
     return last;
   }
 
+  // pas de prix et de quantité OKX (spot) ; quantité affichée arrondie vers le bas
+  const LOTS = { BTCUSDT: { pdec: 1, qdec: 5, min: 0.00001 }, ETHUSDT: { pdec: 2, qdec: 4, min: 0.0001 } };
+  /**
+   * Ordre limite prêt à saisir sur OKX. Achat : `amount` = budget en USDT, prix arrondi vers le bas.
+   * Vente : `amount` = quantité détenue, prix arrondi vers le haut (jamais sous l'objectif).
+   */
+  function limitOrder(symbol, side, price, amount) {
+    const r = LOTS[symbol] || LOTS.BTCUSDT, pf = 10 ** r.pdec, qf = 10 ** r.qdec;
+    const p = side === 'buy' ? Math.floor(price * pf + 1e-6) / pf : Math.ceil(price * pf - 1e-6) / pf;
+    const q = Math.floor((side === 'buy' ? amount / p : amount) * qf + 1e-9) / qf;
+    return { price: +p.toFixed(r.pdec), qty: +q.toFixed(r.qdec), ok: q >= r.min };
+  }
+
   const candlesPath = (symbol, interval, limit) => `/candles?instId=${instId(symbol)}&bar=${BAR[interval]}&limit=${limit}`;
   const historyPath = (symbol, interval, after) => `/history-candles?instId=${instId(symbol)}&bar=${BAR[interval]}&after=${after}&limit=${PAGE}`;
 
@@ -181,7 +194,7 @@
     };
   }
 
-  const api = { BAR, INTERVAL_MS, config, instId, parseRow, parseWs, fetchCandles, fetchHistory, fetchTicker, subscribe };
+  const api = { BAR, INTERVAL_MS, config, instId, parseRow, parseWs, fetchCandles, fetchHistory, fetchTicker, limitOrder, subscribe };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Market = api;
 })(typeof window !== 'undefined' ? window : globalThis);
