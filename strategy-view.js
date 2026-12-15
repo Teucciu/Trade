@@ -82,6 +82,11 @@
     form: 'sp-form', formTitle: 'sp-form-title', formError: 'sp-form-error',
     defaults: () => Object.assign({}, SpotBacktest.DEFAULT_SPOT,
       { name: I18n.getLang() === 'en' ? 'Range — buy the dips' : SpotBacktest.DEFAULT_SPOT.name }),
+    // 2e strategy fournie : la plus solide du comparatif sur données réelles (BTC et ETH, 12 mois, 15m à 1D)
+    presets: () => [SPOT.defaults(), Object.assign({}, SpotBacktest.DEFAULT_SPOT, {
+      name: I18n.getLang() === 'en' ? 'Range 1h — careful (3% stop)' : 'Range 1h — prudent (stop 3 %)',
+      minTouches: 3, minProfitPct: 3, stopPct: 3, months: 12,
+    })],
     fields: ['interval', 'lookback', 'minTouches', 'tolerance', 'minProfitPct', 'avoidDowntrend', 'stopPct', 'allocationPct', 'feePct', 'months'],
     numeric: ['minProfitPct', 'stopPct', 'allocationPct', 'feePct'],
     normalize(s) {
@@ -148,7 +153,7 @@
     const K = KINDS[kind];
     let l;
     try { l = JSON.parse(localStorage.getItem(K.key) || 'null'); } catch (e) { l = null; }
-    if (!Array.isArray(l)) l = [Object.assign({ id: uid() }, K.defaults())];
+    if (!Array.isArray(l)) l = (K.presets ? K.presets() : [K.defaults()]).map(x => Object.assign({ id: uid() }, x));
     lists[kind] = l.filter(x => x && typeof x === 'object').map(K.normalize);
   }
   function save(kind) { try { localStorage.setItem(KINDS[kind].key, JSON.stringify(lists[kind])); } catch (e) { /* reste en mémoire */ } }

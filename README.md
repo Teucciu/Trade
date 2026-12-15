@@ -84,6 +84,12 @@ touches minimum, largeur des niveaux, gain minimum, filtre de tendance, stop los
 | Stop loss | 0 = aucun |
 | Part du capital par achat, frais | 100 %, 0,1 % par ordre |
 
+Une 2e strategy est fournie : **« Range 1h — prudent (stop 3 %) »** (3 touches minimum, gain minimum 3 %, stop loss 3 %).
+C'est le réglage le plus solide d'un comparatif sur l'historique réel (BTC et ETH, 12 mois, timeframes 5m à 1D,
+deux périodes séparées). Sur cette année de baisse, aucun réglage n'a vraiment gagné d'argent, mais celui-ci a limité
+la perte à environ −3 % quand le marché perdait −18 % à −44 %. Sans stop loss, les positions restaient bloquées
+jusqu'à 4 ou 5 mois, avec −35 % à −50 %.
+
 Backtest Spot : achat limite au support, revente à l'objectif fixé à l'achat, une position à la fois,
 uniquement avec les bougies passées. Résultats : rendement comparé au **Buy & hold**, gain moyen net, max drawdown
 (en valeur de marché), **pire baisse pendant une position**, durée moyenne et maximale, temps investi,
