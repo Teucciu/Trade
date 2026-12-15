@@ -3,29 +3,56 @@
 App pour iPhone (et ordinateur) qui analyse les cours **en direct** de Bitcoin et d'Ethereum
 (données publiques Binance) :
 
-- **Chart** : graphique live avec les **Demand zones** (achat, en vert) et **Supply zones** (vente, en rouge)
-  détectées automatiquement, la liste des zones les plus proches et des alertes quand le prix entre dans une zone.
-- **Strategy** : créez vos strategies basées sur les zones et lancez un **backtest** sur l'historique réel.
+Deux modes (en haut de l'écran) :
 
-Interface en **français** ou en **anglais** (bouton FR / EN). En français, les termes de trading restent en anglais.
+- **Spot** (achat seulement) : **supports**, **résistances** et **zones de stagnation** détectés en direct,
+  un **point d'entrée conseillé**, un objectif de revente, et **Ma position** pour savoir quand revendre en gain.
+- **Long/Short** : **Demand zones** (achat) et **Supply zones** (vente) détectées automatiquement.
+
+Trois onglets (en bas) :
+
+- **Chart** : graphique live avec l'analyse du mode choisi et des alertes.
+- **Strategy** : vos strategies (une liste par mode) et leur **backtest** sur l'historique réel.
+- **Paramètres** : langue, thème de l'app, couleur d'accent, couleurs des bougies.
+
+Interface en **français** ou en **anglais**. En français, les termes de trading restent en anglais.
 Aucun compte, aucune clé : il suffit d'Internet.
 
 ## Installer sur iPhone
 
 1. Ouvrez l'adresse de l'app dans **Safari** : `https://teucciu.github.io/Trade/`
-   (disponible une fois le dépôt public et GitHub Pages activé, voir plus bas).
 2. Touchez **Partager** (carré avec une flèche) → **Sur l'écran d'accueil** → **Ajouter**.
 3. L'icône **Zones** apparaît : l'app s'ouvre en plein écran, comme une app normale.
 
 Les mises à jour arrivent toutes seules : il suffit de rouvrir l'app avec du réseau.
 
-### Activer GitHub Pages (une seule fois)
+## Mode Spot
 
-1. github.com/Teucciu/Trade → **Settings** → **General** → tout en bas **Change visibility** → **Public**.
-2. **Settings** → **Pages** → *Source* : **Deploy from a branch** → *Branch* : **main** / **(root)** → **Save**.
-3. Après 1 à 2 minutes, l'app est en ligne à `https://teucciu.github.io/Trade/`.
+L'idée : **acheter les creux, revendre quand ça remonte, racheter au creux suivant**.
+Pas de stop loss par défaut : l'app ne conseille jamais de revendre à perte.
 
-## Onglet Chart
+| Élément | Rôle |
+|---|---|
+| **Bandeau** (au-dessus du graphique) | Le verdict en une ligne : *Zone d'achat*, *Attendre X pour acheter*, *Tendance baissière — ne pas acheter*, *Tenir — objectif X*, *Objectif atteint — vendre*… |
+| **Graphique** | Supports (vert) et résistances (rouge), plus marqués quand ils ont été touchés souvent ; zones de stagnation en gris pointillé ; lignes **Entry**, **Take profit**, **Stop** (si choisi) et **Mon achat**. |
+| **Analyse** | Tendance (Uptrend / Downtrend / Range), support le plus proche, Entry conseillée, Take profit, gain net après frais, distance à l'Entry. |
+| **Ma position** | Touchez **J'ai acheté**, indiquez votre prix : l'app affiche le P&L, le **seuil de rentabilité** (frais compris), la **vente minimum** (gain visé) et l'objectif. **J'ai vendu** efface la position. Une position par actif, enregistrée sur l'appareil. |
+| **Alertes** | Bip + notification quand on passe en **zone d'achat**, ou quand l'**objectif est atteint** si vous avez une position. |
+
+Comment l'analyse est faite :
+
+1. **Pivots** : un plus haut (ou plus bas) qui dépasse les 3 bougies de chaque côté, pris en compte seulement une fois confirmé.
+2. Les pivots proches (moins de 0,4 × ATR en largeur *Normale*) forment un **niveau** ; il compte s'il a été **touché au moins 2 fois**.
+3. Sous le prix : **support** ; au-dessus : **résistance**.
+4. **Entry** = haut du support le plus proche ; **Take profit** = bas de la résistance suivante (jamais sous le gain minimum, frais déduits).
+5. **Tendance** : EMA 50 / EMA 200 et pente de l'EMA 50. En *Downtrend*, la strategy par défaut conseille de ne pas acheter.
+6. **Stagnation** : au moins 12 bougies serrées dans une fourchette de 1,5 × ATR.
+7. Si l'écart Entry → Take profit rapporte moins que le gain minimum après frais : pas d'entrée.
+
+La **strategy Spot active** (onglet Strategy, bouton **Utiliser**) règle l'analyse : timeframe, historique analysé,
+touches minimum, largeur des niveaux, gain minimum, filtre de tendance, stop loss optionnel.
+
+## Mode Long/Short — onglet Chart
 
 | Élément | Rôle |
 |---|---|
@@ -45,6 +72,24 @@ Les mises à jour arrivent toutes seules : il suffit de rouvrir l'app avec du r�
 5. **Score /100** = violence du départ (50) + zone jamais retestée (30, ou 15 si testée une fois) + base courte (20).
 
 ## Onglet Strategy
+
+### Strategies Spot
+
+| Réglage | Strategy par défaut « Range — acheter les creux » |
+|---|---|
+| Timeframe, historique analysé | 1h, 300 bougies |
+| Touches minimum, largeur des niveaux | 2, Normale |
+| Gain net minimum par trade | 1 % (frais déduits) |
+| En tendance baissière | Ne pas acheter |
+| Stop loss | 0 = aucun |
+| Part du capital par achat, frais | 100 %, 0,1 % par ordre |
+
+Backtest Spot : achat limite au support, revente à l'objectif fixé à l'achat, une position à la fois,
+uniquement avec les bougies passées. Résultats : rendement comparé au **Buy & hold**, gain moyen net, max drawdown
+(en valeur de marché), **pire baisse pendant une position**, durée moyenne et maximale, temps investi,
+et la position encore ouverte à la fin.
+
+### Strategies Long/Short
 
 Une strategy décrit **quand entrer et sortir** sur une zone :
 
@@ -71,7 +116,15 @@ Règles de simulation (prudentes) :
 - un trade à la fois ; un trade encore ouvert à la fin n'est pas compté ;
 - la position est plafonnée à 100 % du capital (spot, sans levier) : si le stop est trop proche pour risquer le % choisi, le trade est plus petit et l'app le signale.
 
-Les strategies sont enregistrées **sur l'appareil** (pas de compte) : celles de l'iPhone et de l'ordinateur sont séparées.
+## Paramètres
+
+- **Langue** : Français / English.
+- **Thème** : Graphite (par défaut), Noir, Ardoise, Clair.
+- **Couleur d'accent** : 6 couleurs ou une couleur personnalisée.
+- **Couleurs des bougies** : Classique, TradingView, Bleu / Orange, Monochrome, ou vos propres couleurs de hausse et de baisse.
+- **Réinitialiser l'apparence** revient aux réglages d'origine.
+
+Les strategies, positions et réglages sont enregistrés **sur l'appareil** (pas de compte) : celles de l'iPhone et de l'ordinateur sont séparées.
 
 ## Limites
 
@@ -81,6 +134,7 @@ Les strategies sont enregistrées **sur l'appareil** (pas de compte) : celles de
 
 ## Pour les développeurs
 
-- `zones.js` détection · `backtest.js` simulation · `binance.js` données · `i18n.js` traductions
-- `app.js` coquille · `chart-view.js` / `strategy-view.js` onglets · `sw.js` hors ligne · `vendor/` Lightweight Charts 4.2.3 (Apache 2.0)
+- `zones.js` zones L/S · `levels.js` supports, résistances, stagnations, tendance, conseil Spot
+- `backtest.js` / `spot-backtest.js` simulations · `binance.js` données · `i18n.js` traductions · `theme.js` thèmes
+- `app.js` coquille · `chart-view.js` / `strategy-view.js` / `settings-view.js` onglets · `sw.js` hors ligne · `vendor/` Lightweight Charts 4.2.3 (Apache 2.0)
 - Tests : `npm test` (Node 18+). Pour tester en local : `python3 -m http.server` puis `http://localhost:8000`.
