@@ -1,0 +1,8 @@
+{
+  "name": "zones-trading",
+  "private": true,
+  "description": "Détecteur de zones d'achat / vente en direct pour BTC et ETH",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}
