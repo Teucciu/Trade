@@ -1,0 +1,108 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const L = require('../levels.js');
+
+// Marché en range : oscillation régulière entre ~100 et ~110 (période 20 bougies)
+function rangeMarket(n = 200, lo = 100, hi = 110) {
+  const out = []; let prev = (lo + hi) / 2;
+  for (let i = 0; i < n; i++) {
+    const c = (lo + hi) / 2 + ((hi - lo) / 2) * Math.sin((2 * Math.PI * i) / 20);
+    const o = prev;
+    out.push({ time: 1700000000 + i * 3600, open: o, high: Math.max(o, c) + 0.3, low: Math.min(o, c) - 0.3, close: c });
+    prev = c;
+  }
+  return out;
+}
+function trendMarket(n = 200, start = 200, step = -0.8) {
+  const out = []; let p = start;
+  for (let i = 0; i < n; i++) {
+    const o = p, c = p + step + Math.sin(i) * 0.3;
+    out.push({ time: 1700000000 + i * 3600, open: o, high: Math.max(o, c) + 0.4, low: Math.min(o, c) - 0.4, close: c });
+    p = c;
+  }
+  return out;
+}
+const S = o => Object.assign({ lookback: 300, minTouches: 2, tolerance: 'normal', minProfitPct: 1, avoidDowntrend: true, stopPct: 0, feePct: 0.1 }, o);
+
+test('pivots : confirmés seulement k bougies plus tard', () => {
+  const cs = rangeMarket(60);
+  const p = L.pivots(cs, 3);
+  assert.ok(p.length >= 4);
+  for (const x of p) assert.equal(x.confirm, x.index + 3);
+  assert.ok(p.some(x => x.kind === 'low') && p.some(x => x.kind === 'high'));
+});
+
+test('range : un support vers 100 et une résistance vers 110, plusieurs touches', () => {
+  const cs = rangeMarket();
+  const lv = L.findLevels(cs, S());
+  const sup = lv.find(l => Math.abs(l.price - 100) < 1.5);
+  const res = lv.find(l => Math.abs(l.price - 110) < 1.5);
+  assert.ok(sup && sup.touches >= 3, JSON.stringify(lv));
+  assert.ok(res && res.touches >= 3);
+  assert.ok(sup.bottom <= sup.price && sup.price <= sup.top);
+});
+
+test('tendance : range, baisse, hausse', () => {
+  assert.equal(L.trend(rangeMarket()), 'range');
+  assert.equal(L.trend(trendMarket()), 'down');
+  assert.equal(L.trend(trendMarket(200, 50, 0.8)), 'up');
+});
+
+test('consolidation : une période plate est détectée comme zone de stagnation', () => {
+  const cs = trendMarket(60, 200, -1);
+  const base = cs[cs.length - 1].close;
+  for (let i = 0; i < 20; i++) cs.push({ time: 1800000000 + i * 3600, open: base, high: base + 0.2, low: base - 0.2, close: base + (i % 2 ? 0.1 : -0.1) });
+  for (let i = 0; i < 10; i++) { const o = base + i * 2; cs.push({ time: 1900000000 + i * 3600, open: o, high: o + 2.2, low: o - 0.2, close: o + 2 }); }
+  const boxes = L.consolidations(cs);
+  const b = boxes.find(x => x.startIndex >= 59 && x.endIndex <= 80); // 59 = dernière bougie de la descente, qui clôture au niveau de la stagnation
+  assert.ok(b, JSON.stringify(boxes));
+  assert.ok(b.endIndex - b.startIndex >= 15);
+  assert.ok(b.top - b.bottom < 2);
+});
+
+test('advise : au milieu du range → attendre le support, objectif sous la résistance, gain net calculé', () => {
+  const cs = rangeMarket(205); // finit vers le milieu du range
+  const a = L.advise(cs, 105, S());
+  assert.equal(a.state, 'wait');
+  assert.ok(Math.abs(a.entry - 100.3) < 1.2, String(a.entry));
+  assert.ok(Math.abs(a.target - 109.7) < 1.2, String(a.target));
+  const net = (a.target * 0.999) / (a.entry * 1.001) - 1;
+  assert.ok(Math.abs(a.netPct - net * 100) < 1e-9);
+  assert.ok(a.distancePct > 0);
+  assert.equal(a.stop, null);
+});
+
+test('advise : prix sur le support → buy ; écart trop faible → tooNarrow ; baisse → downtrend', () => {
+  const cs = rangeMarket(205);
+  const sup = L.advise(cs, 105, S()).support;
+  assert.equal(L.advise(cs, sup.top - 0.05, S()).state, 'buy');
+  assert.equal(L.advise(cs, 105, S({ minProfitPct: 30 })).state, 'tooNarrow');
+  const down = trendMarket();
+  const st = L.advise(down, down[down.length - 1].close, S()).state;
+  assert.ok(st === 'downtrend' || st === 'none', st);
+  assert.notEqual(L.advise(down, down[down.length - 1].close, S({ avoidDowntrend: false })).state, 'downtrend');
+});
+
+test('advise avec position : prix de revente minimum (frais), tenir puis vendre', () => {
+  const cs = rangeMarket(205);
+  const a = L.advise(cs, 104, S(), { entry: 102 });
+  const be = (102 * 1.001) / 0.999;
+  assert.ok(Math.abs(a.breakEven - be) < 1e-9);
+  assert.ok(a.target >= be * 1.01 - 1e-9);   // jamais sous le minimum de gain
+  assert.equal(a.state, 'hold');
+  assert.ok(Math.abs(a.pnlPct - ((104 * 0.999) / (102 * 1.001) - 1) * 100) < 1e-9);
+  assert.equal(L.advise(cs, a.target + 0.01, S(), { entry: 102 }).state, 'sell');
+  // en perte : on tient, jamais de conseil de vente à perte
+  assert.equal(L.advise(cs, 95, S(), { entry: 102 }).state, 'hold');
+});
+
+test('stop optionnel : renvoyé seulement s\'il est demandé', () => {
+  const cs = rangeMarket(205);
+  const a = L.advise(cs, 105, S({ stopPct: 3 }));
+  assert.ok(Math.abs(a.stop - a.entry * 0.97) < 1e-9);
+});
+
+test('historique trop court → none, sans erreur', () => {
+  assert.equal(L.advise(rangeMarket(10), 105, S()).state, 'none');
+  assert.deepEqual(L.findLevels([], S()), []);
+});
