@@ -311,13 +311,13 @@
     const setP = p => { prog.querySelector('i').style.width = Math.round(p * 100) + '%'; prog.querySelector('span').textContent = t('bt.loading', { p: Math.round(p * 100) }); };
     setP(0);
 
-    const step = Binance.INTERVAL_MS[s.interval];
+    const step = Market.INTERVAL_MS[s.interval];
     const warmup = Math.max(WARMUP, s.lookback || 0);
     const periodStart = Date.now() - s.months * 30.44 * 864e5;
     const fail = () => { prog.hidden = true; $('bt-msg').textContent = t('bt.error'); $('bt-msg').hidden = false; };
     let hist;
     try {
-      hist = await Binance.fetchHistory(sym, s.interval, periodStart - warmup * step, p => { if (token === runToken) setP(p); });
+      hist = await Market.fetchHistory(sym, s.interval, periodStart - warmup * step, p => { if (token === runToken) setP(p); });
     } catch (e) {
       if (token === runToken) fail();
       return;

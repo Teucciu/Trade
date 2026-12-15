@@ -163,7 +163,7 @@
     let resistance = null;
     for (const l of levels) if (l !== support && side(l) === 'r' && l.bottom > entry && (!resistance || l.price < resistance.price)) resistance = l;
     const target = resistance ? resistance.bottom : entry + 3 * a;
-    const netPct = ((target / entry) * (1 - fee) ** 2 - 1) * 100; // Binance spot : frais sur les coins reçus puis sur les USDT reçus
+    const netPct = ((target / entry) * (1 - fee) ** 2 - 1) * 100; // spot (OKX, Binance) : frais sur les coins reçus puis sur les USDT reçus
     const plan = {
       support, resistance, entry, target, netPct,
       stop: s.stopPct > 0 ? entry * (1 - s.stopPct / 100) : null,

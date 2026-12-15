@@ -465,7 +465,7 @@
     if (syncing) return;
     syncing = true;
     try {
-      const rows = await Binance.fetchCandles(prefs.symbol, prefs.interval, LIMIT);
+      const rows = await Market.fetchCandles(prefs.symbol, prefs.interval, LIMIT);
       if (myGen === gen) applyHistory(rows);
     } catch (e) { /* nouvelle tentative à la prochaine reconnexion */ }
     if (myGen === gen) syncing = false;
@@ -487,7 +487,7 @@
     setStatus('loading');
     let rows;
     try {
-      rows = await Binance.fetchCandles(prefs.symbol, prefs.interval, LIMIT);
+      rows = await Market.fetchCandles(prefs.symbol, prefs.interval, LIMIT);
     } catch (e) {
       if (myGen !== gen) return;
       setStatus('unreachable');
@@ -498,7 +498,7 @@
     applyHistory(rows);
     chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, rows.length - 120), to: rows.length + 6 });
     if (live) checkAlert(live.close, true);
-    unsubscribe = Binance.subscribe(prefs.symbol, prefs.interval,
+    unsubscribe = Market.subscribe(prefs.symbol, prefs.interval,
       (k, isClosed) => onCandle(k, isClosed, myGen),
       code => { if (myGen === gen) setStatus(code); },
       () => { if (myGen === gen) resync(myGen); });
