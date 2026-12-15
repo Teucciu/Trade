@@ -12,7 +12,7 @@ Aucun compte, aucune clé : il suffit d'Internet.
 
 ## Installer sur iPhone
 
-1. Ouvrez l'adresse de l'app dans **Safari** : `https://teucciu.github.io/trade/`
+1. Ouvrez l'adresse de l'app dans **Safari** : `https://teucciu.github.io/Trade/`
    (disponible une fois le dépôt public et GitHub Pages activé, voir plus bas).
 2. Touchez **Partager** (carré avec une flèche) → **Sur l'écran d'accueil** → **Ajouter**.
 3. L'icône **Zones** apparaît : l'app s'ouvre en plein écran, comme une app normale.
@@ -21,9 +21,9 @@ Les mises à jour arrivent toutes seules : il suffit de rouvrir l'app avec du r�
 
 ### Activer GitHub Pages (une seule fois)
 
-1. github.com/teucciu/trade → **Settings** → **General** → tout en bas **Change visibility** → **Public**.
+1. github.com/Teucciu/Trade → **Settings** → **General** → tout en bas **Change visibility** → **Public**.
 2. **Settings** → **Pages** → *Source* : **Deploy from a branch** → *Branch* : **main** / **(root)** → **Save**.
-3. Après 1 à 2 minutes, l'app est en ligne à `https://teucciu.github.io/trade/`.
+3. Après 1 à 2 minutes, l'app est en ligne à `https://teucciu.github.io/Trade/`.
 
 ## Onglet Chart
 
