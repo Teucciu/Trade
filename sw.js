@@ -7,7 +7,7 @@ const CACHE = 'zones-v5';
 const SHELL = [
   './', 'index.html', 'style.css', 'manifest.webmanifest',
   'vendor/lightweight-charts.standalone.production.js',
-  'i18n.js', 'zones.js', 'okx.js', 'backtest.js', 'levels.js', 'spot-backtest.js', 'theme.js',
+  'i18n.js', 'zones.js', 'okx.js', 'levels.js', 'spot-backtest.js', 'theme.js',
   'app.js', 'strategy-view.js', 'chart-view.js', 'settings-view.js',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];

@@ -23,7 +23,6 @@ body {
   -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased;
   display: flex; flex-direction: column; overflow-x: clip;
 }
-body.mode-spot [data-mode="ls"], body.mode-ls [data-mode="spot"] { display: none !important; }
 button, select, input { font: inherit; color: var(--ink); }
 button { background: transparent; border: 0; cursor: pointer; min-height: 40px; padding: 8px 12px; border-radius: 10px; -webkit-tap-highlight-color: transparent; }
 button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -35,7 +34,6 @@ h2 { font-size: 13px; margin: 0; color: var(--muted); font-weight: 600; letter-s
 .seg { display: inline-flex; gap: 2px; padding: 2px; background: var(--surface2); border-radius: 10px; flex: none; }
 .seg button { min-height: 32px; padding: 4px 11px; font-size: 14px; font-weight: 500; color: var(--muted); border-radius: 8px; }
 .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: inset 0 0 0 1px var(--line); }
-#modes button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); box-shadow: none; }
 
 /* ---------- en-tête ---------- */
 .top {
@@ -60,7 +58,7 @@ h2 { font-size: 13px; margin: 0; color: var(--muted); font-weight: 600; letter-s
 /* barre d'onglets : en bas sur téléphone, dans l'en-tête sur grand écran */
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-  display: grid; grid-template-columns: repeat(3, 1fr);
+  display: grid; grid-template-columns: repeat(4, 1fr);
   height: calc(var(--tabbar-h) + var(--sab)); padding-bottom: var(--sab);
   background: var(--bg);
   background: color-mix(in srgb, var(--bg) 82%, transparent);
@@ -125,7 +123,7 @@ select { -webkit-appearance: none; appearance: none; padding-right: 28px;
 #chart { position: absolute; inset: 0; }
 #overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
 .side { padding: 14px 12px 20px; display: flex; flex-direction: column; }
-.side > div { display: flex; flex-direction: column; gap: 12px; }
+.side { gap: 12px; }
 @media (min-width: 900px) {
   .chart-layout { flex-direction: row; min-height: 0; }
   .chart-wrap { flex: 1; height: auto; min-height: 520px; border-bottom: 0; }
@@ -260,3 +258,36 @@ summary { cursor: pointer; color: var(--ink); min-height: 32px; font-weight: 500
   .toolbar .sel, .toolbar .chip { flex: 1; }
   .toolbar .sel select { width: 100%; }
 }
+
+/* ---------- zones d'achat ---------- */
+.bz { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.bz li { border-top: 1px solid var(--line); padding-top: 10px; }
+.bz li:first-child { border-top: 0; padding-top: 0; }
+.bz li.empty { color: var(--muted); font-size: 14px; }
+.bz .zrow { justify-content: flex-start; flex-wrap: nowrap; }
+.bz .rank { width: 22px; height: 22px; flex: none; border-radius: 6px; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--up-soft); color: var(--up); }
+.bz .range { font-weight: 650; font-variant-numeric: tabular-nums; }
+.bz .dist { margin-left: auto; color: var(--muted); font-size: 13px; white-space: nowrap; }
+.bz li.inside .dist { color: var(--up); font-weight: 600; }
+.bz .meta { margin-top: 3px; }
+.bz .bar i { background: var(--up); }
+.warn { color: var(--down); font-weight: 600; white-space: nowrap; }
+
+/* ---------- légendes (en bas de chaque page) et Guide ---------- */
+.legend { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 4px; }
+.legend h2 { margin-bottom: 8px; }
+.legend ul, .lexicon { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 14px; color: var(--muted); line-height: 1.45; }
+.legend li { display: flex; gap: 8px; align-items: baseline; }
+.legend li > span { flex: 1; }
+.legend b, .guide b, .lexicon b { color: var(--ink); font-weight: 600; }
+.sw { width: 14px; height: 10px; border-radius: 3px; flex: none; transform: translateY(1px); }
+.sw.s { background: var(--up-soft); box-shadow: inset 0 2px 0 var(--up); }
+.sw.r { background: var(--down-soft); box-shadow: inset 0 -2px 0 var(--down); }
+.sw.box { border: 1px dashed var(--muted); }
+#view-strategy > .legend { border-top: 0; padding-top: 0; }
+#view-strategy > .legend ul { border-top: 1px solid var(--line); padding-top: 14px; }
+.guide section { margin-top: 22px; }
+.guide h2 { font-size: 17px; color: var(--ink); font-weight: 650; margin-bottom: 6px; }
+.guide p { margin: 0 0 10px; color: var(--muted); line-height: 1.55; max-width: 68ch; }
+.lexicon { gap: 10px; }
+.lexicon + .fine { margin-top: 20px; }

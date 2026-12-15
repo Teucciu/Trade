@@ -1,6 +1,7 @@
 /*
- * Onglet Strategy : une liste par mode (Spot / Long-Short). Créer, modifier, dupliquer, supprimer, backtester.
- * En Spot, une strategy est « active » : elle règle l'analyse du Chart (window.Strategies.activeSpot()).
+ * Onglet Strategy : strategies Spot. Créer, modifier, dupliquer, supprimer, backtester.
+ * Une strategy est « active » : elle règle l'analyse du Chart (window.Strategies.activeSpot()).
+ * (Le moteur Long/Short, backtest.js, reste dans le dépôt pour un futur mode Futures.)
  */
 (function () {
   'use strict';
@@ -14,69 +15,9 @@
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const clamp = (x, lo, hi, def) => { x = Number(x); return Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : def; };
   const pick = (v, allowed, def) => (allowed.includes(v) ? v : def);
-  const fmtR = r => `${r > 0 ? '+' : ''}${App.num(r, 2)}R`;
-  const fmtPF = pf => (pf === Infinity ? '∞' : App.num(pf, 2));
   const sign = x => (x > 0 ? 'pos' : x < 0 ? 'neg' : '');
 
-  // ---------- les deux sortes de strategies ----------
-  const LS = {
-    key: 'zones-trading-strategies',
-    form: 'st-form', formTitle: 'st-form-title', formError: 'st-form-error',
-    defaults: () => Object.assign({}, Backtest.DEFAULT_STRATEGY),
-    fields: ['interval', 'direction', 'sensitivity', 'minScore', 'maxTests', 'slBufferPct', 'rr', 'riskPct', 'feePct', 'months'],
-    numeric: ['minScore', 'slBufferPct', 'rr', 'riskPct', 'feePct'],
-    normalize(s) {
-      const d = Backtest.DEFAULT_STRATEGY;
-      return {
-        id: s.id || uid(),
-        name: String(s.name || d.name).slice(0, 60),
-        interval: TF[s.interval] ? s.interval : d.interval,
-        direction: pick(s.direction, ['both', 'long', 'short'], d.direction),
-        sensitivity: pick(s.sensitivity, ['strict', 'normal', 'wide'], d.sensitivity),
-        minScore: clamp(s.minScore, 0, 100, d.minScore),
-        maxTests: [0, 1, 2].includes(+s.maxTests) ? +s.maxTests : d.maxTests,
-        slBufferPct: clamp(s.slBufferPct, 0, 10, d.slBufferPct),
-        rr: clamp(s.rr, 0.5, 10, d.rr),
-        riskPct: clamp(s.riskPct, 0.1, 10, d.riskPct),
-        feePct: clamp(s.feePct, 0, 1, d.feePct),
-        months: MONTHS.includes(+s.months) ? +s.months : d.months,
-      };
-    },
-    summary(s) {
-      const tests = s.maxTests === 0 ? t('st.firstTouch') : t('st.maxTests', { n: s.maxTests });
-      return `${TF[s.interval]} · ${t('dir.' + s.direction)} · Score ≥ ${s.minScore} · ${tests} · SL +${App.num(s.slBufferPct, 2)} % · TP ${App.num(s.rr, 2)}R · ${t('st.months', { n: s.months })}`;
-    },
-    detail: s => `Risk ${App.num(s.riskPct, 1)} % · Fees ${App.num(s.feePct, 3)} % · Detection ${s.sensitivity}`,
-    run: (candles, s, o) => Backtest.runBacktest(candles, s, o),
-    statsText: st => [
-      `Trades ${st.trades} · Win rate ${App.num(st.winRate, 1)} % · Total ${fmtR(st.totalR)} · Return ${App.num(st.returnPct, 1)} %`,
-      `Max drawdown ${App.num(st.maxDrawdownPct, 1)} % · Profit factor ${fmtPF(st.profitFactor)} · Avg ${fmtR(st.avgR)} · Fees ${App.num(st.feesR, 1)}R`,
-    ],
-    messages(st) {
-      const m = [];
-      if (st.openAtEnd) m.push(t('bt.openAtEnd'));
-      if (st.cappedTrades) m.push(t('bt.capped', { n: st.cappedTrades }));
-      return m;
-    },
-    tiles: st => [
-      ['s.trades', String(st.trades), ''],
-      ['s.winRate', App.num(st.winRate, 1) + ' %', ''],
-      ['s.totalR', fmtR(st.totalR), sign(st.totalR)],
-      ['s.return', App.pct(st.returnPct, 1), sign(st.returnPct)],
-      ['s.drawdown', App.num(st.maxDrawdownPct, 1) + ' %', st.maxDrawdownPct > 0 ? 'neg' : ''],
-      ['s.profitFactor', fmtPF(st.profitFactor), st.trades ? (st.profitFactor >= 1 ? 'pos' : 'neg') : ''],
-      ['s.avgR', fmtR(st.avgR), sign(st.avgR)],
-      ['s.fees', App.num(st.feesR, 1) + 'R', st.feesR > 0 ? 'neg' : ''],
-      ['s.streak', String(st.maxLosingStreak), ''],
-    ],
-    trade: tr => [
-      `${tr.side === 'long' ? 'Long' : 'Short'} · ${App.price(tr.entryPrice)} → ${App.price(tr.exitPrice)}`,
-      fmtR(tr.r), sign(tr.r),
-      `${App.date(tr.entryTime, false)} → ${App.date(tr.exitTime)}`,
-      `${tr.outcome === 'tp' ? 'Take profit' : 'Stop loss'} · Score ${tr.score}`,
-    ],
-  };
-
+  // ---------- strategies Spot ----------
   const SPOT = {
     key: 'zones-spot-strategies',
     form: 'sp-form', formTitle: 'sp-form-title', formError: 'sp-form-error',
@@ -145,7 +86,7 @@
       `${tr.outcome === 'target' ? 'Take profit' : 'Stop loss'} · ${App.duration(tr.bars * step / 1000)}`,
     ],
   };
-  const KINDS = { ls: LS, spot: SPOT };
+  const KINDS = { spot: SPOT };
 
   // ---------- stockage ----------
   const lists = {};
@@ -175,7 +116,7 @@
   }
 
   // ---------- vues ----------
-  const kind = () => (prefs.mode === 'ls' ? 'ls' : 'spot');
+  const kind = () => 'spot';
   let view = 'list';     // list | form | result
   let editing = null;    // {kind, id} en cours de modification (id null = nouvelle)
   let result = null;     // dernier backtest affiché
@@ -184,7 +125,6 @@
   function show(v, formKind) {
     view = v;
     $('st-list-view').hidden = v !== 'list';
-    $('st-form').hidden = !(v === 'form' && formKind === 'ls');
     $('sp-form').hidden = !(v === 'form' && formKind === 'spot');
     $('bt-view').hidden = v !== 'result';
     window.scrollTo(0, 0);
@@ -192,7 +132,6 @@
 
   function renderList() {
     const k = kind(), K = KINDS[k], list = lists[k];
-    $('st-hint').textContent = t(k === 'spot' ? 'st.hint.spot' : 'st.hint.ls');
     const ul = $('st-list');
     ul.textContent = '';
     if (!list.length) {
@@ -228,7 +167,7 @@
 
   // ---------- formulaires ----------
   function fillOptions() {
-    for (const id of ['st-form', 'sp-form'])
+    for (const id of ['sp-form'])
       $(id).elements.months.querySelectorAll('option').forEach(o => { o.textContent = t('st.months', { n: o.value }); });
     $('sp-form').elements.lookback.querySelectorAll('option').forEach(o => { o.textContent = t('fs.candles', { n: o.value }); });
   }
@@ -272,7 +211,7 @@
   // ---------- copier ----------
   function strategyText(k, s, res) {
     const K = KINDS[k];
-    const lines = [`Strategy (${k === 'spot' ? 'Spot' : 'Long/Short'}) : ${s.name}`, K.summary(s), K.detail(s)];
+    const lines = [`Strategy (Spot) : ${s.name}`, K.summary(s), K.detail(s)];
     if (res) {
       lines.push('', `Backtest ${res.sym} ${TF[s.interval]} · ${App.date(res.from, false)} → ${App.date(res.to, false)} · ${res.n} candles`,
         ...K.statsText(res.stats, res.step));
@@ -300,8 +239,6 @@
     const sym = prefs.symbol;
     result = null;
     show('result');
-    $('bt-rules-ls').hidden = k !== 'ls';
-    $('bt-rules-spot').hidden = k !== 'spot';
     $('bt-title').textContent = t('bt.title', { name: s.name });
     $('bt-sub').textContent = `${App.symbolName(sym)} · ${TF[s.interval]} · ${t('st.months', { n: s.months })}`;
     $('bt-out').hidden = true;
@@ -412,19 +349,18 @@
 
   // ---------- événements ----------
   App.on('start', () => {
-    loadKind('ls'); loadKind('spot');
+    loadKind('spot');
     activeSpot();
     fillOptions();
     renderList();
     show('list');
 
     $('st-new').addEventListener('click', () => openForm(kind(), null));
-    for (const k of ['ls', 'spot']) {
+    for (const k of ['spot']) {
       const K = KINDS[k];
       $(K.form).addEventListener('submit', e => submitForm(k, e));
       $(K.form).addEventListener('input', () => { $(K.formError).hidden = true; });
     }
-    $('st-cancel').addEventListener('click', () => show('list'));
     $('sp-cancel').addEventListener('click', () => show('list'));
     $('bt-back').addEventListener('click', () => { runToken++; show('list'); });
     $('bt-copy').addEventListener('click', e => { if (result) copy(strategyText(result.kind, result.strategy, result), e.currentTarget); });
@@ -460,10 +396,9 @@
 
   App.on('tab', tab => { if (tab === 'strategy') drawEquity(); });
   App.on('theme', () => drawEquity());
-  App.on('mode', () => { if (!lists.ls) return; runToken++; renderList(); show('list'); });
 
   I18n.onChange(() => {
-    if (!lists.ls) return;
+    if (!lists.spot) return;
     fillOptions();
     renderList();
     if (view === 'result') renderResult();

@@ -1,18 +1,17 @@
-/* Coquille de l'app : préférences, mode Spot / Long-Short, actif, langue, thème, onglets, mode hors ligne. */
+/* Coquille de l'app : préférences, actif, langue, thème, onglets, mode hors ligne. */
 (function () {
   'use strict';
 
   const PREF_KEY = 'zones-trading-prefs';
-  const TABS = ['chart', 'strategy', 'settings'];
+  const TABS = ['chart', 'strategy', 'guide', 'settings'];
   const prefs = {
-    symbol: 'BTCUSDT', interval: '1h', impulse: '1.8', alerts: false, lang: null, tab: 'chart',
-    mode: 'spot',                    // spot | ls
+    symbol: 'BTCUSDT', interval: '1h', alerts: false, lang: null, tab: 'chart',
     theme: Object.assign({}, Theme.DEFAULT),
-    positions: {},                   // { BTCUSDT: { entry, time } } — achats Spot déclarés
+    positions: {},                   // { BTCUSDT: { entry, amount, time } } — achats Spot déclarés (montant en USDT, facultatif)
   };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || '{}')); } catch (e) { /* stockage indisponible */ }
   if (!['BTCUSDT', 'ETHUSDT'].includes(prefs.symbol)) prefs.symbol = 'BTCUSDT';
-  if (!['spot', 'ls'].includes(prefs.mode)) prefs.mode = 'spot';
+  delete prefs.mode; delete prefs.impulse; // anciennes versions (mode Long/Short retiré de l'interface)
   if (!TABS.includes(prefs.tab)) prefs.tab = 'chart';
   if (!prefs.theme || typeof prefs.theme !== 'object') prefs.theme = Object.assign({}, Theme.DEFAULT);
   if (!prefs.positions || typeof prefs.positions !== 'object') prefs.positions = {};
@@ -68,20 +67,12 @@
     // ---------- position Spot déclarée ----------
     position(sym) { const p = prefs.positions[sym || prefs.symbol]; return p && p.entry > 0 ? p : null; },
     setPosition(sym, p) {
-      if (p) prefs.positions[sym] = { entry: p.entry, time: p.time || Math.floor(Date.now() / 1000) };
+      if (p) prefs.positions[sym] = { entry: p.entry, amount: p.amount > 0 ? p.amount : null, time: p.time || Math.floor(Date.now() / 1000) };
       else delete prefs.positions[sym];
       App.save();
       App.emit('position', sym);
     },
 
-    setMode(mode) {
-      if (!['spot', 'ls'].includes(mode)) return;
-      prefs.mode = mode; App.save();
-      document.body.classList.toggle('mode-spot', mode === 'spot');
-      document.body.classList.toggle('mode-ls', mode === 'ls');
-      App.setSeg(document.getElementById('modes'), mode);
-      App.emit('mode', mode);
-    },
     showTab: null,
 
     start() {
@@ -97,14 +88,6 @@
         prefs.lang = b.dataset.v; App.save();
         App.setSeg($('langs'), prefs.lang);
         I18n.setLang(prefs.lang);
-      });
-
-      // mode
-      document.body.classList.add(prefs.mode === 'spot' ? 'mode-spot' : 'mode-ls');
-      App.setSeg($('modes'), prefs.mode);
-      $('modes').addEventListener('click', e => {
-        const b = e.target.closest('button');
-        if (b && b.dataset.v !== prefs.mode) App.setMode(b.dataset.v);
       });
 
       // actif

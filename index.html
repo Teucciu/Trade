@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Zones — BTC · ETH</title>
-<meta name="description" content="Spot et Long/Short sur BTC et ETH : supports, résistances, zones, conseils d'entrée et backtest de strategies.">
-<meta name="theme-color" content="#0e1014">
+<meta name="description" content="Spot BTC et ETH sur prix OKX en direct : supports, résistances, zones d'achat, Ma position et backtest de strategies.">
+<meta name="theme-color" content="#0b0d11">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -18,10 +18,6 @@
 <body>
 <header class="top">
   <div class="brand"><span class="logo" aria-hidden="true"></span><span class="brand-name">Zones</span></div>
-  <div class="seg" id="modes" role="group" data-i18n-aria="top.mode">
-    <button type="button" data-v="spot" data-i18n="mode.spot">Spot</button>
-    <button type="button" data-v="ls" data-i18n="mode.ls">Long/Short</button>
-  </div>
   <div class="seg" id="symbols" role="group" data-i18n-aria="top.asset">
     <button type="button" data-v="BTCUSDT">BTC</button>
     <button type="button" data-v="ETHUSDT">ETH</button>
@@ -34,6 +30,10 @@
     <button type="button" data-tab="strategy">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M5 15l4-5 4 3 6-7M15 6h4v4"/></svg>
       <span data-i18n="tab.strategy">Strategy</span>
+    </button>
+    <button type="button" data-tab="guide">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h5a2 2 0 0 1 2 2V20a2 2 0 0 0-2-2H5zM19 4.5h-5a2 2 0 0 0-2 2V20a2 2 0 0 1 2-2h5z"/></svg>
+      <span data-i18n="tab.guide">Guide</span>
     </button>
     <button type="button" data-tab="settings">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4"/></svg>
@@ -58,14 +58,7 @@
         <button type="button" data-v="4h">4h</button>
         <button type="button" data-v="1d">1D</button>
       </div>
-      <label class="sel" data-mode="ls"><span data-i18n="chart.detection">Détection</span>
-        <select id="sensitivity">
-          <option value="2.4" data-i18n="sens.strict">Strict</option>
-          <option value="1.8" data-i18n="sens.normal">Normal</option>
-          <option value="1.4" data-i18n="sens.wide">Wide</option>
-        </select>
-      </label>
-      <button type="button" id="sp-chip" class="chip" data-mode="spot"></button>
+      <button type="button" id="sp-chip" class="chip"></button>
       <button type="button" id="alerts" class="toggle" aria-pressed="false" data-i18n="alerts.off">Alertes : OFF</button>
     </div>
     <div id="banner" class="banner" hidden></div>
@@ -75,120 +68,62 @@
         <canvas id="overlay"></canvas>
       </div>
       <aside class="side">
-        <!-- Spot -->
-        <div data-mode="spot">
-          <section class="panel" id="sp-analysis">
-            <div class="panel-head"><h2 data-i18n="sp.analysis">Analyse</h2><span id="sp-trend" class="pill"></span></div>
-            <p id="sp-verdict" class="verdict" data-i18n="state.loading">Analyse en cours…</p>
-            <dl id="sp-kv" class="kv"></dl>
-          </section>
-          <section class="panel" id="sp-position">
-            <div class="panel-head"><h2 data-i18n="sp.myPosition">Ma position</h2><span id="sp-pnl" class="pill"></span></div>
-            <div id="sp-pos-view"></div>
-            <form id="sp-pos-form" class="pos-form" hidden novalidate>
-              <label><span data-i18n="sp.buyPrice">Prix d'achat (USDT)</span><input name="entry" type="text" inputmode="decimal" autocomplete="off"></label>
-              <p id="sp-pos-error" class="error" hidden></p>
-              <div class="actions">
-                <button type="button" id="sp-pos-cancel" data-i18n="sp.cancel">Annuler</button>
-                <button type="submit" class="primary" data-i18n="sp.save">Enregistrer</button>
-              </div>
-            </form>
-          </section>
-          <h2 class="section" data-i18n="sp.levels">Supports &amp; résistances</h2>
-          <ol id="sp-levels" class="levels"></ol>
-          <p id="sp-boxes" class="fine"></p>
+        <section class="panel" id="sp-analysis">
+          <div class="panel-head"><h2 data-i18n="sp.analysis">Analyse</h2><span id="sp-trend" class="pill"></span></div>
+          <p id="sp-verdict" class="verdict" data-i18n="state.loading">Analyse en cours…</p>
+          <dl id="sp-kv" class="kv"></dl>
+        </section>
+        <section class="panel" id="sp-zones">
+          <div class="panel-head"><h2 data-i18n="bz.title">Zones d'achat</h2></div>
+          <ol id="bz-list" class="bz"></ol>
+        </section>
+        <section class="panel" id="sp-position">
+          <div class="panel-head"><h2 data-i18n="sp.myPosition">Ma position</h2><span id="sp-pnl" class="pill"></span></div>
+          <div id="sp-pos-view"></div>
+          <form id="sp-pos-form" class="pos-form" hidden novalidate>
+            <label><span data-i18n="sp.buyPrice">Prix d'achat (USDT)</span><input name="entry" type="text" inputmode="decimal" autocomplete="off"></label>
+            <label><span data-i18n="sp.amount">Montant investi (USDT, facultatif)</span><input name="amount" type="text" inputmode="decimal" autocomplete="off"></label>
+            <p id="sp-pos-error" class="error" hidden></p>
+            <div class="actions">
+              <button type="button" id="sp-pos-cancel" data-i18n="sp.cancel">Annuler</button>
+              <button type="submit" class="primary" data-i18n="sp.save">Enregistrer</button>
+            </div>
+          </form>
+        </section>
+        <h2 class="section" data-i18n="sp.levels">Supports &amp; résistances</h2>
+        <ol id="sp-levels" class="levels"></ol>
+        <p id="sp-boxes" class="fine"></p>
+        <section class="legend">
+          <h2 data-i18n="lg.title">Comment lire cette page</h2>
+          <ul>
+            <li><span data-i18n-html="lg.verdict"></span></li>
+            <li><i class="sw s"></i><span data-i18n-html="lg.s"></span></li>
+            <li><i class="sw r"></i><span data-i18n-html="lg.r"></span></li>
+            <li><span data-i18n-html="lg.x"></span></li>
+            <li><i class="sw box"></i><span data-i18n-html="lg.box"></span></li>
+            <li><span data-i18n-html="lg.lines"></span></li>
+            <li><span data-i18n-html="lg.bounce"></span></li>
+          </ul>
           <p class="fine" data-i18n="sp.advice"></p>
-        </div>
-        <!-- Long/Short -->
-        <div data-mode="ls">
-          <h2 class="section" data-i18n="list.title">Zones les plus proches</h2>
-          <ol id="zones" class="zones"></ol>
-          <details>
-            <summary data-i18n="help.title">Comment lire les zones</summary>
-            <p data-i18n="help.demand"></p>
-            <p data-i18n="help.supply"></p>
-            <p data-i18n="help.score"></p>
-            <p data-i18n="help.break"></p>
-          </details>
-        </div>
-        <p class="fine" data-i18n="disclaimer"></p>
-        <p class="fine" id="install-hint" data-i18n="install.hint" hidden></p>
+          <p class="fine" data-i18n="disclaimer"></p>
+          <p class="fine" id="install-hint" data-i18n="install.hint" hidden></p>
+        </section>
       </aside>
     </div>
   </section>
 
   <!-- ======================= STRATEGY ======================= -->
   <section id="view-strategy" class="view" hidden>
-    <!-- liste -->
     <div id="st-list-view" class="pane">
       <div class="pane-head">
         <h1 data-i18n="st.title">Strategies</h1>
         <button type="button" id="st-new" class="primary" data-i18n="st.new">+ Nouvelle strategy</button>
       </div>
-      <p id="st-hint" class="fine lead"></p>
+      <p class="fine lead" data-i18n="st.hint.spot"></p>
       <ul id="st-list" class="cards"></ul>
       <p class="fine" data-i18n="st.saved"></p>
     </div>
 
-    <!-- formulaire -->
-    <form id="st-form" class="pane form" hidden novalidate>
-      <h1 id="st-form-title" data-i18n="f.title.new">Nouvelle strategy</h1>
-      <label><span data-i18n="f.name">Nom</span><input name="name" maxlength="60" required></label>
-      <div class="row2">
-        <label><span data-i18n="f.timeframe">Timeframe</span>
-          <select name="interval">
-            <option value="5m">5m</option><option value="15m">15m</option><option value="1h">1h</option>
-            <option value="4h">4h</option><option value="1d">1D</option>
-          </select>
-        </label>
-        <label><span data-i18n="f.direction">Direction</span>
-          <select name="direction">
-            <option value="both" data-i18n="dir.both">Long &amp; Short</option>
-            <option value="long" data-i18n="dir.long">Long</option>
-            <option value="short" data-i18n="dir.short">Short</option>
-          </select>
-        </label>
-      </div>
-      <div class="row2">
-        <label><span data-i18n="f.detection">Détection</span>
-          <select name="sensitivity">
-            <option value="strict" data-i18n="sens.strict">Strict</option>
-            <option value="normal" data-i18n="sens.normal">Normal</option>
-            <option value="wide" data-i18n="sens.wide">Wide</option>
-          </select>
-        </label>
-        <label><span data-i18n="f.minScore">Score minimum</span><input name="minScore" type="number" inputmode="numeric" min="0" max="100" step="5"></label>
-      </div>
-      <label><span data-i18n="f.maxTests">Zone déjà testée ?</span>
-        <select name="maxTests">
-          <option value="0" data-i18n="mt.0">1er toucher</option>
-          <option value="1" data-i18n="mt.1">1 test</option>
-          <option value="2" data-i18n="mt.2">2 tests</option>
-        </select>
-      </label>
-      <div class="note"><b data-i18n="f.entry">Entry</b> — <span data-i18n="f.entryText"></span></div>
-      <div class="row2">
-        <label><span data-i18n="f.sl">Stop loss</span><input name="slBufferPct" type="number" inputmode="decimal" min="0" max="10" step="0.05"></label>
-        <label><span data-i18n="f.tp">Take profit</span><input name="rr" type="number" inputmode="decimal" min="0.5" max="10" step="0.25"></label>
-      </div>
-      <div class="row2">
-        <label><span data-i18n="f.risk">Risque</span><input name="riskPct" type="number" inputmode="decimal" min="0.1" max="10" step="0.1"></label>
-        <label><span data-i18n="f.fees">Frais</span><input name="feePct" type="number" inputmode="decimal" min="0" max="1" step="0.005"></label>
-      </div>
-      <p class="fine" data-i18n="f.feesHelp"></p>
-      <label><span data-i18n="f.period">Période</span>
-        <select name="months">
-          <option value="1"></option><option value="3"></option><option value="6"></option><option value="12"></option>
-        </select>
-      </label>
-      <p id="st-form-error" class="error" hidden></p>
-      <div class="actions">
-        <button type="button" id="st-cancel" data-i18n="f.cancel">Annuler</button>
-        <button type="submit" class="primary" data-i18n="f.save">Enregistrer</button>
-      </div>
-    </form>
-
-    <!-- formulaire Spot -->
     <form id="sp-form" class="pane form" hidden novalidate>
       <h1 id="sp-form-title" data-i18n="f.title.new">Nouvelle strategy</h1>
       <label><span data-i18n="f.name">Nom</span><input name="name" maxlength="60" required></label>
@@ -243,7 +178,6 @@
       </div>
     </form>
 
-    <!-- résultats -->
     <div id="bt-view" class="pane" hidden>
       <button type="button" id="bt-back" class="link" data-i18n="bt.back">← Strategies</button>
       <h1 id="bt-title"></h1>
@@ -259,17 +193,48 @@
           <button type="button" id="bt-copy" data-i18n="st.copy">Copier</button>
         </div>
         <ol id="bt-trades" class="trades"></ol>
-        <details id="bt-rules-ls">
-          <summary data-i18n="bt.rules">Règles de simulation</summary>
-          <p data-i18n="bt.rule1"></p><p data-i18n="bt.rule2"></p><p data-i18n="bt.rule3"></p><p data-i18n="bt.rule4"></p><p data-i18n="bt.rule5"></p>
-        </details>
-        <details id="bt-rules-spot">
+        <details>
           <summary data-i18n="bt.rules">Règles de simulation</summary>
           <p data-i18n="bt.spotRule1"></p><p data-i18n="bt.spotRule2"></p><p data-i18n="bt.spotRule3"></p><p data-i18n="bt.spotRule4"></p>
         </details>
       </div>
     </div>
+
+    <section class="pane legend">
+      <h2 data-i18n="lg.st.title">Comment lire les résultats</h2>
+      <ul>
+        <li><span data-i18n-html="lg.st.active"></span></li>
+        <li><span data-i18n-html="lg.st.return"></span></li>
+        <li><span data-i18n-html="lg.st.avg"></span></li>
+        <li><span data-i18n-html="lg.st.dd"></span></li>
+        <li><span data-i18n-html="lg.st.time"></span></li>
+      </ul>
+    </section>
   </section>
+
+  <!-- ======================= GUIDE ======================= -->
+  <section id="view-guide" class="view" hidden>
+    <div class="pane guide">
+      <h1 data-i18n="tab.guide">Guide</h1>
+      <p class="fine lead" data-i18n="g.intro"></p>
+      <section><h2 data-i18n="g.read.t"></h2><p data-i18n-html="g.read.1"></p><p data-i18n-html="g.read.2"></p><p data-i18n-html="g.read.3"></p></section>
+      <section><h2 data-i18n="g.zones.t"></h2><p data-i18n-html="g.zones.1"></p><p data-i18n-html="g.zones.2"></p><p data-i18n-html="g.zones.3"></p></section>
+      <section><h2 data-i18n="g.pos.t"></h2><p data-i18n-html="g.pos.1"></p><p data-i18n-html="g.pos.2"></p></section>
+      <section><h2 data-i18n="g.st.t"></h2><p data-i18n-html="g.st.1"></p><p data-i18n-html="g.st.2"></p></section>
+      <section><h2 data-i18n="g.alerts.t"></h2><p data-i18n-html="g.alerts.1"></p></section>
+      <section>
+        <h2 data-i18n="g.lex.t"></h2>
+        <ul class="lexicon">
+          <li><span data-i18n-html="lex.spot"></span></li><li><span data-i18n-html="lex.support"></span></li><li><span data-i18n-html="lex.resistance"></span></li>
+          <li><span data-i18n-html="lex.entry"></span></li><li><span data-i18n-html="lex.tp"></span></li><li><span data-i18n-html="lex.sl"></span></li>
+          <li><span data-i18n-html="lex.pnl"></span></li><li><span data-i18n-html="lex.tf"></span></li><li><span data-i18n-html="lex.trend"></span></li>
+          <li><span data-i18n-html="lex.bt"></span></li><li><span data-i18n-html="lex.bh"></span></li><li><span data-i18n-html="lex.dd"></span></li>
+        </ul>
+      </section>
+      <p class="fine" data-i18n="disclaimer"></p>
+    </div>
+  </section>
+
   <!-- ======================= PARAMÈTRES ======================= -->
   <section id="view-settings" class="view" hidden>
     <div class="pane settings">
@@ -301,6 +266,7 @@
       <section class="group">
         <h2 data-i18n="set.about">À propos</h2>
         <p class="fine" data-i18n="set.aboutText"></p>
+        <p class="fine" data-i18n="lg.set"></p>
         <p class="fine" data-i18n="disclaimer"></p>
       </section>
     </div>
@@ -311,7 +277,6 @@
 <script src="i18n.js"></script>
 <script src="zones.js"></script>
 <script src="okx.js"></script>
-<script src="backtest.js"></script>
 <script src="levels.js"></script>
 <script src="spot-backtest.js"></script>
 <script src="theme.js"></script>
