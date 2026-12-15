@@ -58,7 +58,8 @@ h2 { margin: 0 0 10px; font-size: 15px; color: var(--muted); font-weight: 600; }
 .zones li { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--bg); }
 .zones li.inside { border-color: var(--ink); }
 .zones .empty { color: var(--muted); }
-.zrow { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.zrow { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; align-items: baseline; }
+.tag, .range { white-space: nowrap; }
 .tag { font-weight: 700; }
 .tag.demand { color: var(--buy); } .tag.supply { color: var(--sell); }
 .range { font-variant-numeric: tabular-nums; }

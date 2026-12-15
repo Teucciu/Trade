@@ -89,3 +89,25 @@ test('nearestZones : distance 0 dedans, en % sinon, triées', () => {
   assert.equal(Z.zoneAt(zones, 100).top, 102);
   assert.equal(Z.zoneAt(zones, 95), null);
 });
+
+test('alerte : une seule à l\'entrée, pas de répétition sur le bord avant le délai', () => {
+  const zones = [{ type: 'demand', top: 102, bottom: 98, score: 80 }];
+  const al = Z.createAlerter(300);
+  assert.equal(al.check(zones, 110, 0).entered, false);
+  const r = al.check(zones, 101, 10);
+  assert.equal(r.entered, true);
+  assert.equal(r.zone.top, 102);
+  assert.equal(al.check(zones, 100, 11).entered, false);          // reste dedans
+  assert.equal(al.check(zones, 102.5, 12).zone, null);             // ressort sur le bord
+  assert.equal(al.check(zones, 101.9, 13).entered, false);         // rentre aussitôt : pas de 2e bip
+  al.check(zones, 110, 200);
+  assert.equal(al.check(zones, 101, 400).entered, true);           // après le délai : nouvelle alerte
+});
+
+test('alerte : silencieuse au chargement (prix déjà dans la zone)', () => {
+  const zones = [{ type: 'supply', top: 102, bottom: 98, score: 80 }];
+  const al = Z.createAlerter(300);
+  const r = al.check(zones, 100, 0, true);
+  assert.equal(r.entered, false);
+  assert.equal(r.zone.type, 'supply');
+});

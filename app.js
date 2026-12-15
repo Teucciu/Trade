@@ -17,18 +17,26 @@
   let closed = [];        // bougies clôturées (servent à la détection)
   let live = null;        // bougie en cours
   let zones = [];
-  let insideKey = null;   // zone dans laquelle se trouve le prix (pour n'alerter qu'à l'entrée)
+  let alerter = Zones.createAlerter(3600); // une alerte par entrée, pas de rafale sur le bord
+  let syncing = false;    // rechargement de l'historique en cours
   let unsubscribe = null;
   let gen = 0;            // invalide les réponses d'un ancien chargement
   let lastPrice = null;
 
-  // Lightweight Charts affiche l'heure UTC : on décale vers l'heure locale.
-  const local = t => t - new Date(t * 1000).getTimezoneOffset() * 60;
-  const toBar = k => ({ time: local(k.time), open: k.open, high: k.high, low: k.low, close: k.close });
+  // Le graphique garde l'heure UTC (toujours croissante, même au changement d'heure) ;
+  // seul l'affichage est converti en heure locale.
+  const toBar = k => ({ time: k.time, open: k.open, high: k.high, low: k.low, close: k.close });
+  const SECONDS = { '5m': 300, '15m': 900, '1h': 3600, '4h': 14400, '1d': 86400 };
 
-  const fmt = p => {
-    const d = p >= 1000 ? 1 : 2;
-    return p.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const fmt = p => p.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const dateOf = t => new Date(t * 1000);
+  const fmtTime = t => dateOf(t).toLocaleString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const fmtTick = (t, type) => {
+    const d = dateOf(t);
+    if (type === 0) return String(d.getFullYear());
+    if (type === 1) return d.toLocaleString('fr-FR', { month: 'short' });
+    if (type === 2) return d.toLocaleString('fr-FR', { day: 'numeric', month: 'short' });
+    return d.toLocaleString('fr-FR', { hour: '2-digit', minute: '2-digit' });
   };
 
   // ---------- graphique ----------
@@ -37,9 +45,9 @@
     layout: { background: { color: '#0e1014' }, textColor: '#8b93a1', fontSize: 12 },
     grid: { vertLines: { color: '#1a1d24' }, horzLines: { color: '#1a1d24' } },
     rightPriceScale: { borderColor: '#262a33' },
-    timeScale: { borderColor: '#262a33', timeVisible: true, rightOffset: 8 },
+    timeScale: { borderColor: '#262a33', timeVisible: true, rightOffset: 8, tickMarkFormatter: fmtTick },
     crosshair: { mode: 0 },
-    localization: { locale: 'fr-FR', priceFormatter: fmt },
+    localization: { locale: 'fr-FR', priceFormatter: fmt, timeFormatter: fmtTime },
   });
   const series = chart.addCandlestickSeries({
     upColor: '#1fbf75', downColor: '#f0525c', borderVisible: false,
@@ -150,13 +158,13 @@
     b.textContent = `${NAMES[prefs.symbol]} ${entering ? 'entre dans' : 'est dans'} une ${z.type === 'demand' ? "zone d'achat" : 'zone de vente'} : ${fmt(z.bottom)} – ${fmt(z.top)} (note ${z.score}/100)`;
   }
 
+  let bannerKey = null;
   function checkAlert(price, silent) {
-    const z = Zones.zoneAt(zones, price);
+    const { zone: z, entered } = alerter.check(zones, price, Date.now() / 1000, silent);
     const key = z ? `${z.type}:${z.bottom}:${z.top}` : null;
-    if (key === insideKey) return;
-    insideKey = key;
-    showBanner(z, !!z && !silent);
-    if (z && !silent && prefs.alerts) {
+    if (key !== bannerKey || entered) showBanner(z, entered);
+    bannerKey = key;
+    if (entered && prefs.alerts) {
       beep();
       try {
         if ('Notification' in window && Notification.permission === 'granted') {
@@ -177,17 +185,18 @@
     document.title = `${fmt(p)} ${NAMES[prefs.symbol]} — Zones`;
   }
 
-  function setStatus(text, cls) {
+  function setStatus(text, kind) {
     const s = $('status');
     s.textContent = text;
-    s.className = 'status ' + (cls || (text === 'En direct' ? 'live' : ''));
+    s.className = 'status ' + (kind || '');
   }
 
   // ---------- flux ----------
   function onCandle(k, isClosed, myGen) {
-    if (myGen !== gen) return;
-    if (live && k.time > live.time) {           // message de clôture manqué
-      closed.push(live); live = null; recompute();
+    if (myGen !== gen || syncing) return;
+    if (live && k.time > live.time) {           // clôture manquée : on recharge l'historique exact
+      resync(myGen);
+      return;
     }
     if (isClosed) {
       if (closed.length && closed[closed.length - 1].time === k.time) closed[closed.length - 1] = k;
@@ -203,14 +212,36 @@
     checkAlert(k.close, false);
   }
 
+  // Applique un historique REST : la dernière bougie renvoyée est encore ouverte.
+  function applyHistory(rows) {
+    live = rows.length ? rows[rows.length - 1] : null;
+    closed = rows.slice(0, -1);
+    series.setData(rows.map(toBar));
+    recompute();
+    if (live) { setPrice(live.close); renderList(); }
+  }
+
+  // Après une coupure ou une bougie manquée : on recharge l'historique pour
+  // ne rater aucune clôture (une zone cassée pendant la coupure disparaît).
+  async function resync(myGen) {
+    if (syncing) return;
+    syncing = true;
+    try {
+      const rows = await Binance.fetchCandles(prefs.symbol, prefs.interval, 500);
+      if (myGen === gen) applyHistory(rows);
+    } catch (e) { /* on réessaiera à la prochaine bougie manquée ou reconnexion */ }
+    if (myGen === gen) syncing = false;
+  }
+
   async function load() {
     const myGen = ++gen;
     if (unsubscribe) { unsubscribe(); unsubscribe = null; }
-    closed = []; live = null; zones = []; insideKey = null; lastPrice = null;
+    closed = []; live = null; zones = []; lastPrice = null; syncing = false; bannerKey = null;
+    alerter = Zones.createAlerter(Math.max(300, SECONDS[prefs.interval] || 3600));
     $('price').textContent = '—';
     showBanner(null);
     renderList();
-    setStatus('Chargement de l\'historique…');
+    setStatus('Chargement de l\'historique…', 'wait');
     let rows;
     try {
       rows = await Binance.fetchCandles(prefs.symbol, prefs.interval, 500);
@@ -221,16 +252,13 @@
       return;
     }
     if (myGen !== gen) return;
-    // la dernière bougie renvoyée est encore ouverte
-    live = rows.length ? rows[rows.length - 1] : null;
-    closed = rows.slice(0, -1);
-    series.setData(rows.map(toBar));
+    applyHistory(rows);
     chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, rows.length - 150), to: rows.length + 8 });
-    recompute();
-    if (live) { setPrice(live.close); renderList(); checkAlert(live.close, true); }
+    if (live) checkAlert(live.close, true);
     unsubscribe = Binance.subscribe(prefs.symbol, prefs.interval,
       (k, isClosed) => onCandle(k, isClosed, myGen),
-      text => { if (myGen === gen) setStatus(text); });
+      (text, kind) => { if (myGen === gen) setStatus(text, kind); },
+      () => { if (myGen === gen) resync(myGen); });
   }
 
   // ---------- contrôles ----------
@@ -251,7 +279,7 @@
   sens.value = prefs.impulse;
   if (sens.value !== prefs.impulse) { prefs.impulse = '1.8'; sens.value = '1.8'; }
   sens.addEventListener('change', () => {
-    prefs.impulse = sens.value; savePrefs(); insideKey = null;
+    prefs.impulse = sens.value; savePrefs(); alerter.reset();
     recompute(); if (lastPrice != null) checkAlert(lastPrice, true);
   });
 

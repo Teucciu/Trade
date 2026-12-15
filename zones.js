@@ -126,7 +126,32 @@
     return best;
   }
 
-  const api = { DEFAULTS, atr, detectZones, nearestZones, zoneAt };
+  /**
+   * Gestion des alertes d'entrée en zone. Une zone ne re-déclenche pas
+   * d'alerte avant `cooldownSec` (évite les bips en rafale quand le prix
+   * oscille sur le bord d'une zone).
+   * check(zones, price, nowSec, silent) -> { zone, entered }
+   */
+  function createAlerter(cooldownSec) {
+    let current = null;
+    const lastAlert = {};
+    return {
+      check(zones, price, now, silent) {
+        const z = zoneAt(zones, price);
+        const key = z ? `${z.type}:${z.bottom}:${z.top}` : null;
+        if (key === current) return { zone: z, entered: false };
+        current = key;
+        if (!z || silent) return { zone: z, entered: false };
+        const recent = lastAlert[key] != null && now - lastAlert[key] < cooldownSec;
+        if (recent) return { zone: z, entered: false };
+        lastAlert[key] = now;
+        return { zone: z, entered: true };
+      },
+      reset() { current = null; },
+    };
+  }
+
+  const api = { DEFAULTS, atr, detectZones, nearestZones, zoneAt, createAlerter };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Zones = api;
 })(typeof window !== 'undefined' ? window : globalThis);
