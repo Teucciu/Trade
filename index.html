@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Zones — BTC · ETH</title>
-<meta name="description" content="Demand et Supply zones en direct sur BTC et ETH, alertes et backtest de strategies.">
+<meta name="description" content="Spot et Long/Short sur BTC et ETH : supports, résistances, zones, conseils d'entrée et backtest de strategies.">
 <meta name="theme-color" content="#0e1014">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -17,14 +17,14 @@
 </head>
 <body>
 <header class="top">
-  <strong class="brand">Zones</strong>
+  <div class="brand"><span class="logo" aria-hidden="true"></span><span class="brand-name">Zones</span></div>
+  <div class="seg" id="modes" role="group" data-i18n-aria="top.mode">
+    <button type="button" data-v="spot" data-i18n="mode.spot">Spot</button>
+    <button type="button" data-v="ls" data-i18n="mode.ls">Long/Short</button>
+  </div>
   <div class="seg" id="symbols" role="group" data-i18n-aria="top.asset">
     <button type="button" data-v="BTCUSDT">BTC</button>
     <button type="button" data-v="ETHUSDT">ETH</button>
-  </div>
-  <div class="seg small" id="langs" role="group" data-i18n-aria="top.lang">
-    <button type="button" data-v="fr">FR</button>
-    <button type="button" data-v="en">EN</button>
   </div>
   <nav class="tabbar" id="tabs">
     <button type="button" data-tab="chart">
@@ -34,6 +34,10 @@
     <button type="button" data-tab="strategy">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M5 15l4-5 4 3 6-7M15 6h4v4"/></svg>
       <span data-i18n="tab.strategy">Strategy</span>
+    </button>
+    <button type="button" data-tab="settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4"/></svg>
+      <span data-i18n="tab.settings">Paramètres</span>
     </button>
   </nav>
 </header>
@@ -54,13 +58,14 @@
         <button type="button" data-v="4h">4h</button>
         <button type="button" data-v="1d">1D</button>
       </div>
-      <label class="sel"><span data-i18n="chart.detection">Détection</span>
+      <label class="sel" data-mode="ls"><span data-i18n="chart.detection">Détection</span>
         <select id="sensitivity">
           <option value="2.4" data-i18n="sens.strict">Strict</option>
           <option value="1.8" data-i18n="sens.normal">Normal</option>
           <option value="1.4" data-i18n="sens.wide">Wide</option>
         </select>
       </label>
+      <button type="button" id="sp-chip" class="chip" data-mode="spot"></button>
       <button type="button" id="alerts" class="toggle" aria-pressed="false" data-i18n="alerts.off">Alertes : OFF</button>
     </div>
     <div id="banner" class="banner" hidden></div>
@@ -70,15 +75,42 @@
         <canvas id="overlay"></canvas>
       </div>
       <aside class="side">
-        <h2 data-i18n="list.title">Zones les plus proches</h2>
-        <ol id="zones" class="zones"></ol>
-        <details>
-          <summary data-i18n="help.title">Comment lire les zones</summary>
-          <p data-i18n="help.demand"></p>
-          <p data-i18n="help.supply"></p>
-          <p data-i18n="help.score"></p>
-          <p data-i18n="help.break"></p>
-        </details>
+        <!-- Spot -->
+        <div data-mode="spot">
+          <section class="panel" id="sp-analysis">
+            <div class="panel-head"><h2 data-i18n="sp.analysis">Analyse</h2><span id="sp-trend" class="pill"></span></div>
+            <p id="sp-verdict" class="verdict" data-i18n="state.loading">Analyse en cours…</p>
+            <dl id="sp-kv" class="kv"></dl>
+          </section>
+          <section class="panel" id="sp-position">
+            <div class="panel-head"><h2 data-i18n="sp.myPosition">Ma position</h2><span id="sp-pnl" class="pill"></span></div>
+            <div id="sp-pos-view"></div>
+            <form id="sp-pos-form" class="pos-form" hidden novalidate>
+              <label><span data-i18n="sp.buyPrice">Prix d'achat (USDT)</span><input name="entry" type="text" inputmode="decimal" autocomplete="off"></label>
+              <p id="sp-pos-error" class="error" hidden></p>
+              <div class="actions">
+                <button type="button" id="sp-pos-cancel" data-i18n="sp.cancel">Annuler</button>
+                <button type="submit" class="primary" data-i18n="sp.save">Enregistrer</button>
+              </div>
+            </form>
+          </section>
+          <h2 class="section" data-i18n="sp.levels">Supports &amp; résistances</h2>
+          <ol id="sp-levels" class="levels"></ol>
+          <p id="sp-boxes" class="fine"></p>
+          <p class="fine" data-i18n="sp.advice"></p>
+        </div>
+        <!-- Long/Short -->
+        <div data-mode="ls">
+          <h2 class="section" data-i18n="list.title">Zones les plus proches</h2>
+          <ol id="zones" class="zones"></ol>
+          <details>
+            <summary data-i18n="help.title">Comment lire les zones</summary>
+            <p data-i18n="help.demand"></p>
+            <p data-i18n="help.supply"></p>
+            <p data-i18n="help.score"></p>
+            <p data-i18n="help.break"></p>
+          </details>
+        </div>
         <p class="fine" data-i18n="disclaimer"></p>
         <p class="fine" id="install-hint" data-i18n="install.hint" hidden></p>
       </aside>
@@ -93,6 +125,7 @@
         <h1 data-i18n="st.title">Strategies</h1>
         <button type="button" id="st-new" class="primary" data-i18n="st.new">+ Nouvelle strategy</button>
       </div>
+      <p id="st-hint" class="fine lead"></p>
       <ul id="st-list" class="cards"></ul>
       <p class="fine" data-i18n="st.saved"></p>
     </div>
@@ -155,6 +188,61 @@
       </div>
     </form>
 
+    <!-- formulaire Spot -->
+    <form id="sp-form" class="pane form" hidden novalidate>
+      <h1 id="sp-form-title" data-i18n="f.title.new">Nouvelle strategy</h1>
+      <label><span data-i18n="f.name">Nom</span><input name="name" maxlength="60" required></label>
+      <div class="row2">
+        <label><span data-i18n="f.timeframe">Timeframe</span>
+          <select name="interval">
+            <option value="5m">5m</option><option value="15m">15m</option><option value="1h">1h</option>
+            <option value="4h">4h</option><option value="1d">1D</option>
+          </select>
+        </label>
+        <label><span data-i18n="fs.lookback">Historique analysé</span>
+          <select name="lookback"><option value="150"></option><option value="300"></option><option value="500"></option></select>
+        </label>
+      </div>
+      <div class="row2">
+        <label><span data-i18n="fs.minTouches">Touches minimum</span>
+          <select name="minTouches"><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
+        </label>
+        <label><span data-i18n="fs.tolerance">Largeur des niveaux</span>
+          <select name="tolerance">
+            <option value="tight" data-i18n="tol.tight">Serrée</option>
+            <option value="normal" data-i18n="tol.normal">Normale</option>
+            <option value="wide" data-i18n="tol.wide">Large</option>
+          </select>
+        </label>
+      </div>
+      <div class="row2">
+        <label><span data-i18n="fs.minProfit">Gain net minimum (%)</span><input name="minProfitPct" type="number" inputmode="decimal" min="0.1" max="20" step="0.1"></label>
+        <label><span data-i18n="fs.avoidDown">En tendance baissière</span>
+          <select name="avoidDowntrend">
+            <option value="true" data-i18n="ad.yes">Ne pas acheter</option>
+            <option value="false" data-i18n="ad.no">Acheter quand même</option>
+          </select>
+        </label>
+      </div>
+      <div class="note"><b data-i18n="f.entry">Entry</b> — <span data-i18n="fs.entryText"></span></div>
+      <div class="row2">
+        <label><span data-i18n="fs.stop">Stop loss</span><input name="stopPct" type="number" inputmode="decimal" min="0" max="50" step="0.5"></label>
+        <label><span data-i18n="fs.alloc">Part du capital</span><input name="allocationPct" type="number" inputmode="decimal" min="1" max="100" step="5"></label>
+      </div>
+      <label><span data-i18n="f.fees">Frais</span><input name="feePct" type="number" inputmode="decimal" min="0" max="1" step="0.005"></label>
+      <p class="fine" data-i18n="f.feesHelp"></p>
+      <label><span data-i18n="f.period">Période</span>
+        <select name="months">
+          <option value="1"></option><option value="3"></option><option value="6"></option><option value="12"></option>
+        </select>
+      </label>
+      <p id="sp-form-error" class="error" hidden></p>
+      <div class="actions">
+        <button type="button" id="sp-cancel" data-i18n="f.cancel">Annuler</button>
+        <button type="submit" class="primary" data-i18n="f.save">Enregistrer</button>
+      </div>
+    </form>
+
     <!-- résultats -->
     <div id="bt-view" class="pane" hidden>
       <button type="button" id="bt-back" class="link" data-i18n="bt.back">← Strategies</button>
@@ -171,11 +259,50 @@
           <button type="button" id="bt-copy" data-i18n="st.copy">Copier</button>
         </div>
         <ol id="bt-trades" class="trades"></ol>
-        <details>
+        <details id="bt-rules-ls">
           <summary data-i18n="bt.rules">Règles de simulation</summary>
           <p data-i18n="bt.rule1"></p><p data-i18n="bt.rule2"></p><p data-i18n="bt.rule3"></p><p data-i18n="bt.rule4"></p><p data-i18n="bt.rule5"></p>
         </details>
+        <details id="bt-rules-spot">
+          <summary data-i18n="bt.rules">Règles de simulation</summary>
+          <p data-i18n="bt.spotRule1"></p><p data-i18n="bt.spotRule2"></p><p data-i18n="bt.spotRule3"></p><p data-i18n="bt.spotRule4"></p>
+        </details>
       </div>
+    </div>
+  </section>
+  <!-- ======================= PARAMÈTRES ======================= -->
+  <section id="view-settings" class="view" hidden>
+    <div class="pane settings">
+      <h1 data-i18n="tab.settings">Paramètres</h1>
+      <section class="group">
+        <h2 data-i18n="set.lang">Langue</h2>
+        <div class="seg" id="langs" role="group" data-i18n-aria="top.lang">
+          <button type="button" data-v="fr">Français</button>
+          <button type="button" data-v="en">English</button>
+        </div>
+      </section>
+      <section class="group">
+        <h2 data-i18n="set.theme">Thème</h2>
+        <div class="themes" id="themes" role="group" data-i18n-aria="set.theme"></div>
+      </section>
+      <section class="group">
+        <h2 data-i18n="set.accent">Couleur d'accent</h2>
+        <div class="swatches" id="accents" role="group" data-i18n-aria="set.accent"></div>
+      </section>
+      <section class="group">
+        <h2 data-i18n="set.candles">Couleurs des bougies</h2>
+        <div class="candle-presets" id="candles" role="group" data-i18n-aria="set.candles"></div>
+        <div class="row2 colors">
+          <label class="color"><input type="color" id="up-color"><span data-i18n="set.up">Hausse</span></label>
+          <label class="color"><input type="color" id="down-color"><span data-i18n="set.down">Baisse</span></label>
+        </div>
+      </section>
+      <button type="button" id="theme-reset" class="ghost" data-i18n="set.reset">Réinitialiser l'apparence</button>
+      <section class="group">
+        <h2 data-i18n="set.about">À propos</h2>
+        <p class="fine" data-i18n="set.aboutText"></p>
+        <p class="fine" data-i18n="disclaimer"></p>
+      </section>
     </div>
   </section>
 </main>
@@ -185,9 +312,13 @@
 <script src="zones.js"></script>
 <script src="binance.js"></script>
 <script src="backtest.js"></script>
+<script src="levels.js"></script>
+<script src="spot-backtest.js"></script>
+<script src="theme.js"></script>
 <script src="app.js"></script>
-<script src="chart-view.js"></script>
 <script src="strategy-view.js"></script>
+<script src="chart-view.js"></script>
+<script src="settings-view.js"></script>
 <script>App.start();</script>
 </body>
 </html>

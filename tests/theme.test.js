@@ -28,3 +28,9 @@ test('couleurs personnalisées : utilisées si valides, ignorées sinon', () => 
 test('rgba() depuis une couleur hexadécimale', () => {
   assert.equal(T.rgba('#ff8000', 0.5), 'rgba(255,128,0,0.5)');
 });
+
+test('texte lisible sur la couleur d\'accent', () => {
+  assert.equal(T.resolve({ accent: '#e9ecf1' }).vars['--on-accent'], '#0b0d11');
+  assert.equal(T.resolve({ accent: '#4f7cff' }).vars['--on-accent'], '#ffffff');
+  assert.equal(T.resolve({ accent: '#f59e0b' }).vars['--on-accent'], '#0b0d11');
+});

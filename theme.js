@@ -23,6 +23,14 @@
     return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
   }
 
+  // texte sombre sur un accent clair, blanc sinon (luminance relative WCAG)
+  function onColor(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    const lin = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+    const L = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+    return L > 0.3 ? '#0b0d11' : '#ffffff';
+  }
+
   function resolve(settings) {
     const s = Object.assign({}, DEFAULT, settings || {});
     const th = THEMES[s.theme] || THEMES[DEFAULT.theme];
@@ -35,7 +43,7 @@
       vars: {
         '--bg': th.bg, '--surface': th.surface, '--surface2': th.surface2, '--line': th.line,
         '--ink': th.ink, '--muted': th.muted, '--accent': accent, '--up': up, '--down': down,
-        '--accent-soft': rgba(accent, 0.16), '--up-soft': rgba(up, 0.16), '--down-soft': rgba(down, 0.16),
+        '--on-accent': onColor(accent), '--accent-soft': rgba(accent, 0.16), '--up-soft': rgba(up, 0.16), '--down-soft': rgba(down, 0.16),
       },
       chart: { bg: th.bg, text: th.muted, grid: th.grid, line: th.line, ink: th.ink, up, down, accent },
     };

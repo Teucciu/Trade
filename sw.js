@@ -3,11 +3,12 @@
  * Stratégie « réseau d'abord » : chaque mise à jour publiée est prise dès
  * qu'il y a du réseau. Les données Binance ne passent JAMAIS par le cache.
  */
-const CACHE = 'zones-v3';
+const CACHE = 'zones-v4';
 const SHELL = [
   './', 'index.html', 'style.css', 'manifest.webmanifest',
   'vendor/lightweight-charts.standalone.production.js',
-  'i18n.js', 'zones.js', 'binance.js', 'backtest.js', 'app.js', 'chart-view.js', 'strategy-view.js',
+  'i18n.js', 'zones.js', 'binance.js', 'backtest.js', 'levels.js', 'spot-backtest.js', 'theme.js',
+  'app.js', 'strategy-view.js', 'chart-view.js', 'settings-view.js',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 
