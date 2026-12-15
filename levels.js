@@ -176,6 +176,69 @@
     return plan;
   }
 
+  const HORIZON = 100; // bougies laissées à une zone pour rebondir
+
+  /**
+   * Historique d'une zone, bougies ≤ end seulement (lookback) :
+   *  - arrivée = une bougie entre dans la zone alors que la précédente était entièrement au-dessus ;
+   *  - rebond = le prix atteint le gain minimum net de frais (depuis le haut de la zone) avant une clôture sous la zone,
+   *    dans les HORIZON bougies suivantes ; une arrivée encore indécise (trop récente) n'est pas comptée ;
+   *  - rebond moyen = plus haut atteint avant cassure, en % du haut de la zone.
+   */
+  function bounceStats(candles, level, s, end) {
+    s = s || {};
+    const fee = (s.feePct == null ? 0.1 : s.feePct) / 100;
+    const minProfit = (s.minProfitPct == null ? 1 : s.minProfitPct) / 100;
+    const goal = (level.top * (1 + minProfit)) / (1 - fee) ** 2;
+    const from = Math.max(1, end - (s.lookback || 300));
+    let tests = 0, bounces = 0, sum = 0;
+    for (let j = from; j <= end; j++) {
+      if (!(candles[j].low <= level.top && candles[j - 1].low > level.top)) continue;
+      let maxHigh = -Infinity, broken = false;
+      const last = Math.min(end, j + HORIZON);
+      for (let k = j + 1; k <= last; k++) {
+        if (candles[k].close < level.bottom) { broken = true; break; }
+        maxHigh = Math.max(maxHigh, candles[k].high);
+      }
+      const reached = maxHigh >= goal;
+      if (!reached && !broken && j + HORIZON > end) continue; // trop récent pour conclure
+      tests++;
+      if (reached) bounces++;
+      sum += maxHigh > -Infinity ? Math.max(0, (maxHigh / level.top - 1) * 100) : 0;
+    }
+    return { tests, bounces, avgBouncePct: tests ? sum / tests : 0 };
+  }
+
+  /** Zones d'achat : supports sous le prix (≤ 3), classés par solidité = (rebonds + 1) / (arrivées + 2). */
+  function buyZonesFrom(candles, levels, price, a, s, end) {
+    const fee = (s.feePct == null ? 0.1 : s.feePct) / 100;
+    const zones = levels.filter(l => l.side === 's').map(l => {
+      const entry = l.top;
+      let next = null;
+      for (const o of levels) if (o !== l && o.bottom > entry && (!next || o.bottom < next.bottom)) next = o;
+      const target = next ? next.bottom : entry + 3 * a;
+      const st = bounceStats(candles, l, s, end);
+      return {
+        level: l, entry, target,
+        netPct: ((target / entry) * (1 - fee) ** 2 - 1) * 100,
+        distancePct: Math.max(0, ((price - entry) / price) * 100),
+        tests: st.tests, bounces: st.bounces, avgBouncePct: st.avgBouncePct,
+        solidity: (st.bounces + 1) / (st.tests + 2),
+      };
+    });
+    zones.sort((x, y) => y.solidity - x.solidity || y.level.touches - x.level.touches || x.distancePct - y.distancePct);
+    return zones.slice(0, 3);
+  }
+
+  /** Position avec montant investi (USDT) : quantité, valeur si on vendait maintenant, P&L en USDT. Sans montant : null. */
+  function positionValue(pos, price, feePct) {
+    if (!pos || !(pos.amount > 0) || !(pos.entry > 0)) return null;
+    const fee = (feePct == null ? 0.1 : feePct) / 100;
+    const qty = (pos.amount * (1 - fee)) / pos.entry;
+    const value = qty * price * (1 - fee);
+    return { qty, value, pnlUsdt: value - pos.amount, pnlPct: (value / pos.amount - 1) * 100 };
+  }
+
   /**
    * Conseil Spot (achat seulement).
    * Sans position : entrée = haut du support le plus proche sous le prix, objectif = bas de la résistance au-dessus.
@@ -186,7 +249,7 @@
     s = s || {};
     const fee = (s.feePct == null ? 0.1 : s.feePct) / 100;
     const minProfit = (s.minProfitPct == null ? 1 : s.minProfitPct) / 100;
-    const base = { state: 'none', trend: 'range', levels: [], boxes: [], support: null, resistance: null, entry: null, target: null, stop: null, netPct: null, distancePct: null };
+    const base = { state: 'none', trend: 'range', levels: [], boxes: [], buyZones: [], support: null, resistance: null, entry: null, target: null, stop: null, netPct: null, distancePct: null };
     if (!candles || candles.length < MIN_CANDLES || !(price > 0)) return base;
 
     const end = candles.length - 1;
@@ -195,7 +258,10 @@
     const levels = withSides(levelsAt(pivots(candles), end, a, s), price, candles, end);
     const { e50, e200 } = emas(candles);
     const tr = trendAt(e50, e200, atrArr, end);
-    const out = Object.assign(base, { trend: tr, levels, boxes: consolidations(candles, { lookback: s.lookback || 300 }) });
+    const out = Object.assign(base, {
+      trend: tr, levels, boxes: consolidations(candles, { lookback: s.lookback || 300 }),
+      buyZones: buyZonesFrom(candles, levels, price, a, s, end),
+    });
 
     const support = levels.filter(l => l.side === 's').sort((x, y) => y.price - x.price)[0] || null;
     out.support = support;
@@ -217,7 +283,7 @@
     return Object.assign(out, planFromLevels(levels, price, a, tr, s, candles, end));
   }
 
-  const api = { K, TOL, MIN_CANDLES, pivots, levelsAt, sideOf, planFromLevels, findLevels, ema, emas, trendAt, trend, consolidations, advise };
+  const api = { K, TOL, MIN_CANDLES, pivots, levelsAt, sideOf, planFromLevels, bounceStats, positionValue, findLevels, ema, emas, trendAt, trend, consolidations, advise };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Levels = api;
 })(typeof window !== 'undefined' ? window : globalThis);

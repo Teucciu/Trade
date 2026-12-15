@@ -142,3 +142,61 @@ test('position : le prix entre dans la résistance au-dessus du gain minimum →
   assert.equal(a.state, 'sell', JSON.stringify({ target: a.target, res: [res.bottom, res.top] }));
   assert.ok(Math.abs(a.target - res.bottom) < 1e-9);
 });
+
+// ---------- v4 : historique de rebond, zones d'achat, montant ----------
+const bar = (i, o, h, l, c) => ({ time: 1700000000 + i * 3600, open: o, high: h, low: l, close: c });
+
+test('bounceStats : support d\'un range → chaque arrivée par le haut rebondit', () => {
+  const cs = rangeMarket(200);
+  const sup = L.findLevels(cs, S()).find(l => Math.abs(l.price - 100) < 1.5);
+  const st = L.bounceStats(cs, sup, S(), cs.length - 1);
+  assert.ok(st.tests >= 5, JSON.stringify(st));
+  assert.equal(st.bounces, st.tests);
+  assert.ok(st.avgBouncePct > 5, JSON.stringify(st));
+});
+
+test('bounceStats : zone cassée → arrivée comptée, pas de rebond', () => {
+  const cs = [];
+  for (let i = 0; i < 20; i++) cs.push(bar(i, 110, 111, 109, 110));          // au-dessus de la zone
+  cs.push(bar(20, 110, 110, 100.5, 101));                                   // arrive dans la zone 100–102
+  cs.push(bar(21, 101, 101.5, 95, 96));                                     // clôture sous la zone : cassée
+  for (let i = 22; i < 140; i++) cs.push(bar(i, 96, 97, 95, 96));
+  const st = L.bounceStats(cs, { top: 102, bottom: 100 }, S(), cs.length - 1);
+  assert.deepEqual([st.tests, st.bounces], [1, 0]);
+});
+
+test('bounceStats : arrivée récente encore indécise ignorée ; arrivée par le bas ignorée', () => {
+  const above = [];
+  for (let i = 0; i < 20; i++) above.push(bar(i, 110, 111, 109, 110));
+  above.push(bar(20, 110, 110, 101, 101.5));                                // vient d'arriver, rien de joué
+  assert.equal(L.bounceStats(above, { top: 102, bottom: 100 }, S(), above.length - 1).tests, 0);
+  const below = [];
+  for (let i = 0; i < 20; i++) below.push(bar(i, 95, 96, 94, 95));
+  below.push(bar(20, 95, 101, 95, 100.5));                                  // monte dans la zone par le bas
+  for (let i = 21; i < 140; i++) below.push(bar(i, 100, 101, 99, 100));
+  assert.equal(L.bounceStats(below, { top: 102, bottom: 100 }, S(), below.length - 1).tests, 0);
+});
+
+test('advise : zones d\'achat classées (≤ 3), avec Entry, Take profit, gain net et historique', () => {
+  const cs = rangeMarket(214);
+  const sup = L.findLevels(cs, S()).find(l => Math.abs(l.price - 100) < 1.5);
+  const a = L.advise(cs, sup.top + 0.5, S());
+  assert.ok(Array.isArray(a.buyZones) && a.buyZones.length >= 1 && a.buyZones.length <= 3);
+  const z = a.buyZones[0];
+  assert.ok(Math.abs(z.level.price - 100) < 1.5);
+  assert.equal(z.entry, z.level.top);
+  assert.ok(z.target > z.entry && z.netPct > 0 && z.tests > 0 && z.bounces > 0);
+  for (let i = 1; i < a.buyZones.length; i++) assert.ok(a.buyZones[i - 1].solidity >= a.buyZones[i].solidity);
+  assert.deepEqual(L.advise(cs.slice(0, 10), 100, S()).buyZones, []);
+});
+
+test('positionValue : montant investi → quantité, valeur nette, P&L en USDT (frais compris)', () => {
+  const v = L.positionValue({ entry: 100, amount: 500 }, 110, 0.1);
+  assert.ok(Math.abs(v.qty - 4.995) < 1e-9);
+  const pct = ((110 / 100) * 0.999 ** 2 - 1) * 100;
+  assert.ok(Math.abs(v.pnlPct - pct) < 1e-9);
+  assert.ok(Math.abs(v.pnlUsdt - 500 * pct / 100) < 1e-9);
+  assert.ok(Math.abs(v.value - (500 + v.pnlUsdt)) < 1e-9);
+  assert.equal(L.positionValue({ entry: 100 }, 110, 0.1), null);
+  assert.equal(L.positionValue({ entry: 100, amount: 0 }, 110, 0.1), null);
+});
