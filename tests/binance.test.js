@@ -64,3 +64,51 @@ test('flux : signale une reconnexion (pour recharger l\'historique), pas la 1re 
   t.mock.timers.tick(60000);                // désabonné : plus rien ne se rouvre
   assert.equal(FakeWS.all.length, 2);
 });
+
+// --- historique paginé ---
+function fakeBinance(t, { blockFirstHost = false, step = 3600e3, now = 10000 * 3600e3 } = {}) {
+  const calls = [];
+  const prev = globalThis.fetch;
+  globalThis.fetch = async url => {
+    calls.push(url);
+    if (blockFirstHost && url.startsWith('https://api.binance.com')) return { ok: false, status: 451, json: async () => ({}) };
+    const q = new URL(url).searchParams;
+    const start = +q.get('startTime'), limit = +q.get('limit');
+    const rows = [];
+    for (let tm = Math.ceil(start / step) * step; rows.length < limit && tm <= now; tm += step)
+      rows.push([tm, '1', '2', '0.5', '1.5', '1', tm + step - 1]);
+    return { ok: true, status: 200, json: async () => rows };
+  };
+  t.after(() => { globalThis.fetch = prev; });
+  return calls;
+}
+
+test('fetchHistory : pages enchaînées, sans doublon, bougie en cours retirée', async t => {
+  const H = 3600e3, now = 10000 * H;
+  const calls = fakeBinance(t, { now });
+  const seen = [];
+  const r = await B.fetchHistory('BTCUSDT', '1h', now - 2500 * H, p => seen.push(p), 40000, now + 10);
+  assert.equal(calls.length, 3);
+  assert.equal(r.candles.length, 2500);                 // 2501 bougies dont la dernière encore ouverte
+  const times = r.candles.map(k => k.time);
+  assert.equal(new Set(times).size, times.length);
+  assert.ok(times.every((x, i) => i === 0 || x - times[i - 1] === 3600));
+  assert.equal(r.truncated, false);
+  assert.ok(seen.length >= 3 && seen.at(-1) === 1);
+});
+
+test('fetchHistory : plafond de bougies → période raccourcie', async t => {
+  const H = 3600e3, now = 10000 * H;
+  fakeBinance(t, { now });
+  const r = await B.fetchHistory('BTCUSDT', '1h', now - 5000 * H, null, 1500, now + 10);
+  assert.ok(r.candles.length <= 1500 && r.candles.length >= 1499);
+  assert.equal(r.truncated, true);
+});
+
+test('fetchHistory : hôte principal refusé (pays) → serveur de repli, retenu pour les pages suivantes', async t => {
+  const H = 3600e3, now = 10000 * H;
+  const calls = fakeBinance(t, { now, blockFirstHost: true });
+  const r = await B.fetchHistory('ETHUSDT', '1h', now - 2500 * H, null, 40000, now + 10);
+  assert.equal(r.candles.length, 2500);
+  assert.equal(calls.filter(u => u.startsWith('https://api.binance.com')).length, 1);
+});

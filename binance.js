@@ -31,17 +31,57 @@
     };
   }
 
-  async function fetchCandles(symbol, interval, limit = 500) {
+  const INTERVAL_MS = { '5m': 300e3, '15m': 900e3, '1h': 3600e3, '4h': 14400e3, '1d': 86400e3 };
+  let preferredHost = 0; // hôte qui a répondu en dernier (api.binance.com est refusé dans certains pays)
+
+  async function getJson(pathAndQuery) {
     let lastErr;
-    for (let h = 0; h < REST_HOSTS.length; h++) {
+    for (let n = 0; n < REST_HOSTS.length; n++) {
+      const h = (preferredHost + n) % REST_HOSTS.length;
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 10000) : null;
       try {
-        const res = await fetch(restUrl(h, symbol, interval, limit));
+        const res = await fetch(REST_HOSTS[h] + pathAndQuery, ctrl ? { signal: ctrl.signal } : undefined);
         if (!res.ok) throw new Error('HTTP ' + res.status);
-        const rows = await res.json();
-        return rows.map(parseKline);
-      } catch (e) { lastErr = e; }
+        const data = await res.json();
+        preferredHost = h;
+        return data;
+      } catch (e) { lastErr = e; } finally { if (timer) clearTimeout(timer); }
     }
     throw lastErr || new Error('Binance injoignable');
+  }
+
+  /** Les `limit` dernières bougies (la dernière est encore ouverte). */
+  async function fetchCandles(symbol, interval, limit = 500) {
+    const rows = await getJson(`/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=${limit}`);
+    return rows.map(parseKline);
+  }
+
+  /**
+   * Historique long, page par page (1000 bougies max par requête), bougies
+   * CLÔTURÉES seulement. Si la période dépasse `maxCandles`, elle est raccourcie
+   * (truncated: true). onProgress(0..1).
+   */
+  async function fetchHistory(symbol, interval, fromMs, onProgress, maxCandles = 40000, nowMs = Date.now()) {
+    const step = INTERVAL_MS[interval];
+    let start = fromMs, truncated = false;
+    if ((nowMs - start) / step > maxCandles) { start = nowMs - maxCandles * step; truncated = true; }
+    const total = Math.max(1, Math.ceil((nowMs - start) / step));
+    const candles = [];
+    let cursor = start, last = -Infinity;
+    for (;;) {
+      const rows = await getJson(`/api/v3/klines?symbol=${symbol}&interval=${interval}&startTime=${Math.floor(cursor)}&limit=1000`);
+      for (const r of rows) {
+        if (r[0] <= last || r[6] >= nowMs) continue; // doublon ou bougie encore ouverte
+        last = r[0];
+        candles.push(parseKline(r));
+      }
+      if (onProgress) onProgress(Math.min(1, candles.length / total));
+      if (rows.length < 1000 || candles.length >= maxCandles) break;
+      cursor = rows[rows.length - 1][0] + 1;
+    }
+    if (onProgress) onProgress(1);
+    return { candles: candles.slice(-maxCandles), truncated };
   }
 
   const WATCHDOG_MS = 15000; // Binance pousse la bougie toutes les 1–2 s : 15 s de silence = connexion morte
@@ -103,7 +143,7 @@
     };
   }
 
-  const api = { parseKline, parseWsKline, restUrl, wsUrl, fetchCandles, subscribe };
+  const api = { INTERVAL_MS, parseKline, parseWsKline, restUrl, wsUrl, fetchCandles, fetchHistory, subscribe };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Binance = api;
 })(typeof window !== 'undefined' ? window : globalThis);

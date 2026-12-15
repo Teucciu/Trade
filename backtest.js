@@ -54,9 +54,10 @@
 
     const close = (k, exitPrice, outcome) => {
       const dir = pos.side === 'long' ? 1 : -1;
-      const r = (dir * (exitPrice - pos.entryPrice) - fee * (pos.entryPrice + exitPrice)) / pos.risk;
+      const feeR = (fee * (pos.entryPrice + exitPrice)) / pos.risk;
+      const r = (dir * (exitPrice - pos.entryPrice)) / pos.risk - feeR;
       equity *= 1 + (r * s.riskPct) / 100;
-      trades.push(Object.assign({}, pos, { exitTime: k.time, exitPrice, outcome, r }));
+      trades.push(Object.assign({}, pos, { exitTime: k.time, exitPrice, outcome, r, feeR }));
       curve.push({ time: k.time, value: equity });
       pos = null;
     };
@@ -120,6 +121,7 @@
       maxDrawdownPct: dd * 100,
       returnPct: (curve[curve.length - 1].value / capital - 1) * 100,
       maxLosingStreak: worstStreak,
+      feesR: trades.reduce((a, t) => a + t.feeR, 0),
       openAtEnd,
     };
   }

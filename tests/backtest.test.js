@@ -67,6 +67,8 @@ test('ouverture en gap sous le stop loss → pas de trade', () => {
 test('frais déduits en R', () => {
   const r = BT.runBacktest([...setup(), c(128, 128, 100.5, 104), c(120, 125, 110, 124)], S({ feePct: 0.1 }));
   near(r.trades[0].r, 2 - (101 * 0.001 + 107 * 0.001) / 3);
+  near(r.trades[0].feeR, (101 * 0.001 + 107 * 0.001) / 3);
+  near(r.stats.feesR, r.trades[0].feeR);
 });
 
 test('statistiques : win rate, profit factor, drawdown, rendement', () => {
