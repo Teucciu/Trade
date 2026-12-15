@@ -94,7 +94,7 @@
    */
   function subscribe(symbol, interval, onCandle, onStatus, onReconnect) {
     let ws = null, stopped = false, host = 0, tries = 0, timer = null, dog = null, everOpened = false;
-    const status = (s, kind) => onStatus && onStatus(s, kind);
+    const status = code => onStatus && onStatus(code); // connecting | reconnecting | live | disconnected
 
     function kill() {
       clearTimeout(dog);
@@ -109,11 +109,11 @@
     }
     function open() {
       if (stopped) return;
-      status(tries ? 'Reconnexion…' : 'Connexion…', 'wait');
+      status(tries ? 'reconnecting' : 'connecting');
       try { ws = new WebSocket(wsUrl(host, symbol, interval)); } catch (e) { return retry(); }
       ws.onopen = () => {
         tries = 0;
-        status('En direct', 'live');
+        status('live');
         feed();
         if (everOpened && onReconnect) onReconnect();
         everOpened = true;
@@ -131,7 +131,7 @@
       clearTimeout(timer);
       tries++;
       if (tries % 2 === 0) host = (host + 1) % WS_HOSTS.length; // change d'hôte tous les 2 échecs
-      status('Déconnecté — nouvelle tentative…', 'err');
+      status('disconnected');
       timer = setTimeout(open, Math.min(30000, 1000 * 2 ** Math.min(tries, 5)));
     }
     open();

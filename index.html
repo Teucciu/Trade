@@ -2,61 +2,192 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Zones d'achat et de vente — BTC · ETH</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zones — BTC · ETH</title>
+<meta name="description" content="Demand et Supply zones en direct sur BTC et ETH, alertes et backtest de strategies.">
+<meta name="theme-color" content="#0e1014">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Zones">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <h1>Zones <span id="price" class="price">—</span></h1>
-  <div class="controls">
-    <div class="seg" id="symbols" role="group" aria-label="Actif">
-      <button data-v="BTCUSDT">BTC</button>
-      <button data-v="ETHUSDT">ETH</button>
-    </div>
-    <div class="seg" id="intervals" role="group" aria-label="Unité de temps">
-      <button data-v="5m">5 min</button>
-      <button data-v="15m">15 min</button>
-      <button data-v="1h">1 h</button>
-      <button data-v="4h">4 h</button>
-      <button data-v="1d">1 j</button>
-    </div>
-    <label class="sel">Détection
-      <select id="sensitivity">
-        <option value="2.4">Stricte (zones fortes)</option>
-        <option value="1.8">Normale</option>
-        <option value="1.4">Large (plus de zones)</option>
-      </select>
-    </label>
-    <button id="alerts" class="toggle" aria-pressed="false">Alertes : désactivées</button>
-    <span id="status" class="status">Chargement…</span>
+<header class="top">
+  <strong class="brand">Zones</strong>
+  <div class="seg" id="symbols" role="group" data-i18n-aria="top.asset">
+    <button type="button" data-v="BTCUSDT">BTC</button>
+    <button type="button" data-v="ETHUSDT">ETH</button>
   </div>
+  <div class="seg small" id="langs" role="group" data-i18n-aria="top.lang">
+    <button type="button" data-v="fr">FR</button>
+    <button type="button" data-v="en">EN</button>
+  </div>
+  <nav class="tabbar" id="tabs">
+    <button type="button" data-tab="chart">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v3M6 15v5M4 7h4v8H4zM12 3v5M12 13v4M10 8h4v5h-4zM18 6v3M18 16v4M16 9h4v7h-4z"/></svg>
+      <span data-i18n="tab.chart">Chart</span>
+    </button>
+    <button type="button" data-tab="strategy">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M5 15l4-5 4 3 6-7M15 6h4v4"/></svg>
+      <span data-i18n="tab.strategy">Strategy</span>
+    </button>
+  </nav>
 </header>
 
-<div id="banner" class="banner" hidden></div>
-
 <main>
-  <section class="chart-wrap">
-    <div id="chart"></div>
-    <canvas id="overlay"></canvas>
+  <!-- ======================= CHART ======================= -->
+  <section id="view-chart" class="view">
+    <div class="pricebar">
+      <span id="pair" class="pair">BTC/USDT</span>
+      <span id="price" class="price">—</span>
+      <span id="status" class="status" data-i18n="status.loading">…</span>
+    </div>
+    <div class="toolbar">
+      <div class="seg" id="intervals" role="group" data-i18n-aria="top.timeframe">
+        <button type="button" data-v="5m">5m</button>
+        <button type="button" data-v="15m">15m</button>
+        <button type="button" data-v="1h">1h</button>
+        <button type="button" data-v="4h">4h</button>
+        <button type="button" data-v="1d">1D</button>
+      </div>
+      <label class="sel"><span data-i18n="chart.detection">Détection</span>
+        <select id="sensitivity">
+          <option value="2.4" data-i18n="sens.strict">Strict</option>
+          <option value="1.8" data-i18n="sens.normal">Normal</option>
+          <option value="1.4" data-i18n="sens.wide">Wide</option>
+        </select>
+      </label>
+      <button type="button" id="alerts" class="toggle" aria-pressed="false" data-i18n="alerts.off">Alertes : OFF</button>
+    </div>
+    <div id="banner" class="banner" hidden></div>
+    <div class="chart-layout">
+      <div class="chart-wrap">
+        <div id="chart"></div>
+        <canvas id="overlay"></canvas>
+      </div>
+      <aside class="side">
+        <h2 data-i18n="list.title">Zones les plus proches</h2>
+        <ol id="zones" class="zones"></ol>
+        <details>
+          <summary data-i18n="help.title">Comment lire les zones</summary>
+          <p data-i18n="help.demand"></p>
+          <p data-i18n="help.supply"></p>
+          <p data-i18n="help.score"></p>
+          <p data-i18n="help.break"></p>
+        </details>
+        <p class="fine" data-i18n="disclaimer"></p>
+        <p class="fine" id="install-hint" data-i18n="install.hint" hidden></p>
+      </aside>
+    </div>
   </section>
-  <aside>
-    <h2>Zones les plus proches</h2>
-    <ol id="zones" class="zones"><li class="empty">Analyse en cours…</li></ol>
-    <details>
-      <summary>Comment lire les zones</summary>
-      <p><b class="g">Zone d'achat</b> (demande) : le prix a hésité puis est reparti violemment à la hausse. Les acheteurs y ont laissé des ordres : le prix a tendance à y rebondir.</p>
-      <p><b class="r">Zone de vente</b> (offre) : le prix a hésité puis a chuté violemment. Les vendeurs y attendent souvent : le prix a tendance à y buter.</p>
-      <p><b>Note /100</b> : plus le départ a été violent, plus la base était courte et moins la zone a été retestée, plus la note est haute. Une zone déjà testée plusieurs fois est usée.</p>
-      <p>Une zone disparaît dès qu'une bougie clôture de l'autre côté. Seules les bougies clôturées servent à la détection.</p>
-    </details>
-    <p class="disclaimer">Outil d'aide à l'analyse, pas un conseil financier. Les zones ne garantissent pas un rebond.</p>
-  </aside>
+
+  <!-- ======================= STRATEGY ======================= -->
+  <section id="view-strategy" class="view" hidden>
+    <!-- liste -->
+    <div id="st-list-view" class="pane">
+      <div class="pane-head">
+        <h1 data-i18n="st.title">Strategies</h1>
+        <button type="button" id="st-new" class="primary" data-i18n="st.new">+ Nouvelle strategy</button>
+      </div>
+      <ul id="st-list" class="cards"></ul>
+      <p class="fine" data-i18n="st.saved"></p>
+    </div>
+
+    <!-- formulaire -->
+    <form id="st-form" class="pane form" hidden novalidate>
+      <h1 id="st-form-title" data-i18n="f.title.new">Nouvelle strategy</h1>
+      <label><span data-i18n="f.name">Nom</span><input name="name" maxlength="60" required></label>
+      <div class="row2">
+        <label><span data-i18n="f.timeframe">Timeframe</span>
+          <select name="interval">
+            <option value="5m">5m</option><option value="15m">15m</option><option value="1h">1h</option>
+            <option value="4h">4h</option><option value="1d">1D</option>
+          </select>
+        </label>
+        <label><span data-i18n="f.direction">Direction</span>
+          <select name="direction">
+            <option value="both" data-i18n="dir.both">Long &amp; Short</option>
+            <option value="long" data-i18n="dir.long">Long</option>
+            <option value="short" data-i18n="dir.short">Short</option>
+          </select>
+        </label>
+      </div>
+      <div class="row2">
+        <label><span data-i18n="f.detection">Détection</span>
+          <select name="sensitivity">
+            <option value="strict" data-i18n="sens.strict">Strict</option>
+            <option value="normal" data-i18n="sens.normal">Normal</option>
+            <option value="wide" data-i18n="sens.wide">Wide</option>
+          </select>
+        </label>
+        <label><span data-i18n="f.minScore">Score minimum</span><input name="minScore" type="number" inputmode="numeric" min="0" max="100" step="5"></label>
+      </div>
+      <label><span data-i18n="f.maxTests">Zone déjà testée ?</span>
+        <select name="maxTests">
+          <option value="0" data-i18n="mt.0">1er toucher</option>
+          <option value="1" data-i18n="mt.1">1 test</option>
+          <option value="2" data-i18n="mt.2">2 tests</option>
+        </select>
+      </label>
+      <div class="note"><b data-i18n="f.entry">Entry</b> — <span data-i18n="f.entryText"></span></div>
+      <div class="row2">
+        <label><span data-i18n="f.sl">Stop loss</span><input name="slBufferPct" type="number" inputmode="decimal" min="0" max="10" step="0.05"></label>
+        <label><span data-i18n="f.tp">Take profit</span><input name="rr" type="number" inputmode="decimal" min="0.5" max="10" step="0.25"></label>
+      </div>
+      <div class="row2">
+        <label><span data-i18n="f.risk">Risque</span><input name="riskPct" type="number" inputmode="decimal" min="0.1" max="10" step="0.1"></label>
+        <label><span data-i18n="f.fees">Frais</span><input name="feePct" type="number" inputmode="decimal" min="0" max="1" step="0.005"></label>
+      </div>
+      <p class="fine" data-i18n="f.feesHelp"></p>
+      <label><span data-i18n="f.period">Période</span>
+        <select name="months">
+          <option value="1"></option><option value="3"></option><option value="6"></option><option value="12"></option>
+        </select>
+      </label>
+      <p id="st-form-error" class="error" hidden></p>
+      <div class="actions">
+        <button type="button" id="st-cancel" data-i18n="f.cancel">Annuler</button>
+        <button type="submit" class="primary" data-i18n="f.save">Enregistrer</button>
+      </div>
+    </form>
+
+    <!-- résultats -->
+    <div id="bt-view" class="pane" hidden>
+      <button type="button" id="bt-back" class="link" data-i18n="bt.back">← Strategies</button>
+      <h1 id="bt-title"></h1>
+      <p id="bt-sub" class="fine"></p>
+      <div id="bt-progress" class="progress" hidden><i></i><span></span></div>
+      <p id="bt-msg" class="note" hidden></p>
+      <div id="bt-out" hidden>
+        <div id="bt-stats" class="stats"></div>
+        <h2 data-i18n="bt.equity">Equity</h2>
+        <svg id="bt-equity" class="equity" role="img"></svg>
+        <div class="pane-head">
+          <h2 data-i18n="bt.trades">Trades</h2>
+          <button type="button" id="bt-copy" data-i18n="st.copy">Copier</button>
+        </div>
+        <ol id="bt-trades" class="trades"></ol>
+        <details>
+          <summary data-i18n="bt.rules">Règles de simulation</summary>
+          <p data-i18n="bt.rule1"></p><p data-i18n="bt.rule2"></p><p data-i18n="bt.rule3"></p><p data-i18n="bt.rule4"></p>
+        </details>
+      </div>
+    </div>
+  </section>
 </main>
 
-<script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
+<script src="vendor/lightweight-charts.standalone.production.js"></script>
+<script src="i18n.js"></script>
 <script src="zones.js"></script>
 <script src="binance.js"></script>
+<script src="backtest.js"></script>
 <script src="app.js"></script>
+<script src="chart-view.js"></script>
+<script src="strategy-view.js"></script>
+<script>App.start();</script>
 </body>
 </html>

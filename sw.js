@@ -1,0 +1,35 @@
+/*
+ * Service worker : l'app s'ouvre même sans réseau (interface en cache).
+ * Stratégie « réseau d'abord » : chaque mise à jour publiée est prise dès
+ * qu'il y a du réseau. Les données Binance ne passent JAMAIS par le cache.
+ */
+const CACHE = 'zones-v2';
+const SHELL = [
+  './', 'index.html', 'style.css', 'manifest.webmanifest',
+  'vendor/lightweight-charts.standalone.production.js',
+  'i18n.js', 'zones.js', 'binance.js', 'backtest.js', 'app.js', 'chart-view.js', 'strategy-view.js',
+  'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
+];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys()
+    .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+
+self.addEventListener('fetch', e => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || url.origin !== self.location.origin) return; // Binance : pas touché
+  e.respondWith(
+    fetch(e.request)
+      .then(res => {
+        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
+        return res;
+      })
+      .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('index.html')))
+  );
+});

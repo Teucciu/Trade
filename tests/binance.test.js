@@ -44,7 +44,7 @@ test('flux : silence de 15 s → reconnexion automatique', t => {
   assert.equal(FakeWS.all.length, 1);
   t.mock.timers.tick(2000);                 // 16 s sans message
   assert.ok(FakeWS.all[0].closed);
-  assert.match(statuses.at(-1), /Déconnecté/);
+  assert.equal(statuses.at(-1), 'disconnected');
   t.mock.timers.tick(5000);
   assert.equal(FakeWS.all.length, 2);       // nouvelle connexion ouverte
   stop();
