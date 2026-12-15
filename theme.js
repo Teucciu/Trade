@@ -24,20 +24,23 @@
   }
 
   // texte sombre sur un accent clair, blanc sinon (luminance relative WCAG)
-  function onColor(hex) {
+  function lum(hex) {
     const n = parseInt(hex.slice(1), 16);
     const lin = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
-    const L = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
-    return L > 0.3 ? '#0b0d11' : '#ffffff';
+    return 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
   }
+  const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  function onColor(hex) { return lum(hex) > 0.3 ? '#0b0d11' : '#ffffff'; }
+  // une couleur presque invisible sur le fond (ex. accent blanc sur thème Clair) est remplacée
+  const visible = (hex, bg, fallback) => (contrast(hex, bg) < 1.6 ? fallback : hex);
 
   function resolve(settings) {
     const s = Object.assign({}, DEFAULT, settings || {});
     const th = THEMES[s.theme] || THEMES[DEFAULT.theme];
     const preset = CANDLES[s.candles] || CANDLES[DEFAULT.candles];
-    const accent = (isHex(s.accent) ? s.accent : DEFAULT.accent).toLowerCase();
-    const up = (isHex(s.up) ? s.up : preset.up).toLowerCase();
-    const down = (isHex(s.down) ? s.down : preset.down).toLowerCase();
+    const accent = visible((isHex(s.accent) ? s.accent : DEFAULT.accent).toLowerCase(), th.bg, th.ink);
+    const up = visible((isHex(s.up) ? s.up : preset.up).toLowerCase(), th.bg, th.ink);
+    const down = visible((isHex(s.down) ? s.down : preset.down).toLowerCase(), th.bg, th.muted);
     return {
       scheme: th.scheme,
       vars: {
@@ -49,7 +52,7 @@
     };
   }
 
-  const api = { THEMES, ACCENTS, CANDLES, DEFAULT, isHex, rgba, resolve };
+  const api = { THEMES, ACCENTS, CANDLES, DEFAULT, isHex, rgba, contrast, resolve };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Theme = api;
 })(typeof window !== 'undefined' ? window : globalThis);

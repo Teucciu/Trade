@@ -129,17 +129,39 @@
     return boxes.slice(-o.max);
   }
 
-  /** Plan d'achat (sans position) à partir de niveaux déjà calculés. Partagé par advise() et le backtest. */
-  function planFromLevels(levels, price, a, tr, s) {
+  /**
+   * Côté d'un niveau par rapport au prix : 's' (support) ou 'r' (résistance).
+   * Prix dans la zone : on regarde d'où il vient (dernière clôture hors de la zone, bougies ≤ end) :
+   * arrivé par le haut → support ; par le bas → résistance.
+   */
+  function sideOf(l, price, candles, end) {
+    if (l.top < price) return 's';
+    if (l.bottom > price) return 'r';
+    if (candles) {
+      for (let k = Math.min(end, candles.length - 1), stop = Math.max(0, k - 500); k >= stop; k--) {
+        const c = candles[k].close;
+        if (c > l.top) return 's';
+        if (c < l.bottom) return 'r';
+      }
+    }
+    return 's';
+  }
+  const withSides = (levels, price, candles, end) => levels.map(l => Object.assign({}, l, { side: sideOf(l, price, candles, end) }));
+
+  /**
+   * Plan d'achat (sans position) à partir de niveaux déjà calculés. Partagé par advise() et le backtest.
+   * `candles`/`end` (facultatifs) : bougies connues, pour savoir d'où vient le prix quand il est dans une zone.
+   */
+  function planFromLevels(levels, price, a, tr, s, candles, end) {
     const fee = (s.feePct == null ? 0.1 : s.feePct) / 100;
     const minProfit = (s.minProfitPct == null ? 1 : s.minProfitPct) / 100;
+    const side = l => (l.side || sideOf(l, price, candles, end));
     let support = null;
-    for (const l of levels) if (l.bottom <= price && (!support || l.price > support.price)) support = l;
+    for (const l of levels) if (side(l) === 's' && (!support || l.price > support.price)) support = l;
     if (!support) return { state: 'none', support: null };
     const entry = support.top;
     let resistance = null;
-    const floor = Math.max(price, entry);
-    for (const l of levels) if (l.bottom > floor && (!resistance || l.price < resistance.price)) resistance = l;
+    for (const l of levels) if (l !== support && side(l) === 'r' && l.bottom > entry && (!resistance || l.price < resistance.price)) resistance = l;
     const target = resistance ? resistance.bottom : entry + 3 * a;
     const netPct = ((target / entry) * (1 - fee) ** 2 - 1) * 100; // Binance spot : frais sur les coins reçus puis sur les USDT reçus
     const plan = {
@@ -170,18 +192,19 @@
     const end = candles.length - 1;
     const atrArr = Z.atr(candles);
     const a = atrArr[end];
-    const levels = levelsAt(pivots(candles), end, a, s);
+    const levels = withSides(levelsAt(pivots(candles), end, a, s), price, candles, end);
     const { e50, e200 } = emas(candles);
     const tr = trendAt(e50, e200, atrArr, end);
     const out = Object.assign(base, { trend: tr, levels, boxes: consolidations(candles, { lookback: s.lookback || 300 }) });
 
-    const support = levels.filter(l => l.bottom <= price).sort((x, y) => y.price - x.price)[0] || null;
+    const support = levels.filter(l => l.side === 's').sort((x, y) => y.price - x.price)[0] || null;
     out.support = support;
 
     if (position && position.entry > 0) {
       const breakEven = position.entry / (1 - fee) ** 2;
       const minSell = breakEven * (1 + minProfit);
-      const resistance = levels.filter(l => l.bottom > price).sort((x, y) => x.price - y.price)[0] || null;
+      // résistance = niveau au-dessus, ou zone où le prix est entré par le bas : y entrer suffit pour vendre
+      const resistance = levels.filter(l => l.side === 'r').sort((x, y) => x.price - y.price)[0] || null;
       const target = resistance ? Math.max(resistance.bottom, minSell) : minSell;
       return Object.assign(out, {
         resistance, breakEven, minSell, target, entry: position.entry,
@@ -191,10 +214,10 @@
       });
     }
 
-    return Object.assign(out, planFromLevels(levels, price, a, tr, s));
+    return Object.assign(out, planFromLevels(levels, price, a, tr, s, candles, end));
   }
 
-  const api = { K, TOL, MIN_CANDLES, pivots, levelsAt, planFromLevels, findLevels, ema, emas, trendAt, trend, consolidations, advise };
+  const api = { K, TOL, MIN_CANDLES, pivots, levelsAt, sideOf, planFromLevels, findLevels, ema, emas, trendAt, trend, consolidations, advise };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Levels = api;
 })(typeof window !== 'undefined' ? window : globalThis);

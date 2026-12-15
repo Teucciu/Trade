@@ -149,7 +149,7 @@
     let l;
     try { l = JSON.parse(localStorage.getItem(K.key) || 'null'); } catch (e) { l = null; }
     if (!Array.isArray(l)) l = [Object.assign({ id: uid() }, K.defaults())];
-    lists[kind] = l.map(K.normalize);
+    lists[kind] = l.filter(x => x && typeof x === 'object').map(K.normalize);
   }
   function save(kind) { try { localStorage.setItem(KINDS[kind].key, JSON.stringify(lists[kind])); } catch (e) { /* reste en mémoire */ } }
 
@@ -163,6 +163,11 @@
     return SPOT.normalize(SPOT.defaults());
   }
   window.Strategies = { activeSpot };
+  // la strategy Spot active règle le timeframe du Chart et l'analyse
+  function applyActive() {
+    prefs.interval = activeSpot().interval; App.save();
+    App.emit('spotStrategy');
+  }
 
   // ---------- vues ----------
   const kind = () => (prefs.mode === 'ls' ? 'ls' : 'spot');
@@ -255,7 +260,7 @@
     const i = list.findIndex(x => x.id === s.id);
     if (i >= 0) list[i] = s; else list.unshift(s);
     save(k);
-    if (k === 'spot' && activeSpot().id === s.id) App.emit('spotStrategy', { interval: false });
+    if (k === 'spot' && activeSpot().id === s.id) applyActive();
     renderList(); show('list');
   }
 
@@ -428,9 +433,9 @@
       const act = b.dataset.act;
       if (act === 'run') run(k, s);
       else if (act === 'use') {
-        prefs.spotActive = s.id; prefs.interval = s.interval; App.save();
+        prefs.spotActive = s.id; App.save();
         renderList();
-        App.emit('spotStrategy', { interval: true });
+        applyActive();
         App.showTab('chart');
       } else if (act === 'edit') openForm(k, s);
       else if (act === 'dup') {
@@ -441,7 +446,7 @@
         if (!window.confirm(t('st.confirmDelete', { name: s.name }))) return;
         const wasActive = k === 'spot' && activeSpot().id === s.id;
         lists[k] = list.filter(x => x !== s); save(k); renderList();
-        if (wasActive) App.emit('spotStrategy', { interval: false });
+        if (wasActive) applyActive();
       }
     });
 

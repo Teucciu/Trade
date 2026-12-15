@@ -113,3 +113,32 @@ test('tendance : baisse lente mais durable (EMA 50 nettement sous EMA 200) → d
   for (let i = 0; i < 300; i++) { const o = p, c = p - 0.15 + Math.sin(i * 1.7) * 0.9; out.push({ time: i, open: o, high: Math.max(o, c) + 0.5, low: Math.min(o, c) - 0.5, close: c }); p = c; }
   assert.equal(L.trend(out), 'down');
 });
+
+// Revue v3 : le sens d'arrivée dans un niveau décide s'il est support ou résistance
+test('prix qui monte DANS une résistance : pas de buy, la zone reste une résistance', () => {
+  const cs = rangeMarket(200); // dernières bougies : remontée depuis ~103
+  const res = L.findLevels(cs, S()).find(l => Math.abs(l.price - 110) < 1.5);
+  const price = (res.bottom + res.top) / 2;
+  const a = L.advise(cs, price, S());
+  assert.notEqual(a.state, 'buy', JSON.stringify({ state: a.state, entry: a.entry }));
+  assert.ok(a.support && a.support.price < 105, 'support = le niveau du bas');
+  const lv = a.levels.find(l => Math.abs(l.price - 110) < 1.5);
+  assert.equal(lv.side, 'r');
+});
+
+test('prix qui descend DANS un support : buy, la zone reste un support', () => {
+  const cs = rangeMarket(214); // dernières bougies : descente vers ~100
+  const sup = L.findLevels(cs, S()).find(l => Math.abs(l.price - 100) < 1.5);
+  const price = (sup.bottom + sup.top) / 2;
+  const a = L.advise(cs, price, S());
+  assert.equal(a.state, 'buy');
+  assert.equal(a.levels.find(l => Math.abs(l.price - 100) < 1.5).side, 's');
+});
+
+test('position : le prix entre dans la résistance au-dessus du gain minimum → sell', () => {
+  const cs = rangeMarket(200);
+  const res = L.findLevels(cs, S()).find(l => Math.abs(l.price - 110) < 1.5);
+  const a = L.advise(cs, res.bottom + 0.05, S(), { entry: 100 });
+  assert.equal(a.state, 'sell', JSON.stringify({ target: a.target, res: [res.bottom, res.top] }));
+  assert.ok(Math.abs(a.target - res.bottom) < 1e-9);
+});

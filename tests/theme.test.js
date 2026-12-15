@@ -34,3 +34,15 @@ test('texte lisible sur la couleur d\'accent', () => {
   assert.equal(T.resolve({ accent: '#4f7cff' }).vars['--on-accent'], '#ffffff');
   assert.equal(T.resolve({ accent: '#f59e0b' }).vars['--on-accent'], '#0b0d11');
 });
+
+test('thème Clair : accent blanc et bougies « mono » restent visibles', () => {
+  const r = T.resolve({ theme: 'light', accent: '#e9ecf1', candles: 'mono' });
+  assert.equal(r.vars['--accent'], T.THEMES.light.ink);
+  assert.notEqual(r.chart.up, '#c9ced8');
+  assert.equal(T.resolve({ theme: 'graphite', accent: '#e9ecf1' }).vars['--accent'], '#e9ecf1');
+});
+
+test('thème Clair « mono » : hausse et baisse restent distinctes', () => {
+  const r = T.resolve({ theme: 'light', candles: 'mono' });
+  assert.ok(T.contrast(r.chart.up, r.chart.down) > 2, `${r.chart.up} / ${r.chart.down}`);
+});

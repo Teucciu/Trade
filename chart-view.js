@@ -139,7 +139,7 @@
     ctx.setLineDash([]);
     // supports (sous le prix) et résistances (au-dessus)
     for (const l of analysis.levels) {
-      const support = l.bottom <= lastPrice;
+      const support = l.side === 's';
       const hex = support ? c.up : c.down;
       const b = band(ts, paneW, l.firstIndex, l.top, l.bottom);
       if (!b) continue;
@@ -241,11 +241,20 @@
     renderBanner();
   }
 
+  let posKey = '';
   function renderPosition() {
     const pos = App.position(), a = analysis;
     const view = $('sp-pos-view'), pill = $('sp-pnl');
+    if (!$('sp-pos-form').hidden) { pill.textContent = ''; view.textContent = ''; posKey = 'form'; return; }
+    // P&L mis à jour sur place ; les boutons ne sont recréés que si la position, l'état ou la langue changent
+    // (les recréer à chaque tick ferait perdre un appui sur iPhone)
+    const pnl = pos && a && a.pnlPct != null ? a.pnlPct : null;
+    pill.textContent = pnl == null ? '' : `${t('sp.pnl')} ${App.pct(pnl, 2)}`;
+    pill.className = 'pill' + (pnl > 0 ? ' up' : pnl < 0 ? ' down' : '');
+    const key = JSON.stringify([pos, a && a.state === 'sell', I18n.getLang()]);
+    if (key === posKey) return;
+    posKey = key;
     view.textContent = '';
-    if (!$('sp-pos-form').hidden) { pill.textContent = ''; return; }
     const p = document.createElement('p');
     p.className = 'pos-text';
     const row = document.createElement('div');
@@ -253,13 +262,9 @@
     const btn = (act, label, cls) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.act = act; b.textContent = t(label); if (cls) b.className = cls; row.appendChild(b); };
     if (!pos) {
       p.textContent = t('sp.noPosition');
-      pill.textContent = ''; pill.className = 'pill';
       btn('buy', 'sp.bought', 'primary');
     } else {
       p.textContent = `${t('sp.boughtAt', { price: App.price(pos.entry) })} · ${App.date(pos.time)}`;
-      const pnl = a && a.pnlPct != null ? a.pnlPct : null;
-      pill.textContent = pnl == null ? '' : `${t('sp.pnl')} ${App.pct(pnl, 2)}`;
-      pill.className = 'pill' + (pnl > 0 ? ' up' : pnl < 0 ? ' down' : '');
       btn('edit', 'sp.edit'); btn('sold', 'sp.sold', a && a.state === 'sell' ? 'primary' : '');
     }
     view.append(p, row);
@@ -272,8 +277,8 @@
     if (!a || lastPrice == null) { empty(t('list.loading')); $('sp-boxes').textContent = ''; return; }
     if (!a.levels.length) empty(t('sp.levelsEmpty'));
     else {
-      const res = a.levels.filter(l => l.bottom > lastPrice).sort((x, y) => x.price - y.price).slice(0, 4).reverse();
-      const sup = a.levels.filter(l => l.bottom <= lastPrice).sort((x, y) => y.price - x.price).slice(0, 4);
+      const res = a.levels.filter(l => l.side === 'r').sort((x, y) => x.price - y.price).slice(0, 4).reverse();
+      const sup = a.levels.filter(l => l.side === 's').sort((x, y) => y.price - x.price).slice(0, 4);
       const item = (l, s) => {
         const li = document.createElement('li');
         li.className = s ? 's' : 'r';
@@ -300,8 +305,9 @@
     spotPrev = state;
     if (silent || !a || state === prev || !['buy', 'sell'].includes(state)) return;
     const now = Date.now() / 1000, cool = Math.max(300, SECONDS[prefs.interval] || 3600);
-    if (spotLastAlert[state] && now - spotLastAlert[state] < cool) return;
-    spotLastAlert[state] = now;
+    const akey = prefs.symbol + ':' + state;
+    if (spotLastAlert[akey] && now - spotLastAlert[akey] < cool) return;
+    spotLastAlert[akey] = now;
     const b = $('banner'); b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash');
     if (!prefs.alerts) return;
     beep();

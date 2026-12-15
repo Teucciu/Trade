@@ -77,7 +77,7 @@
         if (a > 0) {
           const from = lowerBound(piv, end - lookback), to = lowerBound(piv, end + 1);
           const levels = L.levelsAt(piv.slice(from, to), end, a, s);
-          const plan = L.planFromLevels(levels, candles[end].close, a, L.trendAt(e50, e200, atrArr, end), s);
+          const plan = L.planFromLevels(levels, candles[end].close, a, L.trendAt(e50, e200, atrArr, end), s, candles, end);
           if (plan.state === 'buy' || plan.state === 'wait') {
             const fill = k.open <= plan.entry ? k.open : k.low <= plan.entry ? plan.entry : null;
             if (fill != null) {

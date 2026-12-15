@@ -59,6 +59,9 @@
       root.setProperty('color-scheme', colors.scheme);
       const meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute('content', colors.vars['--bg']);
+      // barre d'état de l'iPhone (app installée) : texte sombre sur le thème Clair
+      const bar = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+      if (bar) bar.setAttribute('content', colors.scheme === 'light' ? 'default' : 'black-translucent');
       App.emit('theme', colors);
     },
 
