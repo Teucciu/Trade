@@ -8,6 +8,7 @@
 
   const Z = typeof module !== 'undefined' && module.exports ? require('./zones.js') : root.Zones;
   const IMPULSE = { strict: 2.4, normal: 1.8, wide: 1.4 };
+  const MAX_SIZE = 1; // position max = 100 % du capital (spot)
 
   const DEFAULT_STRATEGY = {
     name: 'Zones 2R',
@@ -56,7 +57,8 @@
       const dir = pos.side === 'long' ? 1 : -1;
       const feeR = (fee * (pos.entryPrice + exitPrice)) / pos.risk;
       const r = (dir * (exitPrice - pos.entryPrice)) / pos.risk - feeR;
-      equity *= 1 + (r * s.riskPct) / 100;
+      // gain/perte réel du capital = R × part du capital engagée × distance au stop
+      equity *= 1 + r * pos.size * (pos.risk / pos.entryPrice);
       trades.push(Object.assign({}, pos, { exitTime: k.time, exitPrice, outcome, r, feeR }));
       curve.push({ time: k.time, value: equity });
       pos = null;
@@ -88,7 +90,11 @@
       const sl = long ? best.bottom * (1 - buf) : best.top * (1 + buf);
       if (long ? entry <= sl : entry >= sl) continue; // ouverture au-delà du stop : pas de trade
       const risk = Math.abs(entry - sl);
+      // taille de position (part du capital) pour risquer riskPct ; plafonnée à 100 % (spot, sans levier)
+      const wanted = s.riskPct / 100 / (risk / entry);
+      const size = Math.min(MAX_SIZE, wanted);
       pos = {
+        size, sizePct: size * 100, capped: wanted > MAX_SIZE,
         side: long ? 'long' : 'short', zoneTop: best.top, zoneBottom: best.bottom, score: bestScore,
         entryTime: k.time, entryPrice: entry, sl, tp: long ? entry + s.rr * risk : entry - s.rr * risk, risk,
       };
@@ -122,6 +128,7 @@
       returnPct: (curve[curve.length - 1].value / capital - 1) * 100,
       maxLosingStreak: worstStreak,
       feesR: trades.reduce((a, t) => a + t.feeR, 0),
+      cappedTrades: trades.filter(t => t.capped).length,
       openAtEnd,
     };
   }

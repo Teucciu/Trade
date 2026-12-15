@@ -106,9 +106,18 @@
     const f = $('st-form');
     const name = f.elements.name.value.trim();
     if (!name) { $('st-form-error').textContent = t('f.nameRequired'); $('st-form-error').hidden = false; f.elements.name.focus(); return; }
+    // un champ numérique vide ou mal saisi (ex. « 1,,5 » sur iPhone) est refusé, pas remplacé en silence
+    for (const k of ['minScore', 'slBufferPct', 'rr', 'riskPct', 'feePct']) {
+      const el = f.elements[k];
+      const v = el.value.trim().replace(',', '.');
+      if (v === '' || !Number.isFinite(Number(v)) || (el.validity && el.validity.badInput)) {
+        $('st-form-error').textContent = t('f.invalid', { field: el.closest('label').querySelector('span').textContent });
+        $('st-form-error').hidden = false; el.focus(); return;
+      }
+    }
     const raw = {};
     for (const k of ['interval', 'direction', 'sensitivity', 'minScore', 'maxTests', 'slBufferPct', 'rr', 'riskPct', 'feePct', 'months'])
-      raw[k] = f.elements[k].value.replace(',', '.');
+      raw[k] = f.elements[k].value.trim().replace(',', '.');
     const s = normalize(Object.assign(raw, { name, id: editing || uid() }));
     const i = list.findIndex(x => x.id === s.id);
     if (i >= 0) list[i] = s; else list.unshift(s);
@@ -178,6 +187,11 @@
     await new Promise(r => setTimeout(r, 30)); // laisse l'écran se mettre à jour
 
     const candles = hist.candles;
+    if (candles.length < 50) {
+      prog.hidden = true;
+      $('bt-msg').textContent = t('bt.error'); $('bt-msg').hidden = false;
+      return;
+    }
     let startIndex = candles.findIndex(k => k.time * 1000 >= periodStart);
     if (startIndex < 0) startIndex = candles.length;
     startIndex = Math.max(startIndex, Math.min(WARMUP, candles.length));
@@ -202,6 +216,7 @@
     if (result.truncated) msgs.push(t('bt.truncated', { days: result.days }));
     if (!st.trades) msgs.push(t('bt.noTrades'));
     if (st.openAtEnd) msgs.push(t('bt.openAtEnd'));
+    if (st.cappedTrades) msgs.push(t('bt.capped', { n: st.cappedTrades }));
     $('bt-msg').textContent = msgs.join(' ');
     $('bt-msg').hidden = !msgs.length;
 
@@ -238,7 +253,7 @@
       const [px, r, d1, d2] = li.children;
       px.textContent = `${tr.side === 'long' ? 'Long' : 'Short'} · ${App.price(tr.entryPrice)} → ${App.price(tr.exitPrice)}`;
       r.textContent = fmtR(tr.r); r.classList.add(sign(tr.r) || 'x');
-      d1.textContent = `${App.date(tr.entryTime)} → ${App.date(tr.exitTime)}`;
+      d1.textContent = `${App.date(tr.entryTime, false)} → ${App.date(tr.exitTime)}`;
       d2.textContent = `${tr.outcome === 'tp' ? 'Take profit' : 'Stop loss'} · Score ${tr.score}`;
       ol.appendChild(li);
     }

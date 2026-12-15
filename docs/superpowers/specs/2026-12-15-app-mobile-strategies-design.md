@@ -25,7 +25,8 @@ en français ou en anglais, et tester des stratégies basées sur les zones avan
   bougie de départ ; le score utilise les tests connus à ce moment.
   Entrée au toucher du bord proche (ou à l'ouverture si gap dans la zone) ; SL au-delà du
   bord lointain + marge ; TP = entrée ± R × risque. Une position à la fois. Si SL et TP
-  sont dans la même bougie → SL (prudent) ; sur la bougie d'entrée, seul le SL est vérifié.
+  sont dans la même bougie → SL (prudent) ; sur la bougie d'entrée, SL d'abord, TP seulement si la
+  clôture l'a dépassé ; TP jamais exécuté mieux que prévu. Position plafonnée à 100 % du capital (spot).
 - Résultats : trades, win rate, total R, R moyen, profit factor, max drawdown, rendement %,
   courbe d'equity, liste des trades. Bouton « Copy » (stratégie + résultats en texte).
 - Historique paginé (1000 bougies/requête), plafonné à 40 000 bougies, avec progression.

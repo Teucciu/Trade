@@ -157,6 +157,16 @@
     } catch (e) { /* pas de son */ }
   }
 
+  // iPhone (app installée, iOS 16.4+) : seules les notifications du service worker sont acceptées
+  function notify(title, body) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    const opts = { body, icon: 'icons/icon-192.png', tag: 'zone' };
+    const fallback = () => { try { new Notification(title, opts); } catch (e) { /* indisponible */ } };
+    if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+      navigator.serviceWorker.ready.then(reg => reg.showNotification(title, opts)).catch(fallback);
+    } else fallback();
+  }
+
   function renderBanner() {
     const b = $('banner');
     const z = banner && banner.zone;
@@ -175,12 +185,8 @@
     bannerKey = key;
     if (entered && prefs.alerts) {
       beep();
-      try {
-        if ('Notification' in window && Notification.permission === 'granted') {
-          new Notification(t('notify.title', { sym: App.symbolName(), zone: zoneName(z) }),
-            { body: `${App.price(z.bottom)} – ${App.price(z.top)} · ${t('list.score', { s: z.score })}`, icon: 'icons/icon-192.png' });
-        }
-      } catch (e) { /* notifications indisponibles */ }
+      notify(t('notify.title', { sym: App.symbolName(), zone: zoneName(z) }),
+        `${App.price(z.bottom)} – ${App.price(z.top)} · ${t('list.score', { s: z.score })}`);
     }
   }
 
@@ -307,6 +313,14 @@
   });
 
   App.on('symbol', load);
+
+  // iOS met l'app en pause en arrière-plan : au retour, on recharge et on se reconnecte tout de suite
+  let hiddenAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (chart && hiddenAt && Date.now() - hiddenAt > 5000) load();
+    hiddenAt = 0;
+  });
 
   I18n.onChange(() => {
     if (!chart) return;

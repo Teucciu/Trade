@@ -32,7 +32,7 @@ Les mises à jour arrivent toutes seules : il suffit de rouvrir l'app avec du r�
 | **BTC / ETH** (en haut) | Actif affiché, aussi utilisé par les backtests. |
 | **5m … 1D** | Timeframe. Les zones en 4h / 1D sont plus solides qu'en 5m. |
 | **Détection** | *Strict* = seulement les départs très violents. *Wide* = plus de zones. |
-| **Alertes** | Bip + notification quand le prix **entre** dans une zone. Sur iPhone, les notifications ne marchent que dans l'app installée (iOS 16.4 et plus). |
+| **Alertes** | Bip + bandeau (+ notification si autorisée) quand le prix **entre** dans une zone. ⚠️ L'app doit être **ouverte à l'écran** : iOS met les apps web en pause en arrière-plan. Notifications sur iPhone : app installée, iOS 16.4 ou plus. |
 | **Liste** | Les 6 zones les plus proches : distance en %, **score /100**, zone *fresh* ou déjà testée. |
 
 ### Comment une zone est trouvée
@@ -68,7 +68,8 @@ Règles de simulation (prudentes) :
 - une zone n'est utilisée qu'après la clôture de sa bougie de départ, et son score ne compte que les tests déjà connus ;
 - si le stop loss et le take profit sont dans la même bougie, c'est le stop loss qui compte ;
 - le take profit n'est jamais exécuté à un meilleur prix que prévu ; les frais sont déduits à l'entrée et à la sortie ;
-- un trade à la fois ; un trade encore ouvert à la fin n'est pas compté.
+- un trade à la fois ; un trade encore ouvert à la fin n'est pas compté ;
+- la position est plafonnée à 100 % du capital (spot, sans levier) : si le stop est trop proche pour risquer le % choisi, le trade est plus petit et l'app le signale.
 
 Les strategies sont enregistrées **sur l'appareil** (pas de compte) : celles de l'iPhone et de l'ordinateur sont séparées.
 

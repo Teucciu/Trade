@@ -101,3 +101,21 @@ test('bougie d\'entrée qui clôture au-delà du TP → TP au prix prévu (jamai
   assert.equal(r.trades[0].exitPrice, 107);
   near(r.trades[0].r, 2);
 });
+
+test('position plafonnée à 100 % du capital (spot, sans levier)', () => {
+  // risque 3 / 101 ≈ 2,97 % du prix ; risquer 5 % du capital demanderait 168 % du capital → plafonné à 100 %
+  const r = BT.runBacktest([...setup(), c(128, 128, 100.5, 104), c(120, 125, 110, 124)], S({ riskPct: 5 }));
+  const tr = r.trades[0];
+  near(tr.r, 2);                       // le résultat en R ne change pas
+  assert.equal(tr.capped, true);
+  near(tr.sizePct, 100);
+  near(r.stats.returnPct, (6 / 101) * 100); // +6 sur 101 avec tout le capital, pas +10 %
+  assert.equal(r.stats.cappedTrades, 1);
+});
+
+test('sans plafond atteint : taille = risque / distance au stop', () => {
+  const r = BT.runBacktest([...setup(), c(128, 128, 100.5, 104), c(120, 125, 110, 124)], S({ riskPct: 1 }));
+  assert.equal(r.trades[0].capped, false);
+  near(r.trades[0].sizePct, 1 / (3 / 101));
+  assert.equal(r.stats.cappedTrades, 0);
+});
