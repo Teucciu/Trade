@@ -26,12 +26,22 @@
   const spotLastAlert = {};
   let priceLines = [];
   let priceLinesKey = '';
+  // long terme : bougies 1D d'OKX sur 3 ans, en cache 1 h par actif
+  const LT_COLOR = '#e0981a', LT_TTL = 3600e3, LT_DAYS = 1100, LT_SHOWN = 3;
+  const ltCache = {};       // { BTCUSDT: { time, daily, levels } }
+  let ltStatus = 'off';     // off | loading | error | ok
+  let ltLevels = [];        // niveaux long terme, côté à jour avec le prix
+  let ltRetry = null;
+  // taux USDT → EUR (OKX), dernier connu gardé sur l'appareil
+  let eur = prefs.eur && prefs.eur.rate > 0 ? prefs.eur : null;
 
   const col = () => App.colors().chart;
   const fee = () => Strategies.activeSpot().feePct;
   const coin = () => prefs.symbol.replace(/USDT$/, '');
   const toBar = k => ({ time: k.time, open: k.open, high: k.high, low: k.low, close: k.close });
   const usdt = x => `${x > 0 ? '+' : ''}${App.num(x, 2)} USDT`;
+  const euro = x => `${x > 0 ? '+' : ''}${App.num(x * eur.rate, 2)} €`;
+  const money = x => (eur ? euro(x) : usdt(x)); // P&L : en € si le taux est connu
   const fmtTick = (tm, type) => {
     const d = new Date(tm * 1000), L = I18n.locale();
     if (type === 0) return String(d.getFullYear());
@@ -112,6 +122,42 @@
       ctx.strokeRect(b.x + 0.5, b.y + 0.5, wdt - 1, b.h - 1);
     }
     ctx.setLineDash([]);
+    // niveaux long terme : sur toute la largeur, trait épais ambre, étiquette à gauche
+    const near = prefs.longTerm ? nearestLT() : { sup: [], res: [] };
+    for (const l of [...near.sup, ...near.res]) {
+      const yTop = series.priceToCoordinate(l.top), yBot = series.priceToCoordinate(l.bottom), yMid = series.priceToCoordinate(l.price);
+      if (yTop == null || yBot == null || yMid == null) continue;
+      const strength = Math.min(l.touches, 16) / 16;
+      ctx.fillStyle = Theme.rgba(LT_COLOR, 0.05 + strength * 0.08);
+      ctx.fillRect(0, Math.min(yTop, yBot), paneW, Math.max(2, Math.abs(yBot - yTop)));
+      ctx.fillStyle = Theme.rgba(LT_COLOR, 0.55 + strength * 0.4);
+      ctx.fillRect(0, Math.round(yMid) - 1, paneW, 2);
+      const label = `LT · ${l.touches}×`;
+      const tw = ctx.measureText(label).width;
+      ctx.fillStyle = Theme.rgba(c.bg, 0.8);
+      ctx.fillRect(4, yMid - 8, tw + 8, 16);
+      ctx.fillStyle = LT_COLOR;
+      ctx.fillText(label, 8, yMid);
+    }
+    // niveau long terme le plus proche hors de l'écran : étiquette collée en haut / en bas avec sa distance
+    if (near.sup.length || near.res.length) {
+      const above = near.res[0], below = near.sup[0];
+      const edge = (l, up) => {
+        const y = series.priceToCoordinate(l.price);
+        if (y != null && y >= 0 && y <= paneH) return; // déjà visible
+        const label = `LT ${up ? '↑' : '↓'} ${App.price(l.price)} · ${App.pct(((l.price - lastPrice) / lastPrice) * 100, 1)} · ${l.touches}×`;
+        // en bas : décalé pour ne pas couvrir le logo du graphique (coin bas gauche)
+        const tw = ctx.measureText(label).width, yy = up ? 14 : paneH - 14, x0 = up ? 4 : 56;
+        ctx.fillStyle = Theme.rgba(c.bg, 0.85);
+        ctx.fillRect(x0, yy - 10, tw + 12, 20);
+        ctx.strokeStyle = LT_COLOR; ctx.lineWidth = 1;
+        ctx.strokeRect(x0 + 0.5, yy - 9.5, tw + 11, 19);
+        ctx.fillStyle = LT_COLOR;
+        ctx.fillText(label, x0 + 6, yy);
+      };
+      if (above) edge(above, true);
+      if (below) edge(below, false);
+    }
     const { sup, res } = nearestLevels(analysis);
     for (const l of [...sup, ...res]) {
       const support = l.side === 's';
@@ -166,6 +212,7 @@
   // ---------- analyse ----------
   function analyze(silent) {
     analysis = lastPrice == null ? null : Levels.advise(closed, lastPrice, Strategies.activeSpot(), App.position());
+    updateLT();
     renderAll();
     updatePriceLines();
     spotAlert(silent);
@@ -183,7 +230,11 @@
     for (const [k, v, cls] of rows) {
       if (v == null) continue;
       const dt = document.createElement('dt'), dd = document.createElement('dd');
-      dt.textContent = k; dd.textContent = v;
+      dt.textContent = k;
+      if (Array.isArray(v)) { // [principal, détail en petit]
+        dd.textContent = v[0];
+        if (v[1]) { const sub = document.createElement('small'); sub.className = 'sub'; sub.textContent = v[1]; dd.appendChild(sub); }
+      } else dd.textContent = v;
       if (cls) dd.className = cls;
       dl.append(dt, dd);
     }
@@ -218,6 +269,7 @@
     renderZones();
     renderPosition();
     renderLevels();
+    renderLT();
     renderBanner();
   }
 
@@ -228,7 +280,8 @@
     const minProfit = Strategies.activeSpot().minProfitPct;
     const zs = a ? a.buyZones : [];
     // reconstruit seulement si le contenu change (pas à chaque tick)
-    const key = JSON.stringify([I18n.getLang(), lastPrice == null, zs.map(z => [z.entry, z.target, z.tests, z.bounces, z.distancePct.toFixed(2)])]);
+    const lts = prefs.longTerm ? ltLevels : [];
+    const key = JSON.stringify([I18n.getLang(), lastPrice == null, zs.map(z => [z.entry, z.target, z.tests, z.bounces, z.distancePct.toFixed(2), !!Levels.ltMatch(z.level, lts)])]);
     if (key === zonesKey) return;
     zonesKey = key;
     ol.textContent = '';
@@ -252,6 +305,8 @@
       if (z.tests) parts.push(t('bz.avg', { p: App.num(z.avgBouncePct, 1) }));
       parts.push(t('bz.touches', { n: z.level.touches }));
       li.querySelector('.bnc').textContent = parts.join(' · ');
+      const m = Levels.ltMatch(z.level, lts);
+      if (m) { const tag = document.createElement('span'); tag.className = 'lt-tag'; tag.textContent = `${t('bz.lt')} · ${m.touches}×`; li.querySelector('.bnc').append(' ', tag); }
       const pln = li.querySelector('.pln');
       pln.textContent = `${t('bz.plan', { e: App.price(z.entry), t: App.price(z.target) })} · ${t('bz.net', { p: App.pct(z.netPct, 2) })}`;
       if (z.netPct < minProfit) { const w = document.createElement('span'); w.className = 'warn'; w.textContent = t('bz.narrow'); pln.append(' ', w); }
@@ -270,7 +325,7 @@
     // (les recréer à chaque tick ferait perdre un appui sur iPhone)
     const val = pos && lastPrice != null ? Levels.positionValue(pos, lastPrice, fee()) : null;
     const pnl = pos && a && a.pnlPct != null ? a.pnlPct : null;
-    pill.textContent = pnl == null ? '' : `${t('sp.pnl')} ${App.pct(pnl, 2)}${val ? ' · ' + usdt(val.pnlUsdt) : ''}`;
+    pill.textContent = pnl == null ? '' : `${t('sp.pnl')} ${App.pct(pnl, 2)}${val ? ' · ' + money(val.pnlUsdt) : ''}`;
     pill.className = 'pill' + (pnl > 0 ? ' up' : pnl < 0 ? ' down' : '');
     const key = JSON.stringify([pos, a && a.state === 'sell', I18n.getLang()]);
     if (key !== posKey) {
@@ -291,19 +346,27 @@
         p.textContent = `${t('sp.boughtAt', { price: App.price(pos.entry) })} · ${App.date(pos.time)}`;
         btn('edit', 'sp.edit'); btn('sold', 'sp.sold', a && a.state === 'sell' ? 'primary' : '');
       }
-      view.append(p, dl, row);
+      const note = document.createElement('p');
+      note.className = 'fine'; note.id = 'sp-eur';
+      view.append(p, dl, note, row);
     }
     const dl = $('sp-pos-kv');
     if (!dl) return;
     if (val) {
       const atTarget = a && a.target ? Levels.positionValue(pos, a.target, fee()) : null;
+      const qty = t('sp.qty', { q: App.num(val.qty, val.qty < 1 ? 5 : 3), coin: coin() });
+      const amt = x => `${App.num(x, 2)} USDT`;
+      // en € (principal) avec l'USDT en petit ; sans taux connu : USDT seul
+      const both = (e, u) => (eur ? [e, u] : u);
       kv(dl, [
-        [t('sp.invested'), `${App.num(pos.amount, 2)} USDT · ${t('sp.qty', { q: App.num(val.qty, val.qty < 1 ? 5 : 3), coin: coin() })}`],
-        [t('sp.value'), `${App.num(val.value, 2)} USDT`],
-        [t('sp.pnl'), usdt(val.pnlUsdt), pctCls(val.pnlUsdt)],
-        [t('sp.atTarget'), atTarget ? usdt(atTarget.pnlUsdt) : null, atTarget ? pctCls(atTarget.pnlUsdt) : ''],
+        [t('sp.invested'), eur ? [`${App.num(pos.amount * eur.rate, 2)} €`, `${amt(pos.amount)} · ${qty}`] : `${amt(pos.amount)} · ${qty}`],
+        [t('sp.value'), both(eur && `${App.num(val.value * eur.rate, 2)} €`, amt(val.value))],
+        [t('sp.pnl'), both(eur && euro(val.pnlUsdt), usdt(val.pnlUsdt)), pctCls(val.pnlUsdt)],
+        [t('sp.atTarget'), atTarget ? both(eur && euro(atTarget.pnlUsdt), usdt(atTarget.pnlUsdt)) : null, atTarget ? pctCls(atTarget.pnlUsdt) : ''],
       ]);
     } else kv(dl, []);
+    const note = $('sp-eur');
+    if (note) note.textContent = val && eur ? t('sp.eurRate', { r: App.num(eur.rate, 4) }) : '';
   }
 
   function renderLevels() {
@@ -332,6 +395,87 @@
       sup.forEach(item);
     }
     $('sp-boxes').textContent = t('sp.boxes', { n: a.boxes.length });
+  }
+
+  // ---------- long terme ----------
+  // les 3 plus proches de chaque côté (graphique et liste identiques, le graphique reste lisible)
+  function nearestLT() {
+    return {
+      sup: ltLevels.filter(l => l.side === 's').sort((x, y) => y.price - x.price).slice(0, LT_SHOWN),
+      res: ltLevels.filter(l => l.side === 'r').sort((x, y) => x.price - y.price).slice(0, LT_SHOWN),
+    };
+  }
+  function updateLT() {
+    const c = ltCache[prefs.symbol];
+    if (!prefs.longTerm || !c || lastPrice == null) { ltLevels = []; return; }
+    ltLevels = c.levels.map(l => Object.assign({}, l, { side: Levels.sideOf(l, lastPrice, c.daily, c.daily.length - 1) }));
+  }
+
+  let ltKey = '';
+  function renderLT() {
+    const sec = $('lt-section'), ol = $('lt-levels');
+    sec.hidden = !prefs.longTerm;
+    if (!prefs.longTerm) { ltKey = ''; return; }
+    const { sup, res } = nearestLT();
+    // prêt seulement si l'historique de CET actif est chargé (évite « aucun support » pendant un changement BTC ↔ ETH)
+    const st = ltCache[prefs.symbol] ? 'ok' : ltStatus === 'error' ? 'error' : 'loading';
+    const key = JSON.stringify([I18n.getLang(), st, lastPrice == null ? null : App.price(lastPrice), sup.map(l => l.price), res.map(l => l.price)]);
+    if (key === ltKey) return;
+    ltKey = key;
+    ol.textContent = '';
+    const note = txt => { const li = document.createElement('li'); li.className = 'empty'; li.textContent = txt; ol.appendChild(li); };
+    if (st !== 'ok' || lastPrice == null) { note(t(st === 'error' ? 'lt.error' : 'lt.loading')); return; }
+    const item = l => {
+      const li = document.createElement('li');
+      li.className = 'lt';
+      li.innerHTML = '<span class="lk"></span><span class="lp"></span><span class="lm"></span>';
+      li.querySelector('.lk').textContent = 'LT';
+      li.querySelector('.lp').textContent = `${App.price(l.bottom)} – ${App.price(l.top)}`;
+      const d = ((l.price - lastPrice) / lastPrice) * 100;
+      li.querySelector('.lm').textContent = `${t('sp.touches', { n: l.touches })} · ${App.pct(d, 1)}`;
+      ol.appendChild(li);
+    };
+    if (!res.length) note(t('lt.noResistance'));
+    res.slice().reverse().forEach(item);
+    const now = document.createElement('li');
+    now.className = 'now'; now.textContent = App.price(lastPrice);
+    ol.appendChild(now);
+    sup.forEach(item);
+    if (!sup.length) note(t('lt.noSupport'));
+  }
+
+  async function loadLT() {
+    clearTimeout(ltRetry);
+    const sym = prefs.symbol, c = ltCache[sym];
+    if (!prefs.longTerm) { ltStatus = 'off'; return; }
+    if (c && Date.now() - c.time < LT_TTL) { ltStatus = 'ok'; return; }
+    ltStatus = 'loading';
+    try {
+      const daily = (await Market.fetchCandles(sym, '1d', LT_DAYS)).slice(0, -1); // sans la bougie du jour (pas clôturée)
+      const ref = daily.length ? daily[daily.length - 1].close : 0;
+      ltCache[sym] = { time: Date.now(), daily, levels: Levels.longTermLevels(daily, ref) };
+      if (sym === prefs.symbol) ltStatus = 'ok';
+    } catch (e) {
+      if (sym !== prefs.symbol || !prefs.longTerm) return;
+      ltStatus = 'error';
+      ltRetry = setTimeout(() => { if (prefs.longTerm) loadLT().then(refreshLT); }, 30000);
+    }
+  }
+  function refreshLT() { updateLT(); zonesKey = ''; ltKey = ''; renderAll(); }
+  function syncLTButton() {
+    const b = $('longterm');
+    b.setAttribute('aria-pressed', String(!!prefs.longTerm));
+    b.textContent = t('lt.toggle');
+  }
+
+  // ---------- taux € ----------
+  async function refreshEur() {
+    try {
+      const rate = await Market.fetchTicker('USDT-EUR');
+      eur = { rate, time: Date.now() };
+      prefs.eur = eur; App.save();
+      renderPosition();
+    } catch (e) { /* on garde le dernier taux connu */ }
   }
 
   function renderBanner() {
@@ -466,6 +610,7 @@
     }
     if (myGen !== gen) return;
     applyHistory(rows);
+    if (prefs.longTerm) { const s0 = prefs.symbol; renderLT(); loadLT().then(() => { if (myGen === gen && s0 === prefs.symbol) refreshLT(); }); }
     chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, rows.length - 120), to: rows.length + 6 });
     unsubscribe = Market.subscribe(prefs.symbol, prefs.interval,
       (k, isClosed) => onCandle(k, isClosed, myGen),
@@ -514,6 +659,18 @@
     document.addEventListener('pointerdown', () => { if (prefs.alerts) ensureAudio(); }, { passive: true });
     syncAlerts();
 
+    $('longterm').addEventListener('click', () => {
+      prefs.longTerm = !prefs.longTerm; App.save(); syncLTButton();
+      if (!prefs.longTerm) { clearTimeout(ltRetry); ltStatus = 'off'; refreshLT(); return; }
+      const s0 = prefs.symbol;
+      ltStatus = 'loading'; refreshLT();
+      loadLT().then(() => { if (s0 === prefs.symbol) refreshLT(); });
+    });
+    syncLTButton();
+
+    refreshEur();
+    setInterval(() => { if (!document.hidden) refreshEur(); }, 60000);
+
     $('sp-chip').addEventListener('click', () => App.showTab('strategy'));
     $('sp-pos-view').addEventListener('click', e => {
       const b = e.target.closest('button[data-act]');
@@ -561,6 +718,7 @@
     if (!chart) return;
     applyLocale();
     syncAlerts();
+    syncLTButton();
     setStatus(statusCode);
     priceLinesKey = ''; updatePriceLines();
     renderAll();

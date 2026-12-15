@@ -181,3 +181,14 @@ test('deux chargements en même temps respectent ensemble le rythme OKX (file un
   stamps.sort((a, b) => a - b);
   for (let i = 1; i < stamps.length; i++) assert.ok(stamps[i] - stamps[i - 1] >= 35, 'écart ' + (stamps[i] - stamps[i - 1]) + ' ms');
 });
+
+test('fetchTicker : dernier prix (taux USDT → EUR) ; erreur OKX → exception', async t => {
+  const prev = globalThis.fetch;
+  t.after(() => { globalThis.fetch = prev; });
+  let url;
+  globalThis.fetch = async u => { url = u; return { ok: true, status: 200, json: async () => ({ code: '0', data: [{ instId: 'USDT-EUR', last: '0.928' }] }) }; };
+  assert.equal(await M.fetchTicker('USDT-EUR'), 0.928);
+  assert.match(url, /\/ticker\?instId=USDT-EUR$/);
+  globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => ({ code: '51001', msg: 'x', data: [] }) });
+  await assert.rejects(M.fetchTicker('XXX-EUR'));
+});

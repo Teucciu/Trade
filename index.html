@@ -60,6 +60,7 @@
       </div>
       <button type="button" id="sp-chip" class="chip"></button>
       <button type="button" id="alerts" class="toggle" aria-pressed="false" data-i18n="alerts.off">Alertes : OFF</button>
+      <button type="button" id="longterm" class="toggle" aria-pressed="false" data-i18n="lt.toggle">Long terme</button>
     </div>
     <div id="banner" class="banner" hidden></div>
     <div class="chart-layout">
@@ -93,6 +94,10 @@
         <h2 class="section" data-i18n="sp.levels">Supports &amp; résistances</h2>
         <ol id="sp-levels" class="levels"></ol>
         <p id="sp-boxes" class="fine"></p>
+        <section id="lt-section" hidden>
+          <h2 class="section" data-i18n="lt.title">Niveaux long terme</h2>
+          <ol id="lt-levels" class="levels lt"></ol>
+        </section>
         <section class="legend">
           <h2 data-i18n="lg.title">Comment lire cette page</h2>
           <ul>
@@ -101,6 +106,7 @@
             <li><i class="sw r"></i><span data-i18n-html="lg.r"></span></li>
             <li><span data-i18n-html="lg.x"></span></li>
             <li><i class="sw box"></i><span data-i18n-html="lg.box"></span></li>
+            <li><i class="sw lt"></i><span data-i18n-html="lg.lt"></span></li>
             <li><span data-i18n-html="lg.lines"></span></li>
             <li><span data-i18n-html="lg.bounce"></span></li>
           </ul>
@@ -221,6 +227,8 @@
       <section><h2 data-i18n="g.zones.t"></h2><p data-i18n-html="g.zones.1"></p><p data-i18n-html="g.zones.2"></p><p data-i18n-html="g.zones.3"></p></section>
       <section><h2 data-i18n="g.pos.t"></h2><p data-i18n-html="g.pos.1"></p><p data-i18n-html="g.pos.2"></p></section>
       <section><h2 data-i18n="g.st.t"></h2><p data-i18n-html="g.st.1"></p><p data-i18n-html="g.st.2"></p></section>
+      <section><h2 data-i18n="g.lt.t"></h2><p data-i18n-html="g.lt.1"></p><p data-i18n-html="g.lt.2"></p></section>
+      <section><h2 data-i18n="g.eur.t"></h2><p data-i18n-html="g.eur.1"></p></section>
       <section><h2 data-i18n="g.alerts.t"></h2><p data-i18n-html="g.alerts.1"></p></section>
       <section>
         <h2 data-i18n="g.lex.t"></h2>

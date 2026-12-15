@@ -63,6 +63,14 @@
     }
   }
 
+  /** Dernier prix d'un marché OKX, ex. 'USDT-EUR' (taux de conversion). */
+  async function fetchTicker(id) {
+    const data = await getJson(`/ticker?instId=${id}`);
+    const last = data && data[0] ? +data[0].last : NaN;
+    if (!(last > 0)) throw new Error('OKX ticker ' + id);
+    return last;
+  }
+
   const candlesPath = (symbol, interval, limit) => `/candles?instId=${instId(symbol)}&bar=${BAR[interval]}&limit=${limit}`;
   const historyPath = (symbol, interval, after) => `/history-candles?instId=${instId(symbol)}&bar=${BAR[interval]}&after=${after}&limit=${PAGE}`;
 
@@ -173,7 +181,7 @@
     };
   }
 
-  const api = { BAR, INTERVAL_MS, config, instId, parseRow, parseWs, fetchCandles, fetchHistory, subscribe };
+  const api = { BAR, INTERVAL_MS, config, instId, parseRow, parseWs, fetchCandles, fetchHistory, fetchTicker, subscribe };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Market = api;
 })(typeof window !== 'undefined' ? window : globalThis);

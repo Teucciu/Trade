@@ -242,6 +242,22 @@
     return top;
   }
 
+  /**
+   * Niveaux long terme (bougies 1D) : mêmes pivots et regroupement, sur ~3 ans,
+   * gardés seulement s'ils ont été touchés souvent (≥ minTouches). Triés par prix, avec leur côté.
+   */
+  function longTermLevels(daily, price, opts) {
+    const o = Object.assign({ lookback: 1095, minTouches: 4, tolerance: 'normal' }, opts || {});
+    const end = daily ? daily.length - 1 : -1;
+    return withSides(findLevels(daily, o, end), price, daily, end).sort((x, y) => x.price - y.price);
+  }
+
+  /** Niveau long terme qui chevauche ce niveau (ou null). */
+  function ltMatch(level, ltLevels) {
+    for (const l of ltLevels || []) if (l.bottom <= level.top && l.top >= level.bottom) return l;
+    return null;
+  }
+
   /** Position avec montant investi (USDT) : quantité, valeur si on vendait maintenant, P&L en USDT. Sans montant : null. */
   function positionValue(pos, price, feePct) {
     if (!pos || !(pos.amount > 0) || !(pos.entry > 0)) return null;
@@ -295,7 +311,7 @@
     return Object.assign(out, planFromLevels(levels, price, a, tr, s, candles, end));
   }
 
-  const api = { K, TOL, MIN_CANDLES, pivots, levelsAt, sideOf, planFromLevels, bounceStats, buyZonesFrom, positionValue, findLevels, ema, emas, trendAt, trend, consolidations, advise };
+  const api = { K, TOL, MIN_CANDLES, pivots, levelsAt, sideOf, planFromLevels, bounceStats, buyZonesFrom, positionValue, longTermLevels, ltMatch, findLevels, ema, emas, trendAt, trend, consolidations, advise };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Levels = api;
 })(typeof window !== 'undefined' ? window : globalThis);

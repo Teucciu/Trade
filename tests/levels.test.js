@@ -227,3 +227,36 @@ test('bounceStats : bougie qui traverse la zone et clôture dessous = cassure, p
   const st = L.bounceStats(cs, { top: 102, bottom: 100 }, S(), cs.length - 1);
   assert.deepEqual([st.tests, st.bounces], [1, 0]);
 });
+
+// ---------- v5 : niveaux long terme ----------
+// bougies journalières : un range 100–130 pendant ~3 ans (support 100 et résistance 130 touchés souvent),
+// plus un creux isolé à 80 touché 2 fois seulement
+function dailyRange(n = 1000) {
+  const cs = [];
+  for (let i = 0; i < n; i++) {
+    const ph = (i % 40) / 40, mid = ph < 0.5 ? 100 + 60 * ph : 160 - 60 * ph; // 100 → 130 → 100
+    let lo = mid - 1, hi = mid + 1;
+    if (i === 300 || i === 700) lo = 80;
+    cs.push(bar(i, mid, hi, lo, mid));
+  }
+  return cs;
+}
+
+test('longTermLevels : seulement les niveaux touchés au moins 4 fois, avec leur côté', () => {
+  const cs = dailyRange();
+  const lt = L.longTermLevels(cs, 115);
+  assert.ok(lt.length >= 2, JSON.stringify(lt.map(l => [l.price, l.touches])));
+  assert.ok(lt.every(l => l.touches >= 4));
+  const sup = lt.find(l => Math.abs(l.price - 99) < 3), res = lt.find(l => Math.abs(l.price - 131) < 3);
+  assert.ok(sup && sup.side === 's' && res && res.side === 'r');
+  assert.ok(!lt.some(l => l.price < 90), 'creux à 80 touché 2 fois : ne doit pas apparaître');
+  for (let i = 1; i < lt.length; i++) assert.ok(lt[i - 1].price <= lt[i].price);
+  assert.deepEqual(L.longTermLevels(cs.slice(0, 10), 115), []);
+});
+
+test('ltMatch : une zone qui chevauche un niveau long terme est confirmée', () => {
+  const lt = [lv(95, 101, 9, 's'), lv(128, 133, 6, 'r')];
+  assert.equal(L.ltMatch(lv(100, 102, 3, 's'), lt), lt[0]);
+  assert.equal(L.ltMatch(lv(110, 112, 3, 's'), lt), null);
+  assert.equal(L.ltMatch(lv(110, 112, 3, 's'), []), null);
+});

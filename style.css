@@ -291,3 +291,9 @@ summary { cursor: pointer; color: var(--ink); min-height: 32px; font-weight: 500
 .guide p { margin: 0 0 10px; color: var(--muted); line-height: 1.55; max-width: 68ch; }
 .lexicon { gap: 10px; }
 .lexicon + .fine { margin-top: 20px; }
+/* v5 : long terme (ambre) et euros */
+.levels .lt .lk { width: 26px; background: rgba(224, 152, 26, 0.16); color: #e0981a; font-size: 10px; }
+.lt-tag { color: #e0981a; font-weight: 600; white-space: nowrap; }
+.sw.lt { background: rgba(224, 152, 26, 0.14); box-shadow: inset 0 -2px 0 #e0981a; }
+.kv dd .sub { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin-top: 1px; }
+#lt-section .section { margin-top: 14px; }
