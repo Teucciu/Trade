@@ -111,6 +111,34 @@
             </form>
           </div>
         </section>
+        <section class="panel" id="ld">
+          <div class="panel-head"><h2 data-i18n="ld.title">Paliers</h2><span id="ld-sum" class="pill"></span></div>
+          <p id="ld-ref" class="fine"></p>
+          <ol id="ld-list" class="ld"></ol>
+          <form id="ld-form" class="pos-form ld-form" hidden novalidate>
+            <b id="ld-form-title"></b>
+            <p id="ld-form-amount" class="fine"></p>
+            <label><span data-i18n="ld.price">Prix (USDT)</span><input name="price" type="text" inputmode="decimal" autocomplete="off"></label>
+            <p id="ld-form-error" class="error" hidden></p>
+            <div class="actions">
+              <button type="button" id="ld-cancel" data-i18n="sp.cancel">Annuler</button>
+              <button type="submit" class="primary" data-i18n="sp.save">Enregistrer</button>
+            </div>
+          </form>
+          <details class="ld-set">
+            <summary data-i18n="ld.settings">Réglages des paliers</summary>
+            <form id="ld-set-form" class="pos-form" novalidate>
+              <label><span data-i18n="ld.total">Capital total (€)</span><input name="total" type="text" inputmode="decimal" autocomplete="off"></label>
+              <div class="ld-parts-row"><span data-i18n="ld.parts">Nombre de paliers</span>
+                <div class="seg" id="ld-parts" role="group"><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div>
+              </div>
+              <label><span data-i18n="ld.step">Écart entre paliers (%)</span><input name="step" type="text" inputmode="decimal" autocomplete="off"></label>
+              <label><span data-i18n="ld.gain">Gain visé par palier, net de frais (%)</span><input name="gain" type="text" inputmode="decimal" autocomplete="off"></label>
+              <div class="actions"><button type="submit" class="primary" data-i18n="sp.save">Enregistrer</button></div>
+            </form>
+          </details>
+          <p class="fine" data-i18n-html="ld.note"></p>
+        </section>
         <section class="panel" id="sp-zones">
           <div class="panel-head"><h2 data-i18n="bz.title">Zones d'achat</h2></div>
           <label class="budget"><span data-i18n="bz.budget">Mon budget par achat (USDT)</span><input id="bz-budget" type="text" inputmode="decimal" autocomplete="off" placeholder="USDT"></label>
@@ -309,6 +337,7 @@
       <details><summary data-i18n="g.confirm.t"></summary><p data-i18n-html="g.confirm.1"></p><p data-i18n-html="g.confirm.2"></p></details>
       <details><summary data-i18n="g.win.t"></summary><p data-i18n-html="g.win.1"></p></details>
       <details><summary data-i18n="g.bg.t"></summary><p data-i18n-html="g.bg.1"></p></details>
+      <details><summary data-i18n="g.ld.t"></summary><p data-i18n-html="g.ld.1"></p><p data-i18n-html="g.ld.2"></p></details>
       <details><summary data-i18n="g.order.t"></summary><p data-i18n-html="g.order.1"></p></details>
       <details><summary data-i18n="g.ind.t"></summary><p data-i18n-html="g.ind.1"></p></details>
       <details><summary data-i18n="g.lt.t"></summary><p data-i18n-html="g.lt.1"></p><p data-i18n-html="g.lt.2"></p></details>
@@ -373,11 +402,13 @@
 <script src="levels.js"></script>
 <script src="spot-backtest.js"></script>
 <script src="journal.js"></script>
+<script src="ladder.js"></script>
 <script src="theme.js"></script>
 <script src="app.js"></script>
 <script src="strategy-view.js"></script>
 <script src="chart-view.js"></script>
 <script src="journal-view.js"></script>
+<script src="ladder-view.js"></script>
 <script src="settings-view.js"></script>
 <script>App.start();</script>
 </body>

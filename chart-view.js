@@ -212,6 +212,7 @@
         if (a.stop) want.push({ price: a.stop, color: c.down, title: t('chart.stop'), style: 2 });
       }
     }
+    if (window.LadderView) for (const l of LadderView.lines(c)) want.push(l);
     const key = JSON.stringify(want);
     if (key === priceLinesKey) return;
     priceLinesKey = key;
@@ -264,6 +265,7 @@
     renderAll();
     updatePriceLines();
     spotAlert(silent);
+    App.emit('analysis');
   }
 
   function stateText(a) {
@@ -849,6 +851,14 @@
   });
   App.on('position', () => { if (chart) { spotPrev = null; analyze(true); } });
   App.on('theme', () => { if (chart) applyColors(); });
+  App.on('ladder', () => updatePriceLines());
+
+  // pour le panneau Paliers (ladder-view.js)
+  window.ChartView = {
+    orderLine,
+    state: () => ({ price: lastPrice, candles: live ? closed.concat([live]) : closed }),
+    alert(title, body) { if (!prefs.alerts) return; beep(); notify(title, body); },
+  };
 
   // iOS met l'app en pause en arrière-plan : au retour, on recharge et on se reconnecte tout de suite
   let hiddenAt = 0;

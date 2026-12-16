@@ -57,6 +57,23 @@ Comment l'analyse est faite :
 La **strategy Spot active** (onglet Strategy, bouton **Utiliser**) règle l'analyse : timeframe, historique analysé,
 touches minimum, largeur des niveaux, gain minimum, filtre de tendance, stop loss optionnel.
 
+## Paliers (onglet Marché)
+
+Votre capital (par défaut **5 500 € en 3 paliers**, soit 1 833 € chacun) est coupé en parts :
+
+- Le 1er palier achète à **−2 % sous le plus haut des 24 h**.
+- Le 2e palier achète 2 % plus bas, et le 3e encore 2 % plus bas.
+- Chaque palier est revendu seul, dès qu'il fait **+2 % net de frais**.
+
+Le panneau donne l'ordre limite OKX de chaque palier (prix et quantité, avec **Copier**). Il affiche aussi les lignes P1, P2 et P3 sur le graphique.
+
+- **J'ai acheté ce palier** : le palier passe en suivi, avec son P&L en €.
+- **J'ai vendu** : la vente va dans le Journal et la place se libère.
+
+Les réglages (capital, 2 à 5 paliers, écart, gain) sont dans **Réglages des paliers**.
+
+Testé sur 4 ans de BTC et ETH : environ 6 fois plus de reventes qu'avec une seule position. Limite : dans un krach, tous les paliers finissent achetés et attendent la remontée (voir `docs/memoire.md`, §7).
+
 ## Onglet Strategy
 
 Deux strategies sont fournies, choisies parmi **1 728 réglages** testés sur 4 mois réels de BTC et ETH

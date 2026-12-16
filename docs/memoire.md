@@ -193,3 +193,9 @@ Testé sur 4 ans de bougies 1h OKX (début 2023 → 16 déc. 2026), 5 000 € pa
 - La fréquence dépend du régime de marché : 1 à 9 ventes par mois en marché haussier ou en range, presque 0 en marché baissier.
 - Les paliers sont le moyen le plus efficace d'augmenter le nombre de reventes.
 - Aucune règle testée n'empêche d'être bloqué dans un krach sans accepter de vendre à perte.
+
+**Appliqué (v11) :** le panneau « Paliers » de l'onglet Marché (`ladder.js`, `ladder-view.js`).
+- Réglages par défaut : 5 500 € en 3 parts, −2 % entre paliers, revente à +2 % net.
+- Chaque palier a son ordre limite OKX et sa ligne sur le graphique.
+- Alerte quand le prix atteint un achat ou une revente, si les alertes sont activées.
+- Chaque vente est enregistrée dans le Journal.
