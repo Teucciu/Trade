@@ -388,10 +388,20 @@ Test : 742 fenêtres de 6 mois (départ tous les 3 jours, juin 2023 → juin 202
 - Monter l'objectif d'un palier en le laissant bloquer le cycle (P1, P2 ou P3 à +3/4/5/7/10 %) : résultat ≈ base (bat la base dans 32 à 60 % des essais, écarts moyens −49 à +96 €), moins de ventes. Pas fiable.
 - Stop suiveur après +2 % (−1/−2/−3 %) : pire (bat la base dans 11 à 43 % des essais).
 - Tous les paliers à +3 % ou +4 % : pire (−37 et −60 € en moyenne).
-- Seule amélioration régulière : le palier le plus haut (P1) vise +4 à +7 %, mais « hors cycle » : dès qu'il est au-dessus de +2 %, il ne bloque plus, un nouveau cycle peut démarrer avec les autres parts.
-  - P1 +5 % hors cycle : bat la base dans 74 % des essais, +113 € en moyenne et +91 € en médiane par 6 mois ; 86 % en 2023-24, 62 % en 2025-26 ; BTC 70 %, ETH 79 %.
-  - P1 +7 % hors cycle : 66 %, +202 € en moyenne (positif sur les deux périodes et les deux actifs).
-  - +3 % hors cycle ≈ base ; +10 % : plus de gain moyen mais moins régulier (58 %).
+- **Correction (version stricte)** : la 1re version décidait « hors cycle » avec la clôture de la bougie en cours (information du futur). Refait en décidant sur la clôture précédente (`recherche/2026-12-16-paliers-plus-haut-strict.txt`, script `recherche/scripts/paliers-plus-haut-strict.js`) :
+  - P1 +5 % hors cycle : bat la base dans 56 % des essais (et non 74 %), +50 € en moyenne et +15 € en médiane par 6 mois (et non +113 €) ; 70 % et +114 € en 2023-24, mais 39 % et −21 € en 2025-26. Toute la période BTC+ETH : 5 607 € contre 5 481 € pour la base.
+  - P1 +4 % hors cycle : 56 %, +39 € ; +6 % : 58 %, +67 € ; +7 % : 57 %, +84 € ; +10 % : 51 %, +88 €. Tous perdent ou font jeu égal en 2025-26 (sauf +7 % : +5 €, +10 % : +51 €).
+  - P1 à +7 % sans hors cycle (il bloque le cycle) : 60 %, +55 €, positif sur les deux périodes (2025-26 : 58 %, +45 €).
+  - Verdict honnête : aucune variante ne bat nettement la base ; l'écart (≈ +50 € pour 6 mois, ≈ 1 % des 5 500 €) est dans le bruit. +2 % partout reste un bon choix ; P1 plus haut est une option, pas une amélioration prouvée.
 - Le pire latent ne change pas (≈ −1 800 €) : le risque principal reste le capital bloqué quand le marché baisse longtemps.
-- Variante « collante » (une fois libéré, le palier reste hors cycle même si le prix redescend sous +2 %) : moins bonne (P1 +5 % : 54 % des essais, +52 €). On garde la règle testée : hors cycle seulement tant que le prix est au-dessus de son +2 %.
+- Variante « collante » (une fois libéré, le palier reste hors cycle même si le prix redescend sous +2 %) : moins bonne dans la 1re version. On garde la règle : hors cycle seulement tant que le prix est au-dessus de son +2 %.
 - **Appliqué dans l'app (v16)** : réglage « Gain visé par le palier le plus haut », 5 % par défaut (même valeur que le gain des paliers = retour au classique). Le 1er achat d'un cycle est marqué `top` ; s'il est au-dessus de son +2 %, il s'affiche « Hors cycle » et un nouveau 1er achat est proposé sous le plus haut 24 h, dans la limite des parts restantes. Les paliers achetés avant la v16 gardent leur revente à +2 %.
+
+## 13. Version 17 (16 déc. 2026)
+
+- **Double touche sur le graphique** : une fiche décrit l'élément touché (zone du 1er palier avec score, lignes d'achat/vente des paliers, position, POC/VAH/VAL et POC 7 j si le profil de volume est affiché, supports/résistances, zones de stagnation, long terme). Choix du plus proche : une ligne à moins de 6 px gagne, puis la zone la plus fine.
+- **Strategy** : section « Paliers » avec 3 strategies backtestables (score ≥ 80 %, classique tout à +2 %, P1 +5 % hors cycle), « Utiliser » applique les réglages des paliers. Les strategies spot (« Rebond 15m », dont celle du Journal) sont gardées.
+  - Backtest « score ≥ 80 % » sur la période où le score a été appris : +4 267 € contre −1 302 € pour le classique (juil. 2024 → déc. 2026) ; c'est optimiste, le test honnête (walk-forward) donne +843 €. L'app l'affiche.
+- **Journal, 9 décembre** : la strategy active « Rebond 15m (stop 3 %) », rejouée avec 5 000 € par trade, donne +872 € ce jour-là (BTC +531 €, ETH +341 €, achetés le 6 déc.), mais ce sont 2 positions ouvertes en même temps (10 000 €). Mois : +1 117 € sur 4 trades. Simulation, pas des ordres réels.
+- **Couleurs** : trades de l'app en vert (couleur « hausse » du thème), trades de l'utilisateur en bleu électrique (#1f8fff, violet si le thème a déjà du bleu pour la hausse). Le thème choisi s'applique partout : zones, lignes, long terme, EMA, dégradé du score, légendes.
+- **Notifications** : app ouverte, alerte quand le prix entre dans une très bonne zone (score ≥ 80 %). App fermée / écran verrouillé : Web Push (iOS 16.4+, app installée sur l'écran d'accueil). Les clés sont créées sur le téléphone ; le code d'abonnement va dans le secret GitHub `PUSH_CONFIG` ; une action GitHub vérifie toutes les 10 min (zone ≥ 80 % proche ou touchée, signal d'achat de la strategy « Rebond 15m »), avec délai entre deux alertes (zone 6 h, trade 3 h). Les « activités en direct » (Live Activities) d'iOS sont réservées aux apps natives : impossible pour une web app.
