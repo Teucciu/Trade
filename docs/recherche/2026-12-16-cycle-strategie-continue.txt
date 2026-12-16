@@ -1,0 +1,26 @@
+== modèles walk-forward
+Acheter et garder (juil. 2024 → déc. 2026, 5 500 €) : BTC -1 588 € · ETH -3 255 €
+sans filtre     | BTC 100 ventes (3.4/mois) réalisé 3 667 € latent -3 473 € = 194 € · pire latent -3 628 € | ETH 65 ventes (2.2/mois) réalisé 2 383 € latent -3 879 € = -1 496 € · pire latent -4 022 € | total -1 302 €
+score ≥ 70 %     | BTC 100 ventes (3.4/mois) réalisé 3 667 € latent -3 473 € = 194 € · pire latent -3 628 € | ETH 65 ventes (2.2/mois) réalisé 2 383 € latent -3 879 € = -1 496 € · pire latent -4 022 € | total -1 302 €
+score ≥ 75 %     | BTC 106 ventes (3.6/mois) réalisé 3 887 € latent -3 306 € = 581 € · pire latent -3 474 € | ETH 68 ventes (2.3/mois) réalisé 2 493 € latent -3 864 € = -1 370 € · pire latent -4 008 € | total -790 €
+score ≥ 78 %     | BTC 105 ventes (3.6/mois) réalisé 3 850 € latent -3 145 € = 705 € · pire latent -3 326 € | ETH 109 ventes (3.7/mois) réalisé 3 997 € latent -3 161 € = 836 € · pire latent -3 526 € | total 1 540 €
+score ≥ 80 %     | BTC 90 ventes (3.0/mois) réalisé 3 300 € latent -2 985 € = 315 € · pire latent -3 178 € | ETH 93 ventes (3.1/mois) réalisé 3 410 € latent -2 882 € = 528 € · pire latent -3 526 € | total 843 €
+score ≥ 82 %     | BTC 113 ventes (3.8/mois) réalisé 4 143 € latent -835 € = 3 308 € · pire latent -1 581 € | ETH 86 ventes (2.9/mois) réalisé 3 153 € latent -691 € = 2 463 € · pire latent -3 526 € | total 5 771 €
+score ≥ 83 %     | BTC 110 ventes (3.7/mois) réalisé 4 033 € latent -756 € = 3 278 € · pire latent -1 119 € | ETH 82 ventes (2.8/mois) réalisé 3 007 € latent 0 € = 3 007 € · pire latent -3 526 € | total 6 284 €
+score ≥ 84 %     | BTC 87 ventes (2.9/mois) réalisé 3 190 € latent 0 € = 3 190 € · pire latent -800 € | ETH 85 ventes (2.9/mois) réalisé 3 117 € latent 0 € = 3 117 € · pire latent -3 526 € | total 6 307 €
+score ≥ 85 %     | BTC 64 ventes (2.2/mois) réalisé 2 347 € latent 0 € = 2 347 € · pire latent -722 € | ETH 113 ventes (3.8/mois) réalisé 4 143 € latent 0 € = 4 143 € · pire latent -3 526 € | total 6 490 €
+score ≥ 86 %     | BTC 39 ventes (1.3/mois) réalisé 1 430 € latent 0 € = 1 430 € · pire latent -216 € | ETH 108 ventes (3.7/mois) réalisé 3 960 € latent 0 € = 3 960 € · pire latent -3 349 € | total 5 390 €
+score ≥ 87 %     | BTC 23 ventes (0.8/mois) réalisé 843 € latent 0 € = 843 € · pire latent -200 € | ETH 129 ventes (4.4/mois) réalisé 4 730 € latent 0 € = 4 730 € · pire latent -3 153 € | total 5 573 €
+score ≥ 88 %     | BTC 9 ventes (0.3/mois) réalisé 330 € latent 0 € = 330 € · pire latent -52 € | ETH 81 ventes (2.7/mois) réalisé 2 970 € latent 0 € = 2 970 € · pire latent -3 153 € | total 3 300 €
+score ≥ 90 %     | BTC 0 ventes (0.0/mois) réalisé 0 € latent 0 € = 0 € · pire latent 0 € | ETH 52 ventes (1.8/mois) réalisé 1 907 € latent 0 € = 1 907 € · pire latent -2 723 € | total 1 907 €
+
+== modèle final (dans l'échantillon)
+Acheter et garder (juil. 2024 → déc. 2026, 5 500 €) : BTC -1 588 € · ETH -3 255 €
+sans filtre     | BTC 100 ventes (3.4/mois) réalisé 3 667 € latent -3 473 € = 194 € · pire latent -3 628 € | ETH 65 ventes (2.2/mois) réalisé 2 383 € latent -3 879 € = -1 496 € · pire latent -4 022 € | total -1 302 €
+score ≥ 70 %     | BTC 103 ventes (3.5/mois) réalisé 3 777 € latent -3 271 € = 506 € · pire latent -3 442 € | ETH 68 ventes (2.3/mois) réalisé 2 493 € latent -3 879 € = -1 386 € · pire latent -4 022 € | total -880 €
+score ≥ 72 %     | BTC 96 ventes (3.2/mois) réalisé 3 520 € latent -3 226 € = 294 € · pire latent -3 400 € | ETH 68 ventes (2.3/mois) réalisé 2 493 € latent -3 879 € = -1 386 € · pire latent -4 022 € | total -1 092 €
+score ≥ 74 %     | BTC 76 ventes (2.6/mois) réalisé 2 787 € latent -2 937 € = -150 € · pire latent -3 133 € | ETH 73 ventes (2.5/mois) réalisé 2 677 € latent -3 879 € = -1 203 € · pire latent -4 022 € | total -1 353 €
+score ≥ 75 %     | BTC 80 ventes (2.7/mois) réalisé 2 933 € latent -2 884 € = 49 € · pire latent -3 085 € | ETH 90 ventes (3.0/mois) réalisé 3 300 € latent -3 864 € = -564 € · pire latent -4 008 € | total -515 €
+score ≥ 76 %     | BTC 96 ventes (3.2/mois) réalisé 3 520 € latent -1 637 € = 1 883 € · pire latent -1 933 € | ETH 85 ventes (2.9/mois) réalisé 3 117 € latent -3 855 € = -738 € · pire latent -4 000 € | total 1 145 €
+score ≥ 78 %     | BTC 54 ventes (1.8/mois) réalisé 1 980 € latent -915 € = 1 065 € · pire latent -1 266 € | ETH 168 ventes (5.7/mois) réalisé 6 160 € latent -1 142 € = 5 018 € · pire latent -3 526 € | total 6 083 €
+score ≥ 80 %     | BTC 39 ventes (1.3/mois) réalisé 1 430 € latent -835 € = 595 € · pire latent -1 193 € | ETH 136 ventes (4.6/mois) réalisé 4 987 € latent -691 € = 4 296 € · pire latent -3 153 € | total 4 891 €

@@ -74,6 +74,24 @@ Les réglages (capital, 2 à 5 paliers, écart, gain) sont dans **Réglages des 
 
 Testé sur 4 ans de BTC et ETH : environ 6 fois plus de reventes qu'avec une seule position. Limite : dans un krach, tous les paliers finissent achetés et attendent la remontée (voir `docs/memoire.md`, §7).
 
+**Moment d'entrée.** Le panneau affiche aussi un score : la chance que **tout le cycle** soit revendu en gain en moins de 7 jours, y compris quand il faut acheter les paliers 2 et 3 plus bas. Il tient compte de quatre choses :
+- l'agitation sur 24 h ;
+- la hausse sur 200 jours ;
+- la volatilité sur 30 jours, car un marché endormi précède souvent un crash ;
+- BTC sur 50 jours.
+
+Il donne aussi le **risque de crash**, c'est-à-dire la part des cycles restés bloqués plus de 30 jours.
+
+Testé sans regarder la suite, de juillet 2024 à décembre 2026 :
+
+| Score annoncé | Cycle revendu en 7 jours | Risque de crash |
+|---|---|---|
+| 80-100 % | 80 % | 8 % |
+| 70-80 % | 68 % | 19 % |
+| < 70 % | 49 % | 28 % |
+
+Conseil : lancer le 1er palier à 75 % ou plus (voir `docs/memoire.md`, §9).
+
 ## Onglet Strategy
 
 Deux strategies sont fournies, choisies parmi **1 728 réglages** testés sur 4 mois réels de BTC et ETH

@@ -241,3 +241,66 @@ Données : 4 ans de bougies 1h OKX, BTC et ETH. Les fichiers sont `2026-12-16-pa
 
   Le bloc rappelle aussi la définition du score et le résultat réel des cas notés pareil.
 - **Zone du prochain palier surlignée sur le graphique.** Elle va de son prix d'achat jusqu'à un écart plus bas et prend la couleur du score.
+
+## 9. Score du cycle complet (3 paliers) et risque de crash (v14)
+
+Question posée : le % doit juger tout le cycle, y compris quand il faut acheter les paliers 2 et 3 plus bas pour lisser, et tenir
+compte du risque de crash. Fichiers : `2026-12-16-cycle-*.txt` et `scripts/cycle-*.js`.
+
+**Banc d'essai.** Données : 4 ans de bougies 1h OKX pour BTC et ETH.
+- On prend 1 751 contacts de la zone du 1er palier (plus haut 24 h − 2 %), au plus un par jour et par actif, de mai 2023 à décembre 2026.
+- À chaque contact, les variables sont mesurées avec le passé seulement.
+- Le cycle réel est ensuite déroulé avec 3 × 1 833 €, un écart de −2 % et des reventes à +2 % net. Un palier revendu est racheté s'il retombe à son niveau.
+- Le cycle est « fini » quand tous les paliers achetés sont revendus. Il est « bloqué » (crash) s'il ne l'est pas après 30 jours.
+
+**Faits de base.**
+- Cycle fini en ≤ 1 j : 38 %, ≤ 7 j : 73 %, ≤ 30 j : 88 %.
+- **Le lissage marche** :
+  - quand seuls les paliers 1 et 2 sont achetés, le cycle se finit toujours, à 92 % en ≤ 7 j et à 100 % en ≤ 30 j ;
+  - le risque est concentré dans les cycles qui achètent le 3e palier : 32 % finis en ≤ 7 j, 66 % en ≤ 30 j.
+- **Variable de crash utile : la volatilité sur 30 jours** (écart-type des variations quotidiennes). Un marché endormi (< 2,45 %/jour)
+  donne 19 % de cycles bloqués sur 4 ans (28 % en 2025-26), contre 8 % sinon.
+- BTC sur 50 jours aide un peu. Les autres variables testées n'ajoutent rien hors échantillon, et les mettre toutes fait baisser l'AUC :
+  - chute sur 24 h et sur 72 h ;
+  - tendance 7 et 50 jours ;
+  - écart aux plus hauts 30 et 90 jours ;
+  - EMA 200 ;
+  - ratio de volatilité.
+
+**Modèle (walk-forward : chaque semestre noté par un modèle entraîné seulement sur le passé, de juillet 2024 à décembre 2026).**
+
+AUC « cycle fini en ≤ 7 j » : ancien 0,602 → avec la volatilité 30 j et BTC 50 j 0,610 (14 j : 0,622 → 0,633 ; 30 j : 0,658 → 0,667).
+
+**Verdict hors échantillon** (1 285 moments, le modèle ne voit jamais la suite) :
+
+| Score annoncé | Fini ≤ 7 j | Fini ≤ 30 j | 3 paliers achetés | Crash (bloqué > 30 j) | Résultat moyen à 30 j |
+|---|---|---|---|---|---|
+| 80-100 % (594) | 80 % | 92 % | 37 % (dont 79 % finis en ≤ 30 j) | 8 % | +36 € |
+| 70-80 % (620) | 68 % | 81 % | 40 % (51 %) | 19 % | −99 € |
+| < 70 % (71) | 49 % | 72 % | 46 % (39 %) | 28 % | −206 € |
+
+- Les annonces 80-100 % tiennent chaque année : 83 % en 2024, 83 % en 2025, 74 % en 2026.
+- Les crashs restent possibles et arrivent par grappes : ETH en déc. 2024-mars 2025 (−50 à −65 %), ETH en janv.-févr. et avr.-mai 2026, BTC en nov. 2025.
+
+**Stratégie jouée en continu** (juillet 2024 → décembre 2026, 5 500 € par actif, 1er palier seulement si score ≥ seuil, modèles walk-forward) :
+- Sans filtre : −1 302 € (réalisé +6 050 €, latent −7 350 €). Acheter et garder : −4 843 €.
+- Score ≥ 80 : +843 €. Score ≥ 82 à 87 : +5 400 à +6 500 €, sans position bloquée à la fin.
+
+Le résultat dépend des quelques cycles bloqués évités : il est fragile d'un seuil à l'autre, mais la direction est nette.
+Il faut être exigeant sur le moment du 1er palier.
+
+**Modèle final** (4 ans, 1 751 cycles) : z = 0,3114 + 0,2899 · logit(réflexion) − 0,2143 · hausse200/100 + 0,3531 · ln(vol 30 j) + 0,0593 · BTC50/100.
+
+| Tranche | Fini ≤ 7 j | ≤ 30 j | 3 paliers | Crash | Médiane | Moyenne à 30 j |
+|---|---|---|---|---|---|---|
+| ≥ 80 % | 79 % | 94 % | 40 % | 6 % | 0,9 j | +72 € |
+| 75-80 % | 82 % | 93 % | 33 % | 7 % | 1,0 j | +34 € |
+| 70-75 % | 73 % | 86 % | 36 % | 14 % | 1,7 j | −40 € |
+| < 70 % | 61 % | 80 % | 41 % | 20 % | 2,8 j | −66 € |
+
+**Appliqué :**
+- Le % de l'app est maintenant celui du cycle complet.
+- Une ligne « Risque de crash » est ajoutée.
+- L'explication ajoute la volatilité 30 jours, et BTC sur 50 jours pour ETH.
+- Pendant un cycle, le verdict devient « cycle en cours : le palier n lisse votre prix moyen ».
+- Conseil : lancer le 1er palier à 75 % ou plus.

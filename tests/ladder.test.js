@@ -61,31 +61,50 @@ test('normalize : bornes et valeurs invalides ramenées aux défauts', () => {
 const h1 = (n, rangePct) => Array.from({ length: n }, (_, i) => ({ time: i * 3600, open: 100, high: 100 + rangePct / 2, low: 100 - rangePct / 2, close: 100, volume: 1 }));
 const days = (n, from, to) => Array.from({ length: n }, (_, i) => { const c = from + (to - from) * i / (n - 1); return { time: i * 86400, open: c, high: c * 1.01, low: c * 0.99, close: c, volume: 1 }; });
 
-test('features : agitation 24 h (bougies 1h clôturées), hausse sur 200 j et 50 j, écart au plus haut 30 j', () => {
-  const f = L.features(h1(30, 0.8), days(210, 50, 100), 100);
-  assert.ok(Math.abs(f.vol24 - 0.8) < 1e-9, String(f.vol24));
+// bougies jour avec une variation quotidienne alternée de ±amp % (volatilité 30 j contrôlée)
+const daysVol = (n, base, amp) => Array.from({ length: n }, (_, i) => { const c = base * (i % 2 ? 1 + amp / 100 : 1); return { time: i * 86400, open: c, high: c * 1.01, low: c * 0.99, close: c, volume: 1 }; });
+
+test('features : agitation 24 h, hausse 200 j et 50 j, écart au plus haut 30 j, volatilité 30 j, BTC sur 50 j', () => {
   const d = days(210, 50, 100);
+  const f = L.features(h1(30, 0.8), d, 100);
+  assert.ok(Math.abs(f.vol24 - 0.8) < 1e-9, String(f.vol24));
   assert.ok(Math.abs(f.tr200 - (100 / d[d.length - 200].close - 1) * 100) < 1e-9);
   assert.ok(Math.abs(f.tr50 - (100 / d[d.length - 50].close - 1) * 100) < 1e-9);
   assert.ok(f.dd30 < 0);
-  assert.equal(L.features(h1(10, 1), days(210, 50, 100), 100), null);  // pas 24 h de bougies 1h
+  // volatilité 30 j : écart-type des 30 dernières variations quotidiennes (log), en %
+  const r = []; for (let i = d.length - 30; i < d.length; i++) r.push(Math.log(d[i].close / d[i - 1].close));
+  const m = r.reduce((a, x) => a + x, 0) / 30;
+  assert.ok(Math.abs(f.vold - Math.sqrt(r.reduce((a, x) => a + (x - m) ** 2, 0) / 29) * 100) < 1e-9, String(f.vold));
+  // BTC sur 50 j : dernière clôture jour de BTC vs 49 jours plus tôt (sans bougies BTC : celles de l'actif)
+  assert.ok(Math.abs(f.btc50 - (d[d.length - 1].close / d[d.length - 50].close - 1) * 100) < 1e-9);
+  const b = days(210, 200, 100);
+  assert.ok(Math.abs(L.features(h1(30, 0.8), d, 100, b).btc50 - (b[b.length - 1].close / b[b.length - 50].close - 1) * 100) < 1e-9);
+  assert.ok(L.features(h1(30, 1), daysVol(210, 100, 4), 100).vold > L.features(h1(30, 1), daysVol(210, 100, 1), 100).vold);
+  assert.equal(L.features(h1(10, 1), d, 100), null);  // pas 24 h de bougies 1h
   assert.equal(L.features(h1(30, 1), days(100, 50, 100), 100), null);  // pas 200 jours
 });
 
-test('entryScore : plus d\'agitation → plus haut ; prix très monté sur 200 j → plus bas ; gain plus grand → plus bas', () => {
-  const s = (vol24, tr200, gain) => L.entryScore(Object.assign({}, C, { gainPct: gain || 2 }), { vol24, tr200, tr50: 0, dd30: -5 }).prob;
-  assert.ok(s(1.2, 20) > s(0.8, 20) && s(0.8, 20) > s(0.4, 20));
-  assert.ok(s(0.8, -20) > s(0.8, 20) && s(0.8, 20) > s(0.8, 80));
-  assert.ok(s(0.8, 20, 1.5) > s(0.8, 20, 2) && s(0.8, 20, 2) > s(0.8, 20, 3));
-  const p = s(0.75, 30);
-  assert.ok(p > 60 && p < 85, String(p)); // cas typique ≈ taux moyen mesuré (73 %)
+test('entryScore (cycle 3 paliers) : agitation 24 h ↑, volatilité 30 j ↑ (marché endormi = risque de crash), hausse 200 j ↓', () => {
+  const s = (o, gain) => L.entryScore(Object.assign({}, C, { gainPct: gain || 2 }), Object.assign({ vol24: 0.8, tr200: 20, vold: 2.7, btc50: 3, tr50: 0, dd30: -5 }, o)).prob;
+  assert.ok(s({ vol24: 1.2 }) > s({}) && s({}) > s({ vol24: 0.4 }));
+  assert.ok(s({ tr200: -20 }) > s({}) && s({}) > s({ tr200: 80 }));
+  assert.ok(s({ vold: 4.2 }) > s({}) && s({}) > s({ vold: 1.7 }));
+  assert.ok(s({}, 1.5) > s({}) && s({}) > s({}, 3));
+  // poids du modèle final (docs/memoire.md §9) : z = 0,3114 + 0,2899·logit(réflexion) − 0,2143·hausse200/100 + 0,3531·ln(vol30j) + 0,0593·btc50/100
+  const f = { vol24: 0.78, tr200: 16.39, vold: 2.69, btc50: 3.32 };
+  const up = (1.02 / 0.999 ** 2 - 1) * 100, refl = 2 * (1 - L.normCdf(up / (0.85 * 0.78 * Math.sqrt(168))));
+  const z = 0.3114 + 0.2899 * Math.log(refl / (1 - refl)) - 0.2143 * 0.1639 + 0.3531 * Math.log(2.69) + 0.0593 * 0.0332;
+  assert.ok(Math.abs(L.entryScore(C, f).prob - 100 / (1 + Math.exp(-z))) < 1e-9);
+  const p = L.entryScore(C, f).prob;
+  assert.ok(p > 68 && p < 78, String(p)); // cas médian ≈ taux moyen mesuré (73 %)
 });
 
-test('scoreBand : tranches mesurées sur 4 ans', () => {
-  assert.deepEqual(L.scoreBand(85), { key: 'great', lo: 80, hi: 100, real: 82, medianDays: 0.7, stuck30: 8 });
-  assert.equal(L.scoreBand(75).key, 'good');
-  assert.equal(L.scoreBand(65).key, 'fair');
-  assert.equal(L.scoreBand(40).key, 'bad');
+test('scoreBand : tranches mesurées sur 1 751 cycles (4 ans), crash compris', () => {
+  assert.deepEqual(L.scoreBand(85), { key: 'great', lo: 80, hi: 100, real: 79, real30: 94, full3: 40, crash: 6, medianDays: 0.9, avg30: 72 });
+  assert.equal(L.scoreBand(77).key, 'good');
+  assert.equal(L.scoreBand(72).key, 'fair');
+  assert.equal(L.scoreBand(60).key, 'bad');
+  assert.equal(L.scoreBand(60).crash, 20);
 });
 
 test('scoreColor : 0 % rouge, 50 % jaune, 100 % vert (dégradé continu)', () => {

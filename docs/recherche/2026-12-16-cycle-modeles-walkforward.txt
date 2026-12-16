@@ -1,0 +1,22 @@
+ancien       AUC hors échantillon 0.602 | 0-60: n=  3 réel 33% bloqué30 67% | 60-70: n= 61 réel 56% bloqué30 26% | 70-80: n=591 réel 68% bloqué30 18% | 80-101: n=586 réel 79% bloqué30 9%
+ancien+dd30  AUC hors échantillon 0.602 | 0-60: n=  3 réel 33% bloqué30 67% | 60-70: n= 68 réel 51% bloqué30 29% | 70-80: n=565 réel 68% bloqué30 18% | 80-101: n=605 réel 79% bloqué30 9%
+crash1       AUC hors échantillon 0.610 | 0-60: n=  3 réel 33% bloqué30 67% | 60-70: n= 68 réel 50% bloqué30 26% | 70-80: n=593 réel 68% bloqué30 19% | 80-101: n=577 réel 80% bloqué30 8%
+crash2       AUC hors échantillon 0.610 | 0-60: n=  3 réel 33% bloqué30 67% | 60-70: n= 68 réel 50% bloqué30 26% | 70-80: n=594 réel 68% bloqué30 19% | 80-101: n=576 réel 80% bloqué30 8%
+crash3       AUC hors échantillon 0.610 | 0-60: n=  3 réel 33% bloqué30 67% | 60-70: n= 68 réel 50% bloqué30 26% | 70-80: n=597 réel 68% bloqué30 19% | 80-101: n=573 réel 80% bloqué30 8%
+tout         AUC hors échantillon 0.600 | 0-60: n=  5 réel 60% bloqué30 40% | 60-70: n= 85 réel 55% bloqué30 24% | 70-80: n=605 réel 68% bloqué30 19% | 80-101: n=546 réel 80% bloqué30 8%
+
+== horizon 14 j
+ancien       AUC hors échantillon 0.622 | 0-60: n=  0 réel -% bloqué30 -% | 60-70: n=  0 réel -% bloqué30 -% | 70-80: n= 58 réel 64% bloqué30 29% | 80-101: n=1183 réel 81% bloqué30 14%
+ancien+dd30  AUC hors échantillon 0.621 | 0-60: n=  0 réel -% bloqué30 -% | 60-70: n=  0 réel -% bloqué30 -% | 70-80: n= 64 réel 63% bloqué30 28% | 80-101: n=1177 réel 81% bloqué30 14%
+crash1       AUC hors échantillon 0.633 | 0-60: n=  0 réel -% bloqué30 -% | 60-70: n=  0 réel -% bloqué30 -% | 70-80: n= 73 réel 62% bloqué30 29% | 80-101: n=1168 réel 81% bloqué30 13%
+crash2       AUC hors échantillon 0.633 | 0-60: n=  0 réel -% bloqué30 -% | 60-70: n=  0 réel -% bloqué30 -% | 70-80: n= 75 réel 61% bloqué30 29% | 80-101: n=1166 réel 81% bloqué30 13%
+crash3       AUC hors échantillon 0.634 | 0-60: n=  0 réel -% bloqué30 -% | 60-70: n=  0 réel -% bloqué30 -% | 70-80: n= 74 réel 64% bloqué30 27% | 80-101: n=1167 réel 81% bloqué30 14%
+tout         AUC hors échantillon 0.620 | 0-60: n=  0 réel -% bloqué30 -% | 60-70: n=  1 réel 100% bloqué30 0% | 70-80: n= 90 réel 63% bloqué30 29% | 80-101: n=1150 réel 81% bloqué30 13%
+
+== horizon 30 j
+ancien       AUC hors échantillon 0.658 | 0-60: n=  0 réel -% bloqué30 -% | 60-70: n=  0 réel -% bloqué30 -% | 70-80: n=  0 réel -% bloqué30 -% | 80-101: n=1241 réel 86% bloqué30 14%
+ancien+dd30  AUC hors échantillon 0.653 | 0-60: n=  0 réel -% bloqué30 -% | 60-70: n=  0 réel -% bloqué30 -% | 70-80: n=  0 réel -% bloqué30 -% | 80-101: n=1241 réel 86% bloqué30 14%
+crash1       AUC hors échantillon 0.667 | 0-60: n=  0 réel -% bloqué30 -% | 60-70: n=  0 réel -% bloqué30 -% | 70-80: n=  0 réel -% bloqué30 -% | 80-101: n=1241 réel 86% bloqué30 14%
+crash2       AUC hors échantillon 0.667 | 0-60: n=  0 réel -% bloqué30 -% | 60-70: n=  0 réel -% bloqué30 -% | 70-80: n=  0 réel -% bloqué30 -% | 80-101: n=1241 réel 86% bloqué30 14%
+crash3       AUC hors échantillon 0.666 | 0-60: n=  0 réel -% bloqué30 -% | 60-70: n=  0 réel -% bloqué30 -% | 70-80: n=  0 réel -% bloqué30 -% | 80-101: n=1241 réel 86% bloqué30 14%
+tout         AUC hors échantillon 0.657 | 0-60: n=  0 réel -% bloqué30 -% | 60-70: n=  0 réel -% bloqué30 -% | 70-80: n=  0 réel -% bloqué30 -% | 80-101: n=1241 réel 86% bloqué30 14%

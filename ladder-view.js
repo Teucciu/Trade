@@ -37,6 +37,9 @@
     try {
       if (!f.daily || now - f.dTime > 3600e3) { f.daily = (await Market.fetchCandles(sym, '1d', 215)).slice(0, -1); f.dTime = now; }
       if (!f.h1 || now - f.hTime > 600e3) { f.h1 = await Market.fetchCandles(sym, '1h', 30); f.hTime = now; }
+      // ETH : le score utilise aussi BTC sur 50 jours (tout le marché crypto suit BTC)
+      const b = (feed.BTCUSDT = feed.BTCUSDT || {});
+      if (sym !== 'BTCUSDT' && (!b.daily || now - b.dTime > 3600e3)) { b.daily = (await Market.fetchCandles('BTCUSDT', '1d', 215)).slice(0, -1); b.dTime = now; }
     } catch (e) { /* score indisponible : on réessaie au prochain passage */ }
     if (sym === prefs.symbol) render(true);
   }
@@ -47,7 +50,8 @@
     const slots = Ladder.plan(cfg(), ref, held()).slots;
     const zone = Ladder.entryZone(cfg(), slots);
     const fd = feed[prefs.symbol];
-    const f = fd && st.price != null ? Ladder.features(fd.h1, fd.daily, st.price) : null;
+    const bd = feed.BTCUSDT && feed.BTCUSDT.daily;
+    const f = fd && st.price != null && (prefs.symbol === 'BTCUSDT' || bd) ? Ladder.features(fd.h1, fd.daily, st.price, prefs.symbol === 'BTCUSDT' ? null : bd) : null;
     const score = f && zone ? Ladder.entryScore(cfg(), f) : null;
     return { price: st.price, ref, slots, zone, f, score };
   }
@@ -66,7 +70,11 @@
     out.push(f.vol24 >= 0.79 ? ['pos', t('ld.why.volHigh', v)] : f.vol24 <= 0.6 ? ['neg', t('ld.why.volLow', v)] : ['neu', t('ld.why.volMid', v)]);
     const tr = { p: App.pct(f.tr200, 0) };
     out.push(f.tr200 >= 47 ? ['neg', t('ld.why.trHigh', tr)] : f.tr200 <= 3 ? ['pos', t('ld.why.trLow', tr)] : ['neu', t('ld.why.trMid', tr)]);
+    // risque de crash : un marché endormi depuis 30 jours précède souvent les décrochages (cycles bloqués 3 fois plus souvent)
+    const vd = { v: App.num(f.vold, 1) };
+    out.push(f.vold < 2.45 ? ['neg', t('ld.why.voldLow', vd)] : f.vold >= 3.05 ? ['pos', t('ld.why.voldHigh', vd)] : ['neu', t('ld.why.voldMid', vd)]);
     out.push(f.tr50 < 0 ? ['warn', t('ld.why.bgDown', { p: App.pct(f.tr50, 0) })] : ['neu', t('ld.why.bgUp', { p: App.pct(f.tr50, 0) })]);
+    if (prefs.symbol !== 'BTCUSDT') out.push(f.btc50 < 0 ? ['warn', t('ld.why.btcDown', { p: App.pct(f.btc50, 0) })] : ['neu', t('ld.why.btcUp', { p: App.pct(f.btc50, 0) })]);
     out.push(['neu', t('ld.why.dd30', { p: App.pct(f.dd30, 1) })]);
     return out;
   }
@@ -87,12 +95,16 @@
     head.append(pct, lab);
     const meter = document.createElement('div'); meter.className = 'ld-meter';
     const mk = document.createElement('i'); mk.style.left = `${Math.min(100, Math.max(0, p))}%`; meter.appendChild(mk);
-    const verdict = document.createElement('p'); verdict.className = 'ld-verdict'; verdict.textContent = t('ld.verdict.' + band.key, { n: x.zone.n });
+    const verdict = document.createElement('p'); verdict.className = 'ld-verdict';
+    verdict.textContent = x.zone.n > 1 && held().length ? t('ld.verdict.next', { n: x.zone.n }) : t('ld.verdict.' + band.key, { n: x.zone.n });
+    const crash = document.createElement('p'); crash.className = 'ld-crash' + (band.crash >= 10 ? ' hi' : '');
+    crash.textContent = t('ld.crash', { c: band.crash, f: band.full3 });
     const ul = document.createElement('ul'); ul.className = 'ld-why';
     for (const [cls, txt] of reasons(x.f, c)) { const li = document.createElement('li'); li.className = 'why-' + cls; li.textContent = txt; ul.appendChild(li); }
     const def = document.createElement('p'); def.className = 'fine';
-    def.textContent = t('ld.scoreDef', { g: n1(c.gainPct) }) + ' ' + t('ld.band', { lo: band.lo, hi: band.hi, real: band.real, d: App.num(band.medianDays, 1), s: band.stuck30 });
-    box.append(head, meter, verdict, ul, def);
+    const avg = (band.avg30 > 0 ? '+' : band.avg30 < 0 ? '−' : '') + App.num(Math.abs(band.avg30), 0) + ' €';
+    def.textContent = t('ld.scoreDef', { g: n1(c.gainPct) }) + ' ' + t('ld.band', { lo: band.lo, hi: band.hi, real: band.real, d: App.num(band.medianDays, 1), r30: band.real30, avg });
+    box.append(head, meter, verdict, crash, ul, def);
   }
 
   // lignes du graphique : achats prévus (pointillés) ; paliers achetés : prix d'achat et revente
@@ -124,7 +136,7 @@
     const k = JSON.stringify([I18n.getLang(), prefs.symbol, c, r && r.toFixed(4), x.ref, slotsSig]);
     if (force || k !== key) { key = k; build(x, c); }
     // score : reconstruit si le % arrondi ou une explication change
-    const sk = JSON.stringify([I18n.getLang(), k, x.score && Math.round(x.score.prob), x.f && [x.f.vol24.toFixed(2), Math.round(x.f.tr200), Math.round(x.f.tr50), x.f.dd30.toFixed(1)]]);
+    const sk = JSON.stringify([I18n.getLang(), k, x.score && Math.round(x.score.prob), x.f && [x.f.vol24.toFixed(2), Math.round(x.f.tr200), Math.round(x.f.tr50), x.f.dd30.toFixed(1), x.f.vold.toFixed(1), Math.round(x.f.btc50)], held().length]);
     if (force || sk !== scoreKey) { scoreKey = sk; renderScore(x); }
     live(x, c, r);
   }

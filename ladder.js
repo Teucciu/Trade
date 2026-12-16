@@ -62,10 +62,12 @@
     return { usdt, pct: (usdt / tr.amountUsdt) * 100 };
   }
 
-  // ---------- moment d'entrée (docs/memoire.md §8) ----------
-  // P(palier revendu à +gain % net en ≤ 7 jours), régression logistique sur 3 916 achats de 1er palier BTC/ETH (2023 → 2026, 1h).
-  // z = b0 + bRefl · logit(réflexion) + bTr200 · hausse 200 j / 100 ; réflexion = 2·(1 − Φ(gain / (0,85 · agitation · √168))).
-  const MODEL = { b0: 0.3425, bRefl: 0.5505, bTr200: -0.276, hours: 168, volK: 0.85 };
+  // ---------- moment d'entrée (docs/memoire.md §9) ----------
+  // P(tout le cycle — jusqu'à 3 paliers, rachats compris — revendu en gain en ≤ 7 jours), régression logistique sur 1 751 cycles
+  // BTC/ETH (mai 2023 → déc. 2026, 1h), validée hors échantillon (walk-forward). Variables : réflexion (agitation 24 h),
+  // hausse 200 j, volatilité 30 j (marché endormi = risque de crash), BTC sur 50 j (marché crypto).
+  // z = b0 + bRefl·logit(réflexion) + bTr200·hausse200/100 + bVold·ln(vol30j) + bBtc50·btc50/100 ; réflexion = 2·(1 − Φ(gain / (0,85 · agitation · √168))).
+  const MODEL = { b0: 0.3114, bRefl: 0.2899, bTr200: -0.2143, bVold: 0.3531, bBtc50: 0.0593, hours: 168, volK: 0.85 };
 
   function normCdf(x) {
     const t = 1 / (1 + 0.2316419 * Math.abs(x));
@@ -77,32 +79,41 @@
   /**
    * Variables du score. h1 : bougies 1h (la dernière peut être en cours, elle est ignorée) ; daily : bougies 1d clôturées.
    * vol24 = amplitude moyenne (haut − bas) / clôture des 24 dernières heures, en % ; tr200 / tr50 = prix vs clôture d'il y a
-   * 200 / 50 jours, en % ; dd30 = prix vs plus haut des 30 derniers jours, en %. null sans assez d'historique.
+   * 200 / 50 jours, en % ; dd30 = prix vs plus haut des 30 derniers jours, en % ; vold = écart-type des 30 dernières variations
+   * quotidiennes, en % ; btc50 = BTC (btcDaily, sinon daily) dernière clôture jour vs 49 jours plus tôt, en %. null sans assez d'historique.
    */
-  function features(h1, daily, price) {
+  function features(h1, daily, price, btcDaily) {
     if (!h1 || !daily || !(price > 0)) return null;
     const closed = h1.slice(0, -1).slice(-24);
+    const bd = btcDaily && btcDaily.length >= 50 ? btcDaily : daily;
     if (closed.length < 24 || daily.length < 200) return null;
     const vol24 = closed.reduce((a, k) => a + (k.high - k.low) / k.close, 0) / 24 * 100;
     const ago = d => daily[daily.length - d].close;
     const h30 = Math.max(...daily.slice(-30).map(k => k.high), price);
-    return { vol24, tr200: (price / ago(200) - 1) * 100, tr50: (price / ago(50) - 1) * 100, dd30: (price / h30 - 1) * 100 };
+    const r = [];
+    for (let i = daily.length - 30; i < daily.length; i++) r.push(Math.log(daily[i].close / daily[i - 1].close));
+    const m = r.reduce((a, x) => a + x, 0) / r.length;
+    const vold = Math.sqrt(r.reduce((a, x) => a + (x - m) ** 2, 0) / (r.length - 1)) * 100;
+    return { vol24, tr200: (price / ago(200) - 1) * 100, tr50: (price / ago(50) - 1) * 100, dd30: (price / h30 - 1) * 100,
+      vold, btc50: (bd[bd.length - 1].close / bd[bd.length - 50].close - 1) * 100 };
   }
 
   function entryScore(c, f) {
     const up = ((1 + c.gainPct / 100) / (1 - c.feePct / 100) ** 2 - 1) * 100;
     let refl = 2 * (1 - normCdf(up / (MODEL.volK * f.vol24 * Math.sqrt(MODEL.hours))));
     refl = Math.min(0.999, Math.max(0.001, refl));
-    const z = MODEL.b0 + MODEL.bRefl * Math.log(refl / (1 - refl)) + MODEL.bTr200 * f.tr200 / 100;
+    const z = MODEL.b0 + MODEL.bRefl * Math.log(refl / (1 - refl)) + MODEL.bTr200 * f.tr200 / 100
+      + MODEL.bVold * Math.log(Math.max(0.1, f.vold)) + MODEL.bBtc50 * f.btc50 / 100;
     return { prob: 100 / (1 + Math.exp(-z)), refl: refl * 100 };
   }
 
-  // tranches de score : taux réel de revente en ≤ 7 j, durée médiane, part bloquée plus de 30 jours (4 ans, 3 916 cas)
+  // tranches de score, mesurées sur 1 751 cycles (4 ans) : cycle revendu en ≤ 7 j / ≤ 30 j, 3 paliers achetés, crash (bloqué
+  // plus de 30 j), durée médiane, résultat moyen à 30 j en € (réalisé, ou latent si bloqué ; 5 500 € en 3 paliers)
   const BANDS = [
-    { key: 'great', lo: 80, hi: 100, real: 82, medianDays: 0.7, stuck30: 8 },
-    { key: 'good', lo: 70, hi: 80, real: 76, medianDays: 1.4, stuck30: 11 },
-    { key: 'fair', lo: 60, hi: 70, real: 66, medianDays: 2.4, stuck30: 17 },
-    { key: 'bad', lo: 0, hi: 60, real: 43, medianDays: 7.3, stuck30: 32 },
+    { key: 'great', lo: 80, hi: 100, real: 79, real30: 94, full3: 40, crash: 6, medianDays: 0.9, avg30: 72 },
+    { key: 'good', lo: 75, hi: 80, real: 82, real30: 93, full3: 33, crash: 7, medianDays: 1, avg30: 34 },
+    { key: 'fair', lo: 70, hi: 75, real: 73, real30: 86, full3: 36, crash: 14, medianDays: 1.7, avg30: -40 },
+    { key: 'bad', lo: 0, hi: 70, real: 61, real30: 80, full3: 41, crash: 20, medianDays: 2.8, avg30: -66 },
   ];
   const scoreBand = p => Object.assign({}, BANDS.find(b => p >= b.lo) || BANDS[BANDS.length - 1]);
 
@@ -122,7 +133,7 @@
     return s ? { n: s.n, top: s.buy, bottom: s.buy * (1 - c.stepPct / 100) } : null;
   }
 
-  const api = { DEFAULTS, normalize, trancheEur, sellPrice, high24, plan, buyTranche, pnl, MODEL, features, entryScore, BANDS, scoreBand, scoreColor, entryZone };
+  const api = { DEFAULTS, normalize, trancheEur, sellPrice, high24, plan, buyTranche, pnl, MODEL, normCdf, features, entryScore, BANDS, scoreBand, scoreColor, entryZone };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Ladder = api;
 })(typeof window !== 'undefined' ? window : globalThis);

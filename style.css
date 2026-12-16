@@ -414,6 +414,8 @@ summary { cursor: pointer; color: var(--ink); min-height: 32px; font-weight: 500
 .ld-meter { position: relative; height: 8px; margin: 10px 0 8px; border-radius: 4px; background: linear-gradient(90deg, #e5383b, #f08c2e 25%, #e8c547 50%, #8ccf4d 75%, #2fbf5b); }
 .ld-meter i { position: absolute; top: -4px; width: 4px; height: 16px; margin-left: -2px; border-radius: 2px; background: var(--ink); box-shadow: 0 0 0 2px var(--surface); }
 .ld-verdict { margin: 0 0 6px; font-weight: 650; font-size: 15px; }
+.ld-crash { margin: 0 0 8px; font-size: 13px; line-height: 1.35; color: var(--muted); }
+.ld-crash.hi { color: #f08c2e; font-weight: 600; }
 .ld-why { margin: 0 0 6px; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 13px; line-height: 1.35; }
 .ld-why li { position: relative; padding-left: 18px; }
 .ld-why li::before { position: absolute; left: 0; font-weight: 700; }

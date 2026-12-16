@@ -1,0 +1,23 @@
+n 1751 poids [b0, réflexion, hausse200, ln(vol30j), btc50] = 0.3114, 0.2899, -0.2143, 0.3531, 0.0593
+répartition des scores (4 ans) : 10 % 67 · médiane 73 · 90 % 80 · part ≥ 80 8 % · ≥ 85 0 %
+vol24 p10/médiane/p90 0.45 / 0.78 / 1.35
+tr200 p10/médiane/p90 -38.83 / 16.39 / 86.81
+vold p10/médiane/p90 1.73 / 2.69 / 4.26
+btc50 p10/médiane/p90 -18.01 / 3.32 / 35.04
+
+Tranches du modèle final (4 ans) :
+0-65 n=94 | ≤7 j 55 % | ≤30 j 79 % | crash 21 % | 3 paliers 48 % | 3 paliers revendus ≤30 j 56 % | médiane 3.6 j | moy 30 j -67 €
+65-70 n=367 | ≤7 j 63 % | ≤30 j 81 % | crash 19 % | 3 paliers 40 % | 3 paliers revendus ≤30 j 51 % | médiane 2.8 j | moy 30 j -66 €
+70-75 n=645 | ≤7 j 73 % | ≤30 j 86 % | crash 14 % | 3 paliers 36 % | 3 paliers revendus ≤30 j 61 % | médiane 1.7 j | moy 30 j -40 €
+75-80 n=505 | ≤7 j 82 % | ≤30 j 93 % | crash 7 % | 3 paliers 33 % | 3 paliers revendus ≤30 j 80 % | médiane 1.0 j | moy 30 j 34 €
+80-101 n=140 | ≤7 j 79 % | ≤30 j 94 % | crash 6 % | 3 paliers 40 % | 3 paliers revendus ≤30 j 86 % | médiane 0.9 j | moy 30 j 72 €
+2023 ≥80 : n 0 ≤7 j - % crash - %
+2024 ≥80 : n 23 ≤7 j 87 % crash 0 %
+2025 ≥80 : n 67 ≤7 j 82 % crash 7 %
+2026 ≥80 : n 50 ≤7 j 72 % crash 6 %
+
+BANDES APP :
+{"key":"great","lo":80,"hi":100,"n":140,"real":79,"real30":94,"full3":40,"crash":6,"medianDays":0.9,"avg30":72}
+{"key":"good","lo":75,"hi":80,"n":505,"real":82,"real30":93,"full3":33,"crash":7,"medianDays":1,"avg30":34}
+{"key":"fair","lo":70,"hi":75,"n":645,"real":73,"real30":86,"full3":36,"crash":14,"medianDays":1.7,"avg30":-40}
+{"key":"bad","lo":0,"hi":70,"n":461,"real":61,"real30":80,"full3":41,"crash":20,"medianDays":2.8,"avg30":-66}

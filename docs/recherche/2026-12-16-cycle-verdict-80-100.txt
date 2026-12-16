@@ -1,0 +1,55 @@
+Période testée (le modèle ne voit jamais la suite) : juil. 2024 → déc. 2026
+
+== Score annoncé 80-100 % : 594 moments (161 BTC, 433 ETH) ==
+  revendu avec le 1er palier seul : 48 % · a eu besoin du 2e (lissage) : 15 % · les 3 achetés : 37 %
+  cycle entièrement revendu en gain : ≤ 1 j 48 % · ≤ 3 j 68 % · ≤ 7 j 80 % · ≤ 30 j 92 % · durée médiane 1.1 j
+  quand 2 paliers achetés : revendus ≤ 7 j 100 % · ≤ 30 j 100 %
+  quand 3 paliers achetés : revendus ≤ 7 j 46 % · ≤ 30 j 79 %
+  crash (toujours pas revendu après 30 j) : 8 % · baisse max moyenne de ces cas -35.2 % sous le 1er achat · latent à 30 j -696 €
+  gain moyen d'un cycle revendu ≤ 7 j : +72 € (2.0 ventes)
+  résultat moyen à 30 j (réalisé, ou latent si bloqué) : 36 € par cycle · pire -1 724 €
+
+== Score 70-80 % : 620 moments (346 BTC, 274 ETH) ==
+  revendu avec le 1er palier seul : 44 % · a eu besoin du 2e (lissage) : 17 % · les 3 achetés : 40 %
+  cycle entièrement revendu en gain : ≤ 1 j 31 % · ≤ 3 j 54 % · ≤ 7 j 68 % · ≤ 30 j 81 % · durée médiane 1.9 j
+  quand 2 paliers achetés : revendus ≤ 7 j 91 % · ≤ 30 j 100 %
+  quand 3 paliers achetés : revendus ≤ 7 j 22 % · ≤ 30 j 51 %
+  crash (toujours pas revendu après 30 j) : 19 % · baisse max moyenne de ces cas -36.0 % sous le 1er achat · latent à 30 j -869 €
+  gain moyen d'un cycle revendu ≤ 7 j : +61 € (1.7 ventes)
+  résultat moyen à 30 j (réalisé, ou latent si bloqué) : -99 € par cycle · pire -2 591 €
+
+== Score < 70 % : 71 moments (55 BTC, 16 ETH) ==
+  revendu avec le 1er palier seul : 39 % · a eu besoin du 2e (lissage) : 14 % · les 3 achetés : 46 %
+  cycle entièrement revendu en gain : ≤ 1 j 24 % · ≤ 3 j 42 % · ≤ 7 j 49 % · ≤ 30 j 72 % · durée médiane 2.6 j
+  quand 2 paliers achetés : revendus ≤ 7 j 40 % · ≤ 30 j 100 %
+  quand 3 paliers achetés : revendus ≤ 7 j 9 % · ≤ 30 j 39 %
+  crash (toujours pas revendu après 30 j) : 28 % · baisse max moyenne de ces cas -44.4 % sous le 1er achat · latent à 30 j -962 €
+  gain moyen d'un cycle revendu ≤ 7 j : +56 € (1.5 ventes)
+  résultat moyen à 30 j (réalisé, ou latent si bloqué) : -206 € par cycle · pire -2 121 €
+
+== Score 80-100 %, année 2024 : 187 moments (59 BTC, 128 ETH) ==
+  revendu avec le 1er palier seul : 51 % · a eu besoin du 2e (lissage) : 17 % · les 3 achetés : 32 %
+  cycle entièrement revendu en gain : ≤ 1 j 49 % · ≤ 3 j 71 % · ≤ 7 j 83 % · ≤ 30 j 96 % · durée médiane 1.1 j
+  quand 2 paliers achetés : revendus ≤ 7 j 100 % · ≤ 30 j 100 %
+  quand 3 paliers achetés : revendus ≤ 7 j 47 % · ≤ 30 j 87 %
+  crash (toujours pas revendu après 30 j) : 4 % · baisse max moyenne de ces cas -38.0 % sous le 1er achat · latent à 30 j -665 €
+  gain moyen d'un cycle revendu ≤ 7 j : +66 € (1.8 ventes)
+  résultat moyen à 30 j (réalisé, ou latent si bloqué) : 57 € par cycle · pire -1 223 €
+
+== Score 80-100 %, année 2025 : 235 moments (41 BTC, 194 ETH) ==
+  revendu avec le 1er palier seul : 52 % · a eu besoin du 2e (lissage) : 11 % · les 3 achetés : 37 %
+  cycle entièrement revendu en gain : ≤ 1 j 52 % · ≤ 3 j 70 % · ≤ 7 j 83 % · ≤ 30 j 91 % · durée médiane 0.9 j
+  quand 2 paliers achetés : revendus ≤ 7 j 100 % · ≤ 30 j 100 %
+  quand 3 paliers achetés : revendus ≤ 7 j 53 % · ≤ 30 j 76 %
+  crash (toujours pas revendu après 30 j) : 9 % · baisse max moyenne de ces cas -38.9 % sous le 1er achat · latent à 30 j -680 €
+  gain moyen d'un cycle revendu ≤ 7 j : +73 € (2.0 ventes)
+  résultat moyen à 30 j (réalisé, ou latent si bloqué) : 20 € par cycle · pire -1 710 €
+
+== Score 80-100 %, année 2026 : 172 moments (61 BTC, 111 ETH) ==
+  revendu avec le 1er palier seul : 40 % · a eu besoin du 2e (lissage) : 19 % · les 3 achetés : 41 %
+  cycle entièrement revendu en gain : ≤ 1 j 41 % · ≤ 3 j 62 % · ≤ 7 j 74 % · ≤ 30 j 90 % · durée médiane 1.5 j
+  quand 2 paliers achetés : revendus ≤ 7 j 100 % · ≤ 30 j 100 %
+  quand 3 paliers achetés : revendus ≤ 7 j 37 % · ≤ 30 j 76 %
+  crash (toujours pas revendu après 30 j) : 10 % · baisse max moyenne de ces cas -29.0 % sous le 1er achat · latent à 30 j -732 €
+  gain moyen d'un cycle revendu ≤ 7 j : +80 € (2.2 ventes)
+  résultat moyen à 30 j (réalisé, ou latent si bloqué) : 33 € par cycle · pire -1 724 €
