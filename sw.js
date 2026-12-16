@@ -7,8 +7,8 @@ const CACHE = 'zones-v17';
 const SHELL = [
   './', 'index.html', 'style.css', 'manifest.webmanifest',
   'vendor/lightweight-charts.standalone.production.js',
-  'i18n.js', 'zones.js', 'okx.js', 'levels.js', 'spot-backtest.js', 'journal.js', 'ladder.js', 'volprofile.js', 'chartinfo.js', 'theme.js',
-  'app.js', 'strategy-view.js', 'chart-view.js', 'journal-view.js', 'ladder-view.js', 'settings-view.js',
+  'i18n.js', 'zones.js', 'okx.js', 'levels.js', 'spot-backtest.js', 'journal.js', 'ladder.js', 'volprofile.js', 'chartinfo.js', 'alerts.js', 'theme.js',
+  'app.js', 'strategy-view.js', 'chart-view.js', 'journal-view.js', 'ladder-view.js', 'settings-view.js', 'push-view.js',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 
@@ -33,4 +33,20 @@ self.addEventListener('fetch', e => {
       })
       .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('index.html')))
   );
+});
+
+// notifications envoyées par le serveur (GitHub Actions, scripts/alerts.js), même app fermée
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Zones', {
+    body: d.body || '', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: d.tag || 'zones', data: { url: d.url || './' },
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    for (const c of list) if ('focus' in c) return c.focus();
+    return self.clients.openWindow((e.notification.data && e.notification.data.url) || './');
+  }));
 });

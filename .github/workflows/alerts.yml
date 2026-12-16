@@ -1,0 +1,36 @@
+# Notifications quand l'app est fermée : très bonne zone d'achat, trade intéressant (scripts/alerts.js).
+# Le code d'abonnement de l'iPhone va dans le secret PUSH_CONFIG (Réglages → Notifications dans l'app).
+name: Alertes
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: alerts
+  cancel-in-progress: false
+jobs:
+  alerts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Alertes déjà envoyées
+        uses: actions/cache/restore@v4
+        with:
+          path: .alerts-state.json
+          key: alerts-state-${{ github.run_id }}
+          restore-keys: alerts-state-
+      - run: npm install --no-save --no-package-lock web-push@3.6.7
+      - run: node scripts/alerts.js
+        env:
+          PUSH_CONFIG: ${{ secrets.PUSH_CONFIG }}
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: .alerts-state.json
+          key: alerts-state-${{ github.run_id }}

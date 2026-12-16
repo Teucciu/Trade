@@ -448,3 +448,9 @@ summary { cursor: pointer; color: var(--ink); min-height: 32px; font-weight: 500
 
 .st-sec { font-size: 15px; margin: 18px 0 4px; color: var(--ink); }
 .st-sec:first-of-type { margin-top: 6px; }
+
+.push-btns { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+.push-btns .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 14px; border-radius: 10px; background: var(--surface2); color: var(--ink); text-decoration: none; }
+.push-status.ok { color: var(--up); } .push-status.warn { color: var(--warn); }
+#push-code { width: 100%; font: 11px ui-monospace, Menlo, monospace; background: var(--surface2); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+.push-steps { padding-left: 18px; }

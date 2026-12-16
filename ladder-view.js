@@ -223,7 +223,22 @@
   }
 
   // ---------- alertes : prix qui atteint un achat prévu ou une revente ----------
+  // très bonne zone d'achat (app ouverte ; app fermée : scripts/alerts.js) : score ≥ 80 % (ou le seuil de la strategy)
+  // et prix dans la zone du 1er palier ou à moins de 1 %
+  const ALERT_STATE = 'zones-alert-state';
+  function zoneAlert(x) {
+    if (!x.zone || !x.zone.start || !x.score || x.price == null) return;
+    const gate = Math.max(Alerts.GREAT, (prefs.ladder && prefs.ladder.scoreMin) || 0);
+    if (x.score.prob < gate || x.price > x.zone.top * (1 + Alerts.NEAR / 100)) return;
+    let st = {};
+    try { st = JSON.parse(localStorage.getItem(ALERT_STATE) || '{}'); } catch (e) { /* vide */ }
+    if (!Alerts.shouldSend(st, prefs.symbol, { type: 'zone', level: x.zone.top }, Date.now() / 1000)) return;
+    try { localStorage.setItem(ALERT_STATE, JSON.stringify(st)); } catch (e) { /* mémoire */ }
+    ChartView.alert(t('ld.alertZone', { sym: App.symbolName(), p: Math.round(x.score.prob) }), t('ld.alertZoneBody', { buy: App.price(x.zone.top), price: App.price(x.price) }));
+  }
+
   function alerts(x) {
+    if (prefs.alerts && window.ChartView) zoneAlert(x);
     const p = x.price, prev = prevPrice;
     prevPrice = p;
     if (p == null || prev == null || p === prev) return;

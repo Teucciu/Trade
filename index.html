@@ -434,6 +434,19 @@
         </div>
       </section>
       <button type="button" id="theme-reset" class="ghost" data-i18n="set.reset">Réinitialiser l'apparence</button>
+      <section class="group" id="push">
+        <h2 data-i18n="push.title">Notifications</h2>
+        <p class="fine" data-i18n="push.intro"></p>
+        <div class="push-btns"><button type="button" id="push-on" class="primary" data-i18n="push.on.btn">Activer les notifications</button><button type="button" id="push-test" data-i18n="push.test">Tester</button></div>
+        <p id="push-status" class="fine push-status"></p>
+        <div id="push-box" hidden>
+          <ol class="fine push-steps"><li data-i18n="push.step1"></li><li data-i18n-html="push.step2"></li><li data-i18n="push.step3"></li></ol>
+          <textarea id="push-code" readonly rows="3"></textarea>
+          <div class="push-btns"><button type="button" id="push-copy" class="primary" data-i18n="push.copy">Copier le code</button><a id="push-link" class="btn" target="_blank" rel="noopener" data-i18n="push.open">Ouvrir GitHub</a></div>
+          <p class="fine" data-i18n="push.privacy"></p>
+        </div>
+        <p class="fine" data-i18n="push.lock"></p>
+      </section>
       <section class="group">
         <h2 data-i18n="set.about">À propos</h2>
         <p class="fine" data-i18n="set.aboutText"></p>
@@ -454,6 +467,7 @@
 <script src="ladder.js"></script>
 <script src="volprofile.js"></script>
 <script src="chartinfo.js"></script>
+<script src="alerts.js"></script>
 <script src="theme.js"></script>
 <script src="app.js"></script>
 <script src="strategy-view.js"></script>
@@ -461,6 +475,7 @@
 <script src="journal-view.js"></script>
 <script src="ladder-view.js"></script>
 <script src="settings-view.js"></script>
+<script src="push-view.js"></script>
 <script>App.start();</script>
 </body>
 </html>
