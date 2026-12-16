@@ -4,10 +4,11 @@ App pour iPhone (et ordinateur) qui analyse les cours **en direct** de Bitcoin e
 avec les **prix OKX** (données publiques, BTC-USDT et ETH-USDT), pour acheter en **spot** au bon endroit :
 **acheter les creux, revendre quand ça remonte**.
 
-Trois onglets (en bas) et un bouton **?** :
+Quatre onglets (en bas) et un bouton **?** :
 
 - **Marché** : graphique live, bandeau, carte **Maintenant** (quoi faire, ordre OKX à copier, votre position) et **zones d'achat**.
 - **Strategy** : vos strategies Spot et leur **backtest** (mise de 5 000 €, profit en €).
+- **Journal** : calendrier du **P&L jour par jour**, pour les conseils de l'app et pour vos propres trades.
 - **Réglages** : langue, thème de l'app, couleur d'accent, couleurs des bougies.
 - **?** (en haut à droite) : le **Guide** — lire le graphique, les strategies fournies, comment les zones sont choisies, un lexique.
 
@@ -98,6 +99,19 @@ Le bouton **Copier** copie la strategy et ses résultats en texte : vous pouvez 
 
 Le mode **Long/Short** (zones Demand / Supply avec stop loss et take profit) est retiré de l'écran pour l'instant :
 il reviendra si vous passez aux **futures**. Son moteur (`zones.js`, `backtest.js`) est conservé et testé.
+
+## Onglet Journal
+
+Un calendrier du mois (‹ › pour changer de mois, jusqu'à 12 mois en arrière ; **Tout / BTC / ETH**) :
+
+- **Conseils de l'app** (carré bleu) : la strategy active rejouée sur le mois avec les bougies OKX, **5 000 € par trade**,
+  frais déduits. C'est ce que vous auriez gagné ou perdu en suivant chaque conseil au prix conseillé.
+- **Vous** (rond) : vos trades réels. Après une vente sur OKX, touchez **J'ai vendu** dans la carte Maintenant :
+  le prix de vente (prérempli au prix actuel) et le montant sont enregistrés, en € au taux USDT → EUR du jour.
+  **Mes trades** permet d'ajouter un trade oublié ou d'en supprimer un.
+
+Chaque jour affiche le P&L en € de la journée (un trade compte le jour de sa vente) ; touchez un jour pour voir ses
+trades. En haut : le total du mois, le nombre de trades, la part de gagnants et le nombre de jours de trading.
 
 ## Réglages
 

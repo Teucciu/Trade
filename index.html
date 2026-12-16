@@ -32,6 +32,10 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M5 15l4-5 4 3 6-7M15 6h4v4"/></svg>
       <span data-i18n="tab.strategy">Strategy</span>
     </button>
+    <button type="button" data-tab="journal">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v12a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5zM4 10h16M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></svg>
+      <span data-i18n="tab.journal">Journal</span>
+    </button>
     <button type="button" data-tab="settings">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4"/></svg>
       <span data-i18n="tab.settings">Réglages</span>
@@ -92,6 +96,17 @@
                 <button type="button" id="sp-pos-cancel" data-i18n="sp.cancel">Annuler</button>
                 <button type="submit" class="primary" data-i18n="sp.save">Enregistrer</button>
               </div>
+            </form>
+            <form id="sp-sell-form" class="pos-form" hidden novalidate>
+              <p class="fine" data-i18n="sell.hint">Enregistrez la vente : elle s'ajoute à votre Journal.</p>
+              <label><span data-i18n="sell.price">Prix de vente (USDT)</span><input name="exit" type="text" inputmode="decimal" autocomplete="off"></label>
+              <label><span data-i18n="sell.amount">Montant investi (USDT)</span><input name="amount" type="text" inputmode="decimal" autocomplete="off"></label>
+              <p id="sp-sell-error" class="error" hidden></p>
+              <div class="actions">
+                <button type="button" id="sp-sell-cancel" data-i18n="sp.cancel">Annuler</button>
+                <button type="submit" class="primary" data-i18n="sell.save">Enregistrer la vente</button>
+              </div>
+              <button type="button" id="sp-sell-skip" class="link" data-i18n="sell.skip">Effacer la position sans l'enregistrer</button>
             </form>
           </div>
         </section>
@@ -214,6 +229,56 @@
     </details>
   </section>
 
+  <!-- ======================= JOURNAL ======================= -->
+  <section id="view-journal" class="view" hidden>
+    <div class="pane journal">
+      <div class="pane-head">
+        <h1 data-i18n="jr.title">Journal</h1>
+        <div class="seg" id="jr-scope" role="group">
+          <button type="button" data-v="all" data-i18n="jr.all">Tout</button>
+          <button type="button" data-v="BTCUSDT">BTC</button>
+          <button type="button" data-v="ETHUSDT">ETH</button>
+        </div>
+      </div>
+      <p id="jr-sub" class="fine lead"></p>
+      <div class="jr-month">
+        <button type="button" id="jr-prev" class="ghost" aria-label="‹">‹</button>
+        <h2 id="jr-title"></h2>
+        <button type="button" id="jr-next" class="ghost" aria-label="›">›</button>
+      </div>
+      <div id="jr-totals" class="stats jr-totals"></div>
+      <p class="fine jr-legend"><i class="jr-k a"></i><span data-i18n="jr.legendApp">Conseils de l'app</span> <i class="jr-k m"></i><span data-i18n="jr.legendMe">Vous</span></p>
+      <div id="jr-cal" class="jr-cal"></div>
+      <p id="jr-status" class="note" hidden></p>
+      <section id="jr-day" hidden>
+        <h2 id="jr-day-title"></h2>
+        <ol id="jr-day-list" class="trades"></ol>
+      </section>
+      <div class="pane-head jr-mine-head">
+        <h2 data-i18n="jr.mine">Mes trades</h2>
+        <button type="button" id="jr-add" class="ghost" data-i18n="jr.add">+ Ajouter</button>
+      </div>
+      <form id="jr-form" class="pos-form" hidden novalidate>
+        <div class="row2">
+          <label><span data-i18n="jr.asset">Actif</span><select name="sym"><option value="BTCUSDT">BTC</option><option value="ETHUSDT">ETH</option></select></label>
+          <label><span data-i18n="jr.date">Date de vente</span><input name="date" type="date"></label>
+        </div>
+        <div class="row2">
+          <label><span data-i18n="sp.buyPrice">Prix d'achat (USDT)</span><input name="entry" type="text" inputmode="decimal" autocomplete="off"></label>
+          <label><span data-i18n="sell.price">Prix de vente (USDT)</span><input name="exit" type="text" inputmode="decimal" autocomplete="off"></label>
+        </div>
+        <label><span data-i18n="sell.amount">Montant investi (USDT)</span><input name="amount" type="text" inputmode="decimal" autocomplete="off"></label>
+        <p id="jr-form-error" class="error" hidden></p>
+        <div class="actions">
+          <button type="button" id="jr-cancel" data-i18n="sp.cancel">Annuler</button>
+          <button type="submit" class="primary" data-i18n="sp.save">Enregistrer</button>
+        </div>
+      </form>
+      <ol id="jr-mine" class="trades"></ol>
+      <p class="fine" data-i18n="jr.note"></p>
+    </div>
+  </section>
+
   <!-- ======================= GUIDE ======================= -->
   <section id="view-guide" class="view" hidden>
     <div class="pane guide">
@@ -246,6 +311,7 @@
       <details><summary data-i18n="g.ind.t"></summary><p data-i18n-html="g.ind.1"></p></details>
       <details><summary data-i18n="g.lt.t"></summary><p data-i18n-html="g.lt.1"></p><p data-i18n-html="g.lt.2"></p></details>
       <details><summary data-i18n="g.eur.t"></summary><p data-i18n-html="g.eur.1"></p></details>
+      <details><summary data-i18n="g.jr.t"></summary><p data-i18n-html="g.jr.1"></p><p data-i18n-html="g.jr.2"></p></details>
       <details><summary data-i18n="g.alerts.t"></summary><p data-i18n-html="g.alerts.1"></p></details>
       <details>
         <summary data-i18n="g.lex.t"></summary>
@@ -304,10 +370,12 @@
 <script src="okx.js"></script>
 <script src="levels.js"></script>
 <script src="spot-backtest.js"></script>
+<script src="journal.js"></script>
 <script src="theme.js"></script>
 <script src="app.js"></script>
 <script src="strategy-view.js"></script>
 <script src="chart-view.js"></script>
+<script src="journal-view.js"></script>
 <script src="settings-view.js"></script>
 <script>App.start();</script>
 </body>

@@ -437,7 +437,7 @@
   function renderPosition() {
     const pos = App.position(), a = analysis;
     const view = $('sp-pos-view'), pill = $('sp-pnl');
-    if (!$('sp-pos-form').hidden) { pill.textContent = ''; view.textContent = ''; posKey = 'form'; return; }
+    if (!$('sp-pos-form').hidden || !$('sp-sell-form').hidden) { pill.textContent = ''; view.textContent = ''; posKey = 'form'; return; }
     // chiffres mis à jour sur place ; boutons recréés seulement si la position, l'état ou la langue changent
     // (les recréer à chaque tick ferait perdre un appui sur iPhone)
     const val = pos && lastPrice != null ? Levels.positionValue(pos, lastPrice, fee()) : null;
@@ -694,6 +694,17 @@
     f.elements.entry.focus();
   }
   function closePosForm() { $('sp-pos-form').hidden = true; renderPosition(); }
+  function openSellForm() {
+    const f = $('sp-sell-form'), pos = App.position();
+    if (!pos) return;
+    f.elements.exit.value = lastPrice ? lastPrice.toFixed(2) : '';
+    f.elements.amount.value = pos.amount ? String(pos.amount) : prefs.budget > 0 ? String(prefs.budget) : '';
+    $('sp-sell-error').hidden = true;
+    f.hidden = false;
+    renderPosition();
+    f.elements.exit.focus();
+  }
+  function closeSellForm() { $('sp-sell-form').hidden = true; renderPosition(); }
 
   // ---------- contrôles ----------
   function syncAlerts() {
@@ -765,8 +776,26 @@
     $('sp-pos-view').addEventListener('click', e => {
       const b = e.target.closest('button[data-act]');
       if (!b) return;
-      if (b.dataset.act === 'sold') App.setPosition(prefs.symbol, null);
+      if (b.dataset.act === 'sold') openSellForm();
       else openPosForm();
+    });
+    // « J'ai vendu » : prix de vente + montant → trade ajouté au Journal, puis position effacée
+    $('sp-sell-cancel').addEventListener('click', closeSellForm);
+    $('sp-sell-skip').addEventListener('click', () => { if (!window.confirm(t('sell.confirmSkip'))) return; $('sp-sell-form').hidden = true; App.setPosition(prefs.symbol, null); });
+    $('sp-sell-form').addEventListener('input', () => { $('sp-sell-error').hidden = true; });
+    $('sp-sell-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const f = e.target, err = $('sp-sell-error'), pos = App.position();
+      if (!pos) { f.hidden = true; return; }
+      const fail = (key, input) => { err.textContent = t('f.invalid', { field: t(key) }); err.hidden = false; input.focus(); };
+      const exit = readNumber(f.elements.exit.value);
+      if (!(exit > 0)) return fail('sell.price', f.elements.exit);
+      const amount = readNumber(f.elements.amount.value);
+      if (!(amount > 0)) return fail('sell.amount', f.elements.amount);
+      JournalView.addTrade({ sym: prefs.symbol, entry: pos.entry, exit, amount, buyTime: pos.time, sellTime: Math.floor(Date.now() / 1000) });
+      f.hidden = true;
+      App.setPosition(prefs.symbol, null);
+      App.emit('journal');
     });
     $('sp-pos-cancel').addEventListener('click', closePosForm);
     $('sp-pos-form').addEventListener('input', () => { $('sp-pos-error').hidden = true; });
@@ -787,7 +816,7 @@
     load();
   });
 
-  App.on('symbol', () => { $('sp-pos-form').hidden = true; load(); });
+  App.on('symbol', () => { $('sp-pos-form').hidden = true; $('sp-sell-form').hidden = true; load(); });
   App.on('spotStrategy', () => {
     if (!chart) return;
     if (prefs.interval !== loadedInterval) load();

@@ -3,7 +3,7 @@
   'use strict';
 
   const PREF_KEY = 'zones-trading-prefs';
-  const TABS = ['chart', 'strategy', 'guide', 'settings'];
+  const TABS = ['chart', 'strategy', 'journal', 'guide', 'settings'];
   const prefs = {
     symbol: 'BTCUSDT', interval: '15m', alerts: false, lang: null, tab: 'chart',
     theme: Object.assign({}, Theme.DEFAULT),
