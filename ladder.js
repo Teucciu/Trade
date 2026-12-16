@@ -151,7 +151,95 @@
     return s ? { n: s.n, top: s.buy, bottom: s.buy * (1 - c.stepPct / 100), start: !!s.start } : null;
   }
 
-  const api = { DEFAULTS, normalize, trancheEur, sellPrice, isRunner, high24, plan, buyTranche, pnl, MODEL, normCdf, features, entryScore, BANDS, scoreBand, scoreColor, entryZone };
+  // ---------- backtest (onglet Strategy) ----------
+  // bougies jour clôturées avant l'instant t (en s)
+  function dailyBefore(daily, t) {
+    if (!daily) return null;
+    let lo = 0, hi = daily.length;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (daily[m].time + 86400 <= t) lo = m + 1; else hi = m; }
+    return daily.slice(0, lo);
+  }
+
+  /**
+   * Rejoue les paliers sur des bougies 1h (même règles que le panneau : 1er achat −step % sous le plus haut 24 h, suivants
+   * −step % sous le palier le plus bas qui bloque, revente de chaque palier à son objectif ; palier le plus haut hors cycle
+   * au-dessus de son +gain %, jugé sur la clôture précédente : aucune information future).
+   * o : { startIndex, scoreMin, daily, btcDaily, score(i, prix) } ; scoreMin > 0 : un nouveau cycle ne démarre que si le
+   * score d'entrée (calculé sur les données jusqu'à la bougie précédente) l'atteint.
+   * → { trades, equity, stats } ; montants en € (capital totalEur coupé en parts).
+   */
+  function backtest(h1, c, o) {
+    o = o || {};
+    const start = Math.max(o.startIndex || 0, 25);
+    const fee = c.feePct / 100, part = trancheEur(c), k = 1 - c.stepPct / 100;
+    const held = [], trades = [], equity = [];
+    let realized = 0, worst = 0, full = 0, inMarket = 0, skipped = 0, unscored = 0, wasSkipped = false, peak = c.totalEur, maxDd = 0;
+    const latentAt = price => held.reduce((a, t) => a + t.qty * price * (1 - fee) - part, 0);
+    const scoreAt = (i, price) => {
+      if (o.score) return o.score(i, price);
+      const f = features(h1.slice(Math.max(0, i - 25), i + 1), dailyBefore(o.daily, h1[i].time), price, dailyBefore(o.btcDaily, h1[i].time));
+      return f ? entryScore(c, f).prob : null;
+    };
+    const buy = (i, price, top, n) => held.push({ entry: price, qty: (part * (1 - fee)) / price, i, time: h1[i].time, top, n });
+    if (h1.length <= start) return { trades, equity, stats: null };
+    for (let i = start; i < h1.length; i++) {
+      const cd = h1[i], prevClose = h1[i - 1].close;
+      // ventes : chaque palier acheté avant cette bougie, à son objectif (ordre limite)
+      for (let j = held.length - 1; j >= 0; j--) {
+        const t = held[j];
+        if (t.i >= i) continue;
+        const px = sellPrice(c, t.entry, gainOf(c, t.top));
+        if (cd.high < px) continue;
+        const pnl = t.qty * px * (1 - fee) - part;
+        realized += pnl;
+        trades.push({ entry: t.entry, exit: px, entryTime: t.time, exitTime: cd.time, netPct: (pnl / part) * 100, pnlEur: pnl, n: t.n, top: t.top, bars: i - t.i, outcome: 'target' });
+        held.splice(j, 1);
+      }
+      // achats
+      const free = t => t.top && topOn(c) && prevClose >= sellPrice(c, t.entry);
+      let ladder = held.filter(t => !free(t)), skipNow = false;
+      if (!ladder.length && held.length < c.parts) {
+        let m = -Infinity;
+        for (let q = i - 24; q < i; q++) m = Math.max(m, h1[q].high);
+        const lvl = m * k;
+        if (cd.low <= lvl) {
+          const sc = o.scoreMin > 0 ? scoreAt(i, lvl) : null;
+          if (o.scoreMin > 0 && sc == null) unscored++;
+          if (sc != null && sc < o.scoreMin) { skipNow = true; if (!wasSkipped) skipped++; }
+          else buy(i, Math.min(cd.open, lvl), true, 1);
+        }
+      }
+      wasSkipped = skipNow;
+      while (held.length < c.parts) {
+        ladder = held.filter(t => !free(t));
+        if (!ladder.length) break;
+        const lvl = Math.min(...ladder.map(t => t.entry)) * k;
+        if (cd.low > lvl) break;
+        buy(i, Math.min(cd.open, lvl), false, ladder.length + 1);
+      }
+      const lat = latentAt(cd.close), value = c.totalEur + realized + lat;
+      equity.push({ time: cd.time, value });
+      worst = Math.min(worst, lat);
+      if (held.length >= c.parts) full++;
+      if (held.length) inMarket++;
+      peak = Math.max(peak, value);
+      maxDd = Math.max(maxDd, ((peak - value) / peak) * 100);
+    }
+    const n = h1.length - start, last = h1[h1.length - 1].close, latent = latentAt(last);
+    const bars = trades.map(x => x.bars);
+    const stats = {
+      profitEur: realized + latent, realizedEur: realized, latentEur: latent, sells: trades.length, trades: trades.length,
+      returnPct: ((realized + latent) / c.totalEur) * 100,
+      avgNetPct: trades.length ? trades.reduce((a, x) => a + x.netPct, 0) / trades.length : 0,
+      worstLatentEur: worst, fullPct: (full / n) * 100, timeInMarketPct: (inMarket / n) * 100, maxDrawdownPct: maxDd,
+      avgBars: bars.length ? bars.reduce((a, x) => a + x, 0) / bars.length : 0, maxBars: Math.max(0, ...bars, ...held.map(t => h1.length - 1 - t.i)),
+      buyHoldPct: (last / h1[start].open - 1) * 100, skipped, unscored,
+      openAtEnd: held.length ? { n: held.length, latentEur: latent, entries: held.map(t => t.entry) } : null,
+    };
+    return { trades, equity, stats };
+  }
+
+  const api = { DEFAULTS, normalize, trancheEur, sellPrice, isRunner, high24, plan, buyTranche, pnl, MODEL, normCdf, features, entryScore, BANDS, scoreBand, scoreColor, entryZone, backtest };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Ladder = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -163,6 +163,10 @@
         <h1 data-i18n="st.title">Strategies</h1>
         <button type="button" id="st-new" class="primary" data-i18n="st.new">+ Nouvelle strategy</button>
       </div>
+      <h2 class="st-sec" data-i18n="st.secLadder">Paliers</h2>
+      <p class="fine lead" data-i18n="st.hint.ladder"></p>
+      <ul id="st-ladder" class="cards"></ul>
+      <h2 class="st-sec" data-i18n="st.secSpot">Rebond sur support</h2>
       <p class="fine lead" data-i18n="st.hint.spot"></p>
       <ul id="st-list" class="cards"></ul>
       <p class="fine" data-i18n="st.saved"></p>
@@ -225,6 +229,35 @@
       <p id="sp-form-error" class="error" hidden></p>
       <div class="actions">
         <button type="button" id="sp-cancel" data-i18n="f.cancel">Annuler</button>
+        <button type="submit" class="primary" data-i18n="f.save">Enregistrer</button>
+      </div>
+    </form>
+
+    <form id="lsf-form" class="pane form" hidden novalidate>
+      <h1 id="lsf-form-title" data-i18n="f.title.new">Nouvelle strategy</h1>
+      <label><span data-i18n="f.name">Nom</span><input name="name" maxlength="60" required></label>
+      <div class="row2">
+        <label><span data-i18n="ld.parts">Nombre de paliers</span>
+          <select name="parts"><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select>
+        </label>
+        <label><span data-i18n="ld.step">Écart entre paliers (%)</span><input name="stepPct" type="text" inputmode="decimal" autocomplete="off"></label>
+      </div>
+      <div class="row2">
+        <label><span data-i18n="ld.gain">Gain visé par palier, net de frais (%)</span><input name="gainPct" type="text" inputmode="decimal" autocomplete="off"></label>
+        <label><span data-i18n="ld.topGain">Gain visé par le palier le plus haut (%)</span><input name="topGainPct" type="text" inputmode="decimal" autocomplete="off"></label>
+      </div>
+      <label><span data-i18n="lsf.score">Lancer un cycle seulement si le score d'entrée atteint</span>
+        <select name="scoreMin"><option value="0" data-i18n="lsf.scoreNone">Toujours (pas de filtre)</option><option value="70">70 %</option><option value="75">75 %</option><option value="80">80 %</option><option value="85">85 %</option></select>
+      </label>
+      <p class="fine" data-i18n="lsf.help"></p>
+      <label><span data-i18n="f.period">Période</span>
+        <select name="months">
+          <option value="1"></option><option value="3"></option><option value="6"></option><option value="12"></option>
+        </select>
+      </label>
+      <p id="lsf-form-error" class="error" hidden></p>
+      <div class="actions">
+        <button type="button" id="lsf-cancel" data-i18n="f.cancel">Annuler</button>
         <button type="submit" class="primary" data-i18n="f.save">Enregistrer</button>
       </div>
     </form>

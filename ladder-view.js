@@ -107,6 +107,9 @@
     const mk = document.createElement('i'); mk.style.left = `${Math.min(100, Math.max(0, p))}%`; meter.appendChild(mk);
     const verdict = document.createElement('p'); verdict.className = 'ld-verdict';
     verdict.textContent = !x.zone.start ? t('ld.verdict.next', { n: x.zone.n }) : t('ld.verdict.' + band.key, { n: x.zone.n });
+    // filtre de la strategy : score minimum pour lancer un cycle
+    const gate = (prefs.ladder && prefs.ladder.scoreMin) || 0;
+    if (gate && x.zone.start) verdict.textContent += ' ' + t(p >= gate ? 'ld.gateOk' : 'ld.gate', { m: gate });
     const crash = document.createElement('p'); crash.className = 'ld-crash' + (band.crash >= 10 ? ' hi' : '');
     crash.textContent = t('ld.crash', { c: band.crash, f: band.full3 });
     const ul = document.createElement('ul'); ul.className = 'ld-why';
@@ -295,6 +298,7 @@
     App.save();
     fillSettings();
     render(true);
+    App.emit('ladderCfg');
   }
 
   // détail pour la fiche de la double touche (chart-view.js) : paliers, score, réglages
@@ -328,4 +332,6 @@
   App.on('symbol', () => { closeForm(); prevPrice = null; current = null; key = ''; scoreKey = ''; loadFeed(); });
   I18n.onChange(() => { key = ''; scoreKey = ''; render(true); });
   App.on('theme', () => { key = ''; scoreKey = ''; render(true); });
+  // strategy Paliers choisie dans l'onglet Strategy
+  App.on('ladderCfg', () => { if (!$('ld')) return; fillSettings(); key = ''; scoreKey = ''; render(true); });
 })();

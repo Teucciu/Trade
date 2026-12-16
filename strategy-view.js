@@ -86,7 +86,88 @@
       `${tr.outcome === 'target' ? 'Take profit' : 'Stop loss'} · ${App.duration(tr.bars * step / 1000)}`,
     ],
   };
-  const KINDS = { spot: SPOT };
+  // ---------- strategies Paliers (ladder.js) ----------
+  const eurTxt = v => (v > 0 ? '+' : v < 0 ? '−' : '') + App.num(Math.abs(v), 0) + ' €';
+  const ladderCapital = () => Ladder.normalize(prefs.ladder && prefs.ladder.cfg).totalEur;
+  const LPRESETS = [
+    { key: 'score', parts: 3, stepPct: 2, gainPct: 2, topGainPct: 2, scoreMin: 80, months: 6 },
+    { key: 'classic', parts: 3, stepPct: 2, gainPct: 2, topGainPct: 2, scoreMin: 0, months: 6 },
+    { key: 'top', parts: 3, stepPct: 2, gainPct: 2, topGainPct: 5, scoreMin: 0, months: 6 },
+  ];
+  const LADDER = {
+    key: 'zones-ladder-strategies', label: 'Steps',
+    form: 'lsf-form', formTitle: 'lsf-form-title', formError: 'lsf-form-error',
+    presets: () => LPRESETS.map(p => Object.assign({}, p, { name: t('ls.preset.' + p.key) })),
+    defaults: () => LADDER.presets()[1],
+    fields: ['parts', 'stepPct', 'gainPct', 'topGainPct', 'scoreMin', 'months'],
+    numeric: ['stepPct', 'gainPct', 'topGainPct'],
+    normalize(s) {
+      const c = Ladder.normalize({ parts: s.parts, stepPct: s.stepPct, gainPct: s.gainPct, topGainPct: s.topGainPct == null ? s.gainPct : s.topGainPct });
+      return {
+        id: s.id || uid(), name: String(s.name || t('ls.preset.classic')).slice(0, 60),
+        parts: c.parts, stepPct: c.stepPct, gainPct: c.gainPct, topGainPct: c.topGainPct,
+        scoreMin: [0, 70, 75, 80, 85].includes(+s.scoreMin) ? +s.scoreMin : 0,
+        months: MONTHS.includes(+s.months) ? +s.months : 6,
+      };
+    },
+    summary(s) {
+      const n1 = x => App.num(x, Number.isInteger(x) ? 0 : 1);
+      const parts = [t('ls.sum', { n: s.parts, s: n1(s.stepPct), g: n1(s.gainPct) })];
+      if (s.topGainPct > s.gainPct) parts.push(t('ls.sumTop', { t: n1(s.topGainPct) }));
+      if (s.scoreMin) parts.push(t('ls.sumScore', { m: s.scoreMin }));
+      parts.push(t('st.months', { n: s.months }));
+      return parts.join(' · ');
+    },
+    detail: s => `Steps ${s.parts} · Step ${s.stepPct} % · Gain ${s.gainPct} % · Top step ${s.topGainPct} % · Score ≥ ${s.scoreMin} %`,
+    statsText: st => [
+      `Result ${eurTxt(st.profitEur)} · Realized ${eurTxt(st.realizedEur)} · Still held ${eurTxt(st.latentEur)} · Sells ${st.sells} · Buy & hold ${App.pct(st.buyHoldPct, 1)}`,
+      `Worst unrealized ${eurTxt(st.worstLatentEur)} · All steps bought ${App.num(st.fullPct, 0)} % of the time · Max hold ${App.duration(st.maxBars * 3600)}`,
+    ],
+    messages(st, step, s) {
+      const out = [];
+      if (st.openAtEnd) out.push(t('ls.open', { n: st.openAtEnd.n, eur: eurTxt(st.openAtEnd.latentEur) }));
+      if (s.scoreMin) out.push(t('ls.bias'));
+      return out;
+    },
+    tiles(st, step, s, res) {
+      const tiles = [
+        [['ls.profit', { c: App.num(res.capital, 0) }], eurTxt(st.profitEur), sign(st.profitEur)],
+        ['ls.realized', eurTxt(st.realizedEur), sign(st.realizedEur)],
+        ['ls.latent', st.openAtEnd ? eurTxt(st.latentEur) : '—', sign(st.latentEur)],
+        ['ls.sells', String(st.sells), ''],
+        ['s.buyHold', App.pct(st.buyHoldPct, 1), sign(st.buyHoldPct)],
+        ['ls.worst', eurTxt(st.worstLatentEur), st.worstLatentEur < 0 ? 'neg' : ''],
+        ['ls.full', App.num(st.fullPct, 0) + ' %', ''],
+        ['s.avgHold', st.sells ? App.duration(st.avgBars * 3600) : '—', ''],
+        ['s.maxHold', st.maxBars ? App.duration(st.maxBars * 3600) : '—', ''],
+        ['s.drawdown', App.num(st.maxDrawdownPct, 1) + ' %', st.maxDrawdownPct > 0 ? 'neg' : ''],
+      ];
+      if (s.scoreMin) tiles.push(['ls.skipped', String(st.skipped), '']);
+      return tiles;
+    },
+    trade: tr => [
+      `${t('ls.trade', { n: tr.n })} · ${App.price(tr.entry)} → ${App.price(tr.exit)}`,
+      `${eurTxt(tr.pnlEur)} · ${App.pct(tr.netPct, 2)}`, sign(tr.netPct),
+      `${App.date(tr.entryTime, false)} → ${App.date(tr.exitTime)}`,
+      `Take profit · ${App.duration(tr.bars * 3600)}`,
+    ],
+  };
+  SPOT.label = 'Spot';
+  const KINDS = { spot: SPOT, ladder: LADDER };
+  const LIST_EL = { ladder: 'st-ladder', spot: 'st-list' };
+  // strategy Paliers « active » : celle dont les réglages sont ceux du panneau Paliers
+  function ladderIsActive(s) {
+    const c = Ladder.normalize(prefs.ladder && prefs.ladder.cfg), m = (prefs.ladder && prefs.ladder.scoreMin) || 0;
+    return c.parts === s.parts && c.stepPct === s.stepPct && c.gainPct === s.gainPct && c.topGainPct === s.topGainPct && m === s.scoreMin;
+  }
+  function useLadder(s) {
+    if (!prefs.ladder || typeof prefs.ladder !== 'object') prefs.ladder = {};
+    const c = Ladder.normalize(prefs.ladder.cfg);
+    prefs.ladder.cfg = Ladder.normalize(Object.assign({}, c, { parts: s.parts, stepPct: s.stepPct, gainPct: s.gainPct, topGainPct: s.topGainPct }));
+    prefs.ladder.scoreMin = s.scoreMin;
+    App.save();
+    App.emit('ladderCfg');
+  }
   // mise de départ des backtests (en €, comme vos achats)
   const CAPITAL = 5000;
   function eur(returnPct) {
@@ -104,6 +185,11 @@
     let version = 0;
     try { version = +localStorage.getItem(vKey) || 0; } catch (e) { /* rien */ }
     if (!Array.isArray(l)) { l = []; version = 0; }
+    if (kind === 'ladder') {
+      if (version < 1) { l = LADDER.presets().concat(l); try { localStorage.setItem(K.key, JSON.stringify(l.map(K.normalize))); localStorage.setItem(vKey, '1'); } catch (e) { /* reste en mémoire */ } }
+      lists[kind] = l.filter(x => x && typeof x === 'object').map(K.normalize);
+      return;
+    }
     // v7 : les anciennes strategies fournies (jamais modifiées) laissent la place aux nouvelles, qui deviennent l'active
     const m = SpotBacktest.migrateSpotList(l.filter(x => x && typeof x === 'object'), version, I18n.getLang() === 'en');
     if (m.version !== version) {
@@ -142,13 +228,15 @@
     view = v;
     $('st-list-view').hidden = v !== 'list';
     $('sp-form').hidden = !(v === 'form' && formKind === 'spot');
+    $('lsf-form').hidden = !(v === 'form' && formKind === 'ladder');
     $('bt-view').hidden = v !== 'result';
     window.scrollTo(0, 0);
   }
 
-  function renderList() {
-    const k = kind(), K = KINDS[k], list = lists[k];
-    const ul = $('st-list');
+  function renderList() { for (const k of ['ladder', 'spot']) renderKind(k); }
+  function renderKind(k) {
+    const K = KINDS[k], list = lists[k];
+    const ul = $(LIST_EL[k]);
     ul.textContent = '';
     if (!list.length) {
       const li = document.createElement('li');
@@ -159,17 +247,17 @@
     }
     const act = k === 'spot' ? activeSpot() : null;
     for (const s of list) {
-      const isActive = act && act.id === s.id;
+      const isActive = k === 'ladder' ? ladderIsActive(s) : act && act.id === s.id;
       const li = document.createElement('li');
       li.className = 'card' + (isActive ? ' active' : '');
       li.innerHTML = '<h3><span class="nm"></span></h3><div class="sum"></div><div class="btns"></div>';
-      li.dataset.id = s.id;
+      li.dataset.id = s.id; li.dataset.kind = k;
       li.querySelector('.nm').textContent = s.name;
       if (isActive) { const p = document.createElement('span'); p.className = 'pill'; p.textContent = t('st.active'); li.querySelector('h3').appendChild(p); }
       li.querySelector('.sum').textContent = K.summary(s);
       // l'essentiel en vue (Utiliser, Backtest) ; le reste dans le menu « ⋯ »
       const acts = [];
-      if (k === 'spot' && !isActive) acts.push(['use', 'st.use', 'primary']);
+      if (!isActive) acts.push(['use', 'st.use', 'primary']);
       acts.push(['run', 'bt.run', isActive ? 'primary' : '']);
       const btns = li.querySelector('.btns');
       const add = (box, a, label, cls) => {
@@ -193,7 +281,7 @@
 
   // ---------- formulaires ----------
   function fillOptions() {
-    for (const id of ['sp-form'])
+    for (const id of ['sp-form', 'lsf-form'])
       $(id).elements.months.querySelectorAll('option').forEach(o => { o.textContent = t('st.months', { n: o.value }); });
     $('sp-form').elements.lookback.querySelectorAll('option').forEach(o => { o.textContent = t('fs.candles', { n: o.value }); });
   }
@@ -232,14 +320,15 @@
     save(k);
     if (k === 'spot' && activeSpot().id === s.id) applyActive();
     renderList(); show('list');
+    window.scrollTo(0, 0);
   }
 
   // ---------- copier ----------
   function strategyText(k, s, res) {
     const K = KINDS[k];
-    const lines = [`Strategy (Spot) : ${s.name}`, K.summary(s), K.detail(s)];
+    const lines = [`Strategy (${K.label}) : ${s.name}`, K.summary(s), K.detail(s)];
     if (res) {
-      lines.push('', `Backtest ${res.sym} ${TF[s.interval]} · ${App.date(res.from, false)} → ${App.date(res.to, false)} · ${res.n} candles`,
+      lines.push('', `Backtest ${res.sym} ${TF[s.interval] || '1h'} · ${App.date(res.from, false)} → ${App.date(res.to, false)} · ${res.n} candles`,
         ...K.statsText(res.stats, res.step));
     }
     const json = Object.assign({}, s); delete json.id;
@@ -259,7 +348,51 @@
   }
 
   // ---------- backtest ----------
+  async function runLadder(s) {
+    const token = ++runToken, sym = prefs.symbol;
+    result = null;
+    show('result');
+    $('bt-title').textContent = t('bt.title', { name: s.name });
+    $('bt-sub').textContent = `${App.symbolName(sym)} · 1h · ${t('st.months', { n: s.months })}`;
+    $('bt-out').hidden = true; $('bt-msg').hidden = true;
+    const prog = $('bt-progress');
+    prog.hidden = false;
+    const setP = p => { prog.querySelector('i').style.width = Math.round(p * 100) + '%'; prog.querySelector('span').textContent = t('bt.loading', { p: Math.round(p * 100) }); };
+    setP(0);
+    const periodStart = Date.now() - s.months * 30.44 * 864e5;
+    const capital = ladderCapital();
+    const c = Ladder.normalize({ totalEur: capital, parts: s.parts, stepPct: s.stepPct, gainPct: s.gainPct, topGainPct: s.topGainPct, feePct: 0.1 });
+    let h1, daily = null, btcDaily = null;
+    try {
+      h1 = await Market.fetchHistory(sym, '1h', periodStart - 30 * 3600e3, p => { if (token === runToken) setP(p * (s.scoreMin ? 0.85 : 1)); });
+      if (s.scoreMin) {
+        daily = (await Market.fetchHistory(sym, '1d', periodStart - 230 * 864e5)).candles;
+        if (sym !== 'BTCUSDT') btcDaily = (await Market.fetchHistory('BTCUSDT', '1d', periodStart - 230 * 864e5)).candles;
+      }
+    } catch (e) {
+      if (token === runToken) { prog.hidden = true; $('bt-msg').textContent = t('bt.error'); $('bt-msg').hidden = false; }
+      return;
+    }
+    if (token !== runToken) return;
+    prog.querySelector('span').textContent = t('bt.computing');
+    await new Promise(r => setTimeout(r, 30));
+    const candles = h1.candles;
+    let startIndex = candles.findIndex(x => x.time * 1000 >= periodStart);
+    if (startIndex < 25) startIndex = 25;
+    const res = Ladder.backtest(candles, c, { startIndex, scoreMin: s.scoreMin, daily, btcDaily });
+    if (token !== runToken) return;
+    if (!res.stats) { prog.hidden = true; $('bt-msg').textContent = t('bt.error'); $('bt-msg').hidden = false; return; }
+    result = Object.assign(res, {
+      kind: 'ladder', strategy: s, sym: App.symbolName(sym), truncated: h1.truncated, step: 3600e3, capital,
+      from: candles[startIndex].time, to: candles[candles.length - 1].time, n: candles.length - startIndex,
+      days: Math.round((candles.length - startIndex) / 24),
+    });
+    prog.hidden = true;
+    renderResult();
+  }
+
   async function run(k, s) {
+    if (k === 'ladder') return runLadder(s);
     const K = KINDS[k];
     const token = ++runToken;
     const sym = prefs.symbol;
@@ -309,24 +442,24 @@
     if (!result) return;
     const K = KINDS[result.kind], s = result.strategy, st = result.stats, step = result.step;
     $('bt-title').textContent = t('bt.title', { name: s.name });
-    $('bt-sub').textContent = t('bt.sub', { sym: result.sym, tf: TF[s.interval], from: App.date(result.from, false), to: App.date(result.to, false), n: result.n.toLocaleString(I18n.locale()) });
+    $('bt-sub').textContent = t('bt.sub', { sym: result.sym, tf: TF[s.interval] || '1h', from: App.date(result.from, false), to: App.date(result.to, false), n: result.n.toLocaleString(I18n.locale()) });
 
     const msgs = [];
     if (result.truncated) msgs.push(t('bt.truncated', { days: result.days }));
-    if (!st.trades) msgs.push(t('bt.noTrades'));
+    if (!st.trades && !(st.openAtEnd)) msgs.push(t('bt.noTrades'));
     msgs.push(...K.messages(st, step, s));
     $('bt-msg').textContent = msgs.join(' ');
     $('bt-msg').hidden = !msgs.length;
 
     const box = $('bt-stats');
     box.textContent = '';
-    for (const [k, v, cls] of K.tiles(st, step, s)) {
+    for (const [k, v, cls] of K.tiles(st, step, s, result)) {
       const d = document.createElement('div');
       d.className = 'stat';
       d.innerHTML = '<b></b><span></span>';
       d.querySelector('b').textContent = v;
       if (cls) d.querySelector('b').className = cls;
-      d.querySelector('span').textContent = t(k);
+      d.querySelector('span').textContent = Array.isArray(k) ? t(k[0], k[1]) : t(k);
       box.appendChild(d);
     }
 
@@ -360,13 +493,14 @@
     if (pts.length < 2) { svg.innerHTML = ''; return; }
     const c = App.colors().chart;
     const vals = pts.map(p => p.value);
-    const lo = Math.min(...vals, CAPITAL), hi = Math.max(...vals, CAPITAL);
+    const base = result.capital || CAPITAL;
+    const lo = Math.min(...vals, base), hi = Math.max(...vals, base);
     const x = i => pad + (i / (pts.length - 1)) * (W - 2 * pad);
     const y = v => H - pad - ((v - lo) / (hi - lo || 1)) * (H - 2 * pad);
     const d = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join('');
     const end = vals[vals.length - 1];
-    const col = end >= CAPITAL ? c.up : c.down;
-    const y0 = y(CAPITAL).toFixed(1);
+    const col = end >= base ? c.up : c.down;
+    const y0 = y(base).toFixed(1);
     svg.innerHTML =
       `<line x1="${pad}" x2="${W - pad}" y1="${y0}" y2="${y0}" stroke="${c.line}" stroke-dasharray="4 4"/>` +
       `<path d="${d}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>` +
@@ -376,25 +510,27 @@
   // ---------- événements ----------
   App.on('start', () => {
     loadKind('spot');
+    loadKind('ladder');
     activeSpot();
     fillOptions();
     renderList();
     show('list');
 
     $('st-new').addEventListener('click', () => openForm(kind(), null));
-    for (const k of ['spot']) {
+    for (const k of ['spot', 'ladder']) {
       const K = KINDS[k];
       $(K.form).addEventListener('submit', e => submitForm(k, e));
       $(K.form).addEventListener('input', () => { $(K.formError).hidden = true; });
     }
     $('sp-cancel').addEventListener('click', () => show('list'));
+    $('lsf-cancel').addEventListener('click', () => show('list'));
     $('bt-back').addEventListener('click', () => { runToken++; show('list'); });
     $('bt-copy').addEventListener('click', e => { if (result) copy(strategyText(result.kind, result.strategy, result), e.currentTarget); });
 
-    $('st-list').addEventListener('click', e => {
+    const onList = e => {
       const b = e.target.closest('button[data-act]');
       if (!b) return;
-      const k = kind(), list = lists[k];
+      const k = b.closest('.card').dataset.kind || 'spot', list = lists[k];
       const s = list.find(x => x.id === b.closest('.card').dataset.id);
       if (!s) return;
       const act = b.dataset.act;
@@ -404,9 +540,9 @@
         b.setAttribute('aria-expanded', String(!menu.hidden));
       } else if (act === 'run') run(k, s);
       else if (act === 'use') {
-        prefs.spotActive = s.id; App.save();
+        if (k === 'ladder') useLadder(s);
+        else { prefs.spotActive = s.id; App.save(); applyActive(); }
         renderList();
-        applyActive();
         App.showTab('chart');
       } else if (act === 'edit') openForm(k, s);
       else if (act === 'dup') {
@@ -419,7 +555,11 @@
         lists[k] = list.filter(x => x !== s); save(k); renderList();
         if (wasActive) applyActive();
       }
-    });
+    };
+    $('st-list').addEventListener('click', onList);
+    $('st-ladder').addEventListener('click', onList);
+    // réglages changés dans le panneau Paliers : l'« Active » suit
+    App.on('ladderCfg', () => renderList());
 
     new ResizeObserver(drawEquity).observe($('bt-equity'));
   });
@@ -428,7 +568,7 @@
   App.on('theme', () => drawEquity());
 
   I18n.onChange(() => {
-    if (!lists.spot) return;
+    if (!lists.spot || !lists.ladder) return;
     fillOptions();
     renderList();
     if (view === 'result') renderResult();

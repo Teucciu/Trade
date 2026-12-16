@@ -192,3 +192,50 @@ test('scoreColor : dégradé du thème quand il est fourni', () => {
   assert.equal(L.scoreColor(100, stops), '#ffffff');
   assert.equal(L.scoreColor(50, stops), '#808080');
 });
+
+// ---------- backtest des paliers (onglet Strategy) ----------
+const H = (o, h, l, c, i) => ({ time: 1.7e9 + i * 3600, open: o, high: h, low: l, close: c });
+// 30 h à 100 (plus haut 100), puis chute à 98 (P1), 96,04 (P2), remontée au-dessus des reventes
+function series(path) { return path.map(([o, h, l, c], i) => H(o, h, l, c, i)); }
+const flat = Array.from({ length: 30 }, () => [100, 100, 99.5, 99.8]);
+
+test('backtest : P1 acheté à −2 % sous le plus haut 24 h, revendu à +2 % (classique)', () => {
+  const h1 = series([...flat, [99.8, 99.8, 97.9, 98.2], [98.2, 99, 98, 98.9], [98.9, 100.2, 98.8, 100.1], [100.1, 100.3, 99.9, 100]]);
+  const r = L.backtest(h1, CL, { startIndex: 25 });
+  assert.equal(r.trades.length, 1);
+  const tr = r.trades[0];
+  assert.ok(Math.abs(tr.entry - 98) < 1e-9 && Math.abs(tr.exit - sell(98)) < 1e-9, JSON.stringify(tr));
+  assert.equal(tr.n, 1);
+  assert.ok(Math.abs(tr.pnlEur - (5500 / 3) * 0.02) < 0.01, String(tr.pnlEur)); // +2 % net d'une part
+  assert.ok(Math.abs(r.stats.profitEur - tr.pnlEur) < 0.01); // plus rien en main
+  assert.equal(r.stats.sells, 1);
+  assert.equal(r.equity.length, h1.length - 25);
+});
+
+test('backtest : P1 à +5 % hors cycle — au-dessus de +2 %, un nouveau P1 démarre ; P1 vendu à +5 %', () => {
+  const up = [[98.2, 100.2, 98.1, 100.15]]; // au-dessus de la revente +2 % de P1 (99,98)
+  const h1 = series([...flat, [99.8, 99.8, 97.9, 98.2], ...up, ...Array.from({ length: 3 }, () => [100.15, 100.3, 99.9, 100.2]), [100.2, 100.2, 98.0, 98.3], [98.3, 103.5, 98.2, 103.4]]);
+  const r = L.backtest(h1, C, { startIndex: 25 });
+  const ent = r.trades.map(x => +x.entry.toFixed(2)).sort((a, b) => a - b);
+  assert.ok(r.trades.length >= 2, JSON.stringify(r.trades));
+  assert.ok(r.trades.some(x => Math.abs(x.exit - sell5(98)) < 1e-9), 'P1 revendu à +5 %');
+  assert.ok(r.trades.some(x => x.entry > 98.1 && x.top), 'nouveau P1 acheté pendant que l\'ancien était hors cycle ' + ent);
+});
+
+test('backtest : score minimum — pas de nouveau cycle sous le seuil', () => {
+  const h1 = series([...flat, [99.8, 99.8, 97.9, 98.2], [98.2, 100.2, 98.1, 100.1]]);
+  const r = L.backtest(h1, CL, { startIndex: 25, scoreMin: 80, score: () => 50 });
+  assert.equal(r.trades.length, 0);
+  assert.equal(r.stats.skipped, 1);
+  const r2 = L.backtest(h1, CL, { startIndex: 25, scoreMin: 80, score: () => 85 });
+  assert.equal(r2.trades.length, 1);
+});
+
+test('backtest : cascade P1 → P2 → P3, latent compté en fin de période, pire latent et temps à 3 paliers', () => {
+  const h1 = series([...flat, [99.8, 99.8, 97.5, 97.6], [97.6, 97.6, 95.5, 95.6], [95.6, 95.6, 93.5, 93.6], [93.6, 93.8, 93, 93.2]]);
+  const r = L.backtest(h1, CL, { startIndex: 25 });
+  assert.equal(r.trades.length, 0);
+  assert.equal(r.stats.openAtEnd.n, 3);
+  assert.ok(r.stats.latentEur < 0 && r.stats.worstLatentEur <= r.stats.latentEur);
+  assert.ok(r.stats.fullPct > 0);
+});
