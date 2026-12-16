@@ -1,5 +1,6 @@
 /*
- * Panneau Paliers (onglet Marché) : 3 achats en cascade sous le plus haut 24 h, chacun revendu à son propre +2 % net.
+ * Panneau Paliers (onglet Marché) : 3 achats en cascade sous le plus haut 24 h, chacun revendu à son propre +2 % net
+ * (le plus haut à +5 %, hors cycle dès qu'il dépasse +2 %).
  * Logique pure dans ladder.js ; prix et bougies fournis par chart-view.js (window.ChartView).
  */
 (function () {
@@ -49,7 +50,7 @@
   function compute() {
     const st = window.ChartView ? ChartView.state() : { price: null, candles: [] };
     const ref = Ladder.high24(st.candles);
-    const slots = Ladder.plan(cfg(), ref, held()).slots;
+    const slots = Ladder.plan(cfg(), ref, held(), st.price).slots;
     const zone = Ladder.entryZone(cfg(), slots);
     const fd = feed[prefs.symbol];
     const bd = feed.BTCUSDT && feed.BTCUSDT.daily;
@@ -105,7 +106,7 @@
     const meter = document.createElement('div'); meter.className = 'ld-meter';
     const mk = document.createElement('i'); mk.style.left = `${Math.min(100, Math.max(0, p))}%`; meter.appendChild(mk);
     const verdict = document.createElement('p'); verdict.className = 'ld-verdict';
-    verdict.textContent = x.zone.n > 1 && held().length ? t('ld.verdict.next', { n: x.zone.n }) : t('ld.verdict.' + band.key, { n: x.zone.n });
+    verdict.textContent = !x.zone.start ? t('ld.verdict.next', { n: x.zone.n }) : t('ld.verdict.' + band.key, { n: x.zone.n });
     const crash = document.createElement('p'); crash.className = 'ld-crash' + (band.crash >= 10 ? ' hi' : '');
     crash.textContent = t('ld.crash', { c: band.crash, f: band.full3 });
     const ul = document.createElement('ul'); ul.className = 'ld-why';
@@ -136,8 +137,8 @@
     if (!view) return;
     const x = compute();
     const c = cfg(), r = eurRate();
-    const slotsSig = JSON.stringify(x.slots.map(s => [s.kind, s.entry || s.buy]));
-    const linesChanged = !current || JSON.stringify(current.slots.map(s => [s.kind, s.entry || s.buy])) !== slotsSig;
+    const slotsSig = JSON.stringify(x.slots.map(s => [s.kind, s.entry || s.buy, !!s.runner, !!s.top]));
+    const linesChanged = !current || JSON.stringify(current.slots.map(s => [s.kind, s.entry || s.buy, !!s.runner, !!s.top])) !== slotsSig;
     current = x;
     if (linesChanged) App.emit('ladder');
     alerts(x);
@@ -152,7 +153,7 @@
 
   function build(x, c) {
     $('ld-sum').textContent = t('ld.sum', { n: c.parts, a: App.num(Ladder.trancheEur(c), 0) });
-    $('ld-ref').textContent = x.ref ? t('ld.ref', { h: App.price(x.ref), s: n1(c.stepPct), g: n1(c.gainPct) }) : t('state.loading');
+    $('ld-ref').textContent = x.ref ? t(c.topGainPct > c.gainPct ? 'ld.refTop' : 'ld.ref', { h: App.price(x.ref), s: n1(c.stepPct), g: n1(c.gainPct), tg: n1(c.topGainPct) }) : t('state.loading');
     const ol = $('ld-list');
     ol.textContent = '';
     let firstBuy = true;
@@ -170,8 +171,15 @@
       li.appendChild(head);
       const meta = document.createElement('p');
       meta.className = 'meta';
-      meta.textContent = t('ld.sellAt', { p: App.price(s.sell), g: n1(c.gainPct) });
+      meta.textContent = t('ld.sellAt', { p: App.price(s.sell), g: n1(s.gain) });
       li.appendChild(meta);
+      // palier le plus haut : vise plus loin ; au-dessus de +2 % il ne bloque plus le cycle
+      if (s.top) {
+        const tp = document.createElement('p');
+        tp.className = 'meta ld-top' + (s.runner ? ' on' : '');
+        tp.textContent = t(s.runner ? 'ld.runner' : 'ld.top', { g: n1(c.gainPct), tg: n1(c.topGainPct) });
+        li.appendChild(tp);
+      }
       // ordre limite à passer sur OKX
       if (window.ChartView) {
         if (s.kind === 'buy') {
@@ -257,7 +265,7 @@
       const u = trancheUsdt();
       if (!u) { err.textContent = t('ld.noRate'); err.hidden = false; return; }
       if (held().length >= cfg().parts) { closeForm(); return; }
-      held().push(Ladder.buyTranche(cfg(), uid(), price, u, now));
+      held().push(Ladder.buyTranche(cfg(), uid(), price, u, now, form.slot.top));
     } else {
       const tr = form.slot.tranche;
       if (window.JournalView) JournalView.addTrade({ sym: prefs.symbol, entry: tr.entry, exit: price, amount: tr.amountUsdt, buyTime: tr.time, sellTime: now, feePct: cfg().feePct });
@@ -275,13 +283,14 @@
     f.elements.total.value = String(c.totalEur);
     f.elements.step.value = String(c.stepPct);
     f.elements.gain.value = String(c.gainPct);
+    f.elements.topgain.value = String(c.topGainPct);
     App.setSeg($('ld-parts'), String(c.parts));
   }
   function saveSettings(e) {
     if (e) e.preventDefault();
     const f = $('ld-set-form');
     const parts = +($('ld-parts').querySelector('[aria-pressed="true"]') || {}).dataset.v || cfg().parts;
-    prefs.ladder.cfg = Ladder.normalize({ totalEur: f.elements.total.value, parts, stepPct: f.elements.step.value, gainPct: f.elements.gain.value, feePct: cfg().feePct });
+    prefs.ladder.cfg = Ladder.normalize({ totalEur: f.elements.total.value, parts, stepPct: f.elements.step.value, gainPct: f.elements.gain.value, feePct: cfg().feePct, topGainPct: f.elements.topgain.value });
     App.save();
     fillSettings();
     render(true);

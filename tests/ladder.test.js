@@ -2,10 +2,13 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const L = require('../ladder.js');
 
-const C = { totalEur: 5500, parts: 3, stepPct: 2, gainPct: 2, feePct: 0.1 };
+const C = { totalEur: 5500, parts: 3, stepPct: 2, gainPct: 2, feePct: 0.1, topGainPct: 5 };
+const CL = Object.assign({}, C, { topGainPct: 2 }); // classique : tous les paliers à +2 %
 const sell = e => (e * 1.02) / 0.999 ** 2;
+const sell5 = e => (e * 1.05) / 0.999 ** 2;
+const tr = (e, top) => ({ id: 'id' + e, entry: e, qty: 1, amountUsdt: e, time: 0, top });
 
-test('réglages par défaut : 5 500 € en 3 parts, −2 % entre paliers, revente +2 % net', () => {
+test('réglages par défaut : 5 500 € en 3 parts, −2 % entre paliers, revente +2 % net, palier le plus haut à +5 %', () => {
   assert.deepEqual(L.DEFAULTS, C);
   assert.ok(Math.abs(L.trancheEur(C) - 1833.333) < 0.01);
 });
@@ -17,7 +20,7 @@ test('high24 : plus haut des bougies des dernières 24 h (bougie en cours compri
 });
 
 test('plan sans position : 3 achats en cascade sous le plus haut 24 h, chacun avec sa revente', () => {
-  const p = L.plan(C, 100, []);
+  const p = L.plan(CL, 100, []);
   assert.equal(p.slots.length, 3);
   assert.deepEqual(p.slots.map(s => s.kind), ['buy', 'buy', 'buy']);
   const buys = p.slots.map(s => s.buy);
@@ -27,7 +30,7 @@ test('plan sans position : 3 achats en cascade sous le plus haut 24 h, chacun av
 
 test('plan avec un palier acheté : il garde sa revente, les suivants partent de son prix', () => {
   const held = [{ id: 'a', entry: 97, qty: 1, amountUsdt: 97, time: 0 }];
-  const p = L.plan(C, 110, held);
+  const p = L.plan(CL, 110, held);
   assert.deepEqual(p.slots.map(s => s.kind), ['held', 'buy', 'buy']);
   assert.equal(p.slots[0].tranche, held[0]);
   assert.ok(Math.abs(p.slots[0].sell - sell(97)) < 1e-9);
@@ -53,7 +56,9 @@ test('buyTranche : quantité nette de frais ; pnl : gain net si on vendait maint
 });
 
 test('normalize : bornes et valeurs invalides ramenées aux défauts', () => {
-  assert.deepEqual(L.normalize({ totalEur: '5 500', parts: 9, stepPct: 0, gainPct: 'x' }), { totalEur: 5500, parts: 5, stepPct: 2, gainPct: 2, feePct: 0.1 });
+  assert.deepEqual(L.normalize({ totalEur: '5 500', parts: 9, stepPct: 0, gainPct: 'x', topGainPct: 'y' }), { totalEur: 5500, parts: 5, stepPct: 2, gainPct: 2, feePct: 0.1, topGainPct: 5 });
+  assert.equal(L.normalize({ gainPct: 3, topGainPct: 2 }).topGainPct, 3); // jamais sous le gain des autres paliers
+  assert.equal(L.normalize({ topGainPct: '7,5' }).topGainPct, 7.5);
   assert.deepEqual(L.normalize(null), C);
   assert.equal(L.normalize({ parts: 1 }).parts, 2);
 });
@@ -119,7 +124,64 @@ test('scoreColor : 0 % rouge, 50 % jaune, 100 % vert (dégradé continu)', () =>
 
 test('entryZone : zone du prochain palier à acheter, de son prix jusqu\'à un écart plus bas', () => {
   const p = L.plan(C, 100, []);
-  assert.deepEqual(L.entryZone(C, p.slots), { n: 1, top: 98, bottom: 98 * 0.98 });
+  assert.deepEqual(L.entryZone(C, p.slots), { n: 1, top: 98, bottom: 98 * 0.98, start: true });
+  assert.equal(L.entryZone(C, L.plan(C, 110, [tr(97, true)], 98).slots).start, false); // palier 2 : cycle en cours
+  assert.equal(L.entryZone(C, L.plan(C, 102, [tr(97, true)], 99.5).slots).start, true); // palier haut hors cycle : nouveau cycle
   const full = L.plan(C, 100, [97, 95, 93].map((e, i) => ({ id: String(i), entry: e, qty: 1, amountUsdt: e, time: 0 })));
   assert.equal(L.entryZone(C, full.slots), null);
+});
+
+// palier le plus haut : vise plus haut (docs/memoire.md §12) ; au-dessus de son +2 % il ne bloque plus le cycle
+
+test('palier le plus haut : le 1er achat d\'un cycle vise +5 %, les suivants +2 %', () => {
+  const p = L.plan(C, 100, [], 99);
+  assert.deepEqual(p.slots.map(s => !!s.top), [true, false, false]);
+  assert.deepEqual(p.slots.map(s => s.gain), [5, 2, 2]);
+  assert.ok(Math.abs(p.slots[0].sell - sell5(98)) < 1e-9);
+  assert.ok(Math.abs(p.slots[1].sell - sell(98 * 0.98)) < 1e-9);
+});
+
+test('palier le plus haut sous son +2 % : il bloque le cycle comme avant', () => {
+  const p = L.plan(C, 110, [tr(97, true)], 98);
+  assert.deepEqual(p.slots.map(s => s.kind), ['held', 'buy', 'buy']);
+  assert.equal(p.slots[0].runner, false);
+  assert.ok(Math.abs(p.slots[0].sell - sell5(97)) < 1e-9);
+  assert.ok(Math.abs(p.slots[1].buy - 97 * 0.98) < 1e-9);
+  assert.equal(p.slots[1].top, false);
+});
+
+test('palier le plus haut au-dessus de son +2 % : hors cycle, un nouveau cycle démarre sous le plus haut 24 h', () => {
+  const p = L.plan(C, 102, [tr(97, true)], sell(97) + 0.01);
+  const h = p.slots.find(s => s.kind === 'held');
+  assert.equal(h.runner, true);
+  assert.ok(Math.abs(h.sell - sell5(97)) < 1e-9);
+  const buys = p.slots.filter(s => s.kind === 'buy');
+  assert.equal(buys.length, 2); // 3 parts au total : le palier hors cycle en garde une
+  assert.ok(Math.abs(buys[0].buy - 102 * 0.98) < 1e-9);
+  assert.equal(buys[0].top, true); // 1er achat du nouveau cycle : il vise aussi +5 %
+  assert.ok(Math.abs(buys[1].buy - 102 * 0.98 * 0.98) < 1e-9);
+  assert.deepEqual(p.slots.map(s => s.n), [1, 2, 3]);
+  // sans plus haut 24 h : pas de nouveau cycle proposé
+  assert.equal(L.plan(C, null, [tr(97, true)], 200).slots.filter(s => s.kind === 'buy').length, 0);
+});
+
+test('hors cycle avec un autre palier en main : la suite part du palier qui bloque', () => {
+  const p = L.plan(C, 102, [tr(97, true), tr(95, false)], 99.5);
+  assert.deepEqual(p.slots.map(s => [s.kind, !!s.runner]), [['held', true], ['held', false], ['buy', false]]);
+  assert.ok(Math.abs(p.slots[2].buy - 95 * 0.98) < 1e-9);
+  assert.equal(p.slots[2].top, false);
+});
+
+test('palier acheté avant ce réglage (sans marque) et objectif haut ≤ +2 % : revente classique, jamais hors cycle', () => {
+  const p = L.plan(C, 102, [tr(97)], 200);
+  assert.equal(p.slots[0].gain, 2); assert.equal(p.slots[0].runner, false);
+  const q = L.plan(CL, 102, [tr(97, true)], 200);
+  assert.equal(q.slots[0].runner, false);
+  assert.ok(Math.abs(q.slots[0].sell - sell(97)) < 1e-9);
+  assert.ok(Math.abs(q.slots[1].buy - 97 * 0.98) < 1e-9);
+});
+
+test('buyTranche garde la marque « palier le plus haut »', () => {
+  assert.equal(L.buyTranche(C, 'x', 100, 1000, 1700, true).top, true);
+  assert.equal(L.buyTranche(C, 'x', 100, 1000, 1700).top, false);
 });

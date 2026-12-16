@@ -2,27 +2,35 @@
  * Paliers : le capital est découpé en N tranches. La 1re achète à −stepPct % sous le plus haut des 24 dernières heures,
  * chaque suivante −stepPct % sous le palier acheté le plus bas ; chaque tranche est revendue à +gainPct % net de frais.
  * Testé sur 4 ans (docs/memoire.md §7) : environ 6 fois plus de reventes qu'une position unique.
+ * Palier le plus haut (1er achat d'un cycle) : revendu à +topGainPct % ; tant que le prix est au-dessus de son +gainPct %,
+ * il ne bloque plus le cycle et un nouveau 1er achat peut partir sous le plus haut 24 h (docs/memoire.md §12).
  */
 (function (root) {
   'use strict';
 
-  const DEFAULTS = { totalEur: 5500, parts: 3, stepPct: 2, gainPct: 2, feePct: 0.1 };
+  const DEFAULTS = { totalEur: 5500, parts: 3, stepPct: 2, gainPct: 2, feePct: 0.1, topGainPct: 5 };
   const num = v => (typeof v === 'number' ? v : Number(String(v == null ? '' : v).replace(/[\s  ]/g, '').replace(',', '.')));
 
   function normalize(c) {
     c = c || {};
     const pick = (k, lo, hi) => { const v = num(c[k]); return Number.isFinite(v) && v > 0 ? Math.min(hi, Math.max(lo, v)) : DEFAULTS[k]; };
+    const gainPct = pick('gainPct', 0.2, 20);
     return {
       totalEur: pick('totalEur', 1, 1e9),
       parts: Math.round(pick('parts', 2, 5)),
       stepPct: pick('stepPct', 0.2, 20),
-      gainPct: pick('gainPct', 0.2, 20),
+      gainPct,
       feePct: Number.isFinite(num(c.feePct)) && num(c.feePct) >= 0 && c.feePct !== '' && c.feePct != null ? Math.min(1, num(c.feePct)) : DEFAULTS.feePct,
+      topGainPct: Math.max(gainPct, pick('topGainPct', 0.2, 50)),
     };
   }
 
   const trancheEur = c => c.totalEur / c.parts;
-  const sellPrice = (c, entry) => (entry * (1 + c.gainPct / 100)) / (1 - c.feePct / 100) ** 2;
+  const sellPrice = (c, entry, gainPct) => (entry * (1 + (gainPct == null ? c.gainPct : gainPct) / 100)) / (1 - c.feePct / 100) ** 2;
+  const topOn = c => c.topGainPct > c.gainPct;
+  const gainOf = (c, top) => (top && topOn(c) ? c.topGainPct : c.gainPct);
+  /** Palier le plus haut au-dessus de son revente classique (+gainPct %) : il ne bloque plus le cycle. */
+  const isRunner = (c, tr, price) => !!(tr.top && topOn(c) && price > 0 && price >= sellPrice(c, tr.entry));
 
   /** Plus haut des bougies (triées, la dernière peut être en cours) qui ont commencé dans les 24 h avant la dernière. */
   function high24(candles) {
@@ -34,17 +42,24 @@
   }
 
   /**
-   * Plan des paliers. ref = plus haut 24 h ; held = tranches achetées [{ id, entry, qty, amountUsdt, time }].
-   * → { slots } du plus haut au plus bas : { n, kind: 'held', tranche, entry, sell } ou { n, kind: 'buy', buy, sell, dropPct }.
+   * Plan des paliers. ref = plus haut 24 h ; held = tranches achetées [{ id, entry, qty, amountUsdt, time, top }] ;
+   * price = prix actuel (palier le plus haut hors cycle ou non).
+   * → { slots } du plus haut au plus bas : { n, kind: 'held', tranche, entry, sell, gain, top, runner }
+   *   ou { n, kind: 'buy', buy, sell, gain, top, start, dropPct }. start = 1er achat d'un cycle ; top = start qui vise topGainPct.
    */
-  function plan(c, ref, held) {
+  function plan(c, ref, held, price) {
     held = held || [];
     if (!(ref > 0) && !held.length) return { slots: [] };
     const k = 1 - c.stepPct / 100;
-    const slots = held.map(tr => ({ kind: 'held', tranche: tr, entry: tr.entry, sell: sellPrice(c, tr.entry) }));
-    let p = (held.length ? Math.min(...held.map(tr => tr.entry)) : ref) * k;
-    for (let i = held.length; i < c.parts; i++, p *= k) {
-      slots.push({ kind: 'buy', buy: p, sell: sellPrice(c, p), dropPct: ref > 0 ? (p / ref - 1) * 100 : null });
+    const slots = held.map(tr => {
+      const top = !!tr.top && topOn(c), gain = gainOf(c, top);
+      return { kind: 'held', tranche: tr, entry: tr.entry, sell: sellPrice(c, tr.entry, gain), gain, top, runner: isRunner(c, tr, price) };
+    });
+    const ladder = slots.filter(s => !s.runner);
+    let p = (ladder.length ? Math.min(...ladder.map(s => s.entry)) : ref) * k;
+    for (let i = held.length; i < c.parts && p > 0; i++, p *= k) {
+      const start = i === held.length && !ladder.length, top = topOn(c) && start, gain = gainOf(c, top);
+      slots.push({ kind: 'buy', buy: p, sell: sellPrice(c, p, gain), gain, top, start, dropPct: ref > 0 ? (p / ref - 1) * 100 : null });
     }
     slots.sort((x, y) => (y.entry || y.buy) - (x.entry || x.buy));
     slots.forEach((s, i) => { s.n = i + 1; });
@@ -52,8 +67,8 @@
   }
 
   /** Tranche achetée : montant en USDT, quantité nette des frais d'achat. */
-  function buyTranche(c, id, price, amountUsdt, time) {
-    return { id, entry: price, amountUsdt, qty: (amountUsdt * (1 - c.feePct / 100)) / price, time };
+  function buyTranche(c, id, price, amountUsdt, time, top) {
+    return { id, entry: price, amountUsdt, qty: (amountUsdt * (1 - c.feePct / 100)) / price, time, top: !!top };
   }
 
   /** Gain net (frais de vente compris) si la tranche était vendue à `price`. */
@@ -127,13 +142,14 @@
     return '#' + ca.map((v, k) => Math.round(v + (cb[k] - v) * t).toString(16).padStart(2, '0')).join('');
   }
 
-  /** Zone d'entrée : le prochain palier à acheter, de son prix jusqu'à un écart plus bas (là où le palier suivant prend le relais). */
+  /** Zone d'entrée : le prochain palier à acheter, de son prix jusqu'à un écart plus bas (là où le palier suivant prend le relais).
+   *  start : ce palier ouvre un nouveau cycle. */
   function entryZone(c, slots) {
     const s = (slots || []).find(x => x.kind === 'buy');
-    return s ? { n: s.n, top: s.buy, bottom: s.buy * (1 - c.stepPct / 100) } : null;
+    return s ? { n: s.n, top: s.buy, bottom: s.buy * (1 - c.stepPct / 100), start: !!s.start } : null;
   }
 
-  const api = { DEFAULTS, normalize, trancheEur, sellPrice, high24, plan, buyTranche, pnl, MODEL, normCdf, features, entryScore, BANDS, scoreBand, scoreColor, entryZone };
+  const api = { DEFAULTS, normalize, trancheEur, sellPrice, isRunner, high24, plan, buyTranche, pnl, MODEL, normCdf, features, entryScore, BANDS, scoreBand, scoreColor, entryZone };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Ladder = api;
 })(typeof window !== 'undefined' ? window : globalThis);

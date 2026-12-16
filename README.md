@@ -64,13 +64,14 @@ Votre capital (par défaut **5 500 € en 3 paliers**, soit 1 833 € chacun) es
 - Le 1er palier achète à **−2 % sous le plus haut des 24 h**.
 - Le 2e palier achète 2 % plus bas, et le 3e encore 2 % plus bas.
 - Chaque palier est revendu seul, dès qu'il fait **+2 % net de frais**.
+- Exception : le **palier le plus haut** (1er achat d'un cycle) vise **+5 %**. Tant que le prix est au-dessus de son +2 %, il ne bloque plus : un nouveau cycle peut démarrer avec les autres parts (testé sur 742 périodes de 6 mois, mieux que tout à +2 % dans 74 % des cas, voir `docs/memoire.md`, §12).
 
 Le panneau donne l'ordre limite OKX de chaque palier (prix et quantité, avec **Copier**). Il affiche aussi les lignes P1, P2 et P3 sur le graphique.
 
 - **J'ai acheté ce palier** : le palier passe en suivi, avec son P&L en €.
 - **J'ai vendu** : la vente va dans le Journal et la place se libère.
 
-Les réglages (capital, 2 à 5 paliers, écart, gain) sont dans **Réglages des paliers**.
+Les réglages (capital, 2 à 5 paliers, écart, gain, gain du palier le plus haut) sont dans **Réglages des paliers**.
 
 Testé sur 4 ans de BTC et ETH : environ 6 fois plus de reventes qu'avec une seule position. Limite : dans un krach, tous les paliers finissent achetés et attendent la remontée (voir `docs/memoire.md`, §7).
 

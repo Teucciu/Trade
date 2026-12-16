@@ -401,6 +401,8 @@ summary { cursor: pointer; color: var(--ink); min-height: 32px; font-weight: 500
 .ld-head b { flex: 1; font-size: 15px; font-variant-numeric: tabular-nums; }
 .ld-slot .meta { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
 .ld-slot .btnrow { margin-top: 10px; }
+.ld-slot .meta.ld-top { font-size: 12px; }
+.ld-slot .meta.ld-top.on { color: var(--up); }
 .ld-form { margin-top: 12px; padding: 12px; border-radius: 12px; background: var(--surface2); }
 .ld-set { margin-top: 12px; }
 .ld-set summary { cursor: pointer; font-size: 14px; color: var(--muted); }

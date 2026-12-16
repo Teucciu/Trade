@@ -393,3 +393,5 @@ Test : 742 fenêtres de 6 mois (départ tous les 3 jours, juin 2023 → juin 202
   - P1 +7 % hors cycle : 66 %, +202 € en moyenne (positif sur les deux périodes et les deux actifs).
   - +3 % hors cycle ≈ base ; +10 % : plus de gain moyen mais moins régulier (58 %).
 - Le pire latent ne change pas (≈ −1 800 €) : le risque principal reste le capital bloqué quand le marché baisse longtemps.
+- Variante « collante » (une fois libéré, le palier reste hors cycle même si le prix redescend sous +2 %) : moins bonne (P1 +5 % : 54 % des essais, +52 €). On garde la règle testée : hors cycle seulement tant que le prix est au-dessus de son +2 %.
+- **Appliqué dans l'app (v16)** : réglage « Gain visé par le palier le plus haut », 5 % par défaut (même valeur que le gain des paliers = retour au classique). Le 1er achat d'un cycle est marqué `top` ; s'il est au-dessus de son +2 %, il s'affiche « Hors cycle » et un nouveau 1er achat est proposé sous le plus haut 24 h, dans la limite des parts restantes. Les paliers achetés avant la v16 gardent leur revente à +2 %.
