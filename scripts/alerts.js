@@ -87,7 +87,8 @@ async function main() {
       }
     }
   } else for (const m of out) console.log(cfg ? '' : '(essai à blanc, pas de secret PUSH_CONFIG)', m.title, '—', m.body);
-  fs.writeFileSync(STATE, JSON.stringify(state));
+  // essai à blanc : rien n'a été envoyé, on ne retient pas les alertes (sinon la 1re vraie alerte attendrait jusqu'à 6 h)
+  fs.writeFileSync(STATE, JSON.stringify(cfg && cfg.sub ? state : {}));
 }
 
 if (require.main === module) main().catch(e => { console.error(e.message || e); process.exitCode = 1; });
