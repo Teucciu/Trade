@@ -57,3 +57,50 @@ test('normalize : bornes et valeurs invalides ramenées aux défauts', () => {
   assert.deepEqual(L.normalize(null), C);
   assert.equal(L.normalize({ parts: 1 }).parts, 2);
 });
+
+const h1 = (n, rangePct) => Array.from({ length: n }, (_, i) => ({ time: i * 3600, open: 100, high: 100 + rangePct / 2, low: 100 - rangePct / 2, close: 100, volume: 1 }));
+const days = (n, from, to) => Array.from({ length: n }, (_, i) => { const c = from + (to - from) * i / (n - 1); return { time: i * 86400, open: c, high: c * 1.01, low: c * 0.99, close: c, volume: 1 }; });
+
+test('features : agitation 24 h (bougies 1h clôturées), hausse sur 200 j et 50 j, écart au plus haut 30 j', () => {
+  const f = L.features(h1(30, 0.8), days(210, 50, 100), 100);
+  assert.ok(Math.abs(f.vol24 - 0.8) < 1e-9, String(f.vol24));
+  const d = days(210, 50, 100);
+  assert.ok(Math.abs(f.tr200 - (100 / d[d.length - 200].close - 1) * 100) < 1e-9);
+  assert.ok(Math.abs(f.tr50 - (100 / d[d.length - 50].close - 1) * 100) < 1e-9);
+  assert.ok(f.dd30 < 0);
+  assert.equal(L.features(h1(10, 1), days(210, 50, 100), 100), null);  // pas 24 h de bougies 1h
+  assert.equal(L.features(h1(30, 1), days(100, 50, 100), 100), null);  // pas 200 jours
+});
+
+test('entryScore : plus d\'agitation → plus haut ; prix très monté sur 200 j → plus bas ; gain plus grand → plus bas', () => {
+  const s = (vol24, tr200, gain) => L.entryScore(Object.assign({}, C, { gainPct: gain || 2 }), { vol24, tr200, tr50: 0, dd30: -5 }).prob;
+  assert.ok(s(1.2, 20) > s(0.8, 20) && s(0.8, 20) > s(0.4, 20));
+  assert.ok(s(0.8, -20) > s(0.8, 20) && s(0.8, 20) > s(0.8, 80));
+  assert.ok(s(0.8, 20, 1.5) > s(0.8, 20, 2) && s(0.8, 20, 2) > s(0.8, 20, 3));
+  const p = s(0.75, 30);
+  assert.ok(p > 60 && p < 85, String(p)); // cas typique ≈ taux moyen mesuré (73 %)
+});
+
+test('scoreBand : tranches mesurées sur 4 ans', () => {
+  assert.deepEqual(L.scoreBand(85), { key: 'great', lo: 80, hi: 100, real: 82, medianDays: 0.7, stuck30: 8 });
+  assert.equal(L.scoreBand(75).key, 'good');
+  assert.equal(L.scoreBand(65).key, 'fair');
+  assert.equal(L.scoreBand(40).key, 'bad');
+});
+
+test('scoreColor : 0 % rouge, 50 % jaune, 100 % vert (dégradé continu)', () => {
+  assert.equal(L.scoreColor(0), '#e5383b');
+  assert.equal(L.scoreColor(100), '#2fbf5b');
+  const mid = L.scoreColor(50);
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(mid.slice(i, i + 2), 16));
+  assert.ok(r > 180 && g > 150 && b < 80, mid); // jaune
+  const o = L.scoreColor(25); const [ro, go] = [1, 3].map(i => parseInt(o.slice(i, i + 2), 16));
+  assert.ok(ro > 200 && go > 80 && go < 160, o); // orange
+});
+
+test('entryZone : zone du prochain palier à acheter, de son prix jusqu\'à un écart plus bas', () => {
+  const p = L.plan(C, 100, []);
+  assert.deepEqual(L.entryZone(C, p.slots), { n: 1, top: 98, bottom: 98 * 0.98 });
+  const full = L.plan(C, 100, [97, 95, 93].map((e, i) => ({ id: String(i), entry: e, qty: 1, amountUsdt: e, time: 0 })));
+  assert.equal(L.entryZone(C, full.slots), null);
+});

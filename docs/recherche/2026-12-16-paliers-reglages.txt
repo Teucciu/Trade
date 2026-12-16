@@ -1,0 +1,38 @@
+== actuel ==
+N=3 écart 2% gain 2% réf 24h | 2023-24 :   8224 €  263 ventes (latent -1420) | 2025-26 :  -4033 €   90 ventes (latent -7333, tout acheté 93% du temps)
+
+== 12 meilleurs sur 2023-24 (choisis sans voir 2025-26) ==
+N=2 écart 1% gain 1.5% réf 72h | 2023-24 :   9585 €  272 ventes (latent -1635) | 2025-26 :  -4194 €   78 ventes (latent -7411, tout acheté 98% du temps)
+N=2 écart 1% gain 3% réf 72h | 2023-24 :   9499 €  134 ventes (latent -1556) | 2025-26 :  -4118 €   40 ventes (latent -7418, tout acheté 98% du temps)
+N=2 écart 1% gain 3% réf 24h | 2023-24 :   9499 €  134 ventes (latent -1556) | 2025-26 :  -4118 €   40 ventes (latent -7418, tout acheté 98% du temps)
+N=2 écart 1% gain 2% réf 72h | 2023-24 :   9468 €  201 ventes (latent -1587) | 2025-26 :  -4056 €   61 ventes (latent -7411, tout acheté 98% du temps)
+N=2 écart 1% gain 1.5% réf 24h | 2023-24 :   9420 €  268 ventes (latent -1635) | 2025-26 :  -4359 €   74 ventes (latent -7411, tout acheté 98% du temps)
+N=2 écart 1% gain 3% réf 12h | 2023-24 :   9416 €  133 ventes (latent -1556) | 2025-26 :  -4118 €   40 ventes (latent -7418, tout acheté 98% du temps)
+N=2 écart 1% gain 2% réf 12h | 2023-24 :   9413 €  200 ventes (latent -1587) | 2025-26 :  -4221 €   58 ventes (latent -7411, tout acheté 98% du temps)
+N=3 écart 1% gain 2% réf 72h | 2023-24 :   9314 €  296 ventes (latent -1540) | 2025-26 :  -4457 €   80 ventes (latent -7390, tout acheté 97% du temps)
+N=2 écart 1% gain 1.5% réf 12h | 2023-24 :   9296 €  265 ventes (latent -1635) | 2025-26 :  -4359 €   74 ventes (latent -7411, tout acheté 98% du temps)
+N=2 écart 1% gain 2% réf 24h | 2023-24 :   9248 €  197 ventes (latent -1587) | 2025-26 :  -4221 €   58 ventes (latent -7411, tout acheté 98% du temps)
+N=2 écart 1.5% gain 2% réf 72h | 2023-24 :   9234 €  196 ventes (latent -1546) | 2025-26 :  -4202 €   58 ventes (latent -7392, tout acheté 98% du temps)
+N=2 écart 1% gain 4% réf 12h | 2023-24 :   9193 €   98 ventes (latent -1587) | 2025-26 :  -3960 €   31 ventes (latent -7370, tout acheté 98% du temps)
+
+== 3 paliers, 24 h, selon écart et gain : total 2023-24 / 2025-26 ==
+écart 1   g1: 8763/-4629  g1.5: 8917/-4585  g2: 9057/-4567  g3: 8777/-4482  g4: 9020/-4195
+écart 1.5 g1: 7943/-4327  g1.5: 8300/-4346  g2: 8352/-4321  g3: 8564/-4339  g4: 8206/-4315
+écart 2   g1: 7894/-4510  g1.5: 8095/-4336  g2: 8224/-4033  g3: 7838/-4192  g4: 7403/-4033
+écart 3   g1: 6224/-4261  g1.5: 7058/-4424  g2: 7434/-4177  g3: 7360/-3737  g4: 8112/-3810
+écart 4   g1: 6394/-3777  g1.5: 6993/-3622  g2: 6724/-3631  g3: 6743/-4042  g4: 6908/-3804
+écart 5   g1: 6245/-3235  g1.5: 6859/-3236  g2: 6764/-3034  g3: 6856/-3566  g4: 6654/-3437
+
+== classement par rang moyen sur les 2 périodes, 12 premiers ==
+N=2 écart 1% gain 4% réf 72h | 2023-24 :   9193 €   98 ventes (latent -1587) | 2025-26 :  -3939 €   31 ventes (latent -7349, tout acheté 98% du temps)
+N=2 écart 1% gain 4% réf 12h | 2023-24 :   9193 €   98 ventes (latent -1587) | 2025-26 :  -3960 €   31 ventes (latent -7370, tout acheté 98% du temps)
+N=2 écart 1% gain 4% réf 24h | 2023-24 :   9193 €   98 ventes (latent -1587) | 2025-26 :  -3960 €   31 ventes (latent -7370, tout acheté 98% du temps)
+N=2 écart 1% gain 2% réf 72h | 2023-24 :   9468 €  201 ventes (latent -1587) | 2025-26 :  -4056 €   61 ventes (latent -7411, tout acheté 98% du temps)
+N=3 écart 3% gain 4% réf 72h | 2023-24 :   8185 €  128 ventes (latent -1202) | 2025-26 :  -3810 €   47 ventes (latent -7257, tout acheté 88% du temps)
+N=3 écart 3% gain 4% réf 24h | 2023-24 :   8112 €  127 ventes (latent -1202) | 2025-26 :  -3810 €   47 ventes (latent -7257, tout acheté 88% du temps)
+N=3 écart 3% gain 4% réf 12h | 2023-24 :   8038 €  126 ventes (latent -1202) | 2025-26 :  -3792 €   47 ventes (latent -7239, tout acheté 88% du temps)
+N=2 écart 5% gain 2% réf 72h | 2023-24 :   7849 €  162 ventes (latent -1061) | 2025-26 :  -3642 €   64 ventes (latent -7162, tout acheté 85% du temps)
+N=2 écart 1% gain 3% réf 24h | 2023-24 :   9499 €  134 ventes (latent -1556) | 2025-26 :  -4118 €   40 ventes (latent -7418, tout acheté 98% du temps)
+N=2 écart 1% gain 3% réf 72h | 2023-24 :   9499 €  134 ventes (latent -1556) | 2025-26 :  -4118 €   40 ventes (latent -7418, tout acheté 98% du temps)
+N=2 écart 1% gain 3% réf 12h | 2023-24 :   9416 €  133 ventes (latent -1556) | 2025-26 :  -4118 €   40 ventes (latent -7418, tout acheté 98% du temps)
+N=2 écart 3% gain 3% réf 72h | 2023-24 :   7871 €  112 ventes (latent -1369) | 2025-26 :  -3684 €   44 ventes (latent -7314, tout acheté 93% du temps)

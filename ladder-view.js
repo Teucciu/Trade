@@ -29,11 +29,70 @@
   let form = null;      // { mode: 'buy' | 'sell', slot }
   let prevPrice = null;
   const lastAlert = {};
+  const feed = {};      // { BTCUSDT: { h1, hTime, daily, dTime } } : données du score d'entrée
+
+  // bougies 1h (agitation 24 h, toutes les 10 min) et 1d (hausse 200 j, toutes les heures)
+  async function loadFeed() {
+    const sym = prefs.symbol, f = (feed[sym] = feed[sym] || {}), now = Date.now();
+    try {
+      if (!f.daily || now - f.dTime > 3600e3) { f.daily = (await Market.fetchCandles(sym, '1d', 215)).slice(0, -1); f.dTime = now; }
+      if (!f.h1 || now - f.hTime > 600e3) { f.h1 = await Market.fetchCandles(sym, '1h', 30); f.hTime = now; }
+    } catch (e) { /* score indisponible : on réessaie au prochain passage */ }
+    if (sym === prefs.symbol) render(true);
+  }
 
   function compute() {
     const st = window.ChartView ? ChartView.state() : { price: null, candles: [] };
     const ref = Ladder.high24(st.candles);
-    return { price: st.price, ref, slots: Ladder.plan(cfg(), ref, held()).slots };
+    const slots = Ladder.plan(cfg(), ref, held()).slots;
+    const zone = Ladder.entryZone(cfg(), slots);
+    const fd = feed[prefs.symbol];
+    const f = fd && st.price != null ? Ladder.features(fd.h1, fd.daily, st.price) : null;
+    const score = f && zone ? Ladder.entryScore(cfg(), f) : null;
+    return { price: st.price, ref, slots, zone, f, score };
+  }
+
+  // zone surlignée sur le graphique : prochain palier à acheter, couleur selon le score
+  function zone() {
+    if (!current || !current.zone) return null;
+    const s = current.score;
+    return Object.assign({}, current.zone, { color: s ? Ladder.scoreColor(s.prob) : null, label: 'P' + current.zone.n + (s ? ` · ${Math.round(s.prob)} %` : '') });
+  }
+
+  // pourquoi ce moment est bon ou non : chaque variable du score, plus le contexte
+  function reasons(f, c) {
+    const g = n1(c.gainPct), out = [];
+    const v = { v: App.num(f.vol24, 2), g };
+    out.push(f.vol24 >= 0.79 ? ['pos', t('ld.why.volHigh', v)] : f.vol24 <= 0.6 ? ['neg', t('ld.why.volLow', v)] : ['neu', t('ld.why.volMid', v)]);
+    const tr = { p: App.pct(f.tr200, 0) };
+    out.push(f.tr200 >= 47 ? ['neg', t('ld.why.trHigh', tr)] : f.tr200 <= 3 ? ['pos', t('ld.why.trLow', tr)] : ['neu', t('ld.why.trMid', tr)]);
+    out.push(f.tr50 < 0 ? ['warn', t('ld.why.bgDown', { p: App.pct(f.tr50, 0) })] : ['neu', t('ld.why.bgUp', { p: App.pct(f.tr50, 0) })]);
+    out.push(['neu', t('ld.why.dd30', { p: App.pct(f.dd30, 1) })]);
+    return out;
+  }
+
+  function renderScore(x) {
+    const box = $('ld-score'), c = cfg();
+    if (!x.zone) { box.hidden = false; box.textContent = t('ld.allHeld'); box.removeAttribute('style'); box.className = 'ld-score none'; return; }
+    if (!x.score) { box.hidden = false; box.textContent = t('ld.scoreLoading'); box.removeAttribute('style'); box.className = 'ld-score none'; return; }
+    const p = x.score.prob, col = Ladder.scoreColor(p), band = Ladder.scoreBand(p);
+    box.hidden = false;
+    box.className = 'ld-score';
+    box.style.borderColor = col;
+    box.style.background = col + '1f';
+    box.textContent = '';
+    const head = document.createElement('div'); head.className = 'ld-score-head';
+    const pct = document.createElement('b'); pct.className = 'ld-score-pct'; pct.style.color = col; pct.textContent = `${Math.round(p)} %`;
+    const lab = document.createElement('span'); lab.textContent = t('ld.scoreLabel', { n: x.zone.n });
+    head.append(pct, lab);
+    const meter = document.createElement('div'); meter.className = 'ld-meter';
+    const mk = document.createElement('i'); mk.style.left = `${Math.min(100, Math.max(0, p))}%`; meter.appendChild(mk);
+    const verdict = document.createElement('p'); verdict.className = 'ld-verdict'; verdict.textContent = t('ld.verdict.' + band.key, { n: x.zone.n });
+    const ul = document.createElement('ul'); ul.className = 'ld-why';
+    for (const [cls, txt] of reasons(x.f, c)) { const li = document.createElement('li'); li.className = 'why-' + cls; li.textContent = txt; ul.appendChild(li); }
+    const def = document.createElement('p'); def.className = 'fine';
+    def.textContent = t('ld.scoreDef', { g: n1(c.gainPct) }) + ' ' + t('ld.band', { lo: band.lo, hi: band.hi, real: band.real, d: App.num(band.medianDays, 1), s: band.stuck30 });
+    box.append(head, meter, verdict, ul, def);
   }
 
   // lignes du graphique : achats prévus (pointillés) ; paliers achetés : prix d'achat et revente
@@ -50,20 +109,27 @@
     return out;
   }
 
+  let scoreKey = '';
   function render(force) {
     const view = $('ld');
     if (!view) return;
     const x = compute();
     const c = cfg(), r = eurRate();
-    const k = JSON.stringify([I18n.getLang(), prefs.symbol, c, r && r.toFixed(4), x.ref, x.price == null ? null : +x.price.toPrecision(5),
-      x.slots.map(s => [s.kind, s.entry || s.buy])]);
-    const linesChanged = !current || JSON.stringify(current.slots.map(s => [s.kind, s.entry || s.buy])) !== JSON.stringify(x.slots.map(s => [s.kind, s.entry || s.buy]));
+    const slotsSig = JSON.stringify(x.slots.map(s => [s.kind, s.entry || s.buy]));
+    const linesChanged = !current || JSON.stringify(current.slots.map(s => [s.kind, s.entry || s.buy])) !== slotsSig;
     current = x;
     if (linesChanged) App.emit('ladder');
     alerts(x);
-    if (!force && k === key) return;
-    key = k;
+    // structure (reconstruite seulement si les paliers changent : les boutons ne bougent pas sous le doigt)
+    const k = JSON.stringify([I18n.getLang(), prefs.symbol, c, r && r.toFixed(4), x.ref, slotsSig]);
+    if (force || k !== key) { key = k; build(x, c); }
+    // score : reconstruit si le % arrondi ou une explication change
+    const sk = JSON.stringify([I18n.getLang(), k, x.score && Math.round(x.score.prob), x.f && [x.f.vol24.toFixed(2), Math.round(x.f.tr200), Math.round(x.f.tr50), x.f.dd30.toFixed(1)]]);
+    if (force || sk !== scoreKey) { scoreKey = sk; renderScore(x); }
+    live(x, c, r);
+  }
 
+  function build(x, c) {
     $('ld-sum').textContent = t('ld.sum', { n: c.parts, a: App.num(Ladder.trancheEur(c), 0) });
     $('ld-ref').textContent = x.ref ? t('ld.ref', { h: App.price(x.ref), s: n1(c.stepPct), g: n1(c.gainPct) }) : t('state.loading');
     const ol = $('ld-list');
@@ -72,23 +138,13 @@
     for (const s of x.slots) {
       const li = document.createElement('li');
       li.className = 'ld-slot ' + s.kind;
+      li.dataset.n = String(s.n);
       const head = document.createElement('div');
       head.className = 'ld-head';
       const badge = document.createElement('span'); badge.className = 'rank'; badge.textContent = String(s.n);
       const title = document.createElement('b');
       const right = document.createElement('span'); right.className = 'pill';
-      if (s.kind === 'buy') {
-        title.textContent = t('ld.buyAt', { p: App.price(s.buy) });
-        right.textContent = s.dropPct != null ? App.pct(s.dropPct, 1) : '';
-        if (x.price != null && x.price <= s.buy) { right.textContent += ' · ' + t('ld.reached'); right.className = 'pill up'; }
-      } else {
-        title.textContent = t('ld.heldAt', { p: App.price(s.entry), d: App.date(s.tranche.time) });
-        if (x.price != null) {
-          const pl = Ladder.pnl(c, s.tranche, x.price);
-          right.textContent = `${App.pct(pl.pct, 1)} · ${r ? (pl.usdt * r > 0 ? '+' : '') + App.num(pl.usdt * r, 0) + ' €' : App.num(pl.usdt, 0) + ' USDT'}`;
-          right.className = 'pill ' + (pl.pct > 0 ? 'up' : pl.pct < 0 ? 'down' : '');
-        }
-      }
+      title.textContent = s.kind === 'buy' ? t('ld.buyAt', { p: App.price(s.buy) }) : t('ld.heldAt', { p: App.price(s.entry), d: App.date(s.tranche.time) });
       head.append(badge, title, right);
       li.appendChild(head);
       const meta = document.createElement('p');
@@ -112,6 +168,25 @@
       ol.appendChild(li);
     }
     if (form) renderForm();
+  }
+
+  // valeurs qui suivent le prix : écart / « prix atteint » des achats, P&L des paliers achetés (texte seulement)
+  function live(x, c, r) {
+    for (const s of x.slots) {
+      const pill = document.querySelector(`#ld-list li[data-n="${s.n}"] .ld-head .pill`);
+      if (!pill) continue;
+      let txt = '', cls = 'pill';
+      if (s.kind === 'buy') {
+        txt = s.dropPct != null ? App.pct(s.dropPct, 1) : '';
+        if (x.price != null && x.price <= s.buy) { txt += ' · ' + t('ld.reached'); cls = 'pill up'; }
+      } else if (x.price != null) {
+        const pl = Ladder.pnl(c, s.tranche, x.price);
+        txt = `${App.pct(pl.pct, 1)} · ${r ? (pl.usdt * r > 0 ? '+' : '') + App.num(pl.usdt * r, 0) + ' €' : App.num(pl.usdt, 0) + ' USDT'}`;
+        cls = 'pill ' + (pl.pct > 0 ? 'up' : pl.pct < 0 ? 'down' : '');
+      }
+      if (pill.textContent !== txt) pill.textContent = txt;
+      if (pill.className !== cls) pill.className = cls;
+    }
   }
 
   // ---------- alertes : prix qui atteint un achat prévu ou une revente ----------
@@ -191,11 +266,13 @@
     render(true);
   }
 
-  window.LadderView = { lines };
+  window.LadderView = { lines, zone };
 
   App.on('start', () => {
     store();
     fillSettings();
+    loadFeed();
+    setInterval(loadFeed, 300e3);
     $('ld-list').addEventListener('click', e => {
       const b = e.target.closest('button[data-act]');
       if (!b) return;
@@ -215,6 +292,6 @@
     $('ld-parts').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; App.setSeg($('ld-parts'), b.dataset.v); saveSettings(); });
   });
   App.on('analysis', () => render(false));
-  App.on('symbol', () => { closeForm(); prevPrice = null; current = null; key = ''; });
-  I18n.onChange(() => { key = ''; render(true); });
+  App.on('symbol', () => { closeForm(); prevPrice = null; current = null; key = ''; scoreKey = ''; loadFeed(); });
+  I18n.onChange(() => { key = ''; scoreKey = ''; render(true); });
 })();

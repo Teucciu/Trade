@@ -199,3 +199,45 @@ Testé sur 4 ans de bougies 1h OKX (début 2023 → 16 déc. 2026), 5 000 € pa
 - Chaque palier a son ordre limite OKX et sa ligne sur le graphique.
 - Alerte quand le prix atteint un achat ou une revente, si les alertes sont activées.
 - Chaque vente est enregistrée dans le Journal.
+
+## 8. Perfectionner les paliers et noter le moment d'entrée (v12)
+
+Données : 4 ans de bougies 1h OKX, BTC et ETH. Les fichiers sont `2026-12-16-paliers-*.txt` et `2026-12-16-moment-entree-*.txt`.
+
+**Réglages des paliers** (choisis sur 2023-24, vérifiés sur 2025-26, 5 500 € par actif) :
+- Les écarts de 1 à 5 %, les gains de 1 à 4 %, 2 à 5 paliers et une référence de 12, 24 ou 72 h donnent tous à peu près le même résultat.
+- En 2023-24, on gagne de +6 200 à +9 600 €. En 2025-26, on perd de −3 000 à −4 600 €, à cause des paliers restés achetés pendant la baisse.
+- Le marché compte beaucoup plus que les réglages. On garde donc 3 paliers, un écart de 2 %, un gain de 2 % et une référence de 24 h.
+- Filtrer le 1er palier aide très peu :
+  - un filtre « tendance 50 j > 0 » ne change rien ;
+  - un score ≥ 75 % rapporte +1 500 € en 2023-24 et +240 € en 2025-26.
+
+  Les pertes de 2025-26 viennent d'un 1er palier acheté quand tout allait bien, juste avant la chute.
+
+**Moment d'entrée** : 3 916 achats de 1er palier (écart/gain de 1,5/1,5, 2/2 et 3/3 %). On mesure s'il a été revendu en moins de 7 jours.
+- Le taux moyen est de 73 %, avec une durée médiane de 1,7 jour.
+- **Agitation sur 24 h** (amplitude moyenne par heure) : le plus de prises. Elle entre dans le modèle par la formule de réflexion
+  2·(1 − Φ(gain / (0,85 · agitation · √168))).
+- **Hausse sur 200 jours** : plus le prix est déjà monté, plus la revente est lente (quintiles : 86 % → 66 % en 2023-24, 72 % → 57 % en 2025-26).
+- **Sans effet stable** : tendance 7, 14 et 50 jours, chute sur 4 h ou 24 h, volume.
+- **Validation** (entraînement 2023-24, test 2025-26) : AUC 0,58-0,60. C'est un signal faible mais réel. Le classement tient, mais
+  le niveau était surestimé de 8 points en 2025-26, une période plus difficile.
+- **Modèle final** (4 ans) : z = 0,3425 + 0,5505 · logit(réflexion) − 0,276 · hausse 200 j / 100.
+
+  | Annoncé | Revendu en ≤ 7 j | Durée médiane | Bloqué > 30 j |
+  |---|---|---|---|
+  | < 60 % | 43 % | 7,3 j | 32 % |
+  | 60-70 % | 66 % | 2,4 j | 17 % |
+  | 70-80 % | 76 % | 1,4 j | 11 % |
+  | 80-90 % | 82 % | 0,7 j | 8 % |
+
+**Appliqué :**
+- **Score « Moment d'entrée »** dans le panneau Paliers. Il affiche le %, une jauge rouge → orange → jaune → vert et un verdict.
+  L'explication détaille quatre points :
+  - l'agitation ;
+  - la hausse sur 200 jours ;
+  - la tendance de fond, avec une alerte quand elle est baissière ;
+  - l'écart au plus haut des 30 jours.
+
+  Le bloc rappelle aussi la définition du score et le résultat réel des cas notés pareil.
+- **Zone du prochain palier surlignée sur le graphique.** Elle va de son prix d'achat jusqu'à un écart plus bas et prend la couleur du score.

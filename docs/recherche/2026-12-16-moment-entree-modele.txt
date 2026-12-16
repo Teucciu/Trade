@@ -1,0 +1,10 @@
+validation 2023-24 → 2025-26 : AUC test 0.597 · w 0.377 0.836 -0.665 -0.168
+final (4 ans, gains 1,5 / 2 / 3 %) : w 0.3425, 0.5505, -0.2760, -0.0063 · n 3916 · AUC (dans l'échantillon) 0.611
+score 0-60 % : n=161 · revendu ≤ 7 j 43 % · médiane 7.3 j · bloqué > 30 j 32 %
+score 60-70 % : n=1138 · revendu ≤ 7 j 66 % · médiane 2.4 j · bloqué > 30 j 17 %
+score 70-80 % : n=2113 · revendu ≤ 7 j 76 % · médiane 1.4 j · bloqué > 30 j 11 %
+score 80-90 % : n=501 · revendu ≤ 7 j 82 % · médiane 0.7 j · bloqué > 30 j 8 %
+score 90-101 % : n=3 · revendu ≤ 7 j 67 % · médiane 0.5 j · bloqué > 30 j 33 %
+gain 1.5 % : réel 78.0 % · moyenne prédite 75.1 %
+gain 2 % : réel 72.7 % · moyenne prédite 72.5 %
+gain 3 % : réel 64.0 % · moyenne prédite 68.8 %

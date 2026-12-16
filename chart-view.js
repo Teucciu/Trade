@@ -186,6 +186,27 @@
       const tw = ctx.measureText(label).width;
       ctx.fillText(label, Math.max(b.x + 4, paneW - tw - 8), b.y + b.h / 2);
     }
+    // zone d'entrée des paliers : depuis 24 h, couleur selon le score (rouge 0 % → vert 100 %)
+    const lz = window.LadderView && LadderView.zone();
+    if (lz && closed.length) {
+      const t0 = (live || closed[closed.length - 1]).time - 86400;
+      let i0 = closed.findIndex(k => k.time >= t0);
+      if (i0 < 0) i0 = closed.length;
+      const b = band(ts, paneW, i0, lz.top, lz.bottom);
+      if (b) {
+        const zc = lz.color || c.accent;
+        ctx.fillStyle = Theme.rgba(zc, 0.3);
+        ctx.fillRect(b.x, b.y, paneW - b.x, b.h);
+        ctx.strokeStyle = zc; ctx.lineWidth = 1.5;
+        ctx.strokeRect(b.x + 0.75, b.y + 0.75, paneW - b.x - 1.5, b.h - 1.5);
+        ctx.font = '700 12px -apple-system, system-ui, sans-serif';
+        const tw = ctx.measureText(lz.label).width, lx = Math.max(b.x + 4, paneW - tw - 14), ly = b.y + b.h / 2;
+        ctx.fillStyle = Theme.rgba(c.bg, 0.85);
+        ctx.fillRect(lx - 4, ly - 9, tw + 8, 18);
+        ctx.fillStyle = zc;
+        ctx.fillText(lz.label, lx, ly);
+      }
+    }
     ctx.restore();
   }
 
