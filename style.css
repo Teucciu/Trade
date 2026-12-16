@@ -121,7 +121,7 @@ select { -webkit-appearance: none; appearance: none; padding-right: 28px;
 @media (prefers-reduced-motion: reduce) { .banner.flash { animation: none; } .price { transition: none; } }
 
 .chart-layout { flex: 1; display: flex; flex-direction: column; }
-.chart-wrap { position: relative; height: 54vh; min-height: 300px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.chart-wrap { position: relative; touch-action: manipulation; height: 54vh; min-height: 300px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 #chart { position: absolute; inset: 0; }
 #overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
 .side { padding: 14px 12px 20px; display: flex; flex-direction: column; }
@@ -434,3 +434,14 @@ summary { cursor: pointer; color: var(--ink); min-height: 32px; font-weight: 500
 .ld-why li.why-neg::before { content: '−'; color: var(--down); }
 .ld-why li.why-warn::before { content: '!'; color: var(--warn); }
 .ld-why li.why-neu::before { content: '·'; color: var(--muted); }
+
+/* fiche d'infos (double touche sur le graphique) */
+.chart-info { position: absolute; left: 8px; right: 70px; max-width: 360px; z-index: 5; max-height: 62%; overflow: auto; padding: 10px 34px 10px 12px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, .3); font-size: 13px; }
+.chart-info.at-top { top: 8px; } .chart-info.at-bottom { bottom: 36px; }
+.chart-info section { border-left: 3px solid var(--ci, var(--accent)); padding-left: 8px; }
+.chart-info section + section { margin-top: 10px; }
+.chart-info h3 { margin: 0 0 4px; font-size: 14px; color: var(--ci, var(--ink)); }
+.chart-info p { margin: 2px 0; color: var(--muted); line-height: 1.35; }
+.chart-info .ci-none { color: var(--muted); }
+.ci-x { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; min-height: 26px; padding: 0; border-radius: 50%; background: var(--surface2); color: var(--muted); font-size: 16px; line-height: 1; }

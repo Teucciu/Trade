@@ -792,8 +792,127 @@
     b.textContent = t(prefs.alerts ? 'alerts.on' : 'alerts.off');
   }
 
+  // ---------- double touche : fiche d'infos sur une zone ou une ligne ----------
+  const tapCheck = ChartInfo.doubleTap();
+  function chartCands() {
+    const out = [];
+    if (!series || !chart || lastPrice == null) return out;
+    const ts = chart.timeScale(), paneW = ts.width();
+    const Y = p => (p > 0 ? series.priceToCoordinate(p) : null);
+    const X = i => { const x = ts.logicalToCoordinate(i); return x == null ? 0 : Math.max(0, Math.min(paneW, x)); };
+    const add = (kind, top, bottom, data, x0, x1) => out.push({ kind, y1: Y(top), y2: Y(bottom), data, x0: x0 || 0, x1 });
+    // zone d'entrée des paliers (depuis 24 h)
+    const det = window.LadderView && LadderView.detail();
+    if (det && det.zone && closed.length) {
+      const t0 = (live || closed[closed.length - 1]).time - 86400;
+      let i0 = closed.findIndex(k => k.time >= t0);
+      if (i0 < 0) i0 = closed.length;
+      add('zone', det.zone.top, det.zone.bottom, det, X(i0));
+    }
+    // lignes des paliers (achats prévus, vos paliers et leurs reventes)
+    if (det) for (const sl of det.slots) {
+      if (sl.kind === 'buy') { if (!det.zone || sl.n !== det.zone.n) add('buy', sl.buy, sl.buy, { sl, det }); }
+      else { add('held', sl.entry, sl.entry, { sl, det }); add('sell', sl.sell, sl.sell, { sl, det }); }
+    }
+    const pos = App.position();
+    if (pos) add('pos', pos.entry, pos.entry, pos);
+    // profil de volume (si affiché)
+    const vp = prefs.vprofile && window.LadderView && LadderView.profile();
+    if (vp) {
+      add('poc', vp.day.poc, vp.day.poc, vp); add('vah', vp.day.vah, vp.day.vah, vp);
+      add('val', vp.day.val, vp.day.val, vp); add('poc7', vp.week.poc, vp.week.poc, vp);
+    }
+    if (analysis) {
+      const { sup, res } = nearestLevels(analysis);
+      for (const l of [...sup, ...res]) add('lvl', l.top, l.bottom, l, X(l.firstIndex));
+      for (const bx of analysis.boxes) add('box', bx.top, bx.bottom, bx, X(bx.startIndex), X(bx.endIndex));
+    }
+    if (prefs.longTerm) { const n = nearestLT(); for (const l of [...n.sup, ...n.res]) add('lt', l.top, l.bottom, l); }
+    return out;
+  }
+
+  function describe(h) {
+    const c = col(), P = App.price, d = h.data, n1 = x => App.num(x, Number.isInteger(x) ? 0 : 1);
+    const dist = p => t('info.dist', { p: App.pct(((p - lastPrice) / lastPrice) * 100, 1) });
+    const eurPnl = (usdt, eurRate) => (eurRate ? `${usdt * eurRate > 0 ? '+' : ''}${App.num(usdt * eurRate, 0)} €` : `${App.num(usdt, 0)} USDT`);
+    switch (h.kind) {
+      case 'zone': {
+        const z = d.zone, sl = d.slots.find(x => x.n === z.n), sc = d.score;
+        const lines = [t('info.zone.d', { buy: P(z.top), bottom: P(z.bottom), sell: P(sl.sell), g: n1(sl.gain) })];
+        if (sc) {
+          const band = Ladder.scoreBand(sc.prob);
+          lines.push(t(z.start ? 'ld.verdict.' + band.key : 'ld.verdict.next', { n: z.n }), t('ld.crash', { c: band.crash, f: band.full3 }));
+        } else lines.push(t('info.zone.noscore'));
+        lines.push(dist(z.top));
+        return { title: t('info.zone.t', { n: z.n, p: sc ? Math.round(sc.prob) : '…' }), lines, color: sc ? Ladder.scoreColor(sc.prob, c.score) : c.accent };
+      }
+      case 'buy': return { title: t('info.buy.t', { n: d.sl.n, p: P(d.sl.buy) }), lines: [t('info.buy.d', { sell: P(d.sl.sell), g: n1(d.sl.gain) }), dist(d.sl.buy)], color: c.app };
+      case 'held': case 'sell': {
+        const pl = Ladder.pnl(d.det.cfg, d.sl.tranche, lastPrice);
+        const lines = [t('info.held.d', { sell: P(d.sl.sell), g: n1(d.sl.gain), pnl: `${App.pct(pl.pct, 1)} · ${eurPnl(pl.usdt, d.det.eur)}` })];
+        if (d.sl.runner) lines.push(t('ld.runner', { g: n1(d.det.cfg.gainPct), tg: n1(d.det.cfg.topGainPct) }));
+        else if (d.sl.top) lines.push(t('ld.top', { g: n1(d.det.cfg.gainPct), tg: n1(d.det.cfg.topGainPct) }));
+        lines.push(dist(h.kind === 'held' ? d.sl.entry : d.sl.sell));
+        return h.kind === 'held' ? { title: t('info.held.t', { n: d.sl.n, p: P(d.sl.entry) }), lines, color: c.mine } : { title: t('info.sell.t', { n: d.sl.n, p: P(d.sl.sell) }), lines, color: c.up };
+      }
+      case 'pos': {
+        const v = Levels.positionValue(d, lastPrice, fee());
+        return { title: t('info.pos.t', { p: P(d.entry) }), lines: [t('info.pos.d', { pnl: v ? `${App.pct(v.pnlPct, 2)} · ${money(v.pnlUsdt)}` : '—' }), dist(d.entry)], color: c.mine };
+      }
+      case 'poc': return { title: t('info.poc.t', { p: P(d.day.poc) }), lines: [t('info.poc.d'), dist(d.day.poc)], color: c.accent };
+      case 'poc7': return { title: t('info.poc7.t', { p: P(d.week.poc) }), lines: [t('info.poc7.d'), dist(d.week.poc)], color: c.text };
+      case 'vah': return { title: t('info.vah.t', { p: P(d.day.vah) }), lines: [t('info.vah.d', { val: P(d.day.val), vah: P(d.day.vah) }), dist(d.day.vah)], color: c.accent };
+      case 'val': return { title: t('info.val.t', { p: P(d.day.val) }), lines: [t('info.val.d', { val: P(d.day.val), vah: P(d.day.vah) }), dist(d.day.val)], color: c.accent };
+      case 'lvl': {
+        const sup = d.side === 's', s = Strategies.activeSpot();
+        const lines = [t('info.range', { a: P(d.bottom), b: P(d.top) }), t(sup ? 'info.sup.d' : 'info.res.d', { n: d.touches, c: s.lookback, tf: s.interval })];
+        const bz = sup && analysis && analysis.buyZones.find(z => Math.abs(z.level.price - d.price) < 1e-9);
+        if (bz) lines.push(t('info.sup.bz', { e: P(bz.entry), tg: P(bz.target), net: App.pct(bz.netPct, 1), b: bz.bounces, ts: bz.tests, s: Math.round(bz.solidity * 100) }));
+        lines.push(dist(d.price));
+        return { title: t(sup ? 'info.sup.t' : 'info.res.t', { n: d.touches }), lines, color: sup ? c.up : c.down };
+      }
+      case 'lt': return { title: t('info.lt.t', { n: d.touches, p: P(d.price) }), lines: [t('info.range', { a: P(d.bottom), b: P(d.top) }), t('info.lt.d'), dist(d.price)], color: c.lt };
+      case 'box': {
+        const a = closed[d.startIndex], b = closed[Math.min(d.endIndex, closed.length - 1)];
+        return { title: t('info.box.t'), lines: [t('info.box.d', { a: a ? App.date(a.time) : '—', b: b ? App.date(b.time) : '—', lo: P(d.bottom), hi: P(d.top), w: App.pct(((d.top - d.bottom) / d.bottom) * 100, 1) })], color: c.text };
+      }
+    }
+    return null;
+  }
+
+  function showInfo(x, y) {
+    const box = $('chart-info'), body = box.querySelector('.ci-body');
+    const hits = ChartInfo.pick(chartCands(), x, y).slice(0, 3);
+    body.textContent = '';
+    const items = hits.map(describe).filter(Boolean);
+    if (!items.length) { const p = document.createElement('p'); p.className = 'ci-none'; p.textContent = t('info.none'); body.appendChild(p); }
+    for (const it of items) {
+      const sec = document.createElement('section');
+      sec.style.setProperty('--ci', it.color);
+      const h = document.createElement('h3'); h.textContent = it.title; sec.appendChild(h);
+      for (const l of it.lines) { const p = document.createElement('p'); p.textContent = l; sec.appendChild(p); }
+      body.appendChild(sec);
+    }
+    // la fiche se place à l'opposé du doigt pour ne pas cacher l'élément touché
+    const h = $('chart').clientHeight;
+    box.classList.toggle('at-top', y > h / 2);
+    box.classList.toggle('at-bottom', y <= h / 2);
+    box.dataset.kinds = hits.map(x => x.kind).join(',');
+    box.hidden = false;
+  }
+  const hideInfo = () => { $('chart-info').hidden = true; };
+
   App.on('start', () => {
     createChart();
+    // double touche sur le graphique : fiche d'infos ; une touche ailleurs la ferme
+    const wrap = $('chart').parentElement;
+    wrap.addEventListener('pointerup', e => {
+      if (e.target.closest('#chart-info')) return;
+      const r = $('chart').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      if (tapCheck(e.timeStamp, x, y)) showInfo(x, y);
+      else if (!$('chart-info').hidden) hideInfo();
+    }, true);
+    $('chart-info').querySelector('.ci-x').addEventListener('click', hideInfo);
 
     $('intervals').addEventListener('click', e => {
       const b = e.target.closest('button');
@@ -908,6 +1027,8 @@
 
   // pour le panneau Paliers (ladder-view.js)
   window.ChartView = {
+    showInfo, // tests : fiche d'infos au point (x, y) du graphique
+    cands: chartCands,
     orderLine,
     state: () => ({ price: lastPrice, candles: live ? closed.concat([live]) : closed }),
     alert(title, body) { if (!prefs.alerts) return; beep(); notify(title, body); },

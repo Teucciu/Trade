@@ -297,7 +297,9 @@
     render(true);
   }
 
-  window.LadderView = { profile: () => current && current.vp, lines, zone };
+  // détail pour la fiche de la double touche (chart-view.js) : paliers, score, réglages
+  const detail = () => current && { zone: current.zone, score: current.score, slots: current.slots, rt: current.rt, cfg: cfg(), eur: eurRate() };
+  window.LadderView = { profile: () => current && current.vp, lines, zone, detail };
 
   App.on('start', () => {
     store();

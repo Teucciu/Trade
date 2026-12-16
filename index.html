@@ -80,6 +80,7 @@
       <div class="chart-wrap">
         <div id="chart"></div>
         <canvas id="overlay"></canvas>
+        <div id="chart-info" class="chart-info" role="dialog" aria-live="polite" hidden><button type="button" class="ci-x" data-i18n-aria="info.close" aria-label="Fermer">×</button><div class="ci-body"></div></div>
       </div>
       <aside class="side">
         <section class="panel now" id="sp-now">
@@ -344,7 +345,7 @@
         <p class="fine" data-i18n="sp.advice"></p>
       </details>
       <details><summary data-i18n="g.v7.t"></summary><p data-i18n-html="g.v7.1"></p><p data-i18n-html="g.v7.2"></p><p data-i18n-html="g.v7.3"></p></details>
-      <details><summary data-i18n="g.read.t"></summary><p data-i18n-html="g.read.1"></p><p data-i18n-html="g.read.2"></p><p data-i18n-html="g.read.3"></p></details>
+      <details><summary data-i18n="g.read.t"></summary><p data-i18n-html="g.read.1"></p><p data-i18n-html="g.read.2"></p><p data-i18n-html="g.read.3"></p><p data-i18n="info.hint"></p></details>
       <details><summary data-i18n="g.zones.t"></summary><p data-i18n-html="g.zones.1"></p><p data-i18n-html="g.zones.2"></p><p data-i18n-html="g.zones.3"></p></details>
       <details><summary data-i18n="g.pos.t"></summary><p data-i18n-html="g.pos.1"></p><p data-i18n-html="g.pos.2"></p></details>
       <details><summary data-i18n="g.st.t"></summary><p data-i18n-html="g.st.1"></p><p data-i18n-html="g.st.2"></p></details>
@@ -419,6 +420,7 @@
 <script src="journal.js"></script>
 <script src="ladder.js"></script>
 <script src="volprofile.js"></script>
+<script src="chartinfo.js"></script>
 <script src="theme.js"></script>
 <script src="app.js"></script>
 <script src="strategy-view.js"></script>
