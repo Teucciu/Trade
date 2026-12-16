@@ -33,6 +33,8 @@
   // long terme : bougies 1D d'OKX sur 3 ans, en cache 1 h par actif
   const LT_COLOR = '#e0981a', LT_TTL = 3600e3, LT_DAYS = 1100, LT_SHOWN = 3;
   const ltCache = {};       // { BTCUSDT: { time, daily, levels } }
+  const bgCache = {};       // tendance de fond : { BTCUSDT: { time, daily } } (60 bougies 1d)
+  const BG_DAYS = 50;
   let ltStatus = 'off';     // off | loading | error | ok
   let ltLevels = [];        // niveaux long terme, côté à jour avec le prix
   let ltRetry = null;
@@ -270,10 +272,11 @@
     if (a.state === 'wait') txt = t('state.wait', { price: App.price(a.entry) });
     else if (a.state === 'hold') txt = t('state.hold', { price: App.price(a.target) });
     else txt = t('state.' + a.state);
-    if (['buy', 'wait', 'confirm'].includes(a.state) && a.win && a.win.cases >= 3) txt += ' · ' + t('sp.chanceShort', { p: Math.round(a.win.prob) });
+    if (['buy', 'wait', 'confirm'].includes(a.state) && a.win) txt += ' · ' + t('sp.chanceShort', { p: Math.round(a.win.prob) });
     return txt;
   }
-  const chanceText = w => (!w ? null : w.cases >= 3 ? t('sp.chanceVal', { p: Math.round(w.prob), n: w.cases }) : t('sp.chanceFew', { n: w.cases }));
+  const chanceText = w => (!w ? null : w.mode === 'stop' ? t('sp.chanceStop', { p: Math.round(w.prob) })
+    : t('sp.chanceTime', { p: Math.round(w.prob), d: App.duration(300 * (SECONDS[prefs.interval] || 3600)) }));
 
   function kv(dl, rows) {
     dl.textContent = '';
@@ -298,6 +301,7 @@
     tr.textContent = a ? t('trend.' + a.trend) : '';
     tr.className = 'pill' + (a && a.trend === 'up' ? ' up' : a && a.trend === 'down' ? ' down' : '');
     $('sp-verdict').textContent = stateText(a);
+    renderBg();
     const pos = App.position();
     if (a && pos) {
       kv($('sp-kv'), [
@@ -379,7 +383,7 @@
     const zs = a ? a.buyZones : [];
     // reconstruit seulement si le contenu change (pas à chaque tick)
     const lts = prefs.longTerm ? ltLevels : [];
-    const key = JSON.stringify([I18n.getLang(), lastPrice == null, zs.map(z => [z.entry, z.target, z.tests, z.bounces, z.distancePct.toFixed(2), !!Levels.ltMatch(z.level, lts), z.win && z.win.cases, z.win && Math.round(z.win.prob)]), prefs.budget, confirmMode()]);
+    const key = JSON.stringify([I18n.getLang(), lastPrice == null, zs.map(z => [z.entry, z.target, z.tests, z.bounces, z.distancePct.toFixed(2), !!Levels.ltMatch(z.level, lts), z.win && z.win.mode, z.win && Math.round(z.win.prob)]), prefs.interval, prefs.budget, confirmMode()]);
     if (key === zonesKey) return;
     zonesKey = key;
     const opened = new Set([...ol.querySelectorAll('details[open]')].map(d => d.dataset.k));
@@ -408,8 +412,8 @@
       li.querySelector('.dist').textContent = z.distancePct === 0 ? t('bz.inside') : t('bz.below', { d: App.num(z.distancePct, 1) });
       const zch = li.querySelector('.zch');
       const good = z.netPct >= minProfit;
-      zch.textContent = !good ? t('bz.narrowShort') : z.win && z.win.cases >= 3 ? `${Math.round(z.win.prob)} %` : '—';
-      zch.className = 'zch' + (!good ? ' warn' : z.win && z.win.cases >= 3 && z.win.prob >= 60 ? ' pos' : '');
+      zch.textContent = !good ? t('bz.narrowShort') : z.win ? `${Math.round(z.win.prob)} %` : '—';
+      zch.className = 'zch' + (!good ? ' warn' : '');
       zch.title = t('sp.chance');
       const parts = [z.tests ? t('bz.bounces', { b: z.bounces, n: z.tests }) : t('bz.noHistory')];
       if (z.tests) parts.push(t('bz.avg', { p: App.num(z.avgBouncePct, 1) }));
@@ -526,6 +530,26 @@
     }
   }
   function refreshLT() { updateLT(); zonesKey = ''; renderAll(); }
+
+  // ---------- tendance de fond (prix vs il y a 50 jours) ----------
+  async function loadBg() {
+    const sym = prefs.symbol, c = bgCache[sym];
+    if (c && Date.now() - c.time < LT_TTL) return;
+    try {
+      const daily = (await Market.fetchCandles(sym, '1d', BG_DAYS + 10)).slice(0, -1); // sans la bougie du jour
+      bgCache[sym] = { time: Date.now(), daily };
+      if (sym === prefs.symbol) renderBg();
+    } catch (e) { /* indicateur facultatif : on réessaie au prochain chargement */ }
+  }
+  function renderBg() {
+    const el = $('sp-bg');
+    const c = bgCache[prefs.symbol] || ltCache[prefs.symbol];
+    const tr = c && lastPrice != null ? Levels.longTrend(c.daily, lastPrice, BG_DAYS) : null;
+    el.hidden = !tr;
+    if (!tr) return;
+    el.textContent = t(tr.state === 'up' ? 'bg.up' : 'bg.down', { p: App.pct(tr.pct, 1), d: tr.days });
+    el.className = 'bg-trend ' + tr.state;
+  }
 
   // ---------- taux € ----------
   async function refreshEur() {
@@ -673,6 +697,7 @@
     }
     if (myGen !== gen) return;
     applyHistory(rows);
+    loadBg();
     if (prefs.longTerm) { const s0 = prefs.symbol; renderLTNote(); loadLT().then(() => { if (myGen === gen && s0 === prefs.symbol) refreshLT(); }); }
     chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, rows.length - 120), to: rows.length + 6 });
     unsubscribe = Market.subscribe(prefs.symbol, prefs.interval,

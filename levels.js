@@ -268,6 +268,48 @@
     return { cases, wins, prob: ((wins + 1) / (cases + 2)) * 100 };
   }
 
+  // Φ, loi normale centrée réduite (Abramowitz-Stegun 26.2.17, erreur < 1e-7)
+  function normCdf(x) {
+    const t = 1 / (1 + 0.2316419 * Math.abs(x));
+    const d = 0.3989423 * Math.exp(-x * x / 2);
+    const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+    return x > 0 ? 1 - p : p;
+  }
+
+  const VOL_K = 0.85; // écart-type par bougie ≈ 0,85 × ATR (ajusté sur 11 000 arrivées BTC/ETH 15m)
+
+  /**
+   * Chance de gain honnête d'un achat à `entry` revendu à `target` (en %).
+   * Mesure (docs/memoire.md) : l'historique d'une zone ne prédit rien (annoncé 84 % → réel 51 %) ; en revanche le taux réel
+   * de « +a % avant −b % » suit la loi du hasard b / (a + b) à 2 points près, sur les supports comme sur des niveaux au hasard.
+   * - avec stop (stopPct > 0) : stop / (gain + stop), mode 'stop' ;
+   * - sans stop : chance d'atteindre l'objectif dans WIN_HORIZON bougies, 2·(1 − Φ(gain / (0,85 · ATR% · √horizon))), mode 'time'.
+   * atrPct = ATR / prix × 100. Objectif ≤ entrée : null.
+   */
+  function chance(entry, target, stopPct, atrPct) {
+    if (!(entry > 0) || !(target > entry)) return null;
+    const up = (target / entry - 1) * 100;
+    if (stopPct > 0) return { prob: (100 * stopPct) / (up + stopPct), mode: 'stop' };
+    if (!(atrPct > 0)) return null;
+    const sig = VOL_K * atrPct * Math.sqrt(WIN_HORIZON);
+    return { prob: 200 * (1 - normCdf(up / sig)), mode: 'time' };
+  }
+
+  /**
+   * Tendance de fond : prix actuel comparé à la clôture d'il y a `days` jours (bougies journalières clôturées, du plus ancien
+   * au plus récent). Momentum temporel (Liu, Tsyvinski & Goldstein 2021) ; testé sur 4 ans de BTC/ETH : rester acheté
+   * seulement quand le prix dépasse celui d'il y a 50 jours a évité l'essentiel des krachs (docs/memoire.md).
+   * → { pct, days, state: 'up' | 'down' }, ou null sans assez d'historique.
+   */
+  function longTrend(daily, price, days) {
+    days = days || 50;
+    if (!daily || daily.length < days || !(price > 0)) return null;
+    const ref = daily[daily.length - days].close;
+    if (!(ref > 0)) return null;
+    const pct = (price / ref - 1) * 100;
+    return { pct, days, state: pct >= 0 ? 'up' : 'down' };
+  }
+
   /**
    * Zones d'achat : supports sous le prix (≤ 3). Objectif = bas de la résistance suivante (comme le bandeau).
    * Classement : d'abord celles qui rapportent au moins le gain minimum, puis par solidité = (rebonds + 1) / (arrivées + 2).
@@ -285,7 +327,7 @@
       const st = bounceStats(candles, l, s, end);
       const netPct = ((target / entry) * (1 - fee) ** 2 - 1) * 100;
       return {
-        level: l, entry, target, netPct, win: winStats(candles, l, target, s, end),
+        level: l, entry, target, netPct, win: chance(entry, target, s.stopPct, (a / entry) * 100),
         distancePct: Math.max(0, ((price - entry) / price) * 100),
         tests: st.tests, bounces: st.bounces, avgBouncePct: st.avgBouncePct,
         solidity: (st.bounces + 1) / (st.tests + 2),
@@ -369,20 +411,20 @@
 
     const plan = planFromLevels(levels, price, a, tr, s, candles, end);
     Object.assign(out, plan);
-    if (plan.support && plan.target) out.win = winStats(candles, plan.support, plan.target, s, end);
+    if (plan.support && plan.target) out.win = chance(plan.entry, plan.target, s.stopPct, (a / plan.entry) * 100);
     const mode = s.confirm && s.confirm !== 'none' ? s.confirm : null;
     if (mode && plan.support && (plan.state === 'buy' || plan.state === 'wait')) {
       // attendre une bougie de rebond : la dernière bougie clôturée doit avoir rebondi sur la zone
       if (isRebound(candles, end, plan.support, mode) && price <= plan.support.top + a) {
         const netPct = ((plan.target / price) * (1 - fee) ** 2 - 1) * 100;
         Object.assign(out, { entry: price, netPct, distancePct: 0, state: netPct >= minProfit * 100 ? 'buy' : 'tooNarrow',
-          stop: s.stopPct > 0 ? price * (1 - s.stopPct / 100) : null });
+          stop: s.stopPct > 0 ? price * (1 - s.stopPct / 100) : null, win: chance(price, plan.target, s.stopPct, (a / price) * 100) });
       } else if (plan.state === 'buy') out.state = 'confirm';
     }
     return out;
   }
 
-  const api = { K, TOL, MIN_CANDLES, pivots, levelsAt, sideOf, planFromLevels, bounceStats, buyZonesFrom, positionValue, longTermLevels, ltMatch, isRebound, winStats, findLevels, ema, emas, trendAt, trend, consolidations, advise };
+  const api = { K, TOL, MIN_CANDLES, pivots, levelsAt, sideOf, planFromLevels, bounceStats, buyZonesFrom, positionValue, longTermLevels, ltMatch, isRebound, winStats, chance, longTrend, findLevels, ema, emas, trendAt, trend, consolidations, advise };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Levels = api;
 })(typeof window !== 'undefined' ? window : globalThis);

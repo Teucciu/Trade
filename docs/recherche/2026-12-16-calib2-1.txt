@@ -1,0 +1,49 @@
+événements 3731 · taux réel moyen 49.4 %
+
+Actuel, règles de la strategy : (gains + 1) / (cas + 2) · Brier 0.3114
+  0–40: n=987 annoncé 22 → réel 50
+  40–50: n=61 annoncé 42 → réel 52
+  50–55: n=1026 annoncé 50 → réel 46
+  55–60: n=50 annoncé 57 → réel 62
+  60–65: n=113 annoncé 61 → réel 52
+  65–70: n=294 annoncé 67 → réel 48
+  70–101: n=1200 annoncé 84 → réel 51
+
+Taux de base seul (tous les supports récents) · Brier 0.3119
+  0–40: n=1019 annoncé 22 → réel 44
+  40–50: n=562 annoncé 45 → réel 54
+  50–55: n=255 annoncé 52 → réel 49
+  55–60: n=236 annoncé 57 → réel 54
+  60–65: n=244 annoncé 62 → réel 49
+  65–70: n=232 annoncé 68 → réel 49
+  70–101: n=1183 annoncé 87 → réel 52
+
+Zone ramenée vers le taux de base, poids 10 · Brier 0.3195
+  0–40: n=1072 annoncé 22 → réel 45
+  40–50: n=432 annoncé 45 → réel 49
+  50–55: n=233 annoncé 53 → réel 52
+  55–60: n=211 annoncé 57 → réel 51
+  60–65: n=193 annoncé 63 → réel 52
+  65–70: n=245 annoncé 67 → réel 55
+  70–101: n=1345 annoncé 87 → réel 51
+
+Zone ramenée vers le taux de base, poids 20 · Brier 0.3142
+  0–40: n=1018 annoncé 22 → réel 44
+  40–50: n=492 annoncé 45 → réel 51
+  50–55: n=282 annoncé 53 → réel 48
+  55–60: n=232 annoncé 57 → réel 54
+  60–65: n=201 annoncé 63 → réel 51
+  65–70: n=226 annoncé 67 → réel 54
+  70–101: n=1280 annoncé 87 → réel 51
+
+Zone ramenée vers le taux de base, poids 40 · Brier 0.3122
+  0–40: n=995 annoncé 22 → réel 45
+  40–50: n=542 annoncé 45 → réel 48
+  50–55: n=284 annoncé 52 → réel 51
+  55–60: n=238 annoncé 57 → réel 54
+  60–65: n=200 annoncé 62 → réel 52
+  65–70: n=246 annoncé 68 → réel 52
+  70–101: n=1226 annoncé 87 → réel 51
+
+Constante (moyenne globale, triche : connue après coup) · Brier 0.2500
+  40–50: n=3731 annoncé 49 → réel 49

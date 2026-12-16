@@ -20,6 +20,7 @@
     avoidDowntrend: true,   // ne pas acheter en tendance baissière
     stopPct: 0,             // 0 = pas de stop loss
     confirm: 'none',        // none | candle | volume : attendre une bougie de rebond avant d'acheter
+    trendDays: 0,           // > 0 : acheter seulement si le prix est au-dessus de celui d'il y a N jours (tendance de fond)
     allocationPct: 100,     // % du capital par achat
     feePct: 0.1,            // frais par ordre, en %
     months: 3,
@@ -30,6 +31,18 @@
     let lo = 0, hi = arr.length;
     while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m].index < x) lo = m + 1; else hi = m; }
     return lo;
+  }
+
+  /**
+   * Tendance de fond (momentum) : le prix à `end` est-il au-dessus de celui d'il y a `days` jours ?
+   * Historique trop court : true (on ne bloque pas sans savoir).
+   */
+  function trendOk(candles, end, days) {
+    if (!(days > 0)) return true;
+    const t = candles[end].time - days * 86400;
+    let lo = 0, hi = end, i = -1;
+    while (lo <= hi) { const m = (lo + hi) >> 1; if (candles[m].time <= t) { i = m; lo = m + 1; } else hi = m - 1; }
+    return i < 0 ? true : candles[end].close >= candles[i].close;
   }
 
   function runSpotBacktest(candles, strategy, opts) {
@@ -75,7 +88,7 @@
         else if (k.high >= pos.target) exit(j, pos.target, 'target');
       } else {
         const end = j - 1, a = atrArr[end];
-        if (a > 0) {
+        if (a > 0 && trendOk(candles, end, s.trendDays)) {
           const from = lowerBound(piv, end - lookback), to = lowerBound(piv, end + 1);
           const levels = L.levelsAt(piv.slice(from, to), end, a, s);
           const plan = L.planFromLevels(levels, candles[end].close, a, L.trendAt(e50, e200, atrArr, end), s, candles, end);
@@ -168,7 +181,7 @@
     return { list: fresh.concat(kept), version: 7, removed };
   }
 
-  const api = { DEFAULT_SPOT, PRESETS, PRESET_EN, migrateSpotList, runSpotBacktest };
+  const api = { DEFAULT_SPOT, PRESETS, PRESET_EN, migrateSpotList, runSpotBacktest, trendOk };
   if (node) module.exports = api;
   else root.SpotBacktest = api;
 })(typeof window !== 'undefined' ? window : globalThis);

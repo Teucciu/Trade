@@ -1,0 +1,42 @@
+événements 11174 · taux réel moyen 14.5 %
+
+Actuel : (gains + 1) / (cas + 2)
+  annoncé  0–35 % : n= 8804 · annoncé moyen 16.7 % · réel 14.1 %
+  annoncé 35–45 % : n=  646 · annoncé moyen 40.0 % · réel 13.9 %
+  annoncé 45–55 % : n=  939 · annoncé moyen 50.0 % · réel 15.3 %
+  annoncé 55–65 % : n=  265 · annoncé moyen 59.3 % · réel 18.1 %
+  annoncé 65–75 % : n=  222 · annoncé moyen 67.8 % · réel 17.6 %
+  annoncé 75–101 % : n=  298 · annoncé moyen 79.9 % · réel 19.8 %
+  score de Brier 0.1619 (plus bas = mieux ; prédire toujours la moyenne : 0.1243)
+
+Ramené vers 15 % avec un poids de 5 cas
+  annoncé  0–35 % : n=10385 · annoncé moyen 11.5 % · réel 14.2 %
+  annoncé 35–45 % : n=  467 · annoncé moyen 39.5 % · réel 19.3 %
+  annoncé 45–55 % : n=  189 · annoncé moyen 49.3 % · réel 16.9 %
+  annoncé 55–65 % : n=   99 · annoncé moyen 59.1 % · réel 21.2 %
+  annoncé 65–75 % : n=   31 · annoncé moyen 70.1 % · réel 19.4 %
+  annoncé 75–101 % : n=    3 · annoncé moyen 79.4 % · réel 66.7 %
+  score de Brier 0.1339 (plus bas = mieux ; prédire toujours la moyenne : 0.1243)
+
+Ramené vers 15 % avec un poids de 10 cas
+  annoncé  0–35 % : n=10840 · annoncé moyen 13.1 % · réel 14.4 %
+  annoncé 35–45 % : n=  231 · annoncé moyen 39.4 % · réel 18.2 %
+  annoncé 45–55 % : n=   77 · annoncé moyen 48.7 % · réel 23.4 %
+  annoncé 55–65 % : n=   23 · annoncé moyen 58.3 % · réel 21.7 %
+  annoncé 65–75 % : n=    3 · annoncé moyen 67.5 % · réel 66.7 %
+  score de Brier 0.1284 (plus bas = mieux ; prédire toujours la moyenne : 0.1243)
+
+Ramené vers 15 % avec un poids de 20 cas
+  annoncé  0–35 % : n=11082 · annoncé moyen 13.9 % · réel 14.5 %
+  annoncé 35–45 % : n=   80 · annoncé moyen 38.8 % · réel 21.3 %
+  annoncé 45–55 % : n=   12 · annoncé moyen 48.7 % · réel 33.3 %
+  score de Brier 0.1254 (plus bas = mieux ; prédire toujours la moyenne : 0.1243)
+
+Ramené vers 15 % avec un poids de 40 cas
+  annoncé  0–35 % : n=11167 · annoncé moyen 14.3 % · réel 14.5 %
+  annoncé 35–45 % : n=    7 · annoncé moyen 38.1 % · réel 42.9 %
+  score de Brier 0.1242 (plus bas = mieux ; prédire toujours la moyenne : 0.1243)
+
+Toujours la moyenne
+  annoncé  0–35 % : n=11174 · annoncé moyen 14.5 % · réel 14.5 %
+  score de Brier 0.1243 (plus bas = mieux ; prédire toujours la moyenne : 0.1243)

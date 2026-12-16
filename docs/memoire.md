@@ -1,0 +1,157 @@
+# Mémoire de recherche : précision des zones d'achat (décembre 2026)
+
+Ce document résume ce que j'ai appris, testé et appliqué dans l'app. Les résultats bruts sont dans `docs/recherche/`
+et les scripts qui les produisent dans `docs/recherche/scripts/`.
+
+## 1. La question
+
+Les supports et résistances donnés par l'app permettent-ils de mieux acheter ? Est-ce que les filtres classiques
+(chiffres ronds, volume profile, plusieurs unités de temps, RSI, tendance…) améliorent les chances ? Et la « Chance de
+gain » affichée est-elle fiable ?
+
+## 2. Sources lues (vérifiées)
+
+| Source | Ce qu'elle montre |
+|---|---|
+| Osler 2000, FRBNY *Economic Policy Review*, « Support for Resistance » | Sur le change, les niveaux publiés par des banques arrêtent les tendances un peu plus souvent que le hasard. Des niveaux tirés au hasard « rebondissent » déjà 56 % du temps. Il faut donc toujours comparer à un témoin au hasard. |
+| Osler 2003, *Journal of Finance*, « Currency Orders and Exchange Rate Dynamics » | Les ordres take-profit se regroupent sur les chiffres ronds et les stop-loss juste au-delà, ce qui crée des rebonds et des accélérations. |
+| Chung & Bellotti 2021, arXiv 2101.07410 | Plus un niveau a rebondi, plus il rebondit ensuite, mais l'effet s'efface avec le temps (actions). |
+| Urquhart 2017, *Economics Letters*, « Price clustering in Bitcoin » | Plus de 10 % des prix de Bitcoin finissent en .00 : les chiffres ronds attirent les ordres. |
+| Brock, Lakonishok & LeBaron 1992, *Journal of Finance* | Des règles « cassure de range » semblaient rapporter. Les travaux suivants montrent que l'avantage disparaît après frais. |
+| Tsinaslanidis 2024 | En crypto, les supports tiennent un peu plus que les résistances. |
+| Resta et al. 2020, *Risks* | Les règles techniques intraday sur Bitcoin ne battent pas le buy & hold. |
+| Liu, Tsyvinski & Goldstein 2021, *Review of Financial Studies*, « Risks and Returns of Cryptocurrency » | Momentum temporel en crypto, à l'échelle du jour et de la semaine : ce qui a monté continue en moyenne de monter. |
+| De Nicola 2021, *Ledger*, « On the Intraday Behavior of Bitcoin » | Autocorrélation négative sur 1 à 4 h : de petits retours en arrière intraday, trop faibles pour payer les frais. |
+| Volume profile, murs d'ordres (TradingView, Cointelegraph) | Aucune preuve rigoureuse trouvée. Les murs du carnet d'ordres peuvent être du spoofing (ordres retirés au dernier moment). |
+
+## 3. Méthode
+
+- **Données OKX :** 13 mois de bougies 15m (38 399 par actif), plus 1h, 4h et 4 ans de 1d, pour BTC et ETH, avec volume.
+- **Événements :** 11 310 arrivées du prix sur un support trouvé par l'app (réglages de la strategy B : lookback 500,
+  tolérance large, 2 touches minimum).
+- **Témoin :** pour chaque arrivée, une arrivée sur un niveau tiré au hasard dans la même période.
+- **Mesure :** pour chaque seuil (+a % avant −b %), quel événement arrive en premier, avec un horizon de 400 bougies.
+- **Validation :** apprentissage avant le 18 juillet 2026, test après. Un filtre doit marcher sur les deux périodes,
+  sur BTC et sur ETH.
+- **Bug trouvé et corrigé en cours de route :** `JSON.stringify(Infinity)` écrit `null`, et `null < x` compte `null`
+  comme 0. Les « jamais atteint » devenaient « atteint tout de suite », ce qui gonflait les gains. Tous les chiffres ci-dessous
+  sont recalculés après correction. Le premier fichier de résultats, faux, a été supprimé.
+
+## 4. Résultats
+
+### 4.1 Les supports ne rebondissent pas plus que le hasard
+
+Taux de gain (entraînement / test), extrait de `2026-12-16-an-2.txt` :
+
+| | ±1,5 % | +2 % avant −3 % |
+|---|---|---|
+| Niveaux au hasard | 51,1 / 51,1 % | 57,0 / 53,3 % |
+| Supports de l'app | 50,6 / 47,2 % | 57,0 / 52,2 % |
+
+Aucun critère ne donne un avantage stable sur les deux périodes : nombre de touches, ancienneté, chiffre rond, volume
+profile, niveau aussi visible en 1h ou 4h, long terme, RSI, tendance 15m ou 4h, chute avant l'arrivée, volume.
+
+### 4.2 Après frais, acheter un support a une espérance légèrement négative
+
+Espérance nette par trade (frais 0,2 % aller-retour) pour +2 % / −3 %, par trimestre : −0,50, −0,42, −0,18 et −0,70 %.
+Les niveaux au hasard font pareil (`2026-12-16-filters-2.txt`). Les combinaisons de filtres (EMA, volume profile,
+tendance) ne deviennent pas positives de façon stable.
+
+### 4.3 Un modèle entraîné ne fait pas mieux
+
+Régression logistique sur toutes les caractéristiques, testée hors échantillon :
+
+| Objectif | AUC (0,5 = hasard) |
+|---|---|
+| +2 / −3 | 0,533 |
+| ±1,5 | 0,502 |
+| ±3 | 0,528 |
+
+Les 15 % les mieux notés gagnent 59,7 % des fois contre 52,6 % en moyenne. C'est encore sous les ~64 % nécessaires
+pour être rentable avec +2 / −3 après frais.
+
+### 4.4 La « Chance de gain » de l'app était fausse, et voici la bonne formule
+
+L'ancienne méthode comptait les rebonds passés dans la zone. Mais une zone existe justement parce que le prix y a rebondi.
+L'historique est donc biaisé par construction.
+
+- **Règles de l'app (clôture sous la zone = perdu) :** 84 % annoncé, 20 % réel. Le score de Brier est de 0,162 contre 0,124
+  en prédisant toujours la moyenne (`calib-1`).
+- **Règles des strategies (stop 3 %) :** quoi qu'elle annonce, de 22 % à 84 %, la réalité reste entre 46 et 52 % (`calib2-1`).
+
+**Ce qui marche (`geo-1`) :** le taux réel de « +a % avant −b % » suit la règle du hasard **b / (a + b)**, à 2 points près,
+sur 13 combinaisons, pour les supports comme pour les niveaux au hasard :
+
+| Combinaison | Réel | Règle du hasard |
+|---|---|---|
+| +1 / −2 | 64,6 % | 66,7 % |
+| +2 / −3 | 58,4 % | 60,0 % |
+| +2 / −5 | 73,7 % | 71,4 % |
+| +2 / −1 | 33,3 % | 33,3 % |
+
+Sans stop, la chance d'atteindre +a % dans T bougies suit la formule de réflexion 2·(1 − Φ(a / (0,85 · ATR % · √T))).
+Les écarts sont de 0 à 4 points (`geo2-1`).
+
+**Conséquence :** une chance élevée ne vient que d'un petit objectif face à un grand stop. L'espérance, elle, reste à
+peu près nulle avant frais, donc négative après.
+
+### 4.5 Le seul signal qui tient : la tendance de fond (momentum journalier)
+
+Sur 4 ans de bougies 1d (fin 2022 → déc. 2026), avec des frais de 0,1 % par ordre, on reste acheté seulement si le prix
+dépasse celui d'il y a L jours (`mom-1`) :
+
+| | Buy & hold | L = 14 j | L = 28 j | L = 50 j |
+|---|---|---|---|---|
+| BTC | +167 % | +336 % | +293 % | +206 % |
+| ETH | +16 % | +82 % | +98 % | +208 % |
+
+Les fenêtres courtes (3 et 7 jours) perdent face au buy & hold. Le gain vient surtout des krachs évités : en 2026, le buy & hold
+fait −49 % sur BTC et −54 % sur ETH, alors que L = 50 j fait −1 % sur BTC et 0 % sur ETH. C'est cohérent avec
+Liu-Tsyvinski. **Prudence :** la fenêtre a été choisie après avoir vu les résultats. 14, 28 et 50 jours battent tous le buy & hold
+sur les deux actifs, mais le classement entre eux varie.
+
+### 4.6 Les strategies de l'app sur 13 mois (5 000 € par mois, `bt8-1`)
+
+| | BTC | ETH |
+|---|---|---|
+| B « Rebond 15m (stop 3 %) » | −30 € (18 trades) | −386 € (42 trades) |
+| C « prudent (stop 1 %) » | +374 € | −344 € |
+| Buy & hold | −2 892 € | −2 891 € |
+
+Les bons mois de décembre (+646 € et +536 € pour B) sont exceptionnels. Ajouter le filtre de tendance de fond aux
+strategies B et C n'aide pas : il retire justement les gains de décembre. Le filtre reste disponible dans le moteur
+(`trendDays`, 0 par défaut).
+
+## 5. Ce qui a été appliqué dans l'app
+
+1. **Chance de gain honnête** (`Levels.chance`) :
+   - avec stop : stop ÷ (gain + stop) ;
+   - sans stop : la chance d'atteindre l'objectif dans 300 bougies, d'après la volatilité (ATR).
+
+   L'affichage précise la base du calcul : « objectif avant le stop » ou « objectif en N jours max ». Le Guide l'explique.
+2. **Tendance de fond** (`Levels.longTrend`) : le prix comparé à celui d'il y a 50 jours s'affiche sous le verdict, en vert ou en rouge.
+3. **Moteur de backtest :** option `trendDays`, testée, désactivée par défaut.
+4. **Guide :** les textes ne promettent plus qu'un « bon historique augmente les chances ». Ils disent ce qui a été mesuré.
+
+## 6. Ce qu'il faut retenir pour trader
+
+- Un support sert à **placer un ordre à un prix précis**. Il ne prédit pas le rebond.
+- Le gain réel dépend du **rapport objectif / stop** et des **frais**, pas de la « solidité » de la zone.
+- **Tendance de fond baissière :** les krachs arrivent là. Rester à l'écart ou réduire la mise est ce qui a le plus
+  protégé le capital sur 4 ans.
+- Aucun outil ne garantit de battre les professionnels. Les études sérieuses trouvent au mieux de petits avantages, qui
+  disparaissent souvent après frais.
+
+## Liens
+
+- Osler 2000 : https://www.newyorkfed.org/medialibrary/media/research/epr/00v06n2/0007osle.html
+- Osler 2003 : https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr125.html
+- Chung & Bellotti 2021 : https://arxiv.org/abs/2101.07410v1
+- Urquhart 2017 : https://eprints.soton.ac.uk/412873/
+- Brock, Lakonishok & LeBaron 1992 : https://ideas.repec.org/a/bla/jfinan/v47y1992i5p1731-64.html
+- Tsinaslanidis 2024 : https://econpapers.repec.org/RePEc:spr:prbchp:978-3-031-49105-4_62
+- Resta et al. 2020 : https://ideas.repec.org/a/gam/jrisks/v8y2020i2p44-d354452.html
+- Liu, Tsyvinski & Goldstein 2021 : https://www.nber.org/papers/w24877
+- De Nicola 2021 : https://ledger.pitt.edu/ojs/ledger/article/view/213
+- Volume profile (TradingView) : https://www.tradingview.com/wiki/Volume_Profile
+- Murs d'ordres (Cointelegraph) : https://cointelegraph.com/news/what-are-buy-and-sell-walls-in-crypto-and-how-can-one-identify-them

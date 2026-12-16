@@ -35,13 +35,14 @@ Pas de stop loss par défaut : l'app ne conseille jamais de revendre à perte.
 | **Graphique** | Les 3 supports (vert, **S**) et les 3 résistances (rouge, **R**) les plus proches ; **3×** = nombre de touches ; zones de stagnation en gris pointillé ; lignes **Entry**, **Take profit**, **Stop** (si choisi) et **Mon achat**. |
 | **Maintenant** | Une seule carte : tendance, support, Entry, Take profit, stop, gain net, **chance de gain**, puis l'**ordre à passer sur OKX** (prix et quantité avec **Copier**). Avec une position : P&L **en €**, valeur, gain à l'objectif, seuil de rentabilité, **Vente limite** à l'objectif, boutons **Modifier** / **J'ai vendu**. |
 | **Zones d'achat** | Jusqu'à 3 supports sous le prix, une ligne chacun : zone, distance, **chance de gain**. Touchez une zone pour voir **Rebonds 4/5**, rebond moyen, touches, plan Entry → Take profit, gain net et l'**Achat limite** pour votre budget. |
-| **Chance de gain** | Sur les fois passées où le prix est descendu dans la zone, part de celles qui ont atteint l'**objectif** avant de casser la zone (ou le stop). Calcul prudent (gains + 1) / (cas + 2) ; moins de 3 cas : « historique insuffisant ». |
+| **Chance de gain** | Avec un stop : **stop ÷ (gain + stop)** (viser +2 % avec un stop à −3 % → 60 %). Sans stop : chance d'atteindre l'objectif dans les 300 prochaines bougies, d'après la volatilité. Formule vérifiée à 2 points près sur 11 000 cas réels (voir `docs/memoire.md`). |
+| **Tendance de fond** | Sous le verdict : prix comparé à celui d'il y a 50 jours, en vert (haussière) ou rouge (baissière). Sur 4 ans, rester hors du marché quand elle est baissière a évité l'essentiel des krachs. |
 | **Budget par achat (USDT)** | Donne l'**Achat limite** exact (prix au pas OKX, quantité = budget / prix). |
 | **EMA · Volume** (menu Affichage) | Moyennes mobiles EMA 10, 20, 50, 200 sur le graphique ; volume en direct sous les bougies. |
 | **Long terme** (menu Affichage) | Supports et résistances de **3 ans de bougies 1D**, touchés **au moins 4 fois** : en ambre (**LT · 9×**) sur le graphique, les 3 plus proches de chaque côté ; hors de l'écran, une étiquette en haut / en bas. Une zone d'achat posée dessus est marquée **confirmé long terme**. |
 | **Alertes** | Bip + notification quand on passe en **zone d'achat**, ou quand l'**objectif est atteint** si vous avez une position. ⚠️ L'app doit être **ouverte à l'écran** : iOS met les apps web en pause en arrière-plan. |
 
-Un bon historique de rebonds augmente les chances, il ne garantit rien : une zone qui a tenu 4 fois peut casser la 5e.
+Testé sur 11 000 arrivées (13 mois, BTC et ETH) : un support ne tient pas plus souvent qu'un niveau tiré au hasard, et après frais l'espérance d'un achat sur support est légèrement négative. Le support sert à placer l'ordre à un prix précis ; le résultat dépend du rapport objectif / stop et des frais. Détails et sources : [`docs/memoire.md`](docs/memoire.md).
 
 Comment l'analyse est faite :
 

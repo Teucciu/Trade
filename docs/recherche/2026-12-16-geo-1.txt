@@ -1,0 +1,29 @@
+Supports
+  +1 / −1 : réel 49.1 % · hasard b/(a+b) 50.0 % · n=11191
+  +1.5 / −1.5 : réel 49.5 % · hasard b/(a+b) 50.0 % · n=11167
+  +2 / −2 : réel 48.2 % · hasard b/(a+b) 50.0 % · n=10981
+  +1 / −1.5 : réel 58.5 % · hasard b/(a+b) 60.0 % · n=11185
+  +1 / −2 : réel 64.6 % · hasard b/(a+b) 66.7 % · n=11177
+  +1.5 / −2 : réel 55.5 % · hasard b/(a+b) 57.1 % · n=11113
+  +2 / −3 : réel 58.4 % · hasard b/(a+b) 60.0 % · n=10576
+  +1.5 / −3 : réel 65.2 % · hasard b/(a+b) 66.7 % · n=10848
+  +2 / −5 : réel 73.7 % · hasard b/(a+b) 71.4 % · n=9340
+  +3 / −3 : réel 47.8 % · hasard b/(a+b) 50.0 % · n=9877
+  +5 / −5 : réel 48.4 % · hasard b/(a+b) 50.0 % · n=6219
+  +3 / −1.5 : réel 31.7 % · hasard b/(a+b) 33.3 % · n=10889
+  +2 / −1 : réel 33.3 % · hasard b/(a+b) 33.3 % · n=11145
+
+Niveaux au hasard
+  +1 / −1 : réel 52.2 % · hasard b/(a+b) 50.0 % · n=11244
+  +1.5 / −1.5 : réel 51.3 % · hasard b/(a+b) 50.0 % · n=11190
+  +2 / −2 : réel 48.8 % · hasard b/(a+b) 50.0 % · n=10973
+  +1 / −1.5 : réel 60.7 % · hasard b/(a+b) 60.0 % · n=11224
+  +1 / −2 : réel 66.2 % · hasard b/(a+b) 66.7 % · n=11213
+  +1.5 / −2 : réel 57.0 % · hasard b/(a+b) 57.1 % · n=11134
+  +2 / −3 : réel 59.2 % · hasard b/(a+b) 60.0 % · n=10573
+  +1.5 / −3 : réel 66.5 % · hasard b/(a+b) 66.7 % · n=10885
+  +2 / −5 : réel 72.9 % · hasard b/(a+b) 71.4 % · n=9457
+  +3 / −3 : réel 47.8 % · hasard b/(a+b) 50.0 % · n=9869
+  +5 / −5 : réel 47.2 % · hasard b/(a+b) 50.0 % · n=6462
+  +3 / −1.5 : réel 32.0 % · hasard b/(a+b) 33.3 % · n=10837
+  +2 / −1 : réel 34.6 % · hasard b/(a+b) 33.3 % · n=11190

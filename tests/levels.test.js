@@ -335,11 +335,37 @@ test('advise en mode confirmation : dans la zone sans rebond → confirm ; rebon
   assert.ok(b.target > price && b.netPct >= 1);
 });
 
+test('chance : avec stop, stop ÷ (gain + stop) — mesuré sur 11 000 cas réels, écart ≤ 2 points', () => {
+  assert.equal(Math.round(L.chance(100, 102, 3, 1).prob), 60);
+  assert.equal(Math.round(L.chance(100, 101, 1, 1).prob), 50);
+  assert.equal(L.chance(100, 102, 3, 1).mode, 'stop');
+  assert.equal(L.chance(100, 99, 3, 1), null);
+});
+
+test('chance : sans stop, probabilité d\'atteindre l\'objectif en 300 bougies selon la volatilité', () => {
+  const near = L.chance(100, 101, 0, 0.3), far = L.chance(100, 103, 0, 0.3), calm = L.chance(100, 103, 0, 0.15);
+  assert.equal(near.mode, 'time');
+  assert.ok(near.prob > far.prob && far.prob > calm.prob, JSON.stringify([near, far, calm]));
+  // +2 % avec ATR 0,3 % : ≈ 59 % mesuré sur BTC/ETH 15m
+  const p = L.chance(100, 102, 0, 0.3).prob;
+  assert.ok(p > 52 && p < 66, String(p));
+});
+
 test('zones d\'achat : chance de gain jointe ; advise expose celle de la zone conseillée', () => {
   const cs = rangeMarket(400);
   const sup = L.findLevels(cs, S()).find(l => Math.abs(l.price - 100) < 1.5);
-  const a = L.advise(cs, sup.top + 0.5, S());
-  for (const z of a.buyZones) assert.ok(z.win && z.win.cases >= 0 && z.win.prob > 0 && z.win.prob < 100);
-  assert.ok(a.win && a.win.cases >= 3, JSON.stringify(a.win));
-  assert.ok(a.win.prob > 50, JSON.stringify(a.win));
+  const a = L.advise(cs, sup.top + 0.5, S({ stopPct: 3 }));
+  for (const z of a.buyZones) assert.ok(z.win && z.win.prob > 0 && z.win.prob < 100);
+  const up = (a.target / a.entry - 1) * 100;
+  assert.ok(a.win && Math.abs(a.win.prob - 300 / (up + 3)) < 1e-9, JSON.stringify(a.win));
+});
+
+test('longTrend : prix comparé à la clôture d\'il y a N jours (bougies journalières clôturées)', () => {
+  const daily = Array.from({ length: 60 }, (_, i) => ({ time: i * 86400, open: 100 + i, high: 101 + i, low: 99 + i, close: 100 + i, volume: 1 }));
+  const up = L.longTrend(daily, 130, 50);       // il y a 50 jours : clôture 110
+  assert.equal(up.state, 'up'); assert.equal(up.days, 50);
+  assert.ok(Math.abs(up.pct - (130 / 110 - 1) * 100) < 1e-9);
+  assert.equal(L.longTrend(daily, 100, 50).state, 'down');
+  assert.equal(L.longTrend(daily.slice(0, 30), 100, 50), null);
+  assert.equal(L.longTrend(daily, 0, 50), null);
 });

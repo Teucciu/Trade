@@ -136,3 +136,20 @@ test('migration v7 : anciennes strategies fournies en anglais aussi', () => {
   assert.equal(m.removed.length, 2);
   assert.deepEqual(m.list.map(x => x.name), SB.PRESET_EN);
 });
+
+// ---------- v8 : filtre de tendance de fond (momentum, Liu, Tsyvinski & Goldstein 2021) ----------
+test('tendance de fond : prix sous son niveau d\'il y a N jours → pas d\'achat', () => {
+  // bougies 1h : 30 jours de range puis 20 jours de range 20 % plus bas (même forme, donc mêmes supports)
+  const a = rangeMarket(720, 100, 110), b = rangeMarket(480, 80, 88, a[a.length - 1].time + 3600);
+  const cs = a.concat(b);
+  const s = S({ lookback: 150 });
+  const all = SB.runSpotBacktest(cs, s, { startIndex: 760 }).trades;
+  const filt = SB.runSpotBacktest(cs, Object.assign({}, s, { trendDays: 14 }), { startIndex: 760 }).trades;
+  assert.ok(all.length > 0, 'sans filtre : achats dans le range du bas');
+  // 14 jours = 336 bougies : tant que le prix est sous celui d'il y a 14 jours (jusqu'à ~720+336), aucun achat
+  assert.ok(filt.every(t => t.entryIndex >= 720 + 336), JSON.stringify(filt.map(t => t.entryIndex)));
+  assert.ok(filt.length < all.length);
+  assert.equal(SB.trendOk(cs, 1000, 14), false);
+  assert.equal(SB.trendOk(cs, 1150, 14), true);
+  assert.equal(SB.trendOk(cs, 10, 14), true, 'historique trop court : pas de blocage');
+});
