@@ -140,7 +140,7 @@
     const li = document.createElement('li');
     li.innerHTML = '<span class="px"></span><span class="r"></span><span class="d"></span><span class="d" style="text-align:right"></span>';
     const [px, res, d1, d2] = li.children;
-    px.textContent = `${App.symbolName(r.sym).replace('/USDT', '')} · ${App.price(r.entry)} → ${App.price(r.exit)}`;
+    px.textContent = `${App.symbolName(r.sym).replace('/USDT', '')} · ${App.price(r.entry)} → ${App.price(r.exit)}${r.quote && r.quote !== 'USDT' ? '\u00a0' + (r.quote === 'EUR' ? '€' : r.quote) : ''}`;
     res.textContent = `${eurStr(r.pnlEur)} · ${App.pct(r.pnlPct, 2)}`;
     res.classList.add(cls(r.pnlEur) || 'x');
     d1.textContent = `${App.date(r.entryTime)} → ${App.date(r.exitTime)}`;
@@ -206,6 +206,37 @@
   }
   window.JournalView = { addTrade };
 
+  // ---------- import (copier-coller) ----------
+  function openImport() {
+    const f = $('jr-imp-form');
+    f.hidden = false; $('jr-form').hidden = true; $('jr-imp-error').hidden = true; $('jr-imp-done').hidden = true;
+    f.elements.text.focus();
+  }
+  function submitImport(e) {
+    e.preventDefault();
+    const f = $('jr-imp-form'), err = $('jr-imp-error');
+    const r = Journal.parseImport(f.elements.text.value);
+    if (r.errors.length) { err.textContent = t('jr.impBad', { lines: r.errors.map(x => x.line).join(', ') }); err.hidden = false; return; }
+    if (!r.trades.length && !r.open.length) { err.textContent = t('jr.impEmpty'); err.hidden = false; return; }
+    const m = Journal.mergeImport(prefs.journal, r.trades);
+    const pnl = Journal.fromMine(m.list.filter(x => !prefs.journal.includes(x))).reduce((s, x) => s + x.pnlEur, 0);
+    const openNew = r.open.filter(p => !App.position(p.sym));
+    const parts = [t('jr.impSum', { n: m.added, pnl: eurStr(pnl) })];
+    if (m.skipped) parts.push(t('jr.impSkip', { n: m.skipped }));
+    for (const p of openNew) parts.push(t('jr.impOpen', { sym: App.symbolName(p.sym).replace('/USDT', ''), price: App.price(p.entry) }));
+    for (const p of r.open.filter(p => App.position(p.sym))) parts.push(t('jr.impOpenKept', { sym: App.symbolName(p.sym).replace('/USDT', '') }));
+    if (!window.confirm(parts.join('\n') + '\n\n' + t('jr.impConfirm'))) return;
+    prefs.journal = m.list;
+    App.save();
+    for (const p of openNew) App.setPosition(p.sym, { entry: p.entry, amount: p.amount, time: p.time });
+    f.hidden = true; f.elements.text.value = '';
+    const done = $('jr-imp-done');
+    done.textContent = parts.join(' · '); done.hidden = false;
+    const last = m.list.filter(x => x.sellTime).sort((a, b) => b.sellTime - a.sellTime)[0];
+    if (last && m.added) { const d = new Date(last.sellTime * 1000); year = d.getFullYear(); month = d.getMonth(); selected = null; }
+    refresh();
+  }
+
   App.on('start', () => {
     $('jr-prev').addEventListener('click', () => { month--; if (month < 0) { month = 11; year--; } selected = null; refresh(); });
     $('jr-next').addEventListener('click', () => { month++; if (month > 11) { month = 0; year++; } selected = null; refresh(); });
@@ -217,7 +248,10 @@
       render();
       if (selected) $('jr-day').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
-    $('jr-add').addEventListener('click', openAdd);
+    $('jr-add').addEventListener('click', () => { $('jr-imp-form').hidden = true; openAdd(); });
+    $('jr-imp').addEventListener('click', openImport);
+    $('jr-imp-cancel').addEventListener('click', () => { $('jr-imp-form').hidden = true; });
+    $('jr-imp-form').addEventListener('submit', submitImport);
     $('jr-cancel').addEventListener('click', () => { $('jr-form').hidden = true; });
     $('jr-form').addEventListener('submit', submitAdd);
     $('jr-mine').addEventListener('click', e => {

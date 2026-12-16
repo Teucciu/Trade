@@ -286,8 +286,18 @@
       </section>
       <div class="pane-head jr-mine-head">
         <h2 data-i18n="jr.mine">Mes trades</h2>
-        <button type="button" id="jr-add" class="ghost" data-i18n="jr.add">+ Ajouter</button>
+        <span class="jr-btns"><button type="button" id="jr-imp" class="ghost" data-i18n="jr.import">Importer</button><button type="button" id="jr-add" class="ghost" data-i18n="jr.add">+ Ajouter</button></span>
       </div>
+      <form id="jr-imp-form" class="pos-form" hidden novalidate>
+        <label><span data-i18n="jr.impLabel">Collez vos trades (une ligne par trade)</span><textarea name="text" rows="6" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></label>
+        <p class="fine" data-i18n="jr.impHelp"></p>
+        <p id="jr-imp-error" class="error" hidden></p>
+        <div class="actions">
+          <button type="button" id="jr-imp-cancel" data-i18n="sp.cancel">Annuler</button>
+          <button type="submit" class="primary" data-i18n="jr.impGo">Importer</button>
+        </div>
+      </form>
+      <p id="jr-imp-done" class="note" hidden></p>
       <form id="jr-form" class="pos-form" hidden novalidate>
         <div class="row2">
           <label><span data-i18n="jr.asset">Actif</span><select name="sym"><option value="BTCUSDT">BTC</option><option value="ETHUSDT">ETH</option></select></label>

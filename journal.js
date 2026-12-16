@@ -36,7 +36,7 @@
       const r = tradeResult(t);
       return {
         source: 'me', id: t.id, sym: t.sym, entryTime: t.buyTime, exitTime: t.sellTime, entry: t.entry, exit: t.exit,
-        amount: t.amount, pnlPct: r.pnlPct, pnlUsdt: r.pnlUsdt, pnlEur: r.pnlUsdt * (t.eurRate > 0 ? t.eurRate : 1), eurKnown: t.eurRate > 0,
+        amount: t.amount, quote: t.quote || 'USDT', pnlPct: r.pnlPct, pnlUsdt: r.pnlUsdt, pnlEur: r.pnlUsdt * (t.eurRate > 0 ? t.eurRate : 1), eurKnown: t.eurRate > 0,
       };
     });
   }
@@ -87,7 +87,57 @@
     return weeks;
   }
 
-  const api = { tradeResult, dayKey, fromBacktest, fromMine, daily, monthTotals, monthGrid };
+  // ---------- import de trades (copier-coller) ----------
+  const SYMS = { BTC: 'BTCUSDT', ETH: 'ETHUSDT' };
+  const FILLER = new Set(['achat', 'vente', 'montant', 'buy', 'sell', 'amount', 'prix', 'price', '→', '->', '=>', '@', 'à', 'at', 'le', 'on']);
+  const num = v => (/^\d+([.,]\d+)?$/.test(v) ? Number(v.replace(',', '.')) : NaN);
+  /** « jj/mm/aaaa » + « hh:mm[:ss] » (heure locale) → secondes, ou NaN. */
+  function stamp(d, h) {
+    const md = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(d || ''), mh = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(h || '');
+    if (!md || !mh) return NaN;
+    const [D, M, Y, hh, mi, ss] = [md[1], md[2], md[3], mh[1], mh[2], mh[3] || 0].map(Number);
+    const x = new Date(Y, M - 1, D, hh, mi, ss);
+    return x.getDate() === D && x.getMonth() === M - 1 && hh < 24 && mi < 60 && ss < 60 ? x.getTime() / 1000 : NaN;
+  }
+  /**
+   * Une ligne par trade : « ETH 03/12/2026 15:52 1446 03/12/2026 19:52 1460,29 2000 EUR » (achat, vente, montant, devise
+   * [taux → €]) ; « ouvert » à la place de la vente = position encore ouverte. Les mots achat/vente/montant/→ sont facultatifs.
+   * → { trades, open, errors: [{ line, text }] }
+   */
+  function parseImport(text) {
+    const out = { trades: [], open: [], errors: [] };
+    String(text || '').split(/\r?\n/).forEach((raw, i) => {
+      const line = raw.trim();
+      if (!line || line.startsWith('#')) return;
+      const k = line.split(/\s+/).filter(w => !FILLER.has(w.toLowerCase()));
+      const sym = SYMS[(k[0] || '').toUpperCase().replace(/[/-].*$/, '')];
+      const buyTime = stamp(k[1], k[2]), entry = num(k[3] || '');
+      const isOpen = /^(ouvert|open)$/i.test(k[4] || '');
+      const rest = isOpen ? k.slice(5) : k.slice(7);
+      const sellTime = isOpen ? null : stamp(k[4], k[5]), exit = isOpen ? null : num(k[6] || '');
+      const amount = num(rest[0] || ''), quote = (rest[1] || '').toUpperCase(), rate = rest[2] == null ? null : num(rest[2]);
+      const ok = sym && buyTime > 0 && entry > 0 && amount > 0 && /^(EUR|USDT|USDC)$/.test(quote) && rest.length <= 3 && (rate == null || rate > 0)
+        && (isOpen || (sellTime >= buyTime && exit > 0));
+      if (!ok) { out.errors.push({ line: i + 1, text: line }); return; }
+      if (isOpen) { out.open.push({ sym, entry, amount, time: buyTime, quote }); return; }
+      out.trades.push({ id: `imp-${sym}-${buyTime}-${sellTime}`, sym, entry, exit, amount, buyTime, sellTime, feePct: 0.1,
+        eurRate: quote === 'EUR' ? 1 : rate, quote });
+    });
+    return out;
+  }
+  /** Ajoute les trades importés absents du journal (même id, ou même vente saisie à la main : même actif, même jour, prix à 0,3 % près). */
+  function mergeImport(list, trades) {
+    const res = list.slice();
+    let added = 0, skipped = 0;
+    for (const t of trades) {
+      const dup = res.some(x => x.id === t.id
+        || (x.sym === t.sym && dayKey(x.sellTime) === dayKey(t.sellTime) && Math.abs(x.exit / t.exit - 1) < 0.003 && Math.abs(x.entry / t.entry - 1) < 0.003));
+      if (dup) skipped++; else { res.push(t); added++; }
+    }
+    return { list: res, added, skipped };
+  }
+
+  const api = { tradeResult, dayKey, fromBacktest, fromMine, daily, monthTotals, monthGrid, parseImport, mergeImport };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Journal = api;
 })(typeof window !== 'undefined' ? window : globalThis);

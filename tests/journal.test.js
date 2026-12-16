@@ -59,3 +59,51 @@ test('grille du mois : semaines du lundi au dimanche', () => {
   assert.ok(last.some(c => c.key === '2026-12-31'));
   assert.equal(g.flat().filter(c => c.inMonth).length, 31);
 });
+
+const sec = (y, m, d, h, mi, s = 0) => new Date(y, m, d, h, mi, s).getTime() / 1000;
+
+test('import : une ligne par trade, virgule décimale, € ou USDC avec taux', () => {
+  const txt = [
+    '# mes trades OKX',
+    'ETH achat 03/12/2026 15:52:23 1446 vente 03/12/2026 19:52:08 1460,29 montant 2000 EUR',
+    'BTC 12/12/2026 18:34 47917.4976 → 12/12/2026 22:45 48035.3448 5890 USDC 0,935425',
+    '',
+  ].join('\n');
+  const r = J.parseImport(txt);
+  assert.equal(r.errors.length, 0);
+  assert.equal(r.trades.length, 2);
+  const [a, b] = r.trades;
+  assert.equal(a.sym, 'ETHUSDT');
+  assert.equal(a.entry, 1446);
+  assert.equal(a.exit, 1460.29);
+  assert.equal(a.amount, 2000);
+  assert.equal(a.buyTime, sec(2026, 11, 3, 15, 52, 23));
+  assert.equal(a.sellTime, sec(2026, 11, 3, 19, 52, 8));
+  assert.equal(a.eurRate, 1);
+  assert.equal(a.quote, 'EUR');
+  assert.equal(a.feePct, 0.1);
+  assert.ok(Math.abs(J.fromMine([a])[0].pnlEur - 15.73) < 0.01); // relevé OKX : +15,73 €
+  assert.equal(b.sym, 'BTCUSDT');
+  assert.equal(b.quote, 'USDC');
+  assert.equal(b.eurRate, 0.935425);
+  assert.ok(Math.abs(J.fromMine([b])[0].pnlEur - 2.51) < 0.02);
+  assert.equal(J.parseImport(txt).trades[0].id, a.id); // id stable : réimporter ne double pas
+});
+
+test('import : position encore ouverte et lignes illisibles', () => {
+  const r = J.parseImport('BTC achat 13/12/2026 12:19:29 47728,80 ouvert montant 5892,6 USDC 0,935425\nETH 32/12/2026 10:00 1 2 3\nbonjour');
+  assert.equal(r.trades.length, 0);
+  assert.deepEqual(r.open, [{ sym: 'BTCUSDT', entry: 47728.8, amount: 5892.6, time: sec(2026, 11, 13, 12, 19, 29), quote: 'USDC' }]);
+  assert.deepEqual(r.errors.map(e => e.line), [2, 3]);
+});
+
+test('import : fusion sans doublon (même id, ou même vente déjà saisie à la main)', () => {
+  const t1 = J.parseImport('ETH 06/12/2026 14:15 1331,05 06/12/2026 17:50 1351,4079 5000 EUR').trades[0];
+  const manual = { id: 'm1', sym: 'ETHUSDT', entry: 1331, exit: 1351.5, amount: 5000, buyTime: sec(2026, 11, 6, 12, 0), sellTime: sec(2026, 11, 6, 12, 0) };
+  const t2 = J.parseImport('ETH 07/12/2026 17:55 1337,50 07/12/2026 20:14 1343,03 5000 EUR').trades[0];
+  const m = J.mergeImport([manual], [t1, t2, t2]);
+  assert.equal(m.added, 1);
+  assert.equal(m.skipped, 2);
+  assert.deepEqual(m.list.map(x => x.id), ['m1', t2.id]);
+  assert.equal(J.mergeImport(m.list, [t2]).added, 0);
+});

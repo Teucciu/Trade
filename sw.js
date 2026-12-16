@@ -3,7 +3,7 @@
  * Stratégie « réseau d'abord » : chaque mise à jour publiée est prise dès
  * qu'il y a du réseau. Les données de marché (OKX) ne passent JAMAIS par le cache.
  */
-const CACHE = 'zones-v12';
+const CACHE = 'zones-v13';
 const SHELL = [
   './', 'index.html', 'style.css', 'manifest.webmanifest',
   'vendor/lightweight-charts.standalone.production.js',
