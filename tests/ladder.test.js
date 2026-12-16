@@ -185,3 +185,10 @@ test('buyTranche garde la marque « palier le plus haut »', () => {
   assert.equal(L.buyTranche(C, 'x', 100, 1000, 1700, true).top, true);
   assert.equal(L.buyTranche(C, 'x', 100, 1000, 1700).top, false);
 });
+
+test('scoreColor : dégradé du thème quand il est fourni', () => {
+  const stops = [[0, '#000000'], [100, '#ffffff']];
+  assert.equal(L.scoreColor(0, stops), '#000000');
+  assert.equal(L.scoreColor(100, stops), '#ffffff');
+  assert.equal(L.scoreColor(50, stops), '#808080');
+});

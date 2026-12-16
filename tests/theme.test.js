@@ -46,3 +46,29 @@ test('thème Clair « mono » : hausse et baisse restent distinctes', () => {
   const r = T.resolve({ theme: 'light', candles: 'mono' });
   assert.ok(T.contrast(r.chart.up, r.chart.down) > 2, `${r.chart.up} / ${r.chart.down}`);
 });
+
+test('toutes les couleurs de l\'app viennent du thème : long terme, alerte, EMA, vos trades, dégradé du score', () => {
+  const r = T.resolve({});
+  for (const k of ['--lt', '--lt-soft', '--warn', '--mine', '--mine-soft', '--app', '--ema10', '--ema20', '--ema50', '--score-grad']) assert.ok(r.vars[k], k);
+  assert.equal(r.chart.mine, T.MINE); // vos trades : bleu électrique
+  assert.equal(r.chart.app, r.chart.up); // conseils de l'app : couleur de hausse (vert par défaut)
+  assert.deepEqual(Object.keys(r.chart.ema), ['10', '20', '50', '200']);
+  assert.equal(r.chart.ema[200], r.chart.ink);
+  assert.equal(r.chart.score[0][1], r.chart.down);
+  assert.equal(r.chart.score[r.chart.score.length - 1][1], r.chart.up);
+  assert.ok(r.vars['--score-grad'].startsWith('linear-gradient(90deg, ' + r.chart.down));
+});
+
+test('le dégradé du score et les zones suivent les couleurs des bougies', () => {
+  const r = T.resolve({ candles: 'blueOrange' });
+  assert.equal(r.chart.score[0][1], T.CANDLES.blueOrange.down);
+  assert.equal(r.chart.score.at(-1)[1], T.CANDLES.blueOrange.up);
+  // bougies bleues : vos trades ne peuvent pas être du même bleu que ceux de l'app
+  assert.notEqual(r.chart.mine, T.MINE);
+  assert.ok(T.distance(r.chart.mine, r.chart.app) > 120);
+});
+
+test('thème Clair : couleurs long terme / alerte / vos trades assez contrastées', () => {
+  const r = T.resolve({ theme: 'light' });
+  for (const k of ['lt', 'warn', 'mine']) assert.ok(T.contrast(r.chart[k], T.THEMES.light.bg) >= 2.5, k + ' ' + r.chart[k]);
+});

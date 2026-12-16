@@ -15,7 +15,6 @@
   let chart, series, canvas, ctx;
   // EMA 10 / 20 / 50 / 200 et volume (boutons d'affichage)
   const EMA_P = [10, 20, 50, 200];
-  const EMA_COL = { 10: '#0ea5e9', 20: '#8b5cf6', 50: '#ec4899', 200: null }; // 200 : couleur du texte (thème)
   let emaSeries = {}, emaPrev = {}, volSeries = null;
   let closed = [];        // bougies clôturées (servent à l'analyse)
   let live = null;        // bougie en cours
@@ -31,7 +30,7 @@
   let priceLines = [];
   let priceLinesKey = '';
   // long terme : bougies 1D d'OKX sur 3 ans, en cache 1 h par actif
-  const LT_COLOR = '#e0981a', LT_TTL = 3600e3, LT_DAYS = 1100, LT_SHOWN = 3;
+  const LT_TTL = 3600e3, LT_DAYS = 1100, LT_SHOWN = 3;
   const ltCache = {};       // { BTCUSDT: { time, daily, levels } }
   const bgCache = {};       // tendance de fond : { BTCUSDT: { time, daily } } (60 bougies 1d)
   const BG_DAYS = 50;
@@ -85,7 +84,7 @@
       crosshair: { vertLine: { color: c.text, labelBackgroundColor: c.line }, horzLine: { color: c.text, labelBackgroundColor: c.line } },
     });
     series.applyOptions({ upColor: c.up, downColor: c.down, wickUpColor: c.up, wickDownColor: c.down });
-    for (const p of EMA_P) emaSeries[p].applyOptions({ color: EMA_COL[p] || c.ink });
+    for (const p of EMA_P) emaSeries[p].applyOptions({ color: c.ema[p] });
     document.querySelector('#ema-legend .e200').style.color = c.ink;
     setIndicatorData();
     priceLinesKey = ''; updatePriceLines();
@@ -143,15 +142,15 @@
       const yTop = series.priceToCoordinate(l.top), yBot = series.priceToCoordinate(l.bottom), yMid = series.priceToCoordinate(l.price);
       if (yTop == null || yBot == null || yMid == null) continue;
       const strength = Math.min(l.touches, 16) / 16;
-      ctx.fillStyle = Theme.rgba(LT_COLOR, 0.05 + strength * 0.08);
+      ctx.fillStyle = Theme.rgba(c.lt, 0.05 + strength * 0.08);
       ctx.fillRect(0, Math.min(yTop, yBot), paneW, Math.max(2, Math.abs(yBot - yTop)));
-      ctx.fillStyle = Theme.rgba(LT_COLOR, 0.55 + strength * 0.4);
+      ctx.fillStyle = Theme.rgba(c.lt, 0.55 + strength * 0.4);
       ctx.fillRect(0, Math.round(yMid) - 1, paneW, 2);
       const label = `LT · ${l.touches}×`;
       const tw = ctx.measureText(label).width;
       ctx.fillStyle = Theme.rgba(c.bg, 0.8);
       ctx.fillRect(4, yMid - 8, tw + 8, 16);
-      ctx.fillStyle = LT_COLOR;
+      ctx.fillStyle = c.lt;
       ctx.fillText(label, 8, yMid);
     }
     // niveau long terme le plus proche hors de l'écran : étiquette collée en haut / en bas avec sa distance
@@ -165,9 +164,9 @@
         const tw = ctx.measureText(label).width, yy = up ? 14 : paneH - 14, x0 = up ? 4 : 56;
         ctx.fillStyle = Theme.rgba(c.bg, 0.85);
         ctx.fillRect(x0, yy - 10, tw + 12, 20);
-        ctx.strokeStyle = LT_COLOR; ctx.lineWidth = 1;
+        ctx.strokeStyle = c.lt; ctx.lineWidth = 1;
         ctx.strokeRect(x0 + 0.5, yy - 9.5, tw + 11, 19);
-        ctx.fillStyle = LT_COLOR;
+        ctx.fillStyle = c.lt;
         ctx.fillText(label, x0 + 6, yy);
       };
       if (above) edge(above, true);
@@ -257,7 +256,7 @@
     if (a) {
       const pos = App.position();
       if (pos) {
-        want.push({ price: pos.entry, color: c.ink, title: t('chart.mine'), style: 0 });
+        want.push({ price: pos.entry, color: c.mine, title: t('chart.mine'), style: 0 }); // vos trades : bleu électrique
         if (a.target) want.push({ price: a.target, color: c.up, title: t('chart.target'), style: 2 });
       } else if (a.entry && ['buy', 'wait', 'tooNarrow', 'confirm'].includes(a.state)) {
         want.push({ price: a.entry, color: c.accent, title: t('chart.entry'), style: 2 });

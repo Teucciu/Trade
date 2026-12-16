@@ -138,6 +138,7 @@
 
   function tradeLi(r) {
     const li = document.createElement('li');
+    li.className = 'src-' + r.source; // app : vert ; vous : bleu électrique
     li.innerHTML = '<span class="px"></span><span class="r"></span><span class="d"></span><span class="d" style="text-align:right"></span>';
     const [px, res, d1, d2] = li.children;
     px.textContent = `${App.symbolName(r.sym).replace('/USDT', '')} · ${App.price(r.entry)} → ${App.price(r.exit)}${r.quote && r.quote !== 'USDT' ? '\u00a0' + (r.quote === 'EUR' ? '€' : r.quote) : ''}`;

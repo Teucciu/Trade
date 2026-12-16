@@ -65,7 +65,7 @@
   function zone() {
     if (!current || !current.zone) return null;
     const s = current.score;
-    return Object.assign({}, current.zone, { color: s ? Ladder.scoreColor(s.prob) : null, label: 'P' + current.zone.n + (s ? ` · ${Math.round(s.prob)} %` : '') });
+    return Object.assign({}, current.zone, { color: s ? Ladder.scoreColor(s.prob, App.colors().chart.score) : null, label: 'P' + current.zone.n + (s ? ` · ${Math.round(s.prob)} %` : '') });
   }
 
   // pourquoi ce moment est bon ou non : chaque variable du score, plus le contexte
@@ -93,7 +93,7 @@
     const box = $('ld-score'), c = cfg();
     if (!x.zone) { box.hidden = false; box.textContent = t('ld.allHeld'); box.removeAttribute('style'); box.className = 'ld-score none'; return; }
     if (!x.score) { box.hidden = false; box.textContent = t('ld.scoreLoading'); box.removeAttribute('style'); box.className = 'ld-score none'; return; }
-    const p = x.score.prob, col = Ladder.scoreColor(p), band = Ladder.scoreBand(p);
+    const p = x.score.prob, col = Ladder.scoreColor(p, App.colors().chart.score), band = Ladder.scoreBand(p);
     box.hidden = false;
     box.className = 'ld-score';
     box.style.borderColor = col;
@@ -122,9 +122,10 @@
     if (!current) return [];
     const out = [];
     for (const s of current.slots) {
-      if (s.kind === 'buy') out.push({ price: s.buy, color: c.accent, title: 'P' + s.n, style: 1 });
+      // achats proposés par l'app : vert ; vos paliers achetés : bleu électrique
+      if (s.kind === 'buy') out.push({ price: s.buy, color: c.app || c.accent, title: 'P' + s.n, style: 1 });
       else {
-        out.push({ price: s.entry, color: c.ink, title: 'P' + s.n, style: 0 });
+        out.push({ price: s.entry, color: c.mine || c.ink, title: 'P' + s.n, style: 0 });
         out.push({ price: s.sell, color: c.up, title: 'P' + s.n + ' ↗', style: 1 });
       }
     }
@@ -324,4 +325,5 @@
   App.on('analysis', () => render(false));
   App.on('symbol', () => { closeForm(); prevPrice = null; current = null; key = ''; scoreKey = ''; loadFeed(); });
   I18n.onChange(() => { key = ''; scoreKey = ''; render(true); });
+  App.on('theme', () => { key = ''; scoreKey = ''; render(true); });
 })();

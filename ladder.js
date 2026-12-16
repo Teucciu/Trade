@@ -134,11 +134,13 @@
 
   // dégradé rouge (0 %) → orange → jaune (50 %) → vert clair → vert (100 %)
   const STOPS = [[0, [229, 56, 59]], [25, [240, 140, 46]], [50, [232, 197, 71]], [75, [140, 207, 77]], [100, [47, 191, 91]]];
-  function scoreColor(p) {
+  // stops : dégradé du thème [[%, '#rrggbb'], …] (Theme.resolve().chart.score) ; par défaut rouge → vert
+  function scoreColor(p, stops) {
+    const S = stops ? stops.map(([q, h]) => [q, [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))]) : STOPS;
     p = Math.min(100, Math.max(0, p));
     let i = 0;
-    while (i < STOPS.length - 2 && p > STOPS[i + 1][0]) i++;
-    const [a, ca] = STOPS[i], [b, cb] = STOPS[i + 1], t = (p - a) / (b - a);
+    while (i < S.length - 2 && p > S[i + 1][0]) i++;
+    const [a, ca] = S[i], [b, cb] = S[i + 1], t = (p - a) / (b - a);
     return '#' + ca.map((v, k) => Math.round(v + (cb[k] - v) * t).toString(16).padStart(2, '0')).join('');
   }
 
