@@ -37,6 +37,8 @@
     try {
       if (!f.daily || now - f.dTime > 3600e3) { f.daily = (await Market.fetchCandles(sym, '1d', 215)).slice(0, -1); f.dTime = now; }
       if (!f.h1 || now - f.hTime > 600e3) { f.h1 = await Market.fetchCandles(sym, '1h', 30); f.hTime = now; }
+      // profil de volume (veille + 7 jours) : bougies 15 min des 8 derniers jours
+      if (!f.m15 || now - f.mTime > 900e3) { f.m15 = await Market.fetchCandles(sym, '15m', 8 * 96 + 8); f.mTime = now; }
       // ETH : le score utilise aussi BTC sur 50 jours (tout le marché crypto suit BTC)
       const b = (feed.BTCUSDT = feed.BTCUSDT || {});
       if (sym !== 'BTCUSDT' && (!b.daily || now - b.dTime > 3600e3)) { b.daily = (await Market.fetchCandles('BTCUSDT', '1d', 215)).slice(0, -1); b.dTime = now; }
@@ -53,7 +55,9 @@
     const bd = feed.BTCUSDT && feed.BTCUSDT.daily;
     const f = fd && st.price != null && (prefs.symbol === 'BTCUSDT' || bd) ? Ladder.features(fd.h1, fd.daily, st.price, prefs.symbol === 'BTCUSDT' ? null : bd) : null;
     const score = f && zone ? Ladder.entryScore(cfg(), f) : null;
-    return { price: st.price, ref, slots, zone, f, score };
+    const vp = fd && fd.m15 ? VolProfile.context(fd.m15, Date.now() / 1000) : null;
+    const rt = vp && zone ? VolProfile.route(vp, zone.top, Ladder.sellPrice(cfg(), zone.top)) : null;
+    return { price: st.price, ref, slots, zone, f, score, vp, rt };
   }
 
   // zone surlignée sur le graphique : prochain palier à acheter, couleur selon le score
@@ -64,7 +68,7 @@
   }
 
   // pourquoi ce moment est bon ou non : chaque variable du score, plus le contexte
-  function reasons(f, c) {
+  function reasons(f, c, rt, vp) {
     const g = n1(c.gainPct), out = [];
     const v = { v: App.num(f.vol24, 2), g };
     out.push(f.vol24 >= 0.79 ? ['pos', t('ld.why.volHigh', v)] : f.vol24 <= 0.6 ? ['neg', t('ld.why.volLow', v)] : ['neu', t('ld.why.volMid', v)]);
@@ -75,7 +79,12 @@
     out.push(f.vold < 2.45 ? ['neg', t('ld.why.voldLow', vd)] : f.vold >= 3.05 ? ['pos', t('ld.why.voldHigh', vd)] : ['neu', t('ld.why.voldMid', vd)]);
     out.push(f.tr50 < 0 ? ['warn', t('ld.why.bgDown', { p: App.pct(f.tr50, 0) })] : ['neu', t('ld.why.bgUp', { p: App.pct(f.tr50, 0) })]);
     if (prefs.symbol !== 'BTCUSDT') out.push(f.btc50 < 0 ? ['warn', t('ld.why.btcDown', { p: App.pct(f.btc50, 0) })] : ['neu', t('ld.why.btcUp', { p: App.pct(f.btc50, 0) })]);
-    out.push(['neu', t('ld.why.dd30', { p: App.pct(f.dd30, 1) })]);
+    // profil de volume : un POC sur la route ralentit la revente, une zone creuse l'accélère (mesuré sur 1 751 cycles)
+    if (rt) {
+      if (rt.pocDay || rt.pocWeek) out.push(['warn', t('ld.why.poc', { w: t(rt.pocDay ? 'ld.why.pocDay' : 'ld.why.pocWeek'), p: App.price(rt.pocDay ? vp.day.poc : vp.week.poc) })]);
+      else if (rt.dayRoute < 0.3) out.push(['pos', t('ld.why.routeEmpty')]);
+      else out.push(['neu', t('ld.why.routeFull')]);
+    } else out.push(['neu', t('ld.why.dd30', { p: App.pct(f.dd30, 1) })]);
     return out;
   }
 
@@ -100,7 +109,7 @@
     const crash = document.createElement('p'); crash.className = 'ld-crash' + (band.crash >= 10 ? ' hi' : '');
     crash.textContent = t('ld.crash', { c: band.crash, f: band.full3 });
     const ul = document.createElement('ul'); ul.className = 'ld-why';
-    for (const [cls, txt] of reasons(x.f, c)) { const li = document.createElement('li'); li.className = 'why-' + cls; li.textContent = txt; ul.appendChild(li); }
+    for (const [cls, txt] of reasons(x.f, c, x.rt, x.vp)) { const li = document.createElement('li'); li.className = 'why-' + cls; li.textContent = txt; ul.appendChild(li); }
     const def = document.createElement('p'); def.className = 'fine';
     const avg = (band.avg30 > 0 ? '+' : band.avg30 < 0 ? '−' : '') + App.num(Math.abs(band.avg30), 0) + ' €';
     def.textContent = t('ld.scoreDef', { g: n1(c.gainPct) }) + ' ' + t('ld.band', { lo: band.lo, hi: band.hi, real: band.real, d: App.num(band.medianDays, 1), r30: band.real30, avg });
@@ -136,7 +145,7 @@
     const k = JSON.stringify([I18n.getLang(), prefs.symbol, c, r && r.toFixed(4), x.ref, slotsSig]);
     if (force || k !== key) { key = k; build(x, c); }
     // score : reconstruit si le % arrondi ou une explication change
-    const sk = JSON.stringify([I18n.getLang(), k, x.score && Math.round(x.score.prob), x.f && [x.f.vol24.toFixed(2), Math.round(x.f.tr200), Math.round(x.f.tr50), x.f.dd30.toFixed(1), x.f.vold.toFixed(1), Math.round(x.f.btc50)], held().length]);
+    const sk = JSON.stringify([I18n.getLang(), k, x.score && Math.round(x.score.prob), x.f && [x.f.vol24.toFixed(2), Math.round(x.f.tr200), Math.round(x.f.tr50), x.f.dd30.toFixed(1), x.f.vold.toFixed(1), Math.round(x.f.btc50)], held().length, x.rt && [x.rt.pocDay, x.rt.pocWeek, x.rt.dayRoute < 0.3]]);
     if (force || sk !== scoreKey) { scoreKey = sk; renderScore(x); }
     live(x, c, r);
   }
@@ -278,7 +287,7 @@
     render(true);
   }
 
-  window.LadderView = { lines, zone };
+  window.LadderView = { profile: () => current && current.vp, lines, zone };
 
   App.on('start', () => {
     store();

@@ -121,6 +121,9 @@
     ctx.font = '600 11px -apple-system, system-ui, sans-serif';
     ctx.textBaseline = 'middle';
     const c = col();
+    // profil de volume de la veille (à droite) + POC / VAH / VAL de la veille et POC des 7 jours
+    const vp = prefs.vprofile && window.LadderView && LadderView.profile();
+    if (vp) drawProfile(vp, paneW, paneH, c);
     // zones de stagnation : rectangles discrets
     ctx.setLineDash([3, 3]);
     for (const bx of analysis.boxes) {
@@ -210,6 +213,35 @@
     ctx.restore();
   }
 
+  function drawProfile(vp, paneW, paneH, c) {
+    const P = vp.day, W = Math.round(paneW * 0.22);
+    const max = Math.max(...P.bins);
+    if (!(max > 0)) return;
+    for (let i = 0; i <= P.n; i++) {
+      if (!P.bins[i]) continue;
+      const yA = series.priceToCoordinate(VolProfile.binPrice(P, i) * (1 + VolProfile.BIN / 2));
+      const yB = series.priceToCoordinate(VolProfile.binPrice(P, i) / (1 + VolProfile.BIN / 2));
+      if (yA == null || yB == null || Math.max(yA, yB) < 0 || Math.min(yA, yB) > paneH) continue;
+      const len = (P.bins[i] / max) * W, inVa = VolProfile.binPrice(P, i) >= P.val && VolProfile.binPrice(P, i) <= P.vah;
+      ctx.fillStyle = Theme.rgba(inVa ? c.accent : c.text, inVa ? 0.32 : 0.16);
+      ctx.fillRect(paneW - len, Math.min(yA, yB), len, Math.max(1, Math.abs(yB - yA)));
+    }
+    const line = (price, label, color, dash, width) => {
+      const y = series.priceToCoordinate(price);
+      if (y == null || y < 0 || y > paneH) return;
+      ctx.setLineDash(dash); ctx.strokeStyle = color; ctx.lineWidth = width;
+      ctx.beginPath(); ctx.moveTo(0, Math.round(y) + 0.5); ctx.lineTo(paneW, Math.round(y) + 0.5); ctx.stroke();
+      ctx.setLineDash([]);
+      const tw = ctx.measureText(label).width, x = Math.max(4, paneW - W - tw - 12);
+      ctx.fillStyle = Theme.rgba(c.bg, 0.85); ctx.fillRect(x - 4, y - 8, tw + 8, 16);
+      ctx.fillStyle = color; ctx.fillText(label, x, y);
+    };
+    line(P.vah, 'VAH', Theme.rgba(c.accent, 0.7), [4, 4], 1);
+    line(P.val, 'VAL', Theme.rgba(c.accent, 0.7), [4, 4], 1);
+    line(P.poc, t('vp.poc'), c.accent, [], 1.5);
+    line(vp.week.poc, t('vp.poc7'), Theme.rgba(c.text, 0.75), [6, 3], 1.5);
+  }
+
   function band(ts, paneW, fromIndex, top, bottom) {
     const yTop = series.priceToCoordinate(top), yBot = series.priceToCoordinate(bottom);
     let x = ts.logicalToCoordinate(fromIndex);
@@ -269,8 +301,8 @@
     volSeries.update(volBar(k, col()));
   }
   function syncViews() {
-    for (const [id, key] of [['tg-ema', 'ema'], ['tg-volume', 'volume'], ['longterm', 'longTerm']]) $(id).setAttribute('aria-pressed', String(!!prefs[key]));
-    $('tg-ema').textContent = t('tg.ema'); $('tg-volume').textContent = t('tg.volume'); $('longterm').textContent = t('lt.toggle');
+    for (const [id, key] of [['tg-ema', 'ema'], ['tg-volume', 'volume'], ['longterm', 'longTerm'], ['tg-vp', 'vprofile']]) $(id).setAttribute('aria-pressed', String(!!prefs[key]));
+    $('tg-ema').textContent = t('tg.ema'); $('tg-volume').textContent = t('tg.volume'); $('longterm').textContent = t('lt.toggle'); $('tg-vp').textContent = t('tg.vprofile');
     if (!series) return;
     for (const p of EMA_P) emaSeries[p].applyOptions({ visible: !!prefs.ema });
     volSeries.applyOptions({ visible: !!prefs.volume });
@@ -787,6 +819,7 @@
     vb.addEventListener('click', () => setMenu(vm.hidden));
     document.addEventListener('click', e => { if (!vm.hidden && !e.target.closest('.views-wrap')) setMenu(false); });
     $('tg-ema').addEventListener('click', () => { prefs.ema = !prefs.ema; App.save(); syncViews(); });
+    $('tg-vp').addEventListener('click', () => { prefs.vprofile = !prefs.vprofile; App.save(); syncViews(); });
     $('tg-volume').addEventListener('click', () => { prefs.volume = !prefs.volume; App.save(); syncViews(); });
     syncViews();
     const bud = $('bz-budget');

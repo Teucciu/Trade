@@ -304,3 +304,41 @@ Il faut être exigeant sur le moment du 1er palier.
 - L'explication ajoute la volatilité 30 jours, et BTC sur 50 jours pour ETH.
 - Pendant un cycle, le verdict devient « cycle en cours : le palier n lisse votre prix moyen ».
 - Conseil : lancer le 1er palier à 75 % ou plus.
+
+## 10. Idées de deux vidéos (profil de volume, CVD), testées sur nos cycles (v15)
+
+Ce que disent les vidéos :
+- **Profil de volume** de la veille, de la semaine et du mois : le volume est rangé par prix.
+  - Le prix ralentit et tourne dans les « zones pleines » et traverse vite les « zones creuses ».
+  - Le POC (prix le plus échangé), la VAH et la VAL (bords des 70 % du volume) sont des niveaux que le prix revient tester.
+  - Un gros volume sans mouvement de prix signale une absorption ; un mouvement avec un petit volume, un manque de liquidité.
+- **CVD (delta cumulé)** = achats au marché − ventes au marché.
+  - Il décrit qui pousse, mais ne prédit pas : la vidéo mesure 49 % de bonne direction la minute suivante.
+  - Une absorption ne compte que sur un niveau surveillé.
+  - Il faut regarder sur quel marché (comptant ou perpétuel) et avec quelle taille d'ordres.
+
+**Test.** Sur les 1 751 cycles de paliers du §9, avec 4 ans de bougies 15 min Binance comptant, qui donnent le volume acheteur :
+- On mesure 21 variables : profil veille, semaine et mois (densité jusqu'à la revente, volume sous P1, écart à la VAL et au POC,
+  POC entre l'achat et la revente), delta sur 1 h, 4 h et 24 h, absorption, volume relatif, CVD sur 7 jours.
+- Fichiers : `2026-12-16-video-*.txt`, `scripts/video-*.js`.
+
+**Résultats :**
+- **Rien n'améliore le score de façon fiable.** En walk-forward, l'AUC passe de 0,610 à 0,606-0,615 selon la variable ajoutée :
+  c'est du bruit. Le delta court terme et l'absorption la font même baisser, comme la vidéo l'annonçait.
+- **Deux effets réguliers sur la vitesse de revente**, de même sens en 2023-24 et en 2025-26 :
+
+  | Cas | +2 % atteint (médiane) | Cycle fini en ≤ 7 j | Crash |
+  |---|---|---|---|
+  | POC de la veille ou des 7 jours entre l'achat et la revente | 54 h | 70 % | 15 % |
+  | Aucun POC sur la route | 35 h | 77 % | 10 % |
+  | Route « creuse » (densité de la veille < 0,3) | 28 h, ≤ 24 h dans 47 % des cas | 78 % | 8 % |
+  | Route normale ou pleine | 48 h, ≤ 24 h dans 34 % des cas | 72 % | 14 % |
+
+  Ces effets recoupent des variables déjà dans le score (agitation, position dans le range). C'est pour cela qu'ils n'améliorent pas l'AUC.
+
+**Appliqué :**
+- Bouton **Profil** dans Affichage : histogramme de la veille à droite, avec les lignes POC veille, VAH, VAL et POC 7 j.
+- Une ligne d'explication « profil de volume » dans le panneau Paliers :
+  - **POC sur la route** : revente plus lente ;
+  - **zone creuse** : revente plus rapide.
+- Le % du score ne change pas. Le CVD n'est pas ajouté, faute d'effet mesuré sur nos achats.

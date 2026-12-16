@@ -92,6 +92,17 @@ Testé sans regarder la suite, de juillet 2024 à décembre 2026 :
 
 Conseil : lancer le 1er palier à 75 % ou plus (voir `docs/memoire.md`, §9).
 
+**Profil de volume.** Le bouton **Profil** (menu Affichage) range le volume par prix. Il affiche l'histogramme de la veille et les lignes POC, VAH, VAL, ainsi que le POC des 7 jours.
+
+Le panneau Paliers signale ce qu'il y a entre l'achat et la revente :
+
+| Entre l'achat et la revente | +2 % atteint en (médiane) |
+|---|---|
+| Un POC | 54 h au lieu de 35 h |
+| Une zone creuse | 28 h au lieu de 48 h |
+
+Mesuré sur 1 751 cycles (voir `docs/memoire.md`, §10).
+
 ## Onglet Strategy
 
 Deux strategies sont fournies, choisies parmi **1 728 réglages** testés sur 4 mois réels de BTC et ETH

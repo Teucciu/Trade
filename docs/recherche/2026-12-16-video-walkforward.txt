@@ -1,0 +1,55 @@
+== cycle fini ≤ 7 j
+actuel                                 AUC 0.610 | ≥80 % : n 577 fini 80 % crash 8 % | poids ajoutés (dernier) 
+POC semaine entre achat et revente     AUC 0.610 | ≥80 % : n 592 fini 81 % crash 7 % | poids ajoutés (dernier) -0.16
+POC veille entre achat et revente      AUC 0.609 | ≥80 % : n 577 fini 80 % crash 8 % | poids ajoutés (dernier) -0.08
+POC veille + semaine                   AUC 0.610 | ≥80 % : n 590 fini 81 % crash 7 % | poids ajoutés (dernier) -0.06 -0.15
+route creuse (veille)                  AUC 0.612 | ≥80 % : n 577 fini 81 % crash 7 % | poids ajoutés (dernier) -0.16
+route creuse (semaine)                 AUC 0.615 | ≥80 % : n 570 fini 80 % crash 8 % | poids ajoutés (dernier) 0.07
+delta 24 h                             AUC 0.612 | ≥80 % : n 585 fini 80 % crash 7 % | poids ajoutés (dernier) 0.17
+delta 1 h                              AUC 0.608 | ≥80 % : n 574 fini 79 % crash 8 % | poids ajoutés (dernier) 0.10
+absorption 4 h                         AUC 0.606 | ≥80 % : n 577 fini 80 % crash 7 % | poids ajoutés (dernier) 0.10
+volume 4 h relatif                     AUC 0.608 | ≥80 % : n 558 fini 80 % crash 8 % | poids ajoutés (dernier) 0.11
+écart VAL semaine                      AUC 0.606 | ≥80 % : n 578 fini 79 % crash 8 % | poids ajoutés (dernier) -0.02
+POC sem. + route veille + delta 24 h   AUC 0.613 | ≥80 % : n 585 fini 81 % crash 6 % | poids ajoutés (dernier) -0.13 -0.13 0.15
+
+== ≤ 24 h
+actuel                                 AUC 0.627 | ≥80 % : n   0 fini NaN % crash - % | poids ajoutés (dernier) 
+POC semaine entre achat et revente     AUC 0.625 | ≥80 % : n   0 fini NaN % crash - % | poids ajoutés (dernier) -0.09
+POC veille entre achat et revente      AUC 0.621 | ≥80 % : n   0 fini NaN % crash - % | poids ajoutés (dernier) -0.03
+POC veille + semaine                   AUC 0.620 | ≥80 % : n   0 fini NaN % crash - % | poids ajoutés (dernier) -0.01 -0.09
+route creuse (veille)                  AUC 0.627 | ≥80 % : n   0 fini NaN % crash - % | poids ajoutés (dernier) -0.20
+route creuse (semaine)                 AUC 0.622 | ≥80 % : n   0 fini NaN % crash - % | poids ajoutés (dernier) -0.08
+delta 24 h                             AUC 0.629 | ≥80 % : n   0 fini NaN % crash - % | poids ajoutés (dernier) 0.21
+delta 1 h                              AUC 0.624 | ≥80 % : n   0 fini NaN % crash - % | poids ajoutés (dernier) 0.17
+absorption 4 h                         AUC 0.624 | ≥80 % : n   0 fini NaN % crash - % | poids ajoutés (dernier) 0.06
+volume 4 h relatif                     AUC 0.627 | ≥80 % : n   0 fini NaN % crash - % | poids ajoutés (dernier) 0.23
+écart VAL semaine                      AUC 0.622 | ≥80 % : n   0 fini NaN % crash - % | poids ajoutés (dernier) 0.05
+POC sem. + route veille + delta 24 h   AUC 0.627 | ≥80 % : n   0 fini NaN % crash - % | poids ajoutés (dernier) -0.06 -0.18 0.19
+
+== ≤ 72 h
+actuel                                 AUC 0.604 | ≥80 % : n   8 fini 75 % crash 25 % | poids ajoutés (dernier) 
+POC semaine entre achat et revente     AUC 0.603 | ≥80 % : n   8 fini 75 % crash 25 % | poids ajoutés (dernier) -0.09
+POC veille entre achat et revente      AUC 0.602 | ≥80 % : n   9 fini 78 % crash 22 % | poids ajoutés (dernier) -0.08
+POC veille + semaine                   AUC 0.601 | ≥80 % : n   8 fini 75 % crash 25 % | poids ajoutés (dernier) -0.07 -0.08
+route creuse (veille)                  AUC 0.609 | ≥80 % : n  11 fini 82 % crash 9 % | poids ajoutés (dernier) -0.20
+route creuse (semaine)                 AUC 0.603 | ≥80 % : n   7 fini 86 % crash 14 % | poids ajoutés (dernier) -0.03
+delta 24 h                             AUC 0.608 | ≥80 % : n  12 fini 92 % crash 0 % | poids ajoutés (dernier) 0.18
+delta 1 h                              AUC 0.603 | ≥80 % : n  10 fini 100 % crash 0 % | poids ajoutés (dernier) 0.09
+absorption 4 h                         AUC 0.602 | ≥80 % : n   9 fini 100 % crash 0 % | poids ajoutés (dernier) 0.11
+volume 4 h relatif                     AUC 0.603 | ≥80 % : n  11 fini 82 % crash 9 % | poids ajoutés (dernier) 0.10
+écart VAL semaine                      AUC 0.600 | ≥80 % : n  13 fini 69 % crash 15 % | poids ajoutés (dernier) 0.03
+POC sem. + route veille + delta 24 h   AUC 0.611 | ≥80 % : n  12 fini 83 % crash 8 % | poids ajoutés (dernier) -0.06 -0.18 0.16
+
+== ≤ 30 j
+actuel                                 AUC 0.667 | ≥80 % : n 1241 fini 86 % crash 14 % | poids ajoutés (dernier) 
+POC semaine entre achat et revente     AUC 0.669 | ≥80 % : n 1241 fini 86 % crash 14 % | poids ajoutés (dernier) -0.13
+POC veille entre achat et revente      AUC 0.667 | ≥80 % : n 1241 fini 86 % crash 14 % | poids ajoutés (dernier) -0.08
+POC veille + semaine                   AUC 0.668 | ≥80 % : n 1241 fini 86 % crash 14 % | poids ajoutés (dernier) -0.06 -0.13
+route creuse (veille)                  AUC 0.674 | ≥80 % : n 1241 fini 86 % crash 14 % | poids ajoutés (dernier) -0.19
+route creuse (semaine)                 AUC 0.666 | ≥80 % : n 1241 fini 86 % crash 14 % | poids ajoutés (dernier) 0.09
+delta 24 h                             AUC 0.670 | ≥80 % : n 1241 fini 86 % crash 14 % | poids ajoutés (dernier) 0.14
+delta 1 h                              AUC 0.659 | ≥80 % : n 1239 fini 86 % crash 14 % | poids ajoutés (dernier) 0.15
+absorption 4 h                         AUC 0.659 | ≥80 % : n 1239 fini 86 % crash 14 % | poids ajoutés (dernier) 0.16
+volume 4 h relatif                     AUC 0.665 | ≥80 % : n 1241 fini 86 % crash 14 % | poids ajoutés (dernier) 0.03
+écart VAL semaine                      AUC 0.661 | ≥80 % : n 1241 fini 86 % crash 14 % | poids ajoutés (dernier) 0.08
+POC sem. + route veille + delta 24 h   AUC 0.674 | ≥80 % : n 1241 fini 86 % crash 14 % | poids ajoutés (dernier) -0.11 -0.18 0.13
