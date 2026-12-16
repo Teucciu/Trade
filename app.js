@@ -5,7 +5,7 @@
   const PREF_KEY = 'zones-trading-prefs';
   const TABS = ['chart', 'strategy', 'guide', 'settings'];
   const prefs = {
-    symbol: 'BTCUSDT', interval: '1h', alerts: false, lang: null, tab: 'chart',
+    symbol: 'BTCUSDT', interval: '15m', alerts: false, lang: null, tab: 'chart',
     theme: Object.assign({}, Theme.DEFAULT),
     positions: {},                   // { BTCUSDT: { entry, amount, time } } — achats Spot déclarés (montant en USDT, facultatif)
   };
@@ -101,8 +101,11 @@
       });
 
       // onglets
+      let lastTab = prefs.tab === 'guide' ? 'chart' : prefs.tab;
       const showTab = tab => {
         prefs.tab = TABS.includes(tab) ? tab : 'chart'; App.save();
+        if (prefs.tab !== 'guide') lastTab = prefs.tab;
+        $('help').setAttribute('aria-pressed', String(prefs.tab === 'guide'));
         for (const k of TABS) $('view-' + k).hidden = prefs.tab !== k;
         $('tabs').querySelectorAll('button').forEach(b =>
           b.dataset.tab === prefs.tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
@@ -111,6 +114,8 @@
       };
       App.showTab = showTab;
       $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.tab); });
+      // « ? » ouvre le Guide ; un 2e appui revient où l'on était
+      $('help').addEventListener('click', () => showTab(prefs.tab === 'guide' ? lastTab : 'guide'));
 
       // indication d'installation sur iPhone/iPad (Safari, pas encore installée)
       const standalone = window.navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);

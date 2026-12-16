@@ -4,14 +4,13 @@ App pour iPhone (et ordinateur) qui analyse les cours **en direct** de Bitcoin e
 avec les **prix OKX** (données publiques, BTC-USDT et ETH-USDT), pour acheter en **spot** au bon endroit :
 **acheter les creux, revendre quand ça remonte**.
 
-Une seule page d'analyse, quatre onglets (en bas) :
+Trois onglets (en bas) et un bouton **?** :
 
-- **Chart** : graphique live, verdict, **zones d'achat** classées, **Ma position**, supports et résistances, alertes.
-- **Strategy** : vos strategies Spot et leur **backtest** sur l'historique OKX.
-- **Guide** : comment lire l'app, comment les zones sont choisies, et un lexique.
-- **Paramètres** : langue, thème de l'app, couleur d'accent, couleurs des bougies.
+- **Marché** : graphique live, bandeau, carte **Maintenant** (quoi faire, ordre OKX à copier, votre position) et **zones d'achat**.
+- **Strategy** : vos strategies Spot et leur **backtest** (mise de 5 000 €, profit en €).
+- **Réglages** : langue, thème de l'app, couleur d'accent, couleurs des bougies.
+- **?** (en haut à droite) : le **Guide** — lire le graphique, les strategies fournies, comment les zones sont choisies, un lexique.
 
-En bas de chaque page, une petite légende explique ce qui s'y trouve (S, R, 3×, rectangles gris, lignes, rebonds).
 Interface en **français** ou en **anglais**. En français, les termes de trading restent en anglais.
 Aucun compte, aucune clé : il suffit d'Internet. L'app ne passe aucun ordre : vous achetez et vendez vous-même sur OKX.
 
@@ -23,22 +22,22 @@ Aucun compte, aucune clé : il suffit d'Internet. L'app ne passe aucun ordre : v
 
 Les mises à jour arrivent toutes seules : il suffit de rouvrir l'app avec du réseau.
 
-## Onglet Chart
+## Onglet Marché
 
 Pas de stop loss par défaut : l'app ne conseille jamais de revendre à perte.
 
 | Élément | Rôle |
 |---|---|
-| **BTC / ETH**, **5m … 1D** | Actif et timeframe (le timeframe suit la strategy active). |
-| **Bandeau** (au-dessus du graphique) | Le verdict en une ligne : *Zone d'achat*, *Attendre X pour acheter*, *Tendance baissière — ne pas acheter*, *Tenir — objectif X*, *Objectif atteint — vendre*… |
+| **BTC / ETH**, **5m … 1D** | Actif et timeframe (le timeframe suit la strategy active : 15m par défaut). |
+| **Strategy ›** · **Alertes** · **Affichage ▾** | Une seule ligne de réglages : la strategy active (touchez pour en changer), les alertes, et le menu **Affichage** (EMA, Volume, Long terme). |
+| **Bandeau** (au-dessus du graphique) | Le verdict en une ligne : *Zone d'achat*, *Attendre X pour acheter*, *Dans la zone — attendre une bougie de rebond*, *Tendance baissière — ne pas acheter*, *Tenir — objectif X*, *Objectif atteint — vendre*… |
 | **Graphique** | Les 3 supports (vert, **S**) et les 3 résistances (rouge, **R**) les plus proches ; **3×** = nombre de touches ; zones de stagnation en gris pointillé ; lignes **Entry**, **Take profit**, **Stop** (si choisi) et **Mon achat**. |
-| **Analyse** | Tendance (Uptrend / Downtrend / Range), support le plus proche, Entry conseillée, Take profit, gain net après frais. |
-| **Zones d'achat** | Jusqu'à 3 supports sous le prix, du plus solide au moins solide. Pour chacun : **Rebonds 4/5** (sur 5 descentes dans la zone, 4 sont remontées d'au moins le gain minimum avant de casser la zone), rebond moyen, touches, distance, plan Entry → Take profit et gain net. |
-| **Zones d'achat : chance de gain** | Pour chaque zone : sur les fois passées où le prix est descendu dedans, part de celles qui ont atteint l'**objectif** avant de casser la zone (ou le stop), ex. *Chance de gain : 67 % (6 cas)*. Calcul prudent (gains + 1) / (cas + 2) ; moins de 3 cas : « historique insuffisant ». |
-| **Budget et ordre à passer** | Indiquez votre **budget par achat (USDT)** : chaque zone donne l'**Achat limite** (prix au pas OKX, quantité = budget / prix) avec des boutons **Copier**. Avec une position : la **Vente limite** à l'objectif avec la quantité détenue. |
-| **EMA · Volume** (boutons) | Moyennes mobiles EMA 10, 20, 50, 200 sur le graphique ; volume en direct sous les bougies. |
-| **Long terme** (bouton) | Ajoute les supports et résistances trouvés sur **3 ans de bougies 1D**, seulement ceux touchés **au moins 4 fois** : en ambre (**LT · 9×**), les 3 plus proches de chaque côté, sur tous les timeframes. Hors de l'écran, une étiquette en haut / en bas donne le plus proche et sa distance. Une zone d'achat posée sur un de ces niveaux est marquée **confirmé long terme**. |
-| **Ma position** | Touchez **J'ai acheté**, indiquez votre prix et, si vous voulez, le **montant investi en USDT**. Les montants s'affichent **en €** (taux USDT → EUR d'OKX, mis à jour chaque minute), avec l'USDT en petit. L'app affiche le P&L en % et en €, la quantité achetée, la valeur actuelle, le gain à l'objectif, le **seuil de rentabilité** (frais compris), la **vente minimum** et l'objectif. **J'ai vendu** efface la position. Une position par actif, enregistrée sur l'appareil. |
+| **Maintenant** | Une seule carte : tendance, support, Entry, Take profit, stop, gain net, **chance de gain**, puis l'**ordre à passer sur OKX** (prix et quantité avec **Copier**). Avec une position : P&L **en €**, valeur, gain à l'objectif, seuil de rentabilité, **Vente limite** à l'objectif, boutons **Modifier** / **J'ai vendu**. |
+| **Zones d'achat** | Jusqu'à 3 supports sous le prix, une ligne chacun : zone, distance, **chance de gain**. Touchez une zone pour voir **Rebonds 4/5**, rebond moyen, touches, plan Entry → Take profit, gain net et l'**Achat limite** pour votre budget. |
+| **Chance de gain** | Sur les fois passées où le prix est descendu dans la zone, part de celles qui ont atteint l'**objectif** avant de casser la zone (ou le stop). Calcul prudent (gains + 1) / (cas + 2) ; moins de 3 cas : « historique insuffisant ». |
+| **Budget par achat (USDT)** | Donne l'**Achat limite** exact (prix au pas OKX, quantité = budget / prix). |
+| **EMA · Volume** (menu Affichage) | Moyennes mobiles EMA 10, 20, 50, 200 sur le graphique ; volume en direct sous les bougies. |
+| **Long terme** (menu Affichage) | Supports et résistances de **3 ans de bougies 1D**, touchés **au moins 4 fois** : en ambre (**LT · 9×**) sur le graphique, les 3 plus proches de chaque côté ; hors de l'écran, une étiquette en haut / en bas. Une zone d'achat posée dessus est marquée **confirmé long terme**. |
 | **Alertes** | Bip + notification quand on passe en **zone d'achat**, ou quand l'**objectif est atteint** si vous avez une position. ⚠️ L'app doit être **ouverte à l'écran** : iOS met les apps web en pause en arrière-plan. |
 
 Un bon historique de rebonds augmente les chances, il ne garantit rien : une zone qui a tenu 4 fois peut casser la 5e.
@@ -58,25 +57,39 @@ touches minimum, largeur des niveaux, gain minimum, filtre de tendance, stop los
 
 ## Onglet Strategy
 
-| Réglage | Strategy par défaut « Range — acheter les creux » |
-|---|---|
-| Timeframe, historique analysé | 1h, 300 bougies |
-| Touches minimum, largeur des niveaux | 2, Normale |
-| Gain net minimum par trade | 1 % (frais déduits) |
-| En tendance baissière | Ne pas acheter |
-| Avant d'acheter | Acheter dans la zone (ordre limite) ; ou **attendre une bougie de rebond** (descente dans la zone, clôture au-dessus), avec ou sans volume au-dessus de la moyenne |
-| Stop loss | 0 = aucun |
-| Part du capital par achat, frais | 100 %, 0,1 % par ordre (OKX spot : 0,08 % en ordre limite, 0,1 % au marché) |
+Deux strategies sont fournies, choisies parmi **1 728 réglages** testés sur 4 mois réels de BTC et ETH
+(13 août → 15 décembre 2026, bougies 5m, 15m et 1h, mise de 5 000 €) :
 
-Une 2e strategy est fournie : **« Range 1h — prudent (stop 3 %) »** (3 touches minimum, gain minimum 3 %, stop loss 3 %, attend une bougie de rebond).
-Sur 12 mois de BTC et ETH en 1h, attendre le rebond a un peu limité les pertes de cette strategy (−1,4 % au lieu de −2,1 % en moyenne,
-pire période −6,3 % au lieu de −9,2 %) ; sans stop, ça ne changeait rien ; ajouter le volume donnait le même résultat avec moins de trades.
-C'est le réglage le plus solide d'un comparatif sur l'historique réel (BTC et ETH, 12 mois, timeframes 5m à 1D,
-deux périodes séparées). Sur cette année de baisse, aucun réglage n'a vraiment gagné d'argent, mais celui-ci a limité
-la perte à environ −3 % quand le marché perdait −18 % à −44 %. Sans stop loss, les positions restaient bloquées
-jusqu'à 4 ou 5 mois, avec −35 % à −50 %.
+| Réglage | **Rebond 15m (stop 3 %)** — par défaut | **Rebond 15m — prudent (stop 1 %)** |
+|---|---|---|
+| Timeframe, historique analysé | 15m, 500 bougies | 15m, 500 bougies |
+| Touches minimum, largeur des niveaux | 3, Large | 3, Large |
+| Gain net minimum par trade | 2 % (frais déduits) | 2 % |
+| En tendance baissière | Acheter quand même | Ne pas acheter |
+| Avant d'acheter | Attendre une bougie de rebond | Acheter dans la zone (ordre limite) |
+| Stop loss | 3 % | 1 % |
+| Part du capital, frais | 100 %, 0,1 % par ordre | 100 %, 0,1 % |
 
-Backtest Spot : achat limite au support, revente à l'objectif fixé à l'achat, une position à la fois,
+Résultats avec 5 000 € (périodes de 30 jours, la plus récente à droite) :
+
+| Strategy | Actif | 3 mois avant | 2 mois avant | 1 mois avant | 30 derniers jours | 1er → 15 décembre |
+|---|---|---|---|---|---|---|
+| Rebond 15m (stop 3 %) | BTC | 0 € | −160 € | −199 € | **+602 €** | +646 € |
+| | ETH | +445 € | −40 € | −54 € | **+413 €** | +526 € |
+| Prudent (stop 1 %) | BTC | +103 € | −60 € | −60 € | **+563 €** | +462 € |
+| | ETH | −14 € | +121 € | +61 € | **+266 €** | +394 € |
+
+Sur les 30 derniers jours, le marché a perdu environ 32 %. Les anciennes strategies (1h) perdaient jusqu'à −1 128 €
+ou ne faisaient presque aucun trade. ⚠️ 2 à 5 trades par mois : ces chiffres sont fragiles, les gains viennent
+surtout des mois agités, et un bon passé ne garantit rien. Les strategies à signaux (creux, RSI, EMA) gagnaient
+plus sur un mois choisi mais perdaient sur les autres : elles n'ont pas été retenues.
+
+À la mise à jour, les deux anciennes strategies fournies (si vous ne les aviez pas modifiées) sont remplacées par
+les nouvelles, et **Rebond 15m (stop 3 %)** devient l'active. Vos propres strategies sont gardées.
+
+Chaque carte montre **Utiliser** et **Backtest** ; **⋯** ouvre Modifier, Dupliquer, Copier, Supprimer.
+
+Backtest Spot (mise de **5 000 €**, profit affiché en €) : achat limite au support (ou à l'ouverture après une bougie de rebond), revente à l'objectif fixé à l'achat, une position à la fois,
 uniquement avec les bougies passées. Résultats : rendement comparé au **Buy & hold**, gain moyen net, max drawdown
 (en valeur de marché), **pire baisse pendant une position**, durée moyenne et maximale, temps investi,
 et la position encore ouverte à la fin.
@@ -86,7 +99,7 @@ Le bouton **Copier** copie la strategy et ses résultats en texte : vous pouvez 
 Le mode **Long/Short** (zones Demand / Supply avec stop loss et take profit) est retiré de l'écran pour l'instant :
 il reviendra si vous passez aux **futures**. Son moteur (`zones.js`, `backtest.js`) est conservé et testé.
 
-## Paramètres
+## Réglages
 
 - **Langue** : Français / English.
 - **Thème** : Graphite (par défaut), Noir, Ardoise, Clair.

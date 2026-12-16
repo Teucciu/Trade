@@ -21,13 +21,9 @@
   const SPOT = {
     key: 'zones-spot-strategies',
     form: 'sp-form', formTitle: 'sp-form-title', formError: 'sp-form-error',
-    defaults: () => Object.assign({}, SpotBacktest.DEFAULT_SPOT,
-      { name: I18n.getLang() === 'en' ? 'Range — buy the dips' : SpotBacktest.DEFAULT_SPOT.name }),
-    // 2e strategy fournie : la plus solide du comparatif sur données réelles (BTC et ETH, 12 mois, 15m à 1D)
-    presets: () => [SPOT.defaults(), Object.assign({}, SpotBacktest.DEFAULT_SPOT, {
-      name: I18n.getLang() === 'en' ? 'Range 1h — careful (3% stop)' : 'Range 1h — prudent (stop 3 %)',
-      minTouches: 3, minProfitPct: 3, stopPct: 3, months: 12, confirm: 'candle', // rebond confirmé : un peu mieux en 1h (comparatif 12 mois)
-    })],
+    // strategies fournies (v7) : voir SpotBacktest.PRESETS ; une nouvelle strategy part de la première
+    presets: () => SpotBacktest.PRESETS.map((p, i) => Object.assign({}, p, I18n.getLang() === 'en' ? { name: SpotBacktest.PRESET_EN[i] } : {})),
+    defaults: () => SPOT.presets()[0],
     fields: ['interval', 'lookback', 'minTouches', 'tolerance', 'minProfitPct', 'avoidDowntrend', 'confirm', 'stopPct', 'allocationPct', 'feePct', 'months'],
     numeric: ['minProfitPct', 'stopPct', 'allocationPct', 'feePct'],
     normalize(s) {
@@ -60,15 +56,16 @@
     detail: s => `Lookback ${s.lookback} · Min touches ${s.minTouches} · Width ${s.tolerance} · Allocation ${App.num(s.allocationPct, 0)} % · Fees ${App.num(s.feePct, 3)} %`,
     run: (candles, s, o) => SpotBacktest.runSpotBacktest(candles, s, o),
     statsText: (st, step) => [
-      `Trades ${st.trades} · Avg net ${App.pct(st.avgNetPct, 2)} · Return ${App.pct(st.returnPct, 1)} · Buy & hold ${App.pct(st.buyHoldPct, 1)}`,
+      `Stake ${App.num(CAPITAL, 0)} € · Profit ${eur(st.returnPct)} · Trades ${st.trades} · Avg net ${App.pct(st.avgNetPct, 2)} · Return ${App.pct(st.returnPct, 1)} · Buy & hold ${App.pct(st.buyHoldPct, 1)}`,
       `Max drawdown ${App.num(st.maxDrawdownPct, 1)} % · Worst drop in a trade ${App.num(st.worstMaePct, 1)} % · Max hold ${App.duration(st.maxBars * step / 1000)} · Time invested ${App.num(st.timeInMarketPct, 0)} %`,
     ],
-    messages(st, step) {
+    messages(st, step, s) {
       const o = st.openAtEnd;
-      return o ? [t('bt.openSpot', { pnl: App.num(o.unrealizedPct, 1), dur: App.duration(o.bars * step / 1000), price: App.price(o.entry) })] : [];
+      return o ? [t(s && s.stopPct > 0 ? 'bt.openSpotStop' : 'bt.openSpot', { pnl: App.num(o.unrealizedPct, 1), dur: App.duration(o.bars * step / 1000), price: App.price(o.entry) })] : [];
     },
     tiles(st, step, s) {
       const tiles = [
+        ['s.profit', eur(st.returnPct), sign(st.returnPct)],
         ['s.trades', String(st.trades), ''],
         ['s.return', App.pct(st.returnPct, 1), sign(st.returnPct)],
         ['s.buyHold', App.pct(st.buyHoldPct, 1), sign(st.buyHoldPct)],
@@ -79,7 +76,7 @@
         ['s.maxHold', st.maxBars ? App.duration(st.maxBars * step / 1000) : '—', ''],
         ['s.inMarket', App.num(st.timeInMarketPct, 0) + ' %', ''],
       ];
-      if (s.stopPct > 0) tiles.splice(1, 0, ['s.winRate', App.num(st.winRate, 1) + ' %', '']);
+      if (s.stopPct > 0) tiles.splice(2, 0, ['s.winRate', App.num(st.winRate, 1) + ' %', '']);
       return tiles;
     },
     trade: (tr, step) => [
@@ -90,6 +87,12 @@
     ],
   };
   const KINDS = { spot: SPOT };
+  // mise de départ des backtests (en €, comme vos achats)
+  const CAPITAL = 5000;
+  function eur(returnPct) {
+    const v = CAPITAL * returnPct / 100;
+    return (v > 0 ? '+' : v < 0 ? '−' : '') + App.num(Math.abs(v), 0) + ' €';
+  }
 
   // ---------- stockage ----------
   const lists = {};
@@ -97,9 +100,17 @@
     const K = KINDS[kind];
     let l;
     try { l = JSON.parse(localStorage.getItem(K.key) || 'null'); } catch (e) { l = null; }
-    if (!Array.isArray(l)) l = (K.presets ? K.presets() : [K.defaults()]).map(x => Object.assign({ id: uid() }, x));
-    // v6 : la strategy prudente fournie (jamais modifiée sur ce point) passe en « attendre un rebond »
-    for (const x of l) if (x && x.confirm == null && x.stopPct === 3 && x.minTouches === 3 && x.minProfitPct === 3 && /prudent|careful/i.test(x.name || '')) x.confirm = 'candle';
+    const vKey = K.key + '-v';
+    let version = 0;
+    try { version = +localStorage.getItem(vKey) || 0; } catch (e) { /* rien */ }
+    if (!Array.isArray(l)) { l = []; version = 0; }
+    // v7 : les anciennes strategies fournies (jamais modifiées) laissent la place aux nouvelles, qui deviennent l'active
+    const m = SpotBacktest.migrateSpotList(l.filter(x => x && typeof x === 'object'), version, I18n.getLang() === 'en');
+    if (m.version !== version) {
+      l = m.list;
+      prefs.spotActive = l[0].id; prefs.interval = l[0].interval; App.save(); // lu ensuite par le Chart
+      try { localStorage.setItem(K.key, JSON.stringify(l)); localStorage.setItem(vKey, String(m.version)); } catch (e) { /* reste en mémoire */ }
+    }
     lists[kind] = l.filter(x => x && typeof x === 'object').map(K.normalize);
   }
   function save(kind) { try { localStorage.setItem(KINDS[kind].key, JSON.stringify(lists[kind])); } catch (e) { /* reste en mémoire */ } }
@@ -156,16 +167,26 @@
       li.querySelector('.nm').textContent = s.name;
       if (isActive) { const p = document.createElement('span'); p.className = 'pill'; p.textContent = t('st.active'); li.querySelector('h3').appendChild(p); }
       li.querySelector('.sum').textContent = K.summary(s);
-      const acts = [['run', 'bt.run', 'primary']];
-      if (k === 'spot' && !isActive) acts.push(['use', 'st.use', '']);
-      acts.push(['edit', 'st.edit', ''], ['dup', 'st.duplicate', ''], ['copy', 'st.copy', ''], ['del', 'st.delete', '']);
+      // l'essentiel en vue (Utiliser, Backtest) ; le reste dans le menu « ⋯ »
+      const acts = [];
+      if (k === 'spot' && !isActive) acts.push(['use', 'st.use', 'primary']);
+      acts.push(['run', 'bt.run', isActive ? 'primary' : '']);
       const btns = li.querySelector('.btns');
-      for (const [a, label, cls] of acts) {
+      const add = (box, a, label, cls) => {
         const b = document.createElement('button');
         b.type = 'button'; b.dataset.act = a; b.textContent = t(label);
         if (cls) b.className = cls;
-        btns.appendChild(b);
-      }
+        box.appendChild(b);
+        return b;
+      };
+      for (const [a, label, cls] of acts) add(btns, a, label, cls);
+      const more = add(btns, 'more', 'st.more', 'more-btn');
+      more.setAttribute('aria-expanded', 'false');
+      more.setAttribute('aria-label', t('st.moreLabel'));
+      const menu = document.createElement('div');
+      menu.className = 'btns menu'; menu.hidden = true;
+      for (const [a, label, cls] of [['edit', 'st.edit', ''], ['dup', 'st.duplicate', ''], ['copy', 'st.copy', ''], ['del', 'st.delete', 'danger']]) add(menu, a, label, cls);
+      li.appendChild(menu);
       ul.appendChild(li);
     }
   }
@@ -273,7 +294,7 @@
     let startIndex = candles.findIndex(c => c.time * 1000 >= periodStart);
     if (startIndex < 0) startIndex = candles.length;
     startIndex = Math.max(startIndex, Math.min(warmup, candles.length));
-    const res = K.run(candles, s, { startIndex });
+    const res = K.run(candles, s, { startIndex, capital: CAPITAL });
     if (token !== runToken) return;
     result = Object.assign(res, {
       kind: k, strategy: s, sym: App.symbolName(sym), truncated: hist.truncated, step,
@@ -293,7 +314,7 @@
     const msgs = [];
     if (result.truncated) msgs.push(t('bt.truncated', { days: result.days }));
     if (!st.trades) msgs.push(t('bt.noTrades'));
-    msgs.push(...K.messages(st, step));
+    msgs.push(...K.messages(st, step, s));
     $('bt-msg').textContent = msgs.join(' ');
     $('bt-msg').hidden = !msgs.length;
 
@@ -339,17 +360,17 @@
     if (pts.length < 2) { svg.innerHTML = ''; return; }
     const c = App.colors().chart;
     const vals = pts.map(p => p.value);
-    const lo = Math.min(...vals, 10000), hi = Math.max(...vals, 10000);
+    const lo = Math.min(...vals, CAPITAL), hi = Math.max(...vals, CAPITAL);
     const x = i => pad + (i / (pts.length - 1)) * (W - 2 * pad);
     const y = v => H - pad - ((v - lo) / (hi - lo || 1)) * (H - 2 * pad);
     const d = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join('');
     const end = vals[vals.length - 1];
-    const col = end >= 10000 ? c.up : c.down;
-    const y0 = y(10000).toFixed(1);
+    const col = end >= CAPITAL ? c.up : c.down;
+    const y0 = y(CAPITAL).toFixed(1);
     svg.innerHTML =
       `<line x1="${pad}" x2="${W - pad}" y1="${y0}" y2="${y0}" stroke="${c.line}" stroke-dasharray="4 4"/>` +
       `<path d="${d}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>` +
-      `<text x="${W - pad}" y="18" fill="${col}" font-size="13" font-weight="600" text-anchor="end">${App.num(end, 0)} USDT</text>`;
+      `<text x="${W - pad}" y="18" fill="${col}" font-size="13" font-weight="600" text-anchor="end">${App.num(end, 0)} €</text>`;
   }
 
   // ---------- événements ----------
@@ -377,7 +398,11 @@
       const s = list.find(x => x.id === b.closest('.card').dataset.id);
       if (!s) return;
       const act = b.dataset.act;
-      if (act === 'run') run(k, s);
+      if (act === 'more') {
+        const menu = b.closest('.card').querySelector('.menu');
+        menu.hidden = !menu.hidden;
+        b.setAttribute('aria-expanded', String(!menu.hidden));
+      } else if (act === 'run') run(k, s);
       else if (act === 'use') {
         prefs.spotActive = s.id; App.save();
         renderList();

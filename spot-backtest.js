@@ -34,7 +34,7 @@
 
   function runSpotBacktest(candles, strategy, opts) {
     const s = Object.assign({}, DEFAULT_SPOT, strategy);
-    const o = Object.assign({ startIndex: 0, capital: 10000 }, opts || {});
+    const o = Object.assign({ startIndex: 0, capital: 5000 }, opts || {});
     const n = candles.length;
     const fee = s.feePct / 100, alloc = Math.min(1, Math.max(0.01, s.allocationPct / 100));
     const minProfit = s.minProfitPct / 100;
@@ -140,7 +140,35 @@
     };
   }
 
-  const api = { DEFAULT_SPOT, runSpotBacktest };
+  // Strategies fournies (v7) : les meilleures du comparatif sur 4 mois réels (BTC et ETH, 5m / 15m / 1h,
+  // 1 728 réglages essayés), mise de 5 000 €. B : la plus rentable sur le dernier mois ; C : la plus régulière.
+  const PRESETS = [
+    Object.assign({}, DEFAULT_SPOT, { name: 'Rebond 15m (stop 3 %)', interval: '15m', lookback: 500, minTouches: 3, tolerance: 'wide',
+      minProfitPct: 2, stopPct: 3, avoidDowntrend: false, confirm: 'candle', months: 1 }),
+    Object.assign({}, DEFAULT_SPOT, { name: 'Rebond 15m — prudent (stop 1 %)', interval: '15m', lookback: 500, minTouches: 3, tolerance: 'wide',
+      minProfitPct: 2, stopPct: 1, avoidDowntrend: true, confirm: 'none', months: 1 }),
+  ];
+  const PRESET_EN = ['15m bounce (3% stop)', '15m bounce — careful (1% stop)'];
+
+  // anciennes strategies fournies (v1 à v6), reconnues à leurs réglages d'origine
+  const SAME = ['interval', 'lookback', 'minTouches', 'tolerance', 'minProfitPct', 'avoidDowntrend', 'stopPct', 'allocationPct', 'feePct', 'months'];
+  const OLD = [
+    { names: /^Range (—|-) (acheter les creux|buy the dips)$/, interval: '1h', lookback: 300, minTouches: 2, tolerance: 'normal', minProfitPct: 1, avoidDowntrend: true, stopPct: 0, allocationPct: 100, feePct: 0.1, months: 3, confirm: ['none', undefined] },
+    { names: /^Range 1h (—|-) (prudent \(stop 3 ?%\)|careful \(3 ?% stop\))$/, interval: '1h', lookback: 300, minTouches: 3, tolerance: 'normal', minProfitPct: 3, avoidDowntrend: true, stopPct: 3, allocationPct: 100, feePct: 0.1, months: 12, confirm: ['candle', undefined] },
+  ];
+  const isOldPreset = x => !!x && OLD.some(o => o.names.test(x.name || '') && SAME.every(k => x[k] === o[k]) && o.confirm.includes(x.confirm));
+
+  // v7 : remplace les anciennes strategies fournies jamais modifiées par les nouvelles, garde les vôtres.
+  // version = dernière migration faite (0 = jamais) ; ne fait rien si déjà à 7.
+  function migrateSpotList(list, version, en) {
+    if ((version || 0) >= 7) return { list, version, removed: [] };
+    const removed = list.filter(isOldPreset);
+    const kept = list.filter(x => !isOldPreset(x));
+    const fresh = PRESETS.map((p, i) => Object.assign({}, p, { id: 'v7' + i + Date.now().toString(36), name: en ? PRESET_EN[i] : p.name }));
+    return { list: fresh.concat(kept), version: 7, removed };
+  }
+
+  const api = { DEFAULT_SPOT, PRESETS, PRESET_EN, migrateSpotList, runSpotBacktest };
   if (node) module.exports = api;
   else root.SpotBacktest = api;
 })(typeof window !== 'undefined' ? window : globalThis);

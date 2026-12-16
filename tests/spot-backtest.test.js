@@ -95,3 +95,44 @@ test('backtest en mode confirmation : achat à l\'ouverture qui suit une bougie 
   const plain = SB.runSpotBacktest(cs, S(), { startIndex: 60 }).trades;
   assert.ok(plain.some(t => t.entry !== cs[t.entryIndex].open), 'sans confirmation : achat limite au haut de la zone');
 });
+
+// ---------- v7 : strategies issues du comparatif (15m, 4 mois, BTC et ETH) ----------
+test('strategy par défaut = « Rebond 15m (stop 3 %) », capital 5 000', () => {
+  const d = SB.PRESETS[0];
+  assert.equal(d.name, 'Rebond 15m (stop 3 %)');
+  assert.deepEqual([d.interval, d.lookback, d.minTouches, d.tolerance, d.minProfitPct, d.stopPct, d.avoidDowntrend, d.confirm, d.months],
+    ['15m', 500, 3, 'wide', 2, 3, false, 'candle', 1]);
+  assert.equal(SB.PRESETS.length, 2);
+  const c = SB.PRESETS[1];
+  assert.deepEqual([c.interval, c.lookback, c.minTouches, c.tolerance, c.minProfitPct, c.stopPct, c.avoidDowntrend, c.confirm],
+    ['15m', 500, 3, 'wide', 2, 1, true, 'none']);
+  const r = SB.runSpotBacktest(rangeMarket(), S(), { startIndex: 60 });
+  assert.equal(r.equity[0].value, 5000);
+});
+
+const OLD_DEFAULT = { id: 'a', name: 'Range — acheter les creux', interval: '1h', lookback: 300, minTouches: 2, tolerance: 'normal', minProfitPct: 1, avoidDowntrend: true, stopPct: 0, allocationPct: 100, feePct: 0.1, months: 3, confirm: 'none' };
+const OLD_PRUDENT = { id: 'b', name: 'Range 1h — prudent (stop 3 %)', interval: '1h', lookback: 300, minTouches: 3, tolerance: 'normal', minProfitPct: 3, avoidDowntrend: true, stopPct: 3, allocationPct: 100, feePct: 0.1, months: 12, confirm: 'candle' };
+const MINE = { id: 'c', name: 'Scalp 15m', interval: '15m', lookback: 300, minTouches: 2, tolerance: 'normal', minProfitPct: 1, avoidDowntrend: true, stopPct: 3, allocationPct: 100, feePct: 0.1, months: 3, confirm: 'none' };
+
+test('migration v7 : anciennes strategies fournies (non modifiées) remplacées, les vôtres gardées, une seule fois', () => {
+  const m = SB.migrateSpotList([OLD_DEFAULT, OLD_PRUDENT, MINE], 0);
+  assert.equal(m.version, 7);
+  assert.deepEqual(m.list.map(x => x.name), [SB.PRESETS[0].name, SB.PRESETS[1].name, 'Scalp 15m']);
+  assert.ok(m.list[0].id && m.list[1].id && m.list[0].id !== m.list[1].id);
+  assert.equal(m.list[2], MINE);
+  assert.equal(m.removed.length, 2);
+  // déjà migrée : rien ne change (une strategy fournie supprimée ensuite ne revient pas)
+  const again = SB.migrateSpotList([MINE], 7);
+  assert.deepEqual(again.list, [MINE]);
+  assert.equal(again.removed.length, 0);
+  // ancienne strategy fournie modifiée (gain 2 %) : gardée
+  const edited = Object.assign({}, OLD_DEFAULT, { minProfitPct: 2 });
+  assert.ok(SB.migrateSpotList([edited], 0).list.includes(edited));
+});
+
+test('migration v7 : anciennes strategies fournies en anglais aussi', () => {
+  const en = [Object.assign({}, OLD_DEFAULT, { name: 'Range — buy the dips' }), Object.assign({}, OLD_PRUDENT, { name: 'Range 1h — careful (3% stop)', confirm: undefined })];
+  const m = SB.migrateSpotList(en, 0, true);
+  assert.equal(m.removed.length, 2);
+  assert.deepEqual(m.list.map(x => x.name), SB.PRESET_EN);
+});

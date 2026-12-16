@@ -58,7 +58,7 @@ h2 { font-size: 13px; margin: 0; color: var(--muted); font-weight: 600; letter-s
 /* barre d'onglets : en bas sur téléphone, dans l'en-tête sur grand écran */
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-  display: grid; grid-template-columns: repeat(4, 1fr);
+  display: grid; grid-template-columns: repeat(3, 1fr);
   height: calc(var(--tabbar-h) + var(--sab)); padding-bottom: var(--sab);
   background: var(--bg);
   background: color-mix(in srgb, var(--bg) 82%, transparent);
@@ -256,6 +256,9 @@ summary { cursor: pointer; color: var(--ink); min-height: 32px; font-weight: 500
   .toolbar #intervals { flex: 1 1 100%; }
   .toolbar #intervals button { flex: 1; }
   .toolbar .sel, .toolbar .chip { flex: 1; }
+  .toolbar.controls .chip { flex: 1 1 100%; }
+  .toolbar.controls .views-wrap, .toolbar.controls #alerts { flex: 1; }
+  .toolbar.controls #views-btn { width: 100%; }
   .toolbar .sel select { width: 100%; }
 }
 
@@ -296,7 +299,6 @@ summary { cursor: pointer; color: var(--ink); min-height: 32px; font-weight: 500
 .lt-tag { color: #e0981a; font-weight: 600; white-space: nowrap; }
 .sw.lt { background: rgba(224, 152, 26, 0.14); box-shadow: inset 0 -2px 0 #e0981a; }
 .kv dd .sub { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin-top: 1px; }
-#lt-section .section { margin-top: 14px; }
 /* v6 : boutons d'affichage, EMA, budget, ordre OKX, chance de gain */
 .toolbar.views { padding-top: 0; gap: 6px; }
 .toggle.small { min-height: 32px; padding: 4px 12px; font-size: 13px; }
@@ -316,3 +318,37 @@ summary { cursor: pointer; color: var(--ink); min-height: 32px; font-weight: 500
 .ordline .oval { font-weight: 600; text-align: right; }
 .copy { min-height: 30px; padding: 3px 10px; font-size: 12px; border-radius: 8px; background: var(--surface2); color: var(--accent); font-weight: 600; }
 .bz .chance { color: var(--ink); font-weight: 600; }
+
+/* v7 : app simplifiée (Guide « ? », menu Affichage, carte Maintenant, zones repliables) */
+.help { width: 32px; height: 32px; min-height: 32px; padding: 0; border-radius: 50%; flex: none; font-weight: 700; font-size: 16px; background: var(--surface2); color: var(--muted); }
+.help[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+@media (min-width: 900px) { .help { order: 10; } }
+.toolbar.controls { padding-top: 0; }
+.views-wrap { position: relative; }
+.views-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 25; display: flex; flex-direction: column; gap: 6px; padding: 8px; min-width: 150px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }
+.views-menu[hidden] { display: none; }
+.views-menu .toggle { width: 100%; text-align: left; }
+.lt-note { margin: -4px 12px 8px; }
+.panel.now .panel-head { gap: 6px; }
+.panel.now .panel-head h2 { margin-right: auto; }
+#sp-position { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
+#sp-position .pos-text { margin: 0 0 6px; font-size: 14px; color: var(--muted); }
+.bz details { margin: 0; color: inherit; }
+.bz summary.zrow { list-style: none; display: flex; align-items: center; min-height: 36px; font-weight: 400; }
+.bz summary.zrow::-webkit-details-marker { display: none; }
+.bz summary.zrow::after { content: "›"; color: var(--muted); margin-left: 6px; transition: transform .15s; }
+.bz details[open] > summary.zrow::after { transform: rotate(90deg); }
+.bz .dist { margin-left: auto; }
+.bz .zch { min-width: 44px; text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+.bz .zch.pos { color: var(--up); }
+.bz .zch.warn { color: var(--muted); font-weight: 500; font-size: 12px; }
+.bz details > .meta, .bz details > .ordline, .bz details > .bar { margin-left: 30px; }
+.card .menu { margin-top: 8px; }
+.card .more-btn { min-width: 44px; font-weight: 700; letter-spacing: 1px; }
+.card .btns button.danger { color: var(--down); }
+.guide details { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 10px; font-size: 15px; }
+.guide details > summary { font-size: 17px; font-weight: 650; min-height: 36px; display: flex; align-items: center; }
+.guide details > p, .guide details > ul { margin-top: 6px; }
+.guide .legend { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 10px; }
+#view-strategy > details.legend ul { margin-top: 8px; }
