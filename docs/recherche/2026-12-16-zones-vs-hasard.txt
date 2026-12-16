@@ -1,0 +1,60 @@
+
+######## période test (2024-07 → déc. 2026) · 500 tirages par famille
+== BTC · acheter et garder -1 588 €
+  zones de l'app     total     194 € (réalisé 3 667, latent -3 473) · 100 ventes 3.4/mois · cycles 31 · fini ≤7 j 67 % · bloqué >30 j 23 % · 3 paliers en main 85 % du temps · pire latent -3 628 €
+  app + score ≥ 80   total     315 € (réalisé 3 300, latent -2 985) · 90 ventes 3.0/mois · cycles 33 · fini ≤7 j 81 % · bloqué >30 j 9 % · 3 paliers en main 66 % du temps · pire latent -3 178 €
+  niveau au hasard     total médian    -273 € [10 % : -772 · 90 % : 472] · ventes 2.9/mois · fini ≤7 j 72 % · bloqué 16 % · pire latent -3 585 € · tirages > 0 : 30 % → l'app bat 81 % des tirages, app+score 86 %
+  moment au hasard     total médian  -1 124 € [10 % : -1 825 · 90 % : 292] · ventes 1.9/mois · fini ≤7 j 71 % · bloqué 15 % · pire latent -3 398 € · tirages > 0 : 12 % → l'app bat 89 % des tirages, app+score 90 %
+  tout au hasard       total médian    -296 € [10 % : -767 · 90 % : 385] · ventes 2.9/mois · fini ≤7 j 72 % · bloqué 16 % · pire latent -3 582 € · tirages > 0 : 27 % → l'app bat 84 % des tirages, app+score 88 %
+  hasard même distance total médian    -251 € [10 % : -495 · 90 % : 15] · ventes 2.9/mois · fini ≤7 j 75 % · bloqué 19 % · pire latent -3 608 € · tirages > 0 : 11 % → l'app bat 96 % des tirages, app+score 98 %
+== ETH · acheter et garder -3 255 €
+  zones de l'app     total  -1 496 € (réalisé 2 383, latent -3 879) · 65 ventes 2.2/mois · cycles 24 · fini ≤7 j 78 % · bloqué >30 j 13 % · 3 paliers en main 96 % du temps · pire latent -4 022 €
+  app + score ≥ 80   total     528 € (réalisé 3 410, latent -2 882) · 93 ventes 3.1/mois · cycles 26 · fini ≤7 j 72 % · bloqué >30 j 15 % · 3 paliers en main 83 % du temps · pire latent -3 526 €
+  niveau au hasard     total médian  -1 298 € [10 % : -1 768 · 90 % : -689] · ventes 2.3/mois · fini ≤7 j 73 % · bloqué 14 % · pire latent -3 941 € · tirages > 0 : 1 % → l'app bat 30 % des tirages, app+score 100 %
+  moment au hasard     total médian  -1 560 € [10 % : -2 561 · 90 % : 1 365] · ventes 1.8/mois · fini ≤7 j 79 % · bloqué 13 % · pire latent -3 638 € · tirages > 0 : 22 % → l'app bat 53 % des tirages, app+score 84 %
+  tout au hasard       total médian  -1 296 € [10 % : -1 801 · 90 % : -672] · ventes 2.3/mois · fini ≤7 j 74 % · bloqué 14 % · pire latent -3 943 € · tirages > 0 : 1 % → l'app bat 31 % des tirages, app+score 100 %
+  hasard même distance total médian  -1 369 € [10 % : -1 690 · 90 % : -1 013] · ventes 2.2/mois · fini ≤7 j 74 % · bloqué 15 % · pire latent -3 967 € · tirages > 0 : 0 % → l'app bat 34 % des tirages, app+score 100 %
+
+######## période full (2023-07 → déc. 2026) · 500 tirages par famille
+== BTC · acheter et garder 2 578 €
+  zones de l'app     total   3 641 € (réalisé 7 113, latent -3 473) · 194 ventes 4.7/mois · cycles 62 · fini ≤7 j 77 % · bloqué >30 j 15 % · 3 paliers en main 82 % du temps · pire latent -3 628 €
+  niveau au hasard     total médian   2 232 € [10 % : 1 390 · 90 % : 3 180] · ventes 3.7/mois · fini ≤7 j 78 % · bloqué 13 % · pire latent -3 584 € · tirages > 0 : 100 % → l'app bat 98 % des tirages
+  moment au hasard     total médian     526 € [10 % : -338 · 90 % : 1 858] · ventes 2.5/mois · fini ≤7 j 71 % · bloqué 14 % · pire latent -3 482 € · tirages > 0 : 78 % → l'app bat 99 % des tirages
+  tout au hasard       total médian   2 224 € [10 % : 1 344 · 90 % : 3 222] · ventes 3.7/mois · fini ≤7 j 79 % · bloqué 13 % · pire latent -3 585 € · tirages > 0 : 100 % → l'app bat 97 % des tirages
+  hasard même distance total médian   2 349 € [10 % : 1 992 · 90 % : 2 844] · ventes 3.8/mois · fini ≤7 j 80 % · bloqué 13 % · pire latent -3 608 € · tirages > 0 : 100 % → l'app bat 100 % des tirages
+== ETH · acheter et garder -1 503 €
+  zones de l'app     total     887 € (réalisé 4 767, latent -3 879) · 130 ventes 3.1/mois · cycles 50 · fini ≤7 j 82 % · bloqué >30 j 10 % · 3 paliers en main 93 % du temps · pire latent -4 022 €
+  niveau au hasard     total médian     671 € [10 % : -34 · 90 % : 1 678] · ventes 2.9/mois · fini ≤7 j 77 % · bloqué 12 % · pire latent -3 939 € · tirages > 0 : 88 % → l'app bat 60 % des tirages
+  moment au hasard     total médian    -258 € [10 % : -1 513 · 90 % : 2 001] · ventes 2.1/mois · fini ≤7 j 77 % · bloqué 14 % · pire latent -3 660 € · tirages > 0 : 44 % → l'app bat 79 % des tirages
+  tout au hasard       total médian     713 € [10 % : -62 · 90 % : 1 707] · ventes 3.0/mois · fini ≤7 j 77 % · bloqué 12 % · pire latent -3 942 € · tirages > 0 : 88 % → l'app bat 58 % des tirages
+  hasard même distance total médian     656 € [10 % : 183 · 90 % : 1 130] · ventes 2.9/mois · fini ≤7 j 77 % · bloqué 12 % · pire latent -3 967 € · tirages > 0 : 98 % → l'app bat 72 % des tirages
+
+######## période a2324 (2023-07 → 2025-01) · 500 tirages par famille
+== BTC · acheter et garder 11 389 €
+  zones de l'app     total   5 083 € (réalisé 5 647, latent -564) · 154 ventes 8.5/mois · cycles 55 · fini ≤7 j 83 % · bloqué >30 j 5 % · 3 paliers en main 70 % du temps · pire latent -1 641 €
+  niveau au hasard     total médian   3 672 € [10 % : 2 846 · 90 % : 4 451] · ventes 6.2/mois · fini ≤7 j 84 % · bloqué 7 % · pire latent -1 560 € · tirages > 0 : 100 % → l'app bat 99 % des tirages
+  moment au hasard     total médian   2 959 € [10 % : 2 166 · 90 % : 3 740] · ventes 4.8/mois · fini ≤7 j 77 % · bloqué 7 % · pire latent -1 580 € · tirages > 0 : 100 % → l'app bat 100 % des tirages
+  tout au hasard       total médian   3 585 € [10 % : 2 827 · 90 % : 4 516] · ventes 6.1/mois · fini ≤7 j 85 % · bloqué 6 % · pire latent -1 567 € · tirages > 0 : 100 % → l'app bat 98 % des tirages
+  hasard même distance total médian   3 730 € [10 % : 3 356 · 90 % : 4 178] · ventes 6.4/mois · fini ≤7 j 86 % · bloqué 5 % · pire latent -1 603 € · tirages > 0 : 100 % → l'app bat 100 % des tirages
+== ETH · acheter et garder 3 989 €
+  zones de l'app     total   3 067 € (réalisé 3 923, latent -856) · 107 ventes 5.9/mois · cycles 40 · fini ≤7 j 82 % · bloqué >30 j 8 % · 3 paliers en main 85 % du temps · pire latent -2 469 €
+  niveau au hasard     total médian   2 635 € [10 % : 1 966 · 90 % : 3 392] · ventes 4.9/mois · fini ≤7 j 80 % · bloqué 9 % · pire latent -2 381 € · tirages > 0 : 100 % → l'app bat 79 % des tirages
+  moment au hasard     total médian   2 017 € [10 % : 814 · 90 % : 3 034] · ventes 3.6/mois · fini ≤7 j 76 % · bloqué 12 % · pire latent -2 343 € · tirages > 0 : 100 % → l'app bat 92 % des tirages
+  tout au hasard       total médian   2 567 € [10 % : 2 017 · 90 % : 3 469] · ventes 4.9/mois · fini ≤7 j 81 % · bloqué 9 % · pire latent -2 383 € · tirages > 0 : 100 % → l'app bat 76 % des tirages
+  hasard même distance total médian   2 732 € [10 % : 2 353 · 90 % : 3 129] · ventes 5.2/mois · fini ≤7 j 81 % · bloqué 7 % · pire latent -2 409 € · tirages > 0 : 100 % → l'app bat 86 % des tirages
+
+######## période a2526 (2025-01 → déc. 2026) · 500 tirages par famille
+== BTC · acheter et garder -2 892 €
+  zones de l'app     total  -1 859 € (réalisé 1 613, latent -3 473) · 44 ventes 1.9/mois · cycles 11 · fini ≤7 j 50 % · bloqué >30 j 45 % · 3 paliers en main 89 % du temps · pire latent -3 628 €
+  app + score ≥ 80   total  -2 178 € (réalisé 807, latent -2 985) · 22 ventes 0.9/mois · cycles 11 · fini ≤7 j 90 % · bloqué >30 j 18 % · 3 paliers en main 71 % du temps · pire latent -3 178 €
+  niveau au hasard     total médian  -1 865 € [10 % : -2 167 · 90 % : -1 384] · ventes 1.8/mois · fini ≤7 j 62 % · bloqué 23 % · pire latent -3 585 € · tirages > 0 : 0 % → l'app bat 50 % des tirages, app+score 10 %
+  moment au hasard     total médian  -2 018 € [10 % : -2 789 · 90 % : 1 210] · ventes 1.1/mois · fini ≤7 j 67 % · bloqué 20 % · pire latent -3 071 € · tirages > 0 : 18 % → l'app bat 55 % des tirages, app+score 44 %
+  tout au hasard       total médian  -1 833 € [10 % : -2 154 · 90 % : -1 337] · ventes 1.8/mois · fini ≤7 j 63 % · bloqué 23 % · pire latent -3 582 € · tirages > 0 : 0 % → l'app bat 47 % des tirages, app+score 8 %
+  hasard même distance total médian  -1 891 € [10 % : -2 049 · 90 % : -1 663] · ventes 1.8/mois · fini ≤7 j 67 % · bloqué 25 % · pire latent -3 607 € · tirages > 0 : 0 % → l'app bat 59 % des tirages, app+score 2 %
+== ETH · acheter et garder -3 202 €
+  zones de l'app     total  -2 193 € (réalisé 1 687, latent -3 879) · 46 ventes 2.0/mois · cycles 20 · fini ≤7 j 84 % · bloqué >30 j 10 % · 3 paliers en main 96 % du temps · pire latent -4 022 €
+  app + score ≥ 80   total    -279 € (réalisé 2 603, latent -2 882) · 71 ventes 3.0/mois · cycles 19 · fini ≤7 j 72 % · bloqué >30 j 16 % · 3 paliers en main 81 % du temps · pire latent -3 335 €
+  niveau au hasard     total médian  -2 279 € [10 % : -2 647 · 90 % : -1 831] · ventes 1.7/mois · fini ≤7 j 75 % · bloqué 15 % · pire latent -3 943 € · tirages > 0 : 0 % → l'app bat 60 % des tirages, app+score 100 %
+  moment au hasard     total médian  -2 148 € [10 % : -2 955 · 90 % : 831] · ventes 1.5/mois · fini ≤7 j 83 % · bloqué 11 % · pire latent -3 638 € · tirages > 0 : 15 % → l'app bat 48 % des tirages, app+score 82 %
+  tout au hasard       total médian  -2 271 € [10 % : -2 637 · 90 % : -1 850] · ventes 1.7/mois · fini ≤7 j 75 % · bloqué 15 % · pire latent -3 938 € · tirages > 0 : 0 % → l'app bat 62 % des tirages, app+score 100 %
+  hasard même distance total médian  -2 353 € [10 % : -2 535 · 90 % : -2 140] · ventes 1.7/mois · fini ≤7 j 76 % · bloqué 17 % · pire latent -3 968 € · tirages > 0 : 0 % → l'app bat 82 % des tirages, app+score 100 %

@@ -342,3 +342,40 @@ Ce que disent les vidéos :
   - **POC sur la route** : revente plus lente ;
   - **zone creuse** : revente plus rapide.
 - Le % du score ne change pas. Le CVD n'est pas ajouté, faute d'effet mesuré sur nos achats.
+
+## 11. Nos zones contre des zones au hasard (Monte-Carlo)
+
+Fichiers : `2026-12-16-zones-vs-hasard.txt` et `scripts/zones-vs-hasard.js`.
+
+**Méthode.** Même mécanique partout : 5 500 € par actif, 3 paliers à −2 % l'un sous l'autre, chaque palier revendu à +2 % net,
+bougies 1h OKX. Seul l'endroit du 1er palier change. On lance 500 tirages au hasard pour chaque famille et chaque période :
+- **niveau au hasard** : de −0,5 à −6 % sous le prix, gardé 24 h ;
+- **même distance** : de −1 à −3 % sous le prix, à peu près la distance de nos zones ;
+- **moment au hasard** : achat au marché à une heure tirée au sort ;
+- **tout au hasard** : niveau au hasard, et écart entre paliers de 1 à 4 %.
+
+On compare au résultat de l'app : réalisé + latent à la fin.
+
+| Période | Actif | Garder | Zones de l'app | Hasard même distance (médiane) | L'app bat |
+|---|---|---|---|---|---|
+| juil. 2023 → déc. 2024 | BTC | +11 389 € | **+5 083 €** (8,5 ventes/mois) | +3 730 € (6,4/mois) | 100 % des tirages |
+| | ETH | +3 989 € | **+3 067 €** (5,9/mois) | +2 732 € (5,2/mois) | 86 % |
+| janv. 2025 → déc. 2026 | BTC | −2 892 € | −1 859 € (1,9/mois) | −1 891 € | 59 % |
+| | ETH | −3 202 € | −2 193 € (2,0/mois) | −2 353 € | 82 % |
+| juil. 2023 → déc. 2026 | BTC | +2 578 € | **+3 641 €** | +2 349 € | 100 % |
+| | ETH | −1 503 € | **+887 €** | +656 € | 72 % |
+
+**Bilan :**
+- **Nos zones valent mieux que le hasard, mais par la fréquence, pas par la précision.**
+  - Acheter à −2 % sous le plus haut des 24 h donne 10 à 35 % de ventes en plus qu'un niveau au hasard à la même distance.
+  - La part des cycles finis en 7 jours, elle, n'est pas meilleure : 77-83 % contre 80-86 % au hasard.
+- **En marché baissier (2025-26), tout perd, et nos zones ne font pas mieux que le hasard** : aucun tirage n'est positif.
+  Le filtre « score ≥ 80 » sauve ETH (−279 € au lieu de −2 193 €) mais pas BTC (−2 178 €).
+- **Le vrai problème, c'est le blocage.** Les 3 paliers sont en main :
+  - 70 % (BTC) et 85 % (ETH) du temps en 2023-24 ;
+  - 89 % et 96 % du temps en 2025-26.
+
+  Les plus longs blocages sont de 143 et 432 jours pour BTC, 191 et 478 jours pour ETH.
+- Le résultat dépend donc surtout du marché et des longues périodes bloquées, pas de l'endroit exact des zones. La piste à creuser,
+  c'est la gestion du capital bloqué, plus que la précision des zones. Rappel du §7 : un stop à 5-10 % fait perdre, un stop à 15 % avec
+  un objectif +3 % tient à peu près.
