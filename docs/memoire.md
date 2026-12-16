@@ -155,3 +155,41 @@ strategies B et C n'aide pas : il retire justement les gains de décembre. Le fi
 - De Nicola 2021 : https://ledger.pitt.edu/ojs/ledger/article/view/213
 - Volume profile (TradingView) : https://www.tradingview.com/wiki/Volume_Profile
 - Murs d'ordres (Cointelegraph) : https://cointelegraph.com/news/what-are-buy-and-sell-walls-in-crypto-and-how-can-one-identify-them
+
+## 7. Votre style : acheter une zone, revendre au rebond, attendre si ça baisse (sans stop)
+
+Testé sur 4 ans de bougies 1h OKX (début 2023 → 16 déc. 2026), 5 000 € par trade. Les fichiers sont
+`2026-12-16-style-sans-stop-4ans.txt` et `2026-12-16-sortie-position-bloquee.txt`.
+
+**Ce qui limite la fréquence, ce n'est pas la précision des zones : c'est la position bloquée.**
+
+- **Zones de l'app, sans stop, objectif +2 %.** Ventes par an :
+
+  | | 2023 | 2024 | 2025 | 2026 |
+  |---|---|---|---|---|
+  | BTC | 15 | 19 | 6 | 0 |
+  | ETH | 9 | 22 | 3 | 0 |
+
+  Sur 2023-2024, cela fait +5 000 € réalisés sur BTC et +4 800 € sur ETH. Puis un achat fait juste avant la baisse de fin 2025
+  reste bloqué plus de 14 mois. Il est à −3 000 € (BTC) et −3 500 € (ETH) aujourd'hui, et il n'y a plus aucune vente en 2026.
+- **Sur les 13 derniers mois seulement** (15m), le même style fait environ 0,5 vente par mois en moyenne. Exemple : 2 trades sur BTC,
+  puis un achat à 96 307 en janvier 2026, toujours ouvert à −54 %.
+- **Le filtre de tendance de fond n'évite pas le blocage.** L'achat fautif a été fait quand la tendance était encore haussière.
+- **Un stop pour libérer l'argent n'aide pas de façon stable :**
+  - stop à 5-10 % avec un petit objectif : franchement perdant ;
+  - stop à 15 % avec un objectif +3 % : 4 152 €, contre 5 052 € sans stop. Le blocage le plus long passe de 480 à 57 jours.
+- **Découper la mise en paliers multiplie la fréquence.** Exemple : 3 tranches. On achète à −2 % sous le plus haut des
+  24 dernières heures, puis à −2 % sous chaque achat précédent, et chaque tranche est revendue à +2 % net. Ventes par an :
+
+  | | 2023 | 2024 | 2025 | Réalisé 2023-2025 |
+  |---|---|---|---|---|
+  | BTC | 89 | 109 | 40 | +7 900 € |
+  | ETH | 63 | 73 | 23 | +5 300 € |
+
+  C'est environ 6 fois plus de ventes qu'avec une seule position. En revanche, dans un krach, les 3 tranches finissent
+  aussi bloquées (−3 150 € latents aujourd'hui sur BTC).
+
+**À retenir :**
+- La fréquence dépend du régime de marché : 1 à 9 ventes par mois en marché haussier ou en range, presque 0 en marché baissier.
+- Les paliers sont le moyen le plus efficace d'augmenter le nombre de reventes.
+- Aucune règle testée n'empêche d'être bloqué dans un krach sans accepter de vendre à perte.

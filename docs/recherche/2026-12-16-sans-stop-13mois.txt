@@ -1,0 +1,46 @@
+Buy & hold : BTC -2485 € · ETH -2665 €
+
+== 15 meilleurs (le pire des deux actifs, gains + latent fin) ==
+15m +3% w3 c dt1 tr 0 | BTC   3 tr (0.3/m)    839 € bloqué max 21 j fin 0 j 0% | ETH   4 tr (0.3/m)   1214 € max 21 j fin 0 j 0% | total 2052 €
+15m +3% n3 n dt0 tr14 | BTC   2 tr (0.2/m)    359 € bloqué max 23 j fin 0 j 0% | ETH   3 tr (0.3/m)    683 € max 24 j fin 0 j 0% | total 1042 €
+15m +3% n3 n dt1 tr14 | BTC   2 tr (0.2/m)    359 € bloqué max 23 j fin 0 j 0% | ETH   3 tr (0.3/m)    683 € max 24 j fin 0 j 0% | total 1042 €
+1h +3% w2 n dt0 tr14 | BTC   2 tr (0.2/m)    342 € bloqué max 3 j fin 0 j 0% | ETH   6 tr (0.5/m)   1125 € max 126 j fin 0 j 0% | total 1467 €
+1h +3% w2 n dt1 tr14 | BTC   2 tr (0.2/m)    342 € bloqué max 3 j fin 0 j 0% | ETH   6 tr (0.5/m)   1125 € max 126 j fin 0 j 0% | total 1467 €
+15m +3% n2 c dt1 tr 0 | BTC   1 tr (0.1/m)    381 € bloqué max 3 j fin 0 j 0% | ETH   1 tr (0.1/m)    341 € max 3 j fin 0 j 0% | total 723 €
+15m +3% w3 n dt0 tr14 | BTC   2 tr (0.2/m)    335 € bloqué max 21 j fin 0 j 0% | ETH   3 tr (0.3/m)    605 € max 20 j fin 0 j 0% | total 939 €
+15m +3% w3 n dt1 tr14 | BTC   2 tr (0.2/m)    335 € bloqué max 21 j fin 0 j 0% | ETH   3 tr (0.3/m)    727 € max 21 j fin 0 j 0% | total 1061 €
+15m +3% w2 c dt1 tr 0 | BTC   1 tr (0.1/m)    315 € bloqué max 2 j fin 0 j 0% | ETH   2 tr (0.2/m)    512 € max 3 j fin 0 j 0% | total 827 €
+15m +3% n3 n dt1 tr28 | BTC   1 tr (0.1/m)    203 € bloqué max 23 j fin 0 j 0% | ETH   2 tr (0.2/m)    516 € max 24 j fin 0 j 0% | total 719 €
+15m +3% n3 c dt0 tr14 | BTC   1 tr (0.1/m)    199 € bloqué max 23 j fin 0 j 0% | ETH   2 tr (0.2/m)    463 € max 24 j fin 0 j 0% | total 663 €
+15m +3% n3 c dt1 tr14 | BTC   1 tr (0.1/m)    199 € bloqué max 23 j fin 0 j 0% | ETH   2 tr (0.2/m)    463 € max 24 j fin 0 j 0% | total 663 €
+15m +3% n3 c dt1 tr28 | BTC   1 tr (0.1/m)    199 € bloqué max 23 j fin 0 j 0% | ETH   2 tr (0.2/m)    463 € max 24 j fin 0 j 0% | total 663 €
+15m +3% w3 n dt1 tr28 | BTC   1 tr (0.1/m)    178 € bloqué max 21 j fin 0 j 0% | ETH   2 tr (0.2/m)    559 € max 21 j fin 0 j 0% | total 737 €
+15m +3% w3 c dt0 tr14 | BTC   1 tr (0.1/m)    175 € bloqué max 21 j fin 0 j 0% | ETH   2 tr (0.2/m)    410 € max 20 j fin 0 j 0% | total 585 €
+
+== sans tendance de fond (trendDays 0), 8 meilleurs ==
+15m +3% w3 c dt1 tr 0 | BTC   3 tr (0.3/m)    839 € bloqué max 21 j fin 0 j 0% | ETH   4 tr (0.3/m)   1214 € max 21 j fin 0 j 0% | total 2052 €
+15m +3% n2 c dt1 tr 0 | BTC   1 tr (0.1/m)    381 € bloqué max 3 j fin 0 j 0% | ETH   1 tr (0.1/m)    341 € max 3 j fin 0 j 0% | total 723 €
+15m +3% w2 c dt1 tr 0 | BTC   1 tr (0.1/m)    315 € bloqué max 2 j fin 0 j 0% | ETH   2 tr (0.2/m)    512 € max 3 j fin 0 j 0% | total 827 €
+15m +3% n3 c dt1 tr 0 | BTC   2 tr (0.2/m)     -1 € bloqué max 92 j fin 9 j -7% | ETH   4 tr (0.3/m)    848 € max 24 j fin 9 j -3% | total 846 €
+15m +3% w2 c dt0 tr 0 | BTC   1 tr (0.1/m)   -466 € bloqué max 12 j fin 12 j -15% | ETH   3 tr (0.3/m)   1005 € max 223 j fin 0 j 0% | total 540 €
+15m +3% n2 c dt0 tr 0 | BTC   1 tr (0.1/m)   -617 € bloqué max 94 j fin 12 j -15% | ETH   3 tr (0.3/m)   1005 € max 223 j fin 0 j 0% | total 388 €
+15m +3% n3 n dt1 tr 0 | BTC   4 tr (0.3/m)    930 € bloqué max 92 j fin 0 j 0% | ETH   4 tr (0.3/m)  -1345 € max 40 j fin 40 j -40% | total -416 €
+15m +3% w3 n dt1 tr 0 | BTC   4 tr (0.3/m)    531 € bloqué max 21 j fin 6 j -9% | ETH   4 tr (0.3/m)  -1384 € max 40 j fin 40 j -40% | total -853 €
+
+== le plus de trades avec profit > 0 sur les deux ==
+1h +3% n3 c dt0 tr14 | BTC   1 tr (0.1/m)    151 € bloqué max 2 j fin 0 j 0% | ETH   8 tr (0.7/m)   1826 € max 22 j fin 0 j 0% | total 1977 €
+1h +3% n3 c dt1 tr14 | BTC   1 tr (0.1/m)    151 € bloqué max 2 j fin 0 j 0% | ETH   8 tr (0.7/m)   1826 € max 22 j fin 0 j 0% | total 1977 €
+1h +3% w2 n dt0 tr14 | BTC   2 tr (0.2/m)    342 € bloqué max 3 j fin 0 j 0% | ETH   6 tr (0.5/m)   1125 € max 126 j fin 0 j 0% | total 1467 €
+1h +3% w2 n dt1 tr14 | BTC   2 tr (0.2/m)    342 € bloqué max 3 j fin 0 j 0% | ETH   6 tr (0.5/m)   1125 € max 126 j fin 0 j 0% | total 1467 €
+15m +3% w3 c dt1 tr 0 | BTC   3 tr (0.3/m)    839 € bloqué max 21 j fin 0 j 0% | ETH   4 tr (0.3/m)   1214 € max 21 j fin 0 j 0% | total 2052 €
+1h +3% w3 c dt0 tr14 | BTC   1 tr (0.1/m)    151 € bloqué max 2 j fin 0 j 0% | ETH   6 tr (0.5/m)   1185 € max 28 j fin 0 j 0% | total 1336 €
+1h +3% w3 c dt1 tr14 | BTC   1 tr (0.1/m)    151 € bloqué max 2 j fin 0 j 0% | ETH   6 tr (0.5/m)   1185 € max 28 j fin 0 j 0% | total 1336 €
+1h +3% w2 n dt0 tr50 | BTC   1 tr (0.1/m)    160 € bloqué max 3 j fin 0 j 0% | ETH   5 tr (0.4/m)    910 € max 126 j fin 0 j 0% | total 1069 €
+1h +3% w2 n dt1 tr50 | BTC   1 tr (0.1/m)    160 € bloqué max 3 j fin 0 j 0% | ETH   5 tr (0.4/m)    910 € max 126 j fin 0 j 0% | total 1069 €
+1h +3% w2 c dt0 tr14 | BTC   1 tr (0.1/m)    151 € bloqué max 2 j fin 0 j 0% | ETH   5 tr (0.4/m)    910 € max 28 j fin 0 j 0% | total 1061 €
+
+== moyenne par tendance de fond ==
+tr0: BTC -1794 € (bloqué max moy 241 j) · ETH -2628 € (316 j) · trades/mois BTC+ETH 0.5 · positifs sur les 2 : 3/160
+tr14: BTC -1514 € (bloqué max moy 198 j) · ETH -2255 € (285 j) · trades/mois BTC+ETH 0.6 · positifs sur les 2 : 18/160
+tr28: BTC -1666 € (bloqué max moy 218 j) · ETH -2632 € (310 j) · trades/mois BTC+ETH 0.3 · positifs sur les 2 : 5/160
+tr50: BTC -1693 € (bloqué max moy 196 j) · ETH -2434 € (292 j) · trades/mois BTC+ETH 0.4 · positifs sur les 2 : 4/160

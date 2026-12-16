@@ -1,0 +1,49 @@
+Par année : ventes (v) et € réalisés · latent = position encore ouverte au 16/12/2026
+Buy & hold 5 000 € début 2023 → aujourd'hui : BTC 3941 € · ETH -884 €
+
+== 20 meilleurs (pire des deux actifs, réalisé + latent) ==
+Zones app +3% tend0 sansBaisse         | BTC   9v  1742   6v  1248   2v   458   2v   337 latent   -429 bloqué max 171 j | ETH   6v  1199  23v  4346   3v   461   0v     0 latent  -3538 bloqué max 480 j | total 5823
+Zones app +3% tend50                   | BTC   7v  1371   7v  1407   2v   458   1v   160 latent      0 bloqué max 171 j | ETH   6v  1199  23v  4266   3v   461   0v     0 latent  -3538 bloqué max 480 j | total 5783
+Zones app +3% tend50 sansBaisse        | BTC   7v  1371   6v  1248   2v   458   1v   160 latent      0 bloqué max 171 j | ETH   6v  1199  21v  3877   3v   461   0v     0 latent  -3538 bloqué max 480 j | total 5235
+Paliers N=3 baisse 3% gain 2% tend0    | BTC  72v  2400  91v  3033  42v  1400   0v     0 latent  -3118 bloqué max 435 j | ETH  59v  1967  76v  2533  26v   867   0v     0 latent  -3496 bloqué max 478 j | total 5586
+Paliers N=3 baisse 5% gain 3% tend50   | BTC  34v  1700  55v  2750  24v  1200   1v    50 latent  -2918 bloqué max 431 j | ETH  27v  1350  56v  2800  23v  1150   0v     0 latent  -3431 bloqué max 478 j | total 4651
+Paliers N=1 baisse 5% gain 1% tend50   | BTC  38v  1900  51v  2550  16v   800   0v     0 latent  -3082 bloqué max 431 j | ETH  31v  1550  53v  2650  22v  1100   0v     0 latent  -3447 bloqué max 435 j | total 4021
+Paliers N=1 baisse 5% gain 1% tend0    | BTC  44v  2200  55v  2750  31v  1550   0v     0 latent  -3082 bloqué max 431 j | ETH  31v  1550  53v  2650  22v  1100   0v     0 latent  -3447 bloqué max 435 j | total 5271
+Paliers N=3 baisse 3% gain 2% tend50   | BTC  72v  2400  88v  2933  43v  1433   0v     0 latent  -3118 bloqué max 435 j | ETH  58v  1933  76v  2533  26v   867   0v     0 latent  -3496 bloqué max 478 j | total 5486
+Paliers N=3 baisse 2% gain 2% tend0    | BTC  89v  2967 109v  3633  40v  1333   0v     0 latent  -3157 bloqué max 435 j | ETH  63v  2100  73v  2433  23v   767   0v     0 latent  -3527 bloqué max 478 j | total 6550
+Paliers N=3 baisse 2% gain 2% tend50   | BTC  89v  2967 109v  3633  40v  1333   0v     0 latent  -3157 bloqué max 435 j | ETH  63v  2100  73v  2433  23v   767   0v     0 latent  -3527 bloqué max 478 j | total 6550
+Paliers N=1 baisse 3% gain 2% tend0    | BTC  31v  3100  34v  3400   8v   800   0v     0 latent  -3175 bloqué max 435 j | ETH  18v  1800  29v  2900   6v   600   0v     0 latent  -3541 bloqué max 478 j | total 5883
+Paliers N=1 baisse 3% gain 2% tend14   | BTC  30v  3000  34v  3400   8v   800   0v     0 latent  -3175 bloqué max 435 j | ETH  18v  1800  29v  2900   6v   600   0v     0 latent  -3541 bloqué max 478 j | total 5783
+Paliers N=1 baisse 3% gain 2% tend50   | BTC  31v  3100  34v  3400   8v   800   0v     0 latent  -3175 bloqué max 435 j | ETH  18v  1800  29v  2900   6v   600   0v     0 latent  -3541 bloqué max 478 j | total 5883
+Paliers N=5 baisse 2% gain 3% tend0    | BTC  83v  2490  97v  2910  49v  1470   0v     0 latent  -3113 bloqué max 437 j | ETH  69v  2070  74v  2220  32v   960   0v     0 latent  -3496 bloqué max 515 j | total 5511
+Paliers N=5 baisse 2% gain 3% tend50   | BTC  82v  2460  95v  2850  48v  1440   0v     0 latent  -3113 bloqué max 437 j | ETH  69v  2070  74v  2220  32v   960   0v     0 latent  -3496 bloqué max 515 j | total 5391
+Zones app +3% tend0                    | BTC   9v  2199  10v  2132   2v   458   0v     0 latent  -3037 bloqué max 430 j | ETH   7v  1576  24v  4801   3v   461   0v     0 latent  -3538 bloqué max 480 j | total 5052
+Zones app +2% tend0                    | BTC  15v  2326  19v  2719   6v   912   0v     0 latent  -3054 bloqué max 431 j | ETH   9v  1526  22v  3287   3v   461   0v     0 latent  -3538 bloqué max 480 j | total 4638
+Paliers N=5 baisse 3% gain 1% tend50   | BTC 147v  1470 249v  2490 110v  1100   7v    70 latent  -2905 bloqué max 432 j | ETH 176v  1760 230v  2300 112v  1120   0v     0 latent  -3448 bloqué max 478 j | total 3957
+Paliers N=5 baisse 3% gain 2% tend0    | BTC  96v  1920 143v  2860  73v  1460   0v     0 latent  -3059 bloqué max 435 j | ETH  89v  1780 107v  2140  63v  1260   0v     0 latent  -3448 bloqué max 478 j | total 4913
+Paliers N=3 baisse 2% gain 3% tend0    | BTC  57v  2850  65v  3250  26v  1300   0v     0 latent  -3151 bloqué max 437 j | ETH  44v  2200  46v  2300  15v   750   0v     0 latent  -3527 bloqué max 515 j | total 5972
+
+== zones de l'app (sans stop) ==
+Zones app +1% tend0                    | BTC  20v  2389  26v  3154   6v   687   0v     0 latent  -3204 bloqué max 436 j | ETH  16v  1532  19v  2716   6v   589   0v     0 latent  -3538 bloqué max 480 j | total 4325
+Zones app +1% tend0 sansBaisse         | BTC  18v  2235  26v  3154   6v   687   0v     0 latent  -3204 bloqué max 436 j | ETH  14v  1430  19v  2716   6v   589   0v     0 latent  -3538 bloqué max 480 j | total 4069
+Zones app +1% tend14                   | BTC  19v  2325  26v  3154   6v   687   0v     0 latent  -3204 bloqué max 436 j | ETH  13v  1366  19v  2716   6v   589   0v     0 latent  -3538 bloqué max 480 j | total 4096
+Zones app +1% tend14 sansBaisse        | BTC  18v  2235  26v  3154   6v   687   0v     0 latent  -3204 bloqué max 436 j | ETH  13v  1366  19v  2716   6v   589   0v     0 latent  -3538 bloqué max 480 j | total 4006
+Zones app +1% tend50                   | BTC  20v  2389  26v  3154   6v   687   0v     0 latent  -3204 bloqué max 436 j | ETH  13v  1366  19v  2716   6v   589   0v     0 latent  -3538 bloqué max 480 j | total 4159
+Zones app +1% tend50 sansBaisse        | BTC  18v  2235  26v  3154   6v   687   0v     0 latent  -3204 bloqué max 436 j | ETH  13v  1366  19v  2716   6v   589   0v     0 latent  -3538 bloqué max 480 j | total 4006
+Zones app +2% tend0                    | BTC  15v  2326  19v  2719   6v   912   0v     0 latent  -3054 bloqué max 431 j | ETH   9v  1526  22v  3287   3v   461   0v     0 latent  -3538 bloqué max 480 j | total 4638
+Zones app +2% tend0 sansBaisse         | BTC  14v  2038  19v  2719   5v   799   0v     0 latent  -3054 bloqué max 431 j | ETH   8v  1149  22v  3338   3v   461   0v     0 latent  -3538 bloqué max 480 j | total 3912
+Zones app +2% tend14                   | BTC  14v  2038  17v  2504   5v   799   0v     0 latent  -3054 bloqué max 431 j | ETH   8v  1107  22v  3287   3v   461   0v     0 latent  -3538 bloqué max 480 j | total 3603
+Zones app +2% tend14 sansBaisse        | BTC  14v  2038  17v  2504   5v   799   0v     0 latent  -3054 bloqué max 431 j | ETH   8v  1107  21v  3158   3v   461   0v     0 latent  -3538 bloqué max 480 j | total 3475
+Zones app +2% tend50                   | BTC  13v  1930  19v  2719   5v   799   0v     0 latent  -3054 bloqué max 431 j | ETH   8v  1149  22v  3287   3v   461   0v     0 latent  -3538 bloqué max 480 j | total 3753
+Zones app +2% tend50 sansBaisse        | BTC  13v  1930  19v  2719   5v   799   0v     0 latent  -3054 bloqué max 431 j | ETH   8v  1149  22v  3338   3v   461   0v     0 latent  -3538 bloqué max 480 j | total 3804
+Zones app +3% tend0                    | BTC   9v  2199  10v  2132   2v   458   0v     0 latent  -3037 bloqué max 430 j | ETH   7v  1576  24v  4801   3v   461   0v     0 latent  -3538 bloqué max 480 j | total 5052
+Zones app +3% tend0 sansBaisse         | BTC   9v  1742   6v  1248   2v   458   2v   337 latent   -429 bloqué max 171 j | ETH   6v  1199  23v  4346   3v   461   0v     0 latent  -3538 bloqué max 480 j | total 5823
+Zones app +3% tend14                   | BTC   9v  1778   6v  1248   2v   458   0v     0 latent  -3037 bloqué max 430 j | ETH   5v  1032  21v  3922   3v   461   0v     0 latent  -3538 bloqué max 480 j | total 2324
+Zones app +3% tend14 sansBaisse        | BTC   9v  1778   6v  1248   2v   458   2v   337 latent      0 bloqué max 171 j | ETH   5v  1032  20v  3688   3v   461   0v     0 latent  -3538 bloqué max 480 j | total 5463
+Zones app +3% tend50                   | BTC   7v  1371   7v  1407   2v   458   1v   160 latent      0 bloqué max 171 j | ETH   6v  1199  23v  4266   3v   461   0v     0 latent  -3538 bloqué max 480 j | total 5783
+Zones app +3% tend50 sansBaisse        | BTC   7v  1371   6v  1248   2v   458   1v   160 latent      0 bloqué max 171 j | ETH   6v  1199  21v  3877   3v   461   0v     0 latent  -3538 bloqué max 480 j | total 5235
+
+== moyenne selon la tendance de fond ==
+tend0: total moyen 5131 € · positifs sur les 2 : 33/33 · bloqué max moyen 478 j
+tend14: total moyen 3990 € · positifs sur les 2 : 30/33 · bloqué max moyen 478 j
+tend50: total moyen 4719 € · positifs sur les 2 : 32/33 · bloqué max moyen 478 j
