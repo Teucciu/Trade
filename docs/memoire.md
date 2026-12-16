@@ -379,3 +379,17 @@ On compare au résultat de l'app : réalisé + latent à la fin.
 - Le résultat dépend donc surtout du marché et des longues périodes bloquées, pas de l'endroit exact des zones. La piste à creuser,
   c'est la gestion du capital bloqué, plus que la précision des zones. Rappel du §7 : un stop à 5-10 % fait perdre, un stop à 15 % avec
   un objectif +3 % tient à peu près.
+
+## 12. Laisser un palier viser plus que +2 % ? (backtest, 742 essais)
+
+Question : avec les 3 paliers, gagne-t-on plus en laissant un palier monter au-delà de +2 % ?
+Test : 742 fenêtres de 6 mois (départ tous les 3 jours, juin 2023 → juin 2026, BTC et ETH, OKX 1h), 5 500 € en 3 parts, résultat = réalisé + latent en fin de fenêtre, comparé essai par essai à la base (tous les paliers à +2 %). Détail : `recherche/2026-12-16-paliers-plus-haut.txt`, script `recherche/scripts/paliers-plus-haut.js`.
+
+- Monter l'objectif d'un palier en le laissant bloquer le cycle (P1, P2 ou P3 à +3/4/5/7/10 %) : résultat ≈ base (bat la base dans 32 à 60 % des essais, écarts moyens −49 à +96 €), moins de ventes. Pas fiable.
+- Stop suiveur après +2 % (−1/−2/−3 %) : pire (bat la base dans 11 à 43 % des essais).
+- Tous les paliers à +3 % ou +4 % : pire (−37 et −60 € en moyenne).
+- Seule amélioration régulière : le palier le plus haut (P1) vise +4 à +7 %, mais « hors cycle » : dès qu'il est au-dessus de +2 %, il ne bloque plus, un nouveau cycle peut démarrer avec les autres parts.
+  - P1 +5 % hors cycle : bat la base dans 74 % des essais, +113 € en moyenne et +91 € en médiane par 6 mois ; 86 % en 2023-24, 62 % en 2025-26 ; BTC 70 %, ETH 79 %.
+  - P1 +7 % hors cycle : 66 %, +202 € en moyenne (positif sur les deux périodes et les deux actifs).
+  - +3 % hors cycle ≈ base ; +10 % : plus de gain moyen mais moins régulier (58 %).
+- Le pire latent ne change pas (≈ −1 800 €) : le risque principal reste le capital bloqué quand le marché baisse longtemps.
