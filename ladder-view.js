@@ -47,18 +47,33 @@
     if (sym === prefs.symbol) render(true);
   }
 
+  // analyse au prix actuel (bouton) : le 1er palier suit le prix en direct ; repositionné quand le prix bouge de 0,1 %
+  let anchor = null;
+  const liveOn = () => !!(prefs.ladder && prefs.ladder.live);
+  function liveAnchor(price) {
+    if (price == null) return anchor;
+    if (anchor == null || Math.abs(price / anchor - 1) >= 0.001) anchor = price;
+    return anchor;
+  }
+
   function compute() {
     const st = window.ChartView ? ChartView.state() : { price: null, candles: [] };
     const ref = Ladder.high24(st.candles);
-    const slots = Ladder.plan(cfg(), ref, held(), st.price).slots;
-    const zone = Ladder.entryZone(cfg(), slots);
+    const baseSlots = Ladder.plan(cfg(), ref, held(), st.price).slots;
+    const baseZone = Ladder.entryZone(cfg(), baseSlots);
+    // bouton actif et aucun cycle en cours : le 1er palier se met sur le prix en direct
+    const canLive = !!(baseZone && baseZone.start && st.price != null);
+    const live = liveOn() && canLive;
+    const slots = live ? Ladder.plan(cfg(), Ladder.liveRef(cfg(), liveAnchor(st.price)), held(), st.price).slots : baseSlots;
+    if (!live) anchor = null;
+    const zone = live ? Ladder.entryZone(cfg(), slots) : baseZone;
     const fd = feed[prefs.symbol];
     const bd = feed.BTCUSDT && feed.BTCUSDT.daily;
     const f = fd && st.price != null && (prefs.symbol === 'BTCUSDT' || bd) ? Ladder.features(fd.h1, fd.daily, st.price, prefs.symbol === 'BTCUSDT' ? null : bd) : null;
     const score = f && zone ? Ladder.entryScore(cfg(), f) : null;
     const vp = fd && fd.m15 ? VolProfile.context(fd.m15, Date.now() / 1000) : null;
     const rt = vp && zone ? VolProfile.route(vp, zone.top, Ladder.sellPrice(cfg(), zone.top)) : null;
-    return { price: st.price, ref, slots, zone, f, score, vp, rt };
+    return { price: st.price, ref, slots, zone, f, score, vp, rt, live, canLive, base: { slots: baseSlots, zone: baseZone } };
   }
 
   // zone surlignée sur le graphique : prochain palier à acheter, couleur selon le score
@@ -101,7 +116,7 @@
     box.textContent = '';
     const head = document.createElement('div'); head.className = 'ld-score-head';
     const pct = document.createElement('b'); pct.className = 'ld-score-pct'; pct.style.color = col; pct.textContent = `${Math.round(p)} %`;
-    const lab = document.createElement('span'); lab.textContent = t('ld.scoreLabel', { n: x.zone.n });
+    const lab = document.createElement('span'); lab.textContent = x.live ? t('ld.scoreLive') : t('ld.scoreLabel', { n: x.zone.n });
     head.append(pct, lab);
     const meter = document.createElement('div'); meter.className = 'ld-meter';
     const mk = document.createElement('i'); mk.style.left = `${Math.min(100, Math.max(0, p))}%`; meter.appendChild(mk);
@@ -147,17 +162,25 @@
     if (linesChanged) App.emit('ladder');
     alerts(x);
     // structure (reconstruite seulement si les paliers changent : les boutons ne bougent pas sous le doigt)
-    const k = JSON.stringify([I18n.getLang(), prefs.symbol, c, r && r.toFixed(4), x.ref, slotsSig]);
+    const k = JSON.stringify([I18n.getLang(), prefs.symbol, c, r && r.toFixed(4), x.ref, slotsSig, x.live, x.canLive]);
     if (force || k !== key) { key = k; build(x, c); }
     // score : reconstruit si le % arrondi ou une explication change
-    const sk = JSON.stringify([I18n.getLang(), k, x.score && Math.round(x.score.prob), x.f && [x.f.vol24.toFixed(2), Math.round(x.f.tr200), Math.round(x.f.tr50), x.f.dd30.toFixed(1), x.f.vold.toFixed(1), Math.round(x.f.btc50)], held().length, x.rt && [x.rt.pocDay, x.rt.pocWeek, x.rt.dayRoute < 0.3]]);
+    const sk = JSON.stringify([I18n.getLang(), k, x.live, x.score && Math.round(x.score.prob), x.f && [x.f.vol24.toFixed(2), Math.round(x.f.tr200), Math.round(x.f.tr50), x.f.dd30.toFixed(1), x.f.vold.toFixed(1), Math.round(x.f.btc50)], held().length, x.rt && [x.rt.pocDay, x.rt.pocWeek, x.rt.dayRoute < 0.3]]);
     if (force || sk !== scoreKey) { scoreKey = sk; renderScore(x); }
     live(x, c, r);
   }
 
   function build(x, c) {
     $('ld-sum').textContent = t('ld.sum', { n: c.parts, a: App.num(Ladder.trancheEur(c), 0) });
-    $('ld-ref').textContent = x.ref ? t(c.topGainPct > c.gainPct ? 'ld.refTop' : 'ld.ref', { h: App.price(x.ref), s: n1(c.stepPct), g: n1(c.gainPct), tg: n1(c.topGainPct) }) : t('state.loading');
+    $('ld-ref').textContent = x.live
+      ? t('ld.liveRef', { p: App.price(x.zone.top), b: App.price(x.zone.bottom), s: n1(c.stepPct) })
+      : x.ref ? t(c.topGainPct > c.gainPct ? 'ld.refTop' : 'ld.ref', { h: App.price(x.ref), s: n1(c.stepPct), g: n1(c.gainPct), tg: n1(c.topGainPct) }) : t('state.loading');
+    const lb = $('ld-live');
+    lb.setAttribute('aria-pressed', String(x.live));
+    lb.textContent = t(x.live ? 'ld.liveOn' : 'ld.liveOff');
+    lb.disabled = !x.canLive && !x.live;
+    $('ld-live-note').textContent = !x.canLive && liveOn() && x.base.zone ? t('ld.liveBusy') : '';
+    $('ld-live-note').hidden = !$('ld-live-note').textContent;
     const ol = $('ld-list');
     ol.textContent = '';
     let firstBuy = true;
@@ -227,14 +250,15 @@
   // et prix dans la zone du 1er palier ou à moins de 1 %
   const ALERT_STATE = 'zones-alert-state';
   function zoneAlert(x) {
-    if (!x.zone || !x.zone.start || !x.score || x.price == null) return;
+    const z = x.base.zone;
+    if (!z || !z.start || !x.score || x.price == null) return;
     const gate = Math.max(Alerts.GREAT, (prefs.ladder && prefs.ladder.scoreMin) || 0);
-    if (x.score.prob < gate || x.price > x.zone.top * (1 + Alerts.NEAR / 100)) return;
+    if (x.score.prob < gate || x.price > z.top * (1 + Alerts.NEAR / 100)) return;
     let st = {};
     try { st = JSON.parse(localStorage.getItem(ALERT_STATE) || '{}'); } catch (e) { /* vide */ }
-    if (!Alerts.shouldSend(st, prefs.symbol, { type: 'zone', level: x.zone.top }, Date.now() / 1000)) return;
+    if (!Alerts.shouldSend(st, prefs.symbol, { type: 'zone', level: z.top }, Date.now() / 1000)) return;
     try { localStorage.setItem(ALERT_STATE, JSON.stringify(st)); } catch (e) { /* mémoire */ }
-    ChartView.alert(t('ld.alertZone', { sym: App.symbolName(), p: Math.round(x.score.prob) }), t('ld.alertZoneBody', { buy: App.price(x.zone.top), price: App.price(x.price) }));
+    ChartView.alert(t('ld.alertZone', { sym: App.symbolName(), p: Math.round(x.score.prob) }), t('ld.alertZoneBody', { buy: App.price(z.top), price: App.price(x.price) }));
   }
 
   function alerts(x) {
@@ -243,7 +267,7 @@
     prevPrice = p;
     if (p == null || prev == null || p === prev) return;
     const now = Date.now() / 1000;
-    for (const s of x.slots) {
+    for (const s of x.base.slots) {
       const lvl = s.kind === 'buy' ? s.buy : s.sell;
       const hit = s.kind === 'buy' ? prev > lvl && p <= lvl : prev < lvl && p >= lvl;
       if (!hit) continue;
@@ -338,13 +362,25 @@
         App.save(); closeForm(); render(true);
       }
     });
+    $('ld-live').addEventListener('click', () => {
+      prefs.ladder.live = !liveOn();
+      App.save();
+      anchor = null;
+      // nouvelle analyse : données du score rechargées tout de suite
+      const f = feed[prefs.symbol];
+      if (f) f.hTime = 0;
+      if (prefs.ladder.live) loadFeed();
+      key = ''; scoreKey = '';
+      render(true);
+      if (prefs.ladder.live) $('ld-score').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
     $('ld-form').addEventListener('submit', submitForm);
     $('ld-cancel').addEventListener('click', closeForm);
     $('ld-set-form').addEventListener('submit', saveSettings);
     $('ld-parts').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; App.setSeg($('ld-parts'), b.dataset.v); saveSettings(); });
   });
   App.on('analysis', () => render(false));
-  App.on('symbol', () => { closeForm(); prevPrice = null; current = null; key = ''; scoreKey = ''; loadFeed(); });
+  App.on('symbol', () => { closeForm(); prevPrice = null; current = null; anchor = null; key = ''; scoreKey = ''; loadFeed(); });
   I18n.onChange(() => { key = ''; scoreKey = ''; render(true); });
   App.on('theme', () => { key = ''; scoreKey = ''; render(true); });
   // strategy Paliers choisie dans l'onglet Strategy

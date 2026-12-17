@@ -26,24 +26,33 @@
   const simKey = (sym, s) => `${sym}|${year}-${month}|${stratKey(s)}`;
 
   // ---------- simulation des conseils (un actif, un mois) ----------
+  // même calcul que la carte « Trade de l'app » de l'accueil (apptrade.js) ; le mois en cours est recalculé toutes les 5 min
   async function simulate(sym, s) {
     const key = simKey(sym, s);
-    if (sims[key] && sims[key].status !== 'error') return sims[key];
-    const sim = sims[key] = { status: 'loading', rows: [], open: null };
+    const cur = sims[key];
+    const thisMonth = year === new Date().getFullYear() && month === new Date().getMonth();
+    // calcul déjà en cours : on attend le même (sinon la liste resterait sur « Calcul… » après un changement de filtre)
+    if (cur && cur.busy) return cur.busy;
+    if (cur && cur.status === 'ok' && !(thisMonth && Date.now() - cur.at > 300e3)) return cur;
+    const sim = sims[key] = cur && cur.status === 'ok' ? cur : { status: 'loading', rows: [], open: null };
+    sim.busy = (async () => {
+    await null; // toujours après l'affectation de sim.busy
     try {
       const step = Market.INTERVAL_MS[s.interval];
       const from = new Date(year, month, 1).getTime(), to = new Date(year, month + 1, 1).getTime();
       const warm = Math.max(250, s.lookback || 300) * step;
       const hist = await Market.fetchHistory(sym, s.interval, from - warm, null, 60000, Math.min(Date.now(), to));
       const cs = hist.candles.filter(k => k.time * 1000 < to);
-      let start = cs.findIndex(k => k.time * 1000 >= from);
-      if (start < 0) start = cs.length;
-      const r = SpotBacktest.runSpotBacktest(cs, s, { startIndex: start, capital: STAKE });
-      sim.rows = Journal.fromBacktest(r.trades.filter(x => x.exitTime * 1000 >= from && x.exitTime * 1000 < to), STAKE, sym);
-      sim.open = r.stats.openAtEnd && to > Date.now() ? Object.assign({ sym }, r.stats.openAtEnd) : null;
+      const r = AppTrade.run(cs, s, from / 1000, STAKE);
+      sim.rows = Journal.fromBacktest(r.trades.filter(x => x.exitTime * 1000 < to), STAKE, sym);
+      sim.open = r.open && to > Date.now() ? Object.assign({ sym, unrealizedPct: r.open.pnlPct }, r.open) : null;
       sim.status = 'ok';
-    } catch (e) { sim.status = 'error'; }
+      sim.at = Date.now();
+    } catch (e) { if (sim.status !== 'ok') sim.status = 'error'; }
+    sim.busy = null;
     return sim;
+    })();
+    return sim.busy;
   }
 
   async function refresh() {
@@ -133,7 +142,36 @@
       cal.appendChild(row);
     }
     renderDay(days);
+    renderApp(opens);
     renderMine();
+  }
+
+  // trades de l'app du mois : position en cours d'abord, puis les ventes (les plus récentes en haut)
+  function renderApp(opens) {
+    const ol = $('jr-app-list'), s = Strategies.activeSpot();
+    $('jr-app-sub').textContent = t('jr.appWhere', { name: s.name, stake: App.num(STAKE, 0) });
+    ol.textContent = '';
+    for (const o of opens) {
+      const li = document.createElement('li');
+      li.className = 'src-app open';
+      li.innerHTML = '<span class="px"></span><span class="r"></span><span class="d"></span><span class="d" style="text-align:right"></span>';
+      const [px, res, d1, d2] = li.children;
+      px.textContent = t('jr.appOpenPx', { sym: App.symbolName(o.sym).replace('/USDT', ''), entry: App.price(o.entry), target: App.price(o.target) });
+      res.textContent = `${eurStr(o.pnlEur)} · ${App.pct(o.pnlPct, 2)}`;
+      res.classList.add(cls(o.pnlEur) || 'x');
+      d1.textContent = t('jr.appSince', { d: App.date(o.entryTime) });
+      d2.textContent = t('jr.appOpen');
+      ol.appendChild(li);
+    }
+    const s0 = scopeSyms(), app = [];
+    for (const sym of s0) { const sim = sims[simKey(sym, s)]; if (sim && sim.status === 'ok') app.push(...sim.rows); }
+    for (const r of app.sort((a, b) => b.exitTime - a.exitTime)) ol.appendChild(tradeLi(r));
+    if (!ol.children.length) {
+      const li = document.createElement('li'); li.className = 'more';
+      const st = s0.map(sym => sims[simKey(sym, s)]);
+      li.textContent = st.some(x => !x || x.status === 'loading') ? t('jr.loading') : t('jr.appNone');
+      ol.appendChild(li);
+    }
   }
 
   function tradeLi(r) {
@@ -250,6 +288,7 @@
       if (selected) $('jr-day').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
     $('jr-add').addEventListener('click', () => { $('jr-imp-form').hidden = true; openAdd(); });
+    $('jr-app-go').addEventListener('click', () => { App.showTab('chart'); const c = $('at'); if (c) setTimeout(() => c.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); });
     $('jr-imp').addEventListener('click', openImport);
     $('jr-imp-cancel').addEventListener('click', () => { $('jr-imp-form').hidden = true; });
     $('jr-imp-form').addEventListener('submit', submitImport);

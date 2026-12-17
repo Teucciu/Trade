@@ -146,6 +146,11 @@
 
   /** Zone d'entrée : le prochain palier à acheter, de son prix jusqu'à un écart plus bas (là où le palier suivant prend le relais).
    *  start : ce palier ouvre un nouveau cycle. */
+  /** Analyse au prix actuel : la référence qui place le 1er palier exactement sur `price` (plan(c, liveRef(c, p), …)). */
+  function liveRef(c, price) {
+    return price > 0 ? price / (1 - c.stepPct / 100) : null;
+  }
+
   function entryZone(c, slots) {
     const s = (slots || []).find(x => x.kind === 'buy');
     return s ? { n: s.n, top: s.buy, bottom: s.buy * (1 - c.stepPct / 100), start: !!s.start } : null;
@@ -239,7 +244,7 @@
     return { trades, equity, stats };
   }
 
-  const api = { DEFAULTS, normalize, trancheEur, sellPrice, isRunner, high24, plan, buyTranche, pnl, MODEL, normCdf, features, entryScore, BANDS, scoreBand, scoreColor, entryZone, backtest };
+  const api = { DEFAULTS, normalize, trancheEur, sellPrice, isRunner, high24, plan, buyTranche, pnl, MODEL, normCdf, features, entryScore, BANDS, scoreBand, scoreColor, entryZone, liveRef, backtest };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Ladder = api;
 })(typeof window !== 'undefined' ? window : globalThis);

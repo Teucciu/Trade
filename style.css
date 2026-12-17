@@ -454,3 +454,20 @@ summary { cursor: pointer; color: var(--ink); min-height: 32px; font-weight: 500
 .push-status.ok { color: var(--up); } .push-status.warn { color: var(--warn); }
 #push-code { width: 100%; font: 11px ui-monospace, Menlo, monospace; background: var(--surface2); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
 .push-steps { padding-left: 18px; }
+
+/* ---------- v18 : trade de l'app (accueil), analyse au prix actuel (paliers), trades de l'app (Journal) ---------- */
+.panel.app-trade { border: 1.5px solid var(--app); box-shadow: inset 4px 0 0 var(--app); }
+.panel.app-trade .panel-head h2 { color: var(--app); margin-right: auto; }
+.pill.app { background: color-mix(in srgb, var(--app) 16%, transparent); color: var(--app); max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.at-main { font-weight: 600; margin: 0 0 8px; line-height: 1.35; }
+.at-main.open, .at-main.go { color: var(--app); }
+.ld-live { display: block; width: 100%; margin: 6px 0 4px; font-weight: 600; }
+.ld-live[aria-pressed="true"] { border-color: var(--app); color: var(--app); background: color-mix(in srgb, var(--app) 12%, transparent); }
+.jr-app-head { margin-top: 18px; }
+.jr-app-head h2 { color: var(--app); }
+.jr-app-sub { margin: 0 0 8px; }
+#jr-app-list li.src-app { box-shadow: inset 3px 0 0 var(--app); }
+#jr-app-list li.src-app .r.pos { color: var(--app); }
+#jr-app-list li.open { border: 1px solid var(--app); }
+#jr-app-list li.open .d:last-child { color: var(--app); font-weight: 600; }
+.ld-score-pct { white-space: nowrap; }

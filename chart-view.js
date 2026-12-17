@@ -265,6 +265,7 @@
       }
     }
     if (window.LadderView) for (const l of LadderView.lines(c)) want.push(l);
+    if (window.AppTradeView) for (const l of AppTradeView.lines(c)) want.push(l);
     const key = JSON.stringify(want);
     if (key === priceLinesKey) return;
     priceLinesKey = key;

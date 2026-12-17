@@ -239,3 +239,15 @@ test('backtest : cascade P1 → P2 → P3, latent compté en fin de période, pi
   assert.ok(r.stats.latentEur < 0 && r.stats.worstLatentEur <= r.stats.latentEur);
   assert.ok(r.stats.fullPct > 0);
 });
+
+test('liveRef : analyse au prix actuel, le 1er palier se place sur le prix en direct', () => {
+  const ref = L.liveRef(C, 43870);
+  const p = L.plan(C, ref, [], 43870);
+  assert.ok(Math.abs(p.slots[0].buy - 43870) < 1e-6);
+  assert.equal(p.slots[0].start, true);
+  assert.ok(Math.abs(p.slots[1].buy - 43870 * 0.98) < 1e-6); // les suivants restent à −2 %
+  const z = L.entryZone(C, p.slots);
+  assert.ok(Math.abs(z.top - 43870) < 1e-6 && Math.abs(z.bottom - 43870 * 0.98) < 1e-6);
+  assert.equal(L.liveRef(C, null), null);
+  assert.equal(L.liveRef(C, 0), null);
+});
