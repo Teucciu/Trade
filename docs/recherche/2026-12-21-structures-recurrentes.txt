@@ -1,0 +1,133 @@
+Structures qui se répètent sur BTC et ETH (21 déc. 2026)
+=========================================================
+Données : bougies 1h Binance, 17 août 2017 → 21 déc. 2026 (81 782 bougies par actif).
+Découverte (IS) : 2017-08 → 2022-12. Validation (OOS) : 2023-01 → 2026-12, jamais vue pendant la découverte.
+Mesure : depuis la clôture de la bougie, le prix atteint-il +2 % net de frais (0,1 % achat + 0,1 % vente) en 7 jours ?
+C'est exactement le « cycle revendu en 7 jours » du score de l'app. Événements dégroupés (24 h minimum entre deux).
+Une structure est retenue seulement si l'écart va dans le même sens sur BTC et ETH, en découverte ET en validation,
+avec |z| > 2 en validation sur les deux (★). « = » : même sens partout, mais pas assez fort.
+Scripts : docs/recherche/scripts/structures/ (fetch.js, lib.js, feat.js, scan.js, knn.js, ladder.js).
+
+1) Balayage de 80 structures (calendrier, séquences de bougies, structures de prix, indicateurs, volatilité, volume)
+Base revente +2 % en 7 j : BTCIS 77.4 % · BTCOOS 69.4 % · ETHIS 81.4 % · ETHOOS 74.8 %
+Colonnes : écart du taux de revente +2 % en 7 j vs base (points), z, nb d'événements, écart du rendement 24 h (bp)
+
+= heure 00h UTC                                                  | BTC IS  -1.3 pts z -1.3 n 1928 24h+   1bp | BTC OOS  -0.5 pts z -0.4 n 1421 24h+   0bp | ETH IS  -1.5 pts z -1.7 n 1928 24h+   1bp | ETH OOS  -0.5 pts z -0.4 n 1421 24h+   0bp
+  heure 01h UTC                                                  | BTC IS  -1.5 pts z -1.5 n 1926 24h+   1bp | BTC OOS +  0.4 pts z  0.3 n 1421 24h+   0bp | ETH IS  -0.9 pts z -1.0 n 1926 24h+   1bp | ETH OOS +  0.3 pts z  0.3 n 1421 24h+   1bp
+= heure 02h UTC                                                  | BTC IS  -0.8 pts z -0.8 n 1913 24h  -1bp | BTC OOS  -0.3 pts z -0.2 n 1420 24h  -0bp | ETH IS  -1.2 pts z -1.4 n 1913 24h  -1bp | ETH OOS  -0.3 pts z -0.2 n 1420 24h+   0bp
+  heure 03h UTC                                                  | BTC IS +  0.3 pts z  0.3 n 1915 24h+   0bp | BTC OOS  -0.3 pts z -0.2 n 1420 24h  -0bp | ETH IS +  0.3 pts z  0.4 n 1915 24h  -1bp | ETH OOS  -0.3 pts z -0.3 n 1420 24h  -0bp
+  heure 04h UTC                                                  | BTC IS +  0.2 pts z  0.2 n 1917 24h+   1bp | BTC OOS  -0.8 pts z -0.7 n 1420 24h  -0bp | ETH IS +  0.0 pts z  0.0 n 1917 24h+   0bp | ETH OOS  -0.3 pts z -0.2 n 1420 24h  -0bp
+  heure 05h UTC                                                  | BTC IS +  0.2 pts z  0.2 n 1919 24h+   1bp | BTC OOS  -0.6 pts z -0.5 n 1420 24h  -0bp | ETH IS  -0.1 pts z -0.1 n 1919 24h+   0bp | ETH OOS  -0.8 pts z -0.7 n 1420 24h  -0bp
+= heure 06h UTC                                                  | BTC IS  -0.1 pts z -0.1 n 1918 24h+   1bp | BTC OOS  -0.5 pts z -0.4 n 1420 24h  -0bp | ETH IS  -0.2 pts z -0.2 n 1918 24h  -0bp | ETH OOS  -0.8 pts z -0.7 n 1420 24h+   0bp
+  heure 07h UTC                                                  | BTC IS  -0.6 pts z -0.6 n 1918 24h+   1bp | BTC OOS +  0.3 pts z  0.2 n 1420 24h  -0bp | ETH IS  -0.4 pts z -0.4 n 1918 24h  -1bp | ETH OOS  -1.4 pts z -1.2 n 1420 24h  -0bp
+= heure 08h UTC                                                  | BTC IS  -0.3 pts z -0.3 n 1921 24h+   2bp | BTC OOS  -0.4 pts z -0.3 n 1420 24h  -0bp | ETH IS  -1.0 pts z -1.1 n 1921 24h+   1bp | ETH OOS  -0.7 pts z -0.6 n 1420 24h  -0bp
+= heure 09h UTC                                                  | BTC IS  -0.1 pts z -0.1 n 1924 24h+   1bp | BTC OOS  -0.6 pts z -0.5 n 1420 24h  -0bp | ETH IS  -0.3 pts z -0.4 n 1924 24h  -0bp | ETH OOS  -0.6 pts z -0.5 n 1420 24h  -0bp
+  heure 10h UTC                                                  | BTC IS +  0.9 pts z  1.0 n 1925 24h+   1bp | BTC OOS  -0.7 pts z -0.6 n 1420 24h  -0bp | ETH IS +  0.1 pts z  0.1 n 1925 24h  -0bp | ETH OOS  -0.5 pts z -0.4 n 1420 24h  -0bp
+  heure 11h UTC                                                  | BTC IS +  0.3 pts z  0.3 n 1926 24h+   1bp | BTC OOS  -0.6 pts z -0.5 n 1420 24h  -0bp | ETH IS  -0.4 pts z -0.5 n 1926 24h+   0bp | ETH OOS  -0.6 pts z -0.5 n 1420 24h  -0bp
+= heure 12h UTC                                                  | BTC IS  -0.4 pts z -0.4 n 1926 24h+   1bp | BTC OOS  -1.2 pts z -1.0 n 1420 24h+   0bp | ETH IS  -1.0 pts z -1.1 n 1926 24h+   1bp | ETH OOS  -1.0 pts z -0.8 n 1420 24h  -0bp
+  heure 13h UTC                                                  | BTC IS  -0.4 pts z -0.4 n 1926 24h+   0bp | BTC OOS +  0.6 pts z  0.5 n 1419 24h+   0bp | ETH IS  -0.5 pts z -0.6 n 1926 24h+   0bp | ETH OOS  -0.0 pts z -0.0 n 1419 24h  -0bp
+  heure 14h UTC                                                  | BTC IS +  0.4 pts z  0.4 n 1926 24h+   0bp | BTC OOS  -0.1 pts z -0.1 n 1420 24h+   0bp | ETH IS  -0.2 pts z -0.3 n 1926 24h+   1bp | ETH OOS +  0.7 pts z  0.6 n 1420 24h  -0bp
+= heure 15h UTC                                                  | BTC IS +  0.1 pts z  0.1 n 1926 24h+   0bp | BTC OOS +  0.5 pts z  0.4 n 1420 24h  -0bp | ETH IS +  0.1 pts z  0.1 n 1926 24h+   1bp | ETH OOS +  0.9 pts z  0.8 n 1420 24h  -1bp
+  heure 16h UTC                                                  | BTC IS  -0.1 pts z -0.1 n 1926 24h+   1bp | BTC OOS +  1.1 pts z  0.9 n 1420 24h  -0bp | ETH IS +  0.5 pts z  0.6 n 1926 24h+   1bp | ETH OOS +  1.4 pts z  1.2 n 1420 24h  -0bp
+= heure 17h UTC                                                  | BTC IS +  0.4 pts z  0.4 n 1927 24h  -0bp | BTC OOS +  0.4 pts z  0.3 n 1420 24h+   0bp | ETH IS +  0.4 pts z  0.5 n 1927 24h  -0bp | ETH OOS +  1.4 pts z  1.2 n 1420 24h  -0bp
+  heure 18h UTC                                                  | BTC IS  -0.0 pts z -0.0 n 1929 24h  -0bp | BTC OOS +  0.4 pts z  0.3 n 1420 24h+   0bp | ETH IS +  1.0 pts z  1.2 n 1929 24h+   0bp | ETH OOS +  0.9 pts z  0.8 n 1420 24h+   0bp
+= heure 19h UTC                                                  | BTC IS +  0.2 pts z  0.3 n 1929 24h  -0bp | BTC OOS +  0.7 pts z  0.6 n 1420 24h+   0bp | ETH IS +  0.8 pts z  0.9 n 1929 24h+   0bp | ETH OOS +  1.7 pts z  1.5 n 1420 24h+   0bp
+= heure 20h UTC                                                  | BTC IS +  0.2 pts z  0.2 n 1929 24h  -0bp | BTC OOS +  1.2 pts z  1.0 n 1420 24h+   0bp | ETH IS +  0.7 pts z  0.7 n 1929 24h+   0bp | ETH OOS +  1.2 pts z  1.0 n 1420 24h+   0bp
+  heure 21h UTC                                                  | BTC IS  -0.2 pts z -0.2 n 1929 24h+   0bp | BTC OOS +  0.3 pts z  0.2 n 1420 24h+   0bp | ETH IS +  0.7 pts z  0.7 n 1929 24h+   0bp | ETH OOS +  0.4 pts z  0.3 n 1420 24h+   0bp
+  heure 22h UTC                                                  | BTC IS  -1.0 pts z -1.1 n 1929 24h+   0bp | BTC OOS +  0.3 pts z  0.2 n 1420 24h+   0bp | ETH IS  -0.2 pts z -0.2 n 1929 24h+   0bp | ETH OOS  -0.8 pts z -0.7 n 1420 24h+   0bp
+  heure 23h UTC                                                  | BTC IS  -0.5 pts z -0.6 n 1929 24h+   0bp | BTC OOS +  0.4 pts z  0.3 n 1420 24h+   0bp | ETH IS  -0.0 pts z -0.0 n 1929 24h+   1bp | ETH OOS  -0.5 pts z -0.4 n 1420 24h+   0bp
+  jour dim (clôture 23h)                                         | BTC IS  -2.5 pts z -1.0 n  275 24h+  26bp | BTC OOS +  0.6 pts z  0.2 n  203 24h+  28bp | ETH IS  -2.5 pts z -1.1 n  275 24h+  10bp | ETH OOS +  0.0 pts z  0.0 n  203 24h+  23bp
+  jour lun (clôture 23h)                                         | BTC IS  -2.1 pts z -0.9 n  275 24h -20bp | BTC OOS +  0.6 pts z  0.2 n  203 24h -11bp | ETH IS  -0.7 pts z -0.3 n  275 24h -17bp | ETH OOS  -2.4 pts z -0.8 n  203 24h -31bp
+  jour mar (clôture 23h)                                         | BTC IS  -1.7 pts z -0.7 n  276 24h+  25bp | BTC OOS  -0.4 pts z -0.1 n  203 24h+  28bp | ETH IS +  0.1 pts z  0.1 n  276 24h+   8bp | ETH OOS  -0.5 pts z -0.2 n  203 24h+  48bp
+= jour mer (clôture 23h)                                         | BTC IS  -3.9 pts z -1.5 n  276 24h -30bp | BTC OOS  -2.4 pts z -0.7 n  203 24h -47bp | ETH IS  -1.0 pts z -0.4 n  276 24h -49bp | ETH OOS  -5.9 pts z -1.9 n  203 24h -52bp
+  jour jeu (clôture 23h)                                         | BTC IS +  1.1 pts z  0.4 n  275 24h+   8bp | BTC OOS  -0.4 pts z -0.1 n  203 24h+   4bp | ETH IS  -0.3 pts z -0.1 n  275 24h+  19bp | ETH OOS +  0.5 pts z  0.2 n  203 24h+   4bp
+= jour ven (clôture 23h)                                         | BTC IS +  4.5 pts z  1.8 n  276 24h+   9bp | BTC OOS +  2.1 pts z  0.6 n  203 24h -10bp | ETH IS +  3.7 pts z  1.6 n  276 24h+  39bp | ETH OOS +  2.0 pts z  0.7 n  203 24h+   2bp
+= jour sam (clôture 23h)                                         | BTC IS +  0.8 pts z  0.3 n  276 24h -15bp | BTC OOS +  2.4 pts z  0.7 n  202 24h+  10bp | ETH IS +  0.5 pts z  0.2 n  276 24h  -1bp | ETH OOS +  2.9 pts z  0.9 n  202 24h+   9bp
+  début de mois (j1-3, 0h)                                       | BTC IS +  6.2 pts z  2.0 n  189 24h+  38bp | BTC OOS +  4.4 pts z  1.1 n  141 24h  -1bp | ETH IS +  3.8 pts z  1.3 n  189 24h+  72bp | ETH OOS  -1.1 pts z -0.3 n  141 24h -18bp
+  fin de mois (j28+, 0h)                                         | BTC IS +  4.4 pts z  1.6 n  220 24h+  18bp | BTC OOS  -3.5 pts z -1.0 n  158 24h -33bp | ETH IS +  5.4 pts z  2.1 n  220 24h+  51bp | ETH OOS  -2.1 pts z -0.6 n  158 24h -30bp
+= week-end : sam 0h                                              | BTC IS +  1.9 pts z  0.8 n  276 24h -18bp | BTC OOS +  3.1 pts z  0.9 n  203 24h -11bp | ETH IS +  0.1 pts z  0.1 n  276 24h+   6bp | ETH OOS +  2.5 pts z  0.8 n  203 24h  -2bp
+= lundi 0h (après week-end)                                      | BTC IS  -4.7 pts z -1.9 n  275 24h+  14bp | BTC OOS  -1.4 pts z -0.4 n  203 24h+  31bp | ETH IS  -3.6 pts z -1.5 n  275 24h  -7bp | ETH OOS  -0.5 pts z -0.2 n  203 24h+  22bp
+= 3 bougies 1h rouges d'affilée                                  | BTC IS  -1.4 pts z -1.2 n 1195 24h -16bp | BTC OOS  -0.3 pts z -0.2 n  912 24h+   2bp | ETH IS  -0.3 pts z -0.3 n 1228 24h -12bp | ETH OOS  -0.3 pts z -0.2 n  926 24h+   1bp
+  4 bougies 1h rouges d'affilée                                  | BTC IS  -1.7 pts z -1.1 n  716 24h  -5bp | BTC OOS +  0.0 pts z  0.0 n  604 24h  -9bp | ETH IS  -0.2 pts z -0.1 n  762 24h+   8bp | ETH OOS  -1.8 pts z -1.0 n  586 24h  -5bp
+  5 bougies 1h rouges d'affilée                                  | BTC IS  -3.1 pts z -1.4 n  342 24h  -5bp | BTC OOS +  3.0 pts z  1.1 n  318 24h  -3bp | ETH IS  -0.3 pts z -0.1 n  397 24h -36bp | ETH OOS  -0.0 pts z -0.0 n  314 24h  -5bp
+  6 bougies 1h rouges d'affilée                                  | BTC IS  -1.0 pts z -0.3 n  144 24h -22bp | BTC OOS +  1.0 pts z  0.3 n  145 24h+   1bp | ETH IS +  1.3 pts z  0.4 n  173 24h -52bp | ETH OOS  -7.2 pts z -2.0 n  139 24h -34bp
+  8 bougies 1h rouges d'affilée                                  | BTC IS  -9.0 pts z -0.9 n   19 24h+  28bp | BTC OOS +  5.6 pts z  0.6 n   28 24h+  29bp | ETH IS +  2.5 pts z  0.4 n   31 24h-117bp | ETH OOS  -9.5 pts z -1.1 n   26 24h-118bp
+  4 bougies 1h vertes d'affilée                                  | BTC IS +  0.7 pts z  0.5 n  781 24h+  22bp | BTC OOS  -0.8 pts z -0.5 n  626 24h  -3bp | ETH IS +  1.1 pts z  0.8 n  811 24h+   9bp | ETH OOS +  1.5 pts z  0.9 n  634 24h+   7bp
+= 6 bougies 1h vertes d'affilée                                  | BTC IS +  0.7 pts z  0.2 n  201 24h+  22bp | BTC OOS +  1.8 pts z  0.5 n  163 24h+  30bp | ETH IS +  2.6 pts z  1.0 n  212 24h+  11bp | ETH OOS +  1.5 pts z  0.4 n  169 24h+  22bp
+= 8 bougies 1h vertes d'affilée                                  | BTC IS + 13.5 pts z  1.9 n   33 24h+   5bp | BTC OOS + 10.6 pts z  1.3 n   30 24h+  11bp | ETH IS +  7.2 pts z  1.1 n   35 24h+  61bp | ETH OOS +  7.9 pts z  1.0 n   29 24h -19bp
+= chute -2 % en 4 h                                              | BTC IS +  5.3 pts z  3.3 n  683 24h+   2bp | BTC OOS +  4.4 pts z  1.6 n  271 24h+  15bp | ETH IS +  4.0 pts z  3.0 n  871 24h  -3bp | ETH OOS +  2.8 pts z  1.3 n  425 24h  -5bp
+= chute -3 % en 24 h                                             | BTC IS +  4.1 pts z  2.2 n  504 24h  -6bp | BTC OOS +  5.9 pts z  1.9 n  226 24h  -8bp | ETH IS +  2.9 pts z  1.9 n  631 24h -22bp | ETH OOS +  4.2 pts z  1.8 n  348 24h+  11bp
+= chute -5 % en 24 h                                             | BTC IS +  3.2 pts z  1.3 n  284 24h+   0bp | BTC OOS + 14.0 pts z  2.7 n   78 24h+  34bp | ETH IS +  1.0 pts z  0.5 n  404 24h -20bp | ETH OOS +  5.2 pts z  1.5 n  160 24h -11bp
+= chute -8 % en 24 h                                             | BTC IS + 11.9 pts z  3.3 n  131 24h+  21bp | BTC OOS + 30.6 pts z  2.7 n   17 24h+ 272bp | ETH IS +  4.0 pts z  1.5 n  206 24h+  29bp | ETH OOS + 10.9 pts z  1.8 n   49 24h+  97bp
+= chute -10 % en 72 h                                            | BTC IS +  9.9 pts z  2.9 n  150 24h -22bp | BTC OOS + 13.4 pts z  1.6 n   29 24h+  86bp | ETH IS +  1.4 pts z  0.5 n  203 24h -51bp | ETH OOS + 15.0 pts z  2.9 n   69 24h+  48bp
+  chute -15 % en 168 h                                           | BTC IS +  8.8 pts z  2.0 n   87 24h -71bp | BTC OOS + 30.6 pts z  2.4 n   13 24h+ 101bp | ETH IS  -1.6 pts z -0.4 n  114 24h -52bp | ETH OOS + 16.3 pts z  2.5 n   45 24h+ 107bp
+= hausse +5 % en 24 h                                            | BTC IS +  5.2 pts z  2.3 n  345 24h+  15bp | BTC OOS +  5.9 pts z  1.3 n  105 24h+  35bp | ETH IS +  5.2 pts z  3.0 n  499 24h+  24bp | ETH OOS +  1.6 pts z  0.5 n  187 24h -26bp
+= hausse +10 % en 72 h                                           | BTC IS +  5.7 pts z  1.9 n  184 24h+  47bp | BTC OOS + 14.8 pts z  2.0 n   38 24h+ 118bp | ETH IS +  5.1 pts z  2.1 n  251 24h+  85bp | ETH OOS +  4.6 pts z  0.9 n   78 24h+  12bp
+= marteau (mèche basse > 60 %, après −2 % en 12h)                | BTC IS +  3.7 pts z  1.5 n  275 24h  -1bp | BTC OOS +  4.1 pts z  1.0 n  128 24h+  33bp | ETH IS +  4.1 pts z  1.9 n  337 24h+   5bp | ETH OOS +  2.8 pts z  0.9 n  188 24h+   4bp
+  englobante haussière après 3 rouges                            | BTC IS +  1.4 pts z  0.6 n  317 24h+  19bp | BTC OOS  -2.3 pts z -0.9 n  316 24h  -7bp | ETH IS  -0.9 pts z -0.4 n  359 24h  -7bp | ETH OOS +  3.0 pts z  1.2 n  303 24h+  27bp
+  balayage du plus bas de la veille puis reprise                 | BTC IS  -0.8 pts z -0.4 n  397 24h  -2bp | BTC OOS +  0.8 pts z  0.3 n  328 24h+   3bp | ETH IS  -0.9 pts z -0.4 n  380 24h  -0bp | ETH OOS  -0.2 pts z -0.1 n  319 24h+  20bp
+  balayage du plus bas 7 j puis reprise                          | BTC IS +  1.7 pts z  0.6 n  215 24h+  17bp | BTC OOS +  6.6 pts z  1.9 n  175 24h  -1bp | ETH IS  -2.5 pts z -0.9 n  185 24h -17bp | ETH OOS +  5.2 pts z  1.4 n  140 24h+   4bp
+  nouveau plus bas 7 j (clôture dessous)                         | BTC IS  -0.6 pts z -0.2 n  181 24h -70bp | BTC OOS +  6.8 pts z  1.7 n  130 24h  -5bp | ETH IS  -3.9 pts z -1.3 n  173 24h -21bp | ETH OOS +  3.7 pts z  1.0 n  135 24h -26bp
+  nouveau plus bas 30 j (clôture dessous)                        | BTC IS +  4.8 pts z  0.9 n   62 24h-122bp | BTC OOS  -1.4 pts z -0.2 n   50 24h  -7bp | ETH IS  -4.1 pts z -0.9 n   66 24h+   5bp | ETH OOS  -1.5 pts z -0.2 n   45 24h -62bp
+  cassure du plus haut 7 j                                       | BTC IS +  2.7 pts z  1.0 n  252 24h+  49bp | BTC OOS  -1.4 pts z -0.4 n  175 24h+  31bp | ETH IS +  2.4 pts z  1.0 n  253 24h+  74bp | ETH OOS  -1.3 pts z -0.4 n  170 24h+  32bp
+  cassure du plus haut 30 j                                      | BTC IS +  4.2 pts z  1.2 n  136 24h+  76bp | BTC OOS  -2.7 pts z -0.6 n   93 24h+   9bp | ETH IS +  4.4 pts z  1.3 n  141 24h+ 101bp | ETH OOS  -2.3 pts z -0.5 n   80 24h+  52bp
+  double creux (plus bas ±0,5 % d'il y a 12-72 h, rebond > 2 % entre) | BTC IS  -0.1 pts z -0.0 n  282 24h+   1bp | BTC OOS +  2.8 pts z  0.9 n  244 24h  -9bp | ETH IS  -5.8 pts z -2.3 n  242 24h -74bp | ETH OOS +  2.9 pts z  1.0 n  247 24h+   8bp
+  creux plus haut (plus bas 24 h > plus bas 24 h d'avant, après −5 % en 72h) | BTC IS +  3.9 pts z  0.9 n   91 24h -99bp | BTC OOS  -4.8 pts z -0.6 n   31 24h  -7bp | ETH IS +  0.4 pts z  0.1 n  121 24h-104bp | ETH OOS +  6.4 pts z  1.0 n   48 24h -44bp
+  prix 10 % sous le plus haut 30 j                               | BTC IS  -4.8 pts z -1.3 n  135 24h -34bp | BTC OOS  -4.7 pts z -1.0 n  102 24h -26bp | ETH IS +  2.9 pts z  1.0 n  172 24h -71bp | ETH OOS +  2.4 pts z  0.6 n  136 24h+   1bp
+= prix 20 % sous le plus haut 30 j                               | BTC IS +  4.2 pts z  1.1 n  120 24h+   7bp | BTC OOS +  3.7 pts z  0.4 n   26 24h -10bp | ETH IS +  1.0 pts z  0.3 n  153 24h -30bp | ETH OOS +  3.7 pts z  0.6 n   56 24h+   5bp
+  nombre rond (milliers BTC / centaines ETH) touché par le bas   | BTC IS +  4.6 pts z  2.6 n  562 24h -15bp | BTC OOS +  2.9 pts z  1.4 n  486 24h+  15bp | ETH IS +  3.0 pts z  1.6 n  435 24h -23bp | ETH OOS  -0.8 pts z -0.4 n  424 24h+   8bp
+  RSI 1h < 25                                                    | BTC IS +  0.3 pts z  0.1 n  193 24h -41bp | BTC OOS  -2.2 pts z -0.6 n  146 24h -10bp | ETH IS  -3.6 pts z -1.3 n  203 24h -80bp | ETH OOS  -0.2 pts z -0.1 n  146 24h -30bp
+= RSI 1h < 20                                                    | BTC IS  -6.5 pts z -1.4 n   86 24h -57bp | BTC OOS  -1.4 pts z -0.2 n   53 24h -37bp | ETH IS  -4.8 pts z -1.2 n   94 24h -46bp | ETH OOS  -2.5 pts z -0.5 n   65 24h+  17bp
+  RSI 4h (≈56) < 30                                              | BTC IS -20.3 pts z -1.8 n   14 24h-155bp | BTC OOS +  3.4 pts z  0.2 n   11 24h -17bp | ETH IS +  6.8 pts z  0.7 n   17 24h+   8bp | ETH OOS +  3.7 pts z  0.3 n   14 24h+ 180bp
+  RSI 1h > 75                                                    | BTC IS +  3.1 pts z  1.1 n  226 24h+  74bp | BTC OOS  -1.7 pts z -0.5 n  170 24h+  13bp | ETH IS +  4.2 pts z  1.6 n  215 24h+  81bp | ETH OOS +  0.4 pts z  0.1 n  174 24h+  13bp
+= prix 5 % sous EMA200 1h                                        | BTC IS +  1.2 pts z  0.4 n  220 24h -50bp | BTC OOS + 12.1 pts z  2.4 n   81 24h -32bp | ETH IS +  0.8 pts z  0.3 n  253 24h -19bp | ETH OOS +  2.1 pts z  0.6 n  143 24h -20bp
+  prix sous EMA 200 jours                                        | BTC IS  -3.4 pts z -2.6 n  977 24h -14bp | BTC OOS +  2.5 pts z  1.1 n  451 24h  -3bp | ETH IS  -3.3 pts z -2.7 n 1006 24h -14bp | ETH OOS +  1.8 pts z  1.0 n  613 24h  -2bp
+  prix au-dessus EMA 200 jours                                   | BTC IS +  0.9 pts z  0.7 n  951 24h+  16bp | BTC OOS  -1.8 pts z -1.2 n  970 24h+   2bp | ETH IS +  0.5 pts z  0.4 n  922 24h+  17bp | ETH OOS  -2.2 pts z -1.4 n  808 24h+   2bp
+  EMA50 croise EMA200 vers le haut (1h)                          | BTC IS  -6.6 pts z -1.8 n  127 24h -38bp | BTC OOS +  0.3 pts z  0.1 n   99 24h -48bp | ETH IS +  3.3 pts z  0.9 n  124 24h+  43bp | ETH OOS +  4.4 pts z  1.0 n  101 24h+  21bp
+= EMA50 croise EMA200 vers le bas (1h)                           | BTC IS  -6.6 pts z -1.8 n  130 24h+   2bp | BTC OOS  -4.8 pts z -1.0 n   96 24h  -6bp | ETH IS  -7.0 pts z -2.0 n  125 24h -52bp | ETH OOS  -2.5 pts z -0.6 n  105 24h+   3bp
+  compression : amplitude 24 h < 40 % de la normale              | BTC IS  -6.4 pts z -2.5 n  266 24h -14bp | BTC OOS  -4.9 pts z -1.4 n  180 24h -17bp | ETH IS  -6.2 pts z -2.5 n  254 24h+   5bp | ETH OOS +  3.6 pts z  1.1 n  167 24h+  25bp
+  compression puis cassure vers le haut                          | BTC IS  -4.2 pts z -1.5 n  224 24h+  52bp | BTC OOS +  3.8 pts z  1.1 n  164 24h+   6bp | ETH IS  -1.0 pts z -0.4 n  229 24h+  69bp | ETH OOS +  1.5 pts z  0.5 n  161 24h -28bp
+= compression puis cassure vers le bas                           | BTC IS  -1.2 pts z -0.4 n  227 24h -13bp | BTC OOS  -4.1 pts z -1.1 n  144 24h -26bp | ETH IS  -5.3 pts z -2.1 n  234 24h -10bp | ETH OOS  -4.5 pts z -1.2 n  128 24h+  26bp
+  pic de volume ×4 sur bougie rouge (capitulation)               | BTC IS +  3.7 pts z  1.2 n  175 24h+  10bp | BTC OOS  -0.2 pts z -0.0 n  159 24h  -4bp | ETH IS +  0.9 pts z  0.3 n  203 24h+   9bp | ETH OOS  -1.8 pts z -0.6 n  189 24h+  17bp
+  pic de volume ×4 sur bougie verte                              | BTC IS +  3.6 pts z  1.1 n  153 24h+  28bp | BTC OOS +  7.1 pts z  1.8 n  140 24h+  14bp | ETH IS +  6.4 pts z  2.1 n  164 24h+  97bp | ETH OOS  -4.0 pts z -1.1 n  158 24h+  32bp
+= marché endormi (amplitude 1h moyenne 24 h < 50 % de 30 j)      | BTC IS  -7.4 pts z -1.8 n  100 24h -11bp | BTC OOS  -3.8 pts z -0.9 n  125 24h -18bp | ETH IS  -7.7 pts z -2.1 n  118 24h -35bp | ETH OOS  -1.4 pts z -0.3 n   98 24h  -8bp
+= marché agité (amplitude 1h moyenne 24 h > 2× 30 j)             | BTC IS +  8.1 pts z  1.6 n   69 24h+  76bp | BTC OOS + 15.3 pts z  2.4 n   52 24h+  43bp | ETH IS +  6.1 pts z  1.3 n   72 24h+ 208bp | ETH OOS +  3.7 pts z  0.6 n   42 24h+ 126bp
+
+Lecture :
+- Aucune structure ★ (robuste sur les 4 tests).
+- Calendrier (heure, jour, début / fin de mois, week-end) : écarts de ±1 à 2 points, z < 2, sens qui change d'une période à l'autre. Rien d'exploitable.
+- Bougies (rouges / vertes d'affilée, marteau, englobante), balayage du plus bas de la veille, double creux, RSI, croisements d'EMA, nombres ronds : bruit.
+- Même sens partout (=) : après une chute (−2 % en 4 h, −3 / −5 / −8 % en 24 h, −10 % en 72 h) la revente +2 % arrive plus souvent (+3 à +15 points),
+  marché agité (+8 à +15 points), marché endormi et compression cassée par le bas (−4 à −7 points). C'est ce que le score mesure déjà
+  (agitation 24 h, volatilité 30 j).
+
+2) Ces structures ajoutées aux paliers (score ≥ 80 % walk-forward), 478 périodes de 6 mois depuis juillet 2024
+variante                              moy    méd | bat base Δmoy Δméd | 23-24: gagne Δ | 25-26: gagne Δ | BTC Δ ETH Δ | fenêtres<0 | pire lat | 3 achetés bloc max j | ventes | 2023→2026
+classique (sans filtre)                -1   +221 |  26 %  -500  -107 |  27 %   -12 |  26 %  -671 |  -345  -655 |  46 % | -2 091 | 79 %  106 |   36 |  -1 302
+score ≥ 80 (actuel)                  +499   +550 |   0 %     0     0 |   0 %     0 |   0 %     0 |     0     0 |  33 % | -1 620 | 56 %   68 |   34 |    +881
+score ≥ 80, P1 à −1 % du plus haut 24 h   +578   +440 |  60 %   +79   +73 |  41 %    -7 |  66 %  +109 |   -72  +230 |  37 % | -1 678 | 59 %   71 |   37 |  +1 698
+score ≥ 80, P1 à −1.5 % du plus haut 24 h   +542   +513 |  33 %   +43     0 |  14 %   -67 |  40 %   +82 |   -19  +105 |  33 % | -1 634 | 55 %   69 |   35 |  +1 088
+score ≥ 80, P1 à −2.5 % du plus haut 24 h   +423   +513 |  29 %   -76   -18 |  22 %  -207 |  32 %   -30 |   -10  -142 |  34 % | -1 603 | 55 %   68 |   31 |    +464
+score ≥ 80, P1 à −3 % du plus haut 24 h   +468   +505 |  42 %   -31    -0 |  24 %  -190 |  48 %   +24 |   -13   -49 |  30 % | -1 566 | 54 %   67 |   32 |    +996
+score ≥ 80, P1 à −4 % du plus haut 24 h   +360   +436 |  38 %  -139   -38 |  21 %  -350 |  44 %   -66 |   -71  -208 |  33 % | -1 524 | 51 %   66 |   28 |    +776
+score ≥ 80 + marché agité (amplitude 24 h > 1,2× 30 j)   +554   +587 |  21 %   +55     0 |  48 %  +433 |  12 %   -77 |   -78  +188 |  28 % | -1 497 | 47 %   60 |   33 |  +1 541
+score ≥ 80 + pas marché endormi (amplitude 24 h > 0,6× 30 j)   +499   +550 |   0 %    -0     0 |   0 %    -0 |   1 %    -1 |     0    -1 |  33 % | -1 620 | 56 %   68 |   34 |    +881
+score ≥ 80 + chute ≥ 3 % en 24 h     +377   +403 |  41 %  -122   -56 |  37 %   -85 |  43 %  -134 |  +162  -406 |  33 % | -1 383 | 43 %   56 |   27 |  +1 210
+score ≥ 80 + chute ≥ 5 % en 72 h     +193   +403 |  25 %  -306   -73 |  37 %  -381 |  21 %  -280 |   -63  -549 |  36 % | -1 350 | 39 %   51 |   22 |    -219
+score ≥ 80 + pas après +5 % en 24 h   +457   +544 |   9 %   -42     0 |  16 %   -24 |   6 %   -49 |    -2   -82 |  33 % | -1 614 | 55 %   68 |   33 |    +661
+score ≥ 80 + pas le mercredi         +527   +634 |  29 %   +28     0 |   3 %   -87 |  38 %   +68 |   +47    +9 |  34 % | -1 595 | 53 %   67 |   34 |    +574
+score ≥ 80 OU chute ≥ 8 % en 24 h    +538   +545 |  22 %   +39     0 |   1 %    +0 |  29 %   +53 |    +8   +71 |  33 % | -1 632 | 56 %   69 |   35 |  +1 431
+
+Lecture :
+- Rien ne bat « score ≥ 80 % » de façon fiable.
+- P1 à −1 % du plus haut 24 h : +79 € en moyenne mais médiane −73 €, BTC −72 €, 2023-24 moins bien : non retenu.
+- Marché agité : +55 € en moyenne mais bat le score dans seulement 21 % des périodes, et moins bien en 2025-26 : non retenu.
+- Exiger une chute, exclure le mercredi, etc. : moins bien ou bruit.
+
+3) « Jumeaux » du passé (k plus proches voisins, 50 formes de prix les plus proches : 4 jours en 4h + 14 jours)
+BTC n 2840 base 68.6 % AUC 0.533 | quintiles de prédiction → revente réelle : 65.3 % · 65.1 % · 70.1 % · 70.8 % · 71.5 %
+ETH n 2840 base 74.2 % AUC 0.523 | quintiles de prédiction → revente réelle : 72.9 % · 74.5 % · 72.4 % · 74.3 % · 76.9 %
+tous n 5680 base 71.4 % AUC 0.528 | quintiles de prédiction → revente réelle : 69.3 % · 70.2 % · 70.7 % · 72.5 % · 74.2 %
+AUC 0,53 (0,50 = hasard) : les formes de prix qui se ressemblent ne mènent pas à la même suite.
+
+Conclusion : pas de structure récurrente exploitable au-delà de ce que le score ≥ 80 % utilise déjà. L'app ne change pas de règle.

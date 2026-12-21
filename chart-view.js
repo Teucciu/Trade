@@ -125,7 +125,7 @@
     if (vp) drawProfile(vp, paneW, paneH, c);
     // zones de stagnation : rectangles discrets
     ctx.setLineDash([3, 3]);
-    for (const bx of analysis.boxes) {
+    if (prefs.levels) for (const bx of analysis.boxes) {
       const b = band(ts, paneW, bx.startIndex, bx.top, bx.bottom);
       const x2 = ts.logicalToCoordinate(bx.endIndex);
       if (!b || x2 == null) continue;
@@ -172,7 +172,7 @@
       if (above) edge(above, true);
       if (below) edge(below, false);
     }
-    const { sup, res } = nearestLevels(analysis);
+    const { sup, res } = prefs.levels ? nearestLevels(analysis) : { sup: [], res: [] };
     for (const l of [...sup, ...res]) {
       const support = l.side === 's';
       const hex = support ? c.up : c.down;
@@ -188,25 +188,29 @@
       const tw = ctx.measureText(label).width;
       ctx.fillText(label, Math.max(b.x + 4, paneW - tw - 8), b.y + b.h / 2);
     }
-    // zone d'entrée des paliers : depuis 24 h, couleur selon le score (rouge 0 % → vert 100 %)
+    // prochain palier à acheter : trait épais au prix de l'ordre limite (couleur du score) + étiquette.
+    // (avant v20 : bande du prix d'achat jusqu'au palier suivant, 2 % de haut, trop chargée)
     const lz = window.LadderView && LadderView.zone();
     if (lz && closed.length) {
       const t0 = (live || closed[closed.length - 1]).time - 86400;
       let i0 = closed.findIndex(k => k.time >= t0);
       if (i0 < 0) i0 = closed.length;
-      const b = band(ts, paneW, i0, lz.top, lz.bottom);
-      if (b) {
+      const y = series.priceToCoordinate(lz.top);
+      let x = ts.logicalToCoordinate(i0);
+      if (y != null && x != null) {
+        x = Math.max(0, Math.min(paneW, x));
         const zc = lz.color || c.accent;
-        ctx.fillStyle = Theme.rgba(zc, 0.3);
-        ctx.fillRect(b.x, b.y, paneW - b.x, b.h);
-        ctx.strokeStyle = zc; ctx.lineWidth = 1.5;
-        ctx.strokeRect(b.x + 0.75, b.y + 0.75, paneW - b.x - 1.5, b.h - 1.5);
+        ctx.fillStyle = Theme.rgba(zc, 0.12);
+        ctx.fillRect(x, y, paneW - x, 10);
+        ctx.strokeStyle = zc; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(x, Math.round(y) + 0.5); ctx.lineTo(paneW, Math.round(y) + 0.5); ctx.stroke();
         ctx.font = '700 12px -apple-system, system-ui, sans-serif';
-        const tw = ctx.measureText(lz.label).width, lx = Math.max(b.x + 4, paneW - tw - 14), ly = b.y + b.h / 2;
-        ctx.fillStyle = Theme.rgba(c.bg, 0.85);
-        ctx.fillRect(lx - 4, ly - 9, tw + 8, 18);
+        const label = t('chart.buyAt', { l: lz.label });
+        const tw = ctx.measureText(label).width, lx = Math.max(x + 4, Math.min(paneW - tw - 14, paneW * 0.35)), ly = y - 13;
         ctx.fillStyle = zc;
-        ctx.fillText(lz.label, lx, ly);
+        ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(lx - 6, ly - 10, tw + 12, 20, 10); else ctx.rect(lx - 6, ly - 10, tw + 12, 20); ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.fillText(label, lx, ly);
       }
     }
     ctx.restore();
@@ -258,7 +262,7 @@
       if (pos) {
         want.push({ price: pos.entry, color: c.mine, title: t('chart.mine'), style: 0 }); // vos trades : bleu électrique
         if (a.target) want.push({ price: a.target, color: c.up, title: t('chart.target'), style: 2 });
-      } else if (a.entry && ['buy', 'wait', 'tooNarrow', 'confirm'].includes(a.state)) {
+      } else if (prefs.levels && a.entry && ['buy', 'wait', 'tooNarrow', 'confirm'].includes(a.state)) {
         want.push({ price: a.entry, color: c.accent, title: t('chart.entry'), style: 2 });
         if (a.target) want.push({ price: a.target, color: c.up, title: t('chart.target'), style: 2 });
         if (a.stop) want.push({ price: a.stop, color: c.down, title: t('chart.stop'), style: 2 });
@@ -301,8 +305,8 @@
     volSeries.update(volBar(k, col()));
   }
   function syncViews() {
-    for (const [id, key] of [['tg-ema', 'ema'], ['tg-volume', 'volume'], ['longterm', 'longTerm'], ['tg-vp', 'vprofile']]) $(id).setAttribute('aria-pressed', String(!!prefs[key]));
-    $('tg-ema').textContent = t('tg.ema'); $('tg-volume').textContent = t('tg.volume'); $('longterm').textContent = t('lt.toggle'); $('tg-vp').textContent = t('tg.vprofile');
+    for (const [id, key] of [['tg-levels', 'levels'], ['tg-ema', 'ema'], ['tg-volume', 'volume'], ['longterm', 'longTerm'], ['tg-vp', 'vprofile']]) $(id).setAttribute('aria-pressed', String(!!prefs[key]));
+    $('tg-levels').textContent = t('tg.levels'); $('tg-ema').textContent = t('tg.ema'); $('tg-volume').textContent = t('tg.volume'); $('longterm').textContent = t('lt.toggle'); $('tg-vp').textContent = t('tg.vprofile');
     if (!series) return;
     for (const p of EMA_P) emaSeries[p].applyOptions({ visible: !!prefs.ema });
     volSeries.applyOptions({ visible: !!prefs.volume });
@@ -619,7 +623,7 @@
   function renderBanner() {
     const b = $('banner');
     const flash = b.classList.contains('flash');
-    b.hidden = false;
+    b.hidden = !prefs.levels;
     b.className = 'banner ' + (analysis ? analysis.state : 'none') + (flash ? ' flash' : '');
     b.textContent = stateText(analysis);
   }
@@ -808,7 +812,7 @@
       const t0 = (live || closed[closed.length - 1]).time - 86400;
       let i0 = closed.findIndex(k => k.time >= t0);
       if (i0 < 0) i0 = closed.length;
-      add('zone', det.zone.top, det.zone.bottom, det, X(i0));
+      add('zone', det.zone.top, det.zone.top, det, X(i0));
     }
     // lignes des paliers (achats prévus, vos paliers et leurs reventes)
     if (det) for (const sl of det.slots) {
@@ -823,7 +827,7 @@
       add('poc', vp.day.poc, vp.day.poc, vp); add('vah', vp.day.vah, vp.day.vah, vp);
       add('val', vp.day.val, vp.day.val, vp); add('poc7', vp.week.poc, vp.week.poc, vp);
     }
-    if (analysis) {
+    if (analysis && prefs.levels) {
       const { sup, res } = nearestLevels(analysis);
       for (const l of [...sup, ...res]) add('lvl', l.top, l.bottom, l, X(l.firstIndex));
       for (const bx of analysis.boxes) add('box', bx.top, bx.bottom, bx, X(bx.startIndex), X(bx.endIndex));
@@ -904,6 +908,8 @@
   const hideInfo = () => { $('chart-info').hidden = true; };
 
   App.on('start', () => {
+    // v20 : graphique simple par défaut (une seule fois) ; zones S/R, EMA, volume, long terme et profil restent dans « Affichage »
+    if (!prefs.chartV20) { Object.assign(prefs, { levels: false, ema: false, volume: false, vprofile: false, longTerm: false, chartV20: true }); App.save(); }
     createChart();
     // double touche sur le graphique : fiche d'infos ; une touche ailleurs la ferme
     const wrap = $('chart').parentElement;
@@ -938,6 +944,7 @@
     vb.addEventListener('click', () => setMenu(vm.hidden));
     document.addEventListener('click', e => { if (!vm.hidden && !e.target.closest('.views-wrap')) setMenu(false); });
     $('tg-ema').addEventListener('click', () => { prefs.ema = !prefs.ema; App.save(); syncViews(); });
+    $('tg-levels').addEventListener('click', () => { prefs.levels = !prefs.levels; App.save(); syncViews(); priceLinesKey = ''; updatePriceLines(); renderBanner(); });
     $('tg-vp').addEventListener('click', () => { prefs.vprofile = !prefs.vprofile; App.save(); syncViews(); });
     $('tg-volume').addEventListener('click', () => { prefs.volume = !prefs.volume; App.save(); syncViews(); });
     syncViews();

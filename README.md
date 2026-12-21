@@ -36,7 +36,7 @@ l'analyse spot détaillée sont dans des volets repliés (l'app se souvient s'il
 | Élément | Rôle |
 |---|---|
 | **BTC / ETH**, **5m … 1D** | Actif et timeframe (le timeframe suit la strategy active : 15m par défaut). |
-| **Strategy ›** · **Alertes** · **Affichage ▾** | Une seule ligne de réglages : la strategy active (touchez pour en changer), les alertes, et le menu **Affichage** (EMA, Volume, Long terme). |
+| **Strategy ›** · **Alertes** · **Affichage ▾** | Une seule ligne de réglages : la strategy active (touchez pour en changer), les alertes, et le menu **Affichage** (Zones S/R, EMA, Volume, Long terme, Profil). |
 | **Bandeau** (au-dessus du graphique) | Le verdict en une ligne : *Zone d'achat*, *Attendre X pour acheter*, *Dans la zone — attendre une bougie de rebond*, *Tendance baissière — ne pas acheter*, *Tenir — objectif X*, *Objectif atteint — vendre*… |
 | **Graphique** | Les 3 supports (vert, **S**) et les 3 résistances (rouge, **R**) les plus proches ; **3×** = nombre de touches ; zones de stagnation en gris pointillé ; lignes **Entry**, **Take profit**, **Stop** (si choisi) et **Mon achat**. |
 | **Maintenant** | Une seule carte : tendance, support, Entry, Take profit, stop, gain net, **chance de gain**, puis l'**ordre à passer sur OKX** (prix et quantité avec **Copier**). Avec une position : P&L **en €**, valeur, gain à l'objectif, seuil de rentabilité, **Vente limite** à l'objectif, boutons **Modifier** / **J'ai vendu**. |
@@ -44,6 +44,8 @@ l'analyse spot détaillée sont dans des volets repliés (l'app se souvient s'il
 | **Chance de gain** | Avec un stop : **stop ÷ (gain + stop)** (viser +2 % avec un stop à −3 % → 60 %). Sans stop : chance d'atteindre l'objectif dans les 300 prochaines bougies, d'après la volatilité. Formule vérifiée à 2 points près sur 11 000 cas réels (voir `docs/memoire.md`). |
 | **Tendance de fond** | Sous le verdict : prix comparé à celui d'il y a 50 jours, en vert (haussière) ou rouge (baissière). Sur 4 ans, rester hors du marché quand elle est baissière a évité l'essentiel des krachs. |
 | **Budget par achat (USDT)** | Donne l'**Achat limite** exact (prix au pas OKX, quantité = budget / prix). |
+| **Graphique simple** (par défaut) | Seulement les bougies, vos paliers (P1 en trait épais avec « Achat P1 · score », P2 et P3 en pointillés), vos trades (bleu) et ceux de l'app (vert). Tout le reste s'active dans **Affichage**. |
+| **Zones S/R** (menu Affichage) | Supports / résistances, zones de stagnation, lignes Entry / Take profit / Stop de l'analyse spot et son bandeau. |
 | **EMA · Volume** (menu Affichage) | Moyennes mobiles EMA 10, 20, 50, 200 sur le graphique ; volume en direct sous les bougies. |
 | **Long terme** (menu Affichage) | Supports et résistances de **3 ans de bougies 1D**, touchés **au moins 4 fois** : en ambre (**LT · 9×**) sur le graphique, les 3 plus proches de chaque côté ; hors de l'écran, une étiquette en haut / en bas. Une zone d'achat posée dessus est marquée **confirmé long terme**. |
 | **Alertes** | Bip + notification quand on passe en **zone d'achat**, ou quand l'**objectif est atteint** si vous avez une position. ⚠️ L'app doit être **ouverte à l'écran** : iOS met les apps web en pause en arrière-plan. |
