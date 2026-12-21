@@ -29,3 +29,19 @@ test('shouldSend : une fois, puis pas avant le délai, sauf si le prix d\'achat 
   assert.equal(A.shouldSend(st, 'BTCUSDT', { type: 'zone', level: 97 }, 1000 + 3600), true); // −3 % : nouvelle zone
   assert.equal(A.shouldSend(st, 'BTCUSDT', { type: 'zone', level: 97 }, 1000 + 3600 + A.COOL.zone + 1), true); // délai passé
 });
+
+test('zoneSignal : confirmations exigées (phase.js) ; historique insuffisant → pas d\'alerte', () => {
+  const c = { gainPct: 2, stepPct: 2 }, m = market(100.5, 3);
+  assert.ok(A.zoneSignal(m, c, 80, 0));
+  assert.equal(A.zoneSignal(m, c, 80, 2), null); // 30 bougies 1h : pas assez pour juger
+  // marché en baisse mais ample : on compte les confirmations, puis le seuil exact décide
+  const T = 1700006400, D = 86400, n = 420;
+  const daily = Array.from({ length: n }, (_, i) => { const p = i < 390 ? 160 + Math.sin(i) : 160 - (i - 389) * 2 + (i % 2 ? 4 : -4); return { time: T + i * D, open: p, high: p + 3, low: p - 3, close: p, volume: 1 }; });
+  const h1 = Array.from({ length: 201 }, (_, i) => ({ time: T + n * D - 200 * 3600 + i * 3600, open: 100, high: 103, low: 97, close: 101, volume: 1 }));
+  h1[200].close = 100.5;
+  const d = { h1, daily, price: 100.5 }, ph = require('../phase.js').now(h1, daily);
+  assert.ok(ph.points >= 1 && ph.points < 4, JSON.stringify(ph.ok));
+  const s = A.zoneSignal(d, c, 80, ph.points);
+  assert.ok(s && s.conf === ph.points, JSON.stringify(s));
+  assert.equal(A.zoneSignal(d, c, 80, ph.points + 1), null);
+});

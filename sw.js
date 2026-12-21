@@ -3,12 +3,12 @@
  * Stratégie « réseau d'abord » : chaque mise à jour publiée est prise dès
  * qu'il y a du réseau. Les données de marché (OKX) ne passent JAMAIS par le cache.
  */
-const CACHE = 'zones-v21';
+const CACHE = 'zones-v22';
 const SHELL = [
   './', 'index.html', 'style.css', 'manifest.webmanifest',
   'vendor/lightweight-charts.standalone.production.js',
-  'i18n.js', 'zones.js', 'okx.js', 'levels.js', 'spot-backtest.js', 'journal.js', 'ladder.js', 'structure.js', 'volprofile.js', 'chartinfo.js', 'alerts.js', 'apptrade.js', 'theme.js',
-  'app.js', 'strategy-view.js', 'chart-view.js', 'journal-view.js', 'ladder-view.js', 'decision-view.js', 'apptrade-view.js', 'settings-view.js', 'push-view.js',
+  'i18n.js', 'zones.js', 'okx.js', 'levels.js', 'spot-backtest.js', 'journal.js', 'ladder.js', 'structure.js', 'phase.js', 'volprofile.js', 'chartinfo.js', 'alerts.js', 'apptrade.js', 'theme.js',
+  'app.js', 'strategy-view.js', 'chart-view.js', 'journal-view.js', 'ladder-view.js', 'decision-view.js', 'phase-view.js', 'apptrade-view.js', 'settings-view.js', 'push-view.js',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 

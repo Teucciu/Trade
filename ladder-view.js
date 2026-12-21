@@ -23,6 +23,8 @@
       prefs.ladder.v19 = true;
       App.save();
     }
+    // v22 (docs/memoire.md §18) : au moins 2 confirmations sur 4 en plus du score ≥ 80 % (sauf réglage différent choisi par l'utilisateur)
+    if (prefs.ladder.confMin == null) { prefs.ladder.confMin = prefs.ladder.scoreMin === 80 && !prefs.ladder.struct4h ? 2 : 0; App.save(); }
     return prefs.ladder;
   }
   const cfg = () => store().cfg;
@@ -43,8 +45,10 @@
   async function loadFeed() {
     const sym = prefs.symbol, f = (feed[sym] = feed[sym] || {}), now = Date.now();
     try {
-      if (!f.daily || now - f.dTime > 3600e3) { f.daily = (await Market.fetchCandles(sym, '1d', 215)).slice(0, -1); f.dTime = now; }
-      if (!f.h1 || now - f.hTime > 600e3) { f.h1 = await Market.fetchCandles(sym, '1h', 30); f.hTime = now; }
+      if (!f.daily || now - f.dTime > 3600e3 || Math.floor(now / 864e5) !== Math.floor(f.dTime / 864e5)) { f.daily = (await Market.fetchCandles(sym, '1d', Phase.DAILY)).slice(0, -1); f.dTime = now; f.phase = undefined; }
+      if (!f.h1 || now - f.hTime > 600e3) { f.h1 = await Market.fetchCandles(sym, '1h', 300); f.hTime = now; f.phase = undefined; }
+      // Stage, amplitude, momentum, acheteurs (4 confirmations), balayages
+      if (f.phase === undefined) { f.phase = Phase.now(f.h1, f.daily); if (sym === prefs.symbol) App.emit('phase'); }
       // structure 4h (indicateur LGS) : 50 jours de bougies 4h terminées
       if (!f.h4 || now - f.h4Time > 600e3) { f.h4 = (await Market.fetchCandles(sym, '4h', 300)).filter(k => (k.time + 14400) * 1000 <= now); f.h4Time = now; f.struct = Structure.last(f.h4); if (sym === prefs.symbol) App.emit('struct'); }
       // profil de volume (veille + 7 jours) : bougies 15 min des 8 derniers jours
@@ -136,6 +140,8 @@
     if (gate && x.zone.start) verdict.textContent += ' ' + t(p >= gate ? 'ld.gateOk' : 'ld.gate', { m: gate });
     const sx = struct();
     if (structGate() && x.zone.start && sx) verdict.textContent += ' ' + t(sx.dir === 1 ? 'ld.structOk' : 'ld.structWait');
+    const ph = phase();
+    if (confMin() && x.zone.start && ph) verdict.textContent += ' ' + t(ph.points >= confMin() ? 'ld.confOk' : 'ld.confWait', { n: ph.points, m: confMin() });
     const crash = document.createElement('p'); crash.className = 'ld-crash' + (band.crash >= 10 ? ' hi' : '');
     crash.textContent = t('ld.crash', { c: band.crash, f: band.full3 });
     const ul = document.createElement('ul'); ul.className = 'ld-why';
@@ -176,7 +182,7 @@
     const k = JSON.stringify([I18n.getLang(), prefs.symbol, c, r && r.toFixed(4), x.ref, slotsSig, x.live, x.canLive]);
     if (force || k !== key) { key = k; build(x, c); }
     // score : reconstruit si le % arrondi ou une explication change
-    const sk = JSON.stringify([I18n.getLang(), k, x.live, x.score && Math.round(x.score.prob), x.f && [x.f.vol24.toFixed(2), Math.round(x.f.tr200), Math.round(x.f.tr50), x.f.dd30.toFixed(1), x.f.vold.toFixed(1), Math.round(x.f.btc50)], held().length, x.rt && [x.rt.pocDay, x.rt.pocWeek, x.rt.dayRoute < 0.3]]);
+    const sk = JSON.stringify([I18n.getLang(), k, x.live, x.score && Math.round(x.score.prob), x.f && [x.f.vol24.toFixed(2), Math.round(x.f.tr200), Math.round(x.f.tr50), x.f.dd30.toFixed(1), x.f.vold.toFixed(1), Math.round(x.f.btc50)], held().length, x.rt && [x.rt.pocDay, x.rt.pocWeek, x.rt.dayRoute < 0.3], confMin(), phase() && phase().points]);
     if (force || sk !== scoreKey) { scoreKey = sk; renderScore(x); }
     live(x, c, r);
     App.emit('ladderState');
@@ -267,6 +273,7 @@
     const gate = Math.max(Alerts.GREAT, (prefs.ladder && prefs.ladder.scoreMin) || 0);
     if (x.score.prob < gate || x.price > z.top * (1 + Alerts.NEAR / 100)) return;
     if (structGate() && !(feed[prefs.symbol] && feed[prefs.symbol].struct && feed[prefs.symbol].struct.dir === 1)) return; // option prudente
+    if (confMin() && !(phase() && phase().points >= confMin())) return; // confirmations manquantes
     let st = {};
     try { st = JSON.parse(localStorage.getItem(ALERT_STATE) || '{}'); } catch (e) { /* vide */ }
     if (!Alerts.shouldSend(st, prefs.symbol, { type: 'zone', level: z.top }, Date.now() / 1000)) return;
@@ -358,18 +365,21 @@
   // carte Décision (decision-view.js) : état courant, seuil de score, ouverture des formulaires
   const gate = () => (prefs.ladder && prefs.ladder.scoreMin) || 0;
   const structGate = () => !!(prefs.ladder && prefs.ladder.struct4h);
+  const confMin = () => (prefs.ladder && prefs.ladder.confMin) || 0;
+  const phase = () => (feed[prefs.symbol] && feed[prefs.symbol].phase) || null;
   const struct = () => (feed[prefs.symbol] && feed[prefs.symbol].struct) || null;
-  const state = () => current && Object.assign({}, current, { gate: gate(), cfg: cfg(), trancheUsdt: trancheUsdt(), struct: struct(), structGate: structGate() });
+  const state = () => current && Object.assign({}, current, { gate: gate(), cfg: cfg(), trancheUsdt: trancheUsdt(), struct: struct(), structGate: structGate(), phase: phase(), confMin: confMin() });
   function openFormPublic(mode, n) {
     const fold = $('ld').closest('details');
     if (fold && !fold.open) fold.open = true;
     openForm(mode, n);
   }
-  window.LadderView = { h4: () => (feed[prefs.symbol] && feed[prefs.symbol].h4) || null, profile: () => current && current.vp, lines, zone, detail, state, openForm: openFormPublic };
+  window.LadderView = { phase, h1: () => (feed[prefs.symbol] && feed[prefs.symbol].h1) || null, daily: () => (feed[prefs.symbol] && feed[prefs.symbol].daily) || null, h4: () => (feed[prefs.symbol] && feed[prefs.symbol].h4) || null, profile: () => current && current.vp, lines, zone, detail, state, openForm: openFormPublic };
 
   App.on('start', () => {
     store();
     fillSettings();
+    App.emit('ladderCfg'); // réglages migrés : l'« Active » de l'onglet Strategy suit
     loadFeed();
     setInterval(loadFeed, 300e3);
     $('ld-list').addEventListener('click', e => {

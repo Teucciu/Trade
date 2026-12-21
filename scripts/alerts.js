@@ -1,6 +1,6 @@
 /*
  * Notifications quand l'app est fermée (GitHub Actions, toutes les 10 min) :
- *  - très bonne zone d'achat : score d'entrée ≥ 80 % et prix dans la zone du 1er palier ou à moins de 1 % ;
+ *  - très bonne zone d'achat : score d'entrée ≥ 80 %, au moins 2 confirmations sur 4 (phase.js) et prix dans la zone du 1er palier ou à moins de 1 % ;
  *  - trade intéressant : la strategy « Rebond 15m (stop 3 %) » dit « Acheter maintenant ».
  * Envoi par Web Push à l'iPhone (app installée sur l'écran d'accueil). Le code d'abonnement est créé dans l'app
  * (Réglages → Notifications) et rangé dans le secret GitHub PUSH_CONFIG. Sans ce secret : calcul seulement (essai à blanc).
@@ -11,6 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const Market = require('../okx.js');
 const Alerts = require('../alerts.js');
+const Phase = require('../phase.js');
 const SpotBacktest = require('../spot-backtest.js');
 
 const SYMS = ['BTCUSDT', 'ETHUSDT'];
@@ -61,14 +62,14 @@ async function main() {
   const now = Math.floor(Date.now() / 1000), lang = cfg && cfg.lang;
   const data = {};
   for (const sym of SYMS) {
-    const [h1, d1, m15] = [await candles(sym, '1h', 30), await candles(sym, '1d', 216), await candles(sym, '15m', 1000)];
+    const [h1, d1, m15] = [await candles(sym, '1h', 300), await candles(sym, '1d', Phase.DAILY), await candles(sym, '15m', 1000)];
     data[sym] = { h1, daily: d1.slice(0, -1), m15, price: m15[m15.length - 1].close };
   }
   const out = [];
   for (const sym of SYMS) {
     const d = data[sym];
     const sigs = [
-      Alerts.zoneSignal({ h1: d.h1, daily: d.daily, btcDaily: sym === 'BTCUSDT' ? null : data.BTCUSDT.daily, price: d.price }, { gainPct: 2, stepPct: 2 }, cfg && cfg.th),
+      Alerts.zoneSignal({ h1: d.h1, daily: d.daily, btcDaily: sym === 'BTCUSDT' ? null : data.BTCUSDT.daily, price: d.price }, { gainPct: 2, stepPct: 2 }, cfg && cfg.th, cfg && cfg.conf != null ? cfg.conf : 2),
       Alerts.spotSignal(d.m15.slice(0, -1), d.price, SpotBacktest.PRESETS[0]),
     ].filter(Boolean);
     console.log(`${sym} ${d.price} : ${sigs.length ? sigs.map(s => s.type + (s.score ? ' ' + Math.round(s.score) + ' %' : '')).join(', ') : 'rien à signaler'}`);

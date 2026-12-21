@@ -57,3 +57,15 @@ test('option prudente (structure 4h) : attendre si baissière, même avec un bon
   // le score passe avant : score trop bas → attendre pour le score
   assert.equal(D.action(Object.assign({}, st(100, [], 99, 70, 80), { structGate: true, struct: { dir: -1 } })).why, 'score');
 });
+
+test('confirmations du marché : il en faut assez pour lancer un cycle, jamais pour la suite', () => {
+  const x = st(100, [], 99, 85, 80), w = (points, confMin) => D.action(Object.assign({}, x, { confMin, phase: { points } }));
+  assert.equal(w(1, 2).kind, 'wait'); assert.equal(w(1, 2).why, 'conf'); assert.equal(w(1, 2).points, 1); assert.equal(w(1, 2).need, 2);
+  assert.equal(w(2, 2).kind, 'order');
+  assert.equal(w(0, 0).kind, 'order'); // simple information
+  assert.equal(D.action(Object.assign({}, x, { confMin: 2, phase: null })).kind, 'loading');
+  // score trop bas : c'est lui qui est annoncé
+  assert.equal(D.action(Object.assign({}, st(100, [], 99, 70, 80), { confMin: 2, phase: { points: 1 } })).why, 'score');
+  // cycle déjà lancé : les paliers suivants ne sont pas filtrés
+  assert.equal(D.action(Object.assign({}, st(110, [tr(98, true)], 97, 85, 80), { confMin: 2, phase: { points: 0 } })).kind, 'order');
+});

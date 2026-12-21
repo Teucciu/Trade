@@ -460,3 +460,28 @@ Indicateur TradingView donné par l'utilisateur (Pine v6, non recopié dans le d
 - Paliers + score ≥ 80 % + structure 4h haussière (478 périodes de 6 mois depuis juillet 2024) : moyenne +565 € (+66 €) mais médiane +257 € (−147 €) ; périodes perdantes 14 % au lieu de 33 % ; pire latent −1 110 € au lieu de −1 620 € ; 3 paliers achetés 34 % du temps au lieu de 56 % ; moins de ventes ; moins bien en 2024 (haussier) et sur BTC. → **option prudente, pas le défaut**.
 - App : strategy « Paliers · score ≥ 80 % + structure 4h (prudent) » (liste v2, `prefs.ladder.struct4h`), backtest et robustesse avec 30 jours de chauffe ; pastille « Structure 4h ▲/▼ » sur la carte Décision (bougies 4h OKX terminées, toutes les 10 min) ; avec l'option : « Attendre · structure 4h baissière » et alerte de zone seulement en structure haussière ; menu Affichage → « Structure 4h » (lignes en escalier, sans changer l'échelle du graphique).
 - Correction : le score affiché n'est jamais arrondi jusqu'au seuil quand il ne l'atteint pas (79,6 % → « 79 % », `Ladder.scoreShown`) ; message « aucun cycle lancé » propre aux paliers.
+
+## 18. Version 22 (21 déc. 2026) : phase du marché et 4 confirmations
+
+**Recherche** (`docs/recherche/2026-12-21-stages-confirmations.txt`, scripts `docs/recherche/scripts/stages/` et `phase/`) : 9 ans de bougies 1h Binance BTC / ETH, puis vérification avec le moteur de l'app sur prix OKX.
+- **Sans effet ou négatif** : manipulation (range asiatique balayé puis repris, spring de Wyckoff, balayage des plus bas 24 h / 7 j / 20 j), attente d'une bougie de confirmation, order blocks et FVG comme points d'entrée, Stage 1 seul, écarts ou gains adaptés au stage. Ajouter ces mesures au score (logistique ou LightGBM) n'améliore pas l'AUC (0,62).
+- **Robuste** : éviter un range 20 jours serré (p = 0,00 contre des décalages au hasard). Favorables mais plus faibles seuls : RSI jour > 50, Stage 1 ou 2 sur la moyenne 50 jours, clôtures hautes pondérées par le volume sur 7 jours.
+- **Règle retenue : score ≥ 80 % et au moins 2 confirmations sur 4** (amplitude, momentum, Stage, acheteurs) pour lancer un cycle. 17 variantes voisines toutes positives.
+
+| Prix OKX, moteur de l'app, 208 périodes de 6 mois depuis juil. 2024 | Score ≥ 80 % | + 2 confirmations |
+|---|---|---|
+| Moyenne / médiane | +549 / +550 € | **+786 / +623 €** |
+| Périodes perdantes | 30 % | **14 %** (BTC 2 %, ETH 26 %) |
+| Pire période | −2 461 € | −1 753 € |
+| 3 paliers achetés | 54 % du temps | 42 % |
+| Ventes par période | 35 | 34 |
+
+- 2020-2026 (Binance, score réentraîné en walk-forward) : +1 046 € au lieu de +882 €, perdantes 20 % au lieu de 26 %.
+- **Limites** : environ 150 variantes essayées sur les mêmes données, le gain réel sera sans doute plus faible ; légèrement négatif en 2023-24 dans le test long (−89 €). Longues attentes : 118 j sur BTC, 234 j sur ETH ; aucun cycle BTC sur les 6 derniers mois (le score seul y perd 327 €) ; ETH +130 € sur 6 mois contre +404 € avec le score seul. Baisser le score à 75 % ou 70 % pour avoir plus de cycles est nettement moins bon.
+
+**App**
+- `phase.js` (logique pure, tests `tests/phase.test.js`, sans information future) ; `phase-view.js` : panneau « Phase du marché » (cycle Stage 1-4 avec repères 50 jours et 30 semaines, structure 4h, range 20 jours, 4 confirmations expliquées, dernier balayage à titre d'information).
+- Réglage `prefs.ladder.confMin` (0, 2 ou 3) ; migration unique : 2 si le score était à 80 % sans structure 4h, sinon 0. Strategy « Paliers · score ≥ 80 % + 2 confirmations (recommandé) » en tête (liste v3).
+- Carte Décision : 4 tuiles ✓/✗, état « Attendre · n/4 confirmations », prix sous chaque palier ; la pastille structure 4h n'y reste qu'avec l'option prudente. Variation 24 h à côté du prix. Barre d'outils sur une ligne (icônes alertes et affichage).
+- Graphique : Affichage → « Stages » (bande colorée, haut et bas 20 jours, dernier balayage), masqué par défaut.
+- Alertes (app ouverte et GitHub Actions) : même filtre de 2 confirmations ; le code d'activation contient `conf` (absent des anciens codes : 2).

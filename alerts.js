@@ -8,6 +8,7 @@
 
   const node = typeof module !== 'undefined' && module.exports;
   const Ladder = node ? require('./ladder.js') : root.Ladder;
+  const Phase = node ? require('./phase.js') : root.Phase;
   const Levels = node ? require('./levels.js') : root.Levels;
 
   const GREAT = 80;        // score « très bon moment » (tranche 80-100 %)
@@ -18,9 +19,10 @@
   /**
    * Zone d'entrée P1 : très bon score et prix dans la zone ou à moins de NEAR % au-dessus.
    * d : { h1 (bougies 1h, la dernière en cours), daily (1d clôturées), btcDaily, price } ; c : réglages Paliers.
-   * → { type: 'zone', level, bottom, score, price, inZone, distPct } ou null.
+   * confMin : confirmations exigées (0 à 4, phase.js) ; sans assez d'historique, pas d'alerte.
+   * → { type: 'zone', level, bottom, score, price, inZone, distPct, conf } ou null.
    */
-  function zoneSignal(d, c, minScore) {
+  function zoneSignal(d, c, minScore, confMin) {
     c = Ladder.normalize(c);
     const ref = Ladder.high24(d.h1), price = d.price;
     if (!(ref > 0) || !(price > 0)) return null;
@@ -29,7 +31,9 @@
     const score = Ladder.entryScore(c, f).prob, level = ref * (1 - c.stepPct / 100);
     const distPct = (price / level - 1) * 100;
     if (score < Math.max(GREAT, minScore || 0) || distPct > NEAR) return null;
-    return { type: 'zone', level, bottom: level * (1 - c.stepPct / 100), score, price, inZone: distPct <= 0, distPct };
+    const ph = confMin > 0 ? Phase.now(d.h1, d.daily) : null;
+    if (confMin > 0 && !(ph && ph.points >= confMin)) return null;
+    return { type: 'zone', level, bottom: level * (1 - c.stepPct / 100), score, price, inZone: distPct <= 0, distPct, conf: ph ? ph.points : null };
   }
 
   /** Trade intéressant : la strategy Spot dit « Acheter maintenant ». candles : clôturées ; s : strategy Spot. */

@@ -128,6 +128,7 @@
     // profil de volume de la veille (à droite) + POC / VAH / VAL de la veille et POC des 7 jours
     const vp = prefs.vprofile && window.LadderView && LadderView.profile();
     if (vp) drawProfile(vp, paneW, paneH, c);
+    if (prefs.phases) drawPhases(ts, paneW, paneH, c);
     // zones de stagnation : rectangles discrets
     ctx.setLineDash([3, 3]);
     if (prefs.levels) for (const bx of analysis.boxes) {
@@ -219,6 +220,52 @@
       }
     }
     ctx.restore();
+  }
+
+  // Stages (bande colorée en bas), haut / bas du range 20 jours, dernier balayage
+  let stageCache = null;
+  function drawPhases(ts, paneW, paneH, c) {
+    const LV = window.LadderView, daily = LV && LV.daily(), p = LV && LV.phase();
+    if (!daily || !closed.length) return;
+    if (!stageCache || stageCache.daily !== daily) stageCache = { daily, s: Phase.stages(daily).stage };
+    const all = live ? closed.concat([live]) : closed, S = stageCache.s, H = 8, y0 = paneH - H;
+    const half = Math.abs((ts.logicalToCoordinate(1) || 0) - (ts.logicalToCoordinate(0) || 0)) / 2;
+    let d = -1, run = null;
+    const flush = () => {
+      if (!run || !run.s || run.x2 < 0 || run.x1 > paneW) return;
+      const x1 = Math.max(0, run.x1), x2 = Math.min(paneW, run.x2), k = PhaseView.stageColor(run.s, c);
+      ctx.fillStyle = Theme.rgba(k, 0.06); ctx.fillRect(x1, 0, x2 - x1, y0);
+      ctx.fillStyle = k; ctx.fillRect(x1, y0, x2 - x1, H);
+      const label = t('ph.pill', { s: run.s, n: t('ph.n' + run.s) }), tw = ctx.measureText(label).width;
+      if (x2 - x1 > tw + 60) { ctx.fillStyle = k; ctx.fillText(label, Math.max(x1 + 6, 56), y0 - 10); }
+    };
+    for (let i = 0; i < all.length; i++) {
+      while (d + 1 < daily.length && daily[d + 1].time + 86400 <= all[i].time) d++;
+      const x = ts.logicalToCoordinate(i), s = d >= 0 ? S[d] : 0;
+      if (x == null) continue;
+      if (run && run.s === s) run.x2 = x + half; else { flush(); run = { s, x1: x - half, x2: x + half }; }
+    }
+    flush();
+    if (!p) return;
+    ctx.setLineDash([2, 4]); ctx.lineWidth = 1; ctx.strokeStyle = Theme.rgba(c.text, 0.8);
+    for (const [v, k] of [[p.hi, 'ph.hi20'], [p.lo, 'ph.lo20']]) {
+      const y = series.priceToCoordinate(v);
+      if (y == null || y < 0 || y > paneH) continue;
+      ctx.beginPath(); ctx.moveTo(0, Math.round(y) + 0.5); ctx.lineTo(paneW, Math.round(y) + 0.5); ctx.stroke();
+      ctx.fillStyle = c.text; ctx.fillText(t(k), 6, y - 9);
+    }
+    ctx.setLineDash([]);
+    if (p.sweep) {
+      let i = -1;
+      for (let q = all.length - 1; q >= 0; q--) if (all[q].time <= p.sweep.time) { i = q; break; }
+      const x = i >= 0 ? ts.logicalToCoordinate(i) : null, y = series.priceToCoordinate(p.sweep.level), low = p.sweep.side === 'low', g = low ? 1 : -1;
+      if (x != null && y != null && x >= 0 && x <= paneW) {
+        ctx.fillStyle = c.warn;
+        ctx.beginPath(); ctx.moveTo(x, y + g * 6); ctx.lineTo(x - 5, y + g * 15); ctx.lineTo(x + 5, y + g * 15); ctx.closePath(); ctx.fill();
+        const l = t('ph.sweepTag'), tw = ctx.measureText(l).width;
+        ctx.fillText(l, x > paneW - 90 ? x - tw - 9 : Math.max(4, x - tw / 2), y + g * (x > paneW - 90 ? 11 : 24));
+      }
+    }
   }
 
   function drawProfile(vp, paneW, paneH, c) {
@@ -332,8 +379,8 @@
     volSeries.update(volBar(k, col()));
   }
   function syncViews() {
-    for (const [id, key] of [['tg-struct', 'structLines'], ['tg-levels', 'levels'], ['tg-ema', 'ema'], ['tg-volume', 'volume'], ['longterm', 'longTerm'], ['tg-vp', 'vprofile']]) $(id).setAttribute('aria-pressed', String(!!prefs[key]));
-    $('tg-struct').textContent = t('tg.struct'); $('tg-levels').textContent = t('tg.levels'); $('tg-ema').textContent = t('tg.ema'); $('tg-volume').textContent = t('tg.volume'); $('longterm').textContent = t('lt.toggle'); $('tg-vp').textContent = t('tg.vprofile');
+    for (const [id, key] of [['tg-phases', 'phases'], ['tg-struct', 'structLines'], ['tg-levels', 'levels'], ['tg-ema', 'ema'], ['tg-volume', 'volume'], ['longterm', 'longTerm'], ['tg-vp', 'vprofile']]) $(id).setAttribute('aria-pressed', String(!!prefs[key]));
+    $('tg-phases').textContent = t('tg.phases'); $('tg-struct').textContent = t('tg.struct'); $('tg-levels').textContent = t('tg.levels'); $('tg-ema').textContent = t('tg.ema'); $('tg-volume').textContent = t('tg.volume'); $('longterm').textContent = t('lt.toggle'); $('tg-vp').textContent = t('tg.vprofile');
     if (!series) return;
     for (const p of EMA_P) emaSeries[p].applyOptions({ visible: !!prefs.ema });
     volSeries.applyOptions({ visible: !!prefs.volume });
@@ -971,6 +1018,7 @@
     vb.addEventListener('click', () => setMenu(vm.hidden));
     document.addEventListener('click', e => { if (!vm.hidden && !e.target.closest('.views-wrap')) setMenu(false); });
     $('tg-ema').addEventListener('click', () => { prefs.ema = !prefs.ema; App.save(); syncViews(); });
+    $('tg-phases').addEventListener('click', () => { prefs.phases = !prefs.phases; App.save(); syncViews(); });
     $('tg-struct').addEventListener('click', () => { prefs.structLines = !prefs.structLines; App.save(); syncViews(); updateStruct(); });
     $('tg-levels').addEventListener('click', () => { prefs.levels = !prefs.levels; App.save(); syncViews(); priceLinesKey = ''; updatePriceLines(); renderBanner(); });
     $('tg-vp').addEventListener('click', () => { prefs.vprofile = !prefs.vprofile; App.save(); syncViews(); });

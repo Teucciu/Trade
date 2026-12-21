@@ -49,6 +49,7 @@
     <div class="pricebar">
       <span id="pair" class="pair">BTC/USDT</span>
       <span id="price" class="price">—</span>
+      <span id="chg" class="chg"></span>
       <span id="status" class="status" data-i18n="status.loading">…</span>
     </div>
     <section id="dc" class="dc dc-loading" aria-live="polite">
@@ -61,6 +62,7 @@
           <p id="dc-struct" class="dc-struct" hidden></p>
         </div>
       </div>
+      <button type="button" id="dc-conf" class="dc-conf"></button>
       <div id="dc-ladder" class="dc-ladder-wrap"></div>
       <div id="dc-order" class="order" hidden></div>
       <div class="dc-btns">
@@ -69,7 +71,7 @@
       </div>
       <button type="button" id="dc-app" class="dc-app" hidden></button>
     </section>
-    <div class="toolbar">
+    <div class="toolbar controls">
       <div class="seg" id="intervals" role="group" data-i18n-aria="top.timeframe">
         <button type="button" data-v="5m">5m</button>
         <button type="button" data-v="15m">15m</button>
@@ -77,13 +79,11 @@
         <button type="button" data-v="4h">4h</button>
         <button type="button" data-v="1d">1D</button>
       </div>
-    </div>
-    <div class="toolbar controls">
-      <button type="button" id="sp-chip" class="chip"></button>
       <button type="button" id="alerts" class="toggle" aria-pressed="false" data-i18n="alerts.off">Alertes : OFF</button>
       <div class="views-wrap">
         <button type="button" id="views-btn" class="toggle" aria-expanded="false" aria-controls="views-menu"><span data-i18n="views.btn">Affichage</span> ▾</button>
         <div id="views-menu" class="views-menu" hidden>
+          <button type="button" id="tg-phases" class="toggle small" aria-pressed="false" data-i18n="tg.phases">Stages</button>
           <button type="button" id="tg-struct" class="toggle small" aria-pressed="false" data-i18n="tg.struct">Structure 4h</button>
           <button type="button" id="tg-levels" class="toggle small" aria-pressed="false" data-i18n="tg.levels">Zones S/R</button>
           <button type="button" id="tg-ema" class="toggle small" aria-pressed="false" data-i18n="tg.ema">EMA</button>
@@ -110,6 +110,10 @@
           <div id="at-order" class="order" hidden></div>
           <p id="at-last" class="fine"></p>
           <p class="fine"><span id="at-lead"></span> <button type="button" id="at-journal" class="link" data-i18n="at.journal">Voir dans le Journal ›</button></p>
+        </section>
+        <section class="panel ph" id="ph">
+          <div class="panel-head"><h2 data-i18n="ph.title">Phase du marché</h2><span id="ph-pill" class="pill"></span></div>
+          <div id="ph-body"></div>
         </section>
         <details class="fold" id="fold-ld">
           <summary data-i18n="fold.ld">Paliers : détail, score et réglages</summary>
@@ -148,6 +152,7 @@
         </details>
         <details class="fold" id="fold-spot">
           <summary data-i18n="fold.spot">Analyse spot : supports et zones d'achat</summary>
+        <button type="button" id="sp-chip" class="chip"></button>
         <section class="panel now" id="sp-now">
           <div class="panel-head"><h2 data-i18n="now.title">Maintenant</h2><span id="sp-trend" class="pill"></span><span id="sp-pnl" class="pill"></span></div>
           <p id="sp-verdict" class="verdict" data-i18n="state.loading">Analyse en cours…</p>
@@ -285,6 +290,9 @@
         <select name="scoreMin"><option value="0" data-i18n="lsf.scoreNone">Toujours (pas de filtre)</option><option value="70">70 %</option><option value="75">75 %</option><option value="80">80 %</option><option value="85">85 %</option></select>
       </label>
       <p class="fine" data-i18n="lsf.help"></p>
+      <label><span data-i18n="lsf.conf">Confirmations (Stage, momentum, amplitude, acheteurs)</span>
+        <select name="conf"><option value="0" data-i18n="lsf.confAny">Peu importe</option><option value="2" data-i18n="lsf.conf2">Au moins 2 sur 4 (recommandé)</option><option value="3" data-i18n="lsf.conf3">Au moins 3 sur 4 (plus prudent)</option></select>
+      </label>
       <label><span data-i18n="lsf.struct">Structure 4h (indicateur LGS)</span>
         <select name="struct"><option value="0" data-i18n="lsf.structAny">Peu importe</option><option value="1" data-i18n="lsf.structUp">Seulement si haussière (prudent)</option></select>
       </label>
@@ -517,6 +525,7 @@
 <script src="journal.js"></script>
 <script src="ladder.js"></script>
 <script src="structure.js"></script>
+<script src="phase.js"></script>
 <script src="volprofile.js"></script>
 <script src="chartinfo.js"></script>
 <script src="alerts.js"></script>
@@ -527,6 +536,7 @@
 <script src="chart-view.js"></script>
 <script src="journal-view.js"></script>
 <script src="ladder-view.js"></script>
+<script src="phase-view.js"></script>
 <script src="decision-view.js"></script>
 <script src="apptrade-view.js"></script>
 <script src="settings-view.js"></script>
