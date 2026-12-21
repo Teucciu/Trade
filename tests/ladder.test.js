@@ -8,8 +8,8 @@ const sell = e => (e * 1.02) / 0.999 ** 2;
 const sell5 = e => (e * 1.05) / 0.999 ** 2;
 const tr = (e, top) => ({ id: 'id' + e, entry: e, qty: 1, amountUsdt: e, time: 0, top });
 
-test('réglages par défaut : 5 500 € en 3 parts, −2 % entre paliers, revente +2 % net, palier le plus haut à +5 %', () => {
-  assert.deepEqual(L.DEFAULTS, C);
+test('réglages par défaut : 5 500 € en 3 parts, −2 % entre paliers, revente +2 % net, tous les paliers (P1 +5 % fait moins bien hors échantillon)', () => {
+  assert.deepEqual(L.DEFAULTS, CL);
   assert.ok(Math.abs(L.trancheEur(C) - 1833.333) < 0.01);
 });
 
@@ -56,10 +56,10 @@ test('buyTranche : quantité nette de frais ; pnl : gain net si on vendait maint
 });
 
 test('normalize : bornes et valeurs invalides ramenées aux défauts', () => {
-  assert.deepEqual(L.normalize({ totalEur: '5 500', parts: 9, stepPct: 0, gainPct: 'x', topGainPct: 'y' }), { totalEur: 5500, parts: 5, stepPct: 2, gainPct: 2, feePct: 0.1, topGainPct: 5 });
+  assert.deepEqual(L.normalize({ totalEur: '5 500', parts: 9, stepPct: 0, gainPct: 'x', topGainPct: 'y' }), { totalEur: 5500, parts: 5, stepPct: 2, gainPct: 2, feePct: 0.1, topGainPct: 2 });
   assert.equal(L.normalize({ gainPct: 3, topGainPct: 2 }).topGainPct, 3); // jamais sous le gain des autres paliers
   assert.equal(L.normalize({ topGainPct: '7,5' }).topGainPct, 7.5);
-  assert.deepEqual(L.normalize(null), C);
+  assert.deepEqual(L.normalize(null), CL);
   assert.equal(L.normalize({ parts: 1 }).parts, 2);
 });
 
@@ -250,4 +250,29 @@ test('liveRef : analyse au prix actuel, le 1er palier se place sur le prix en di
   assert.ok(Math.abs(z.top - 43870) < 1e-6 && Math.abs(z.bottom - 43870 * 0.98) < 1e-6);
   assert.equal(L.liveRef(C, null), null);
   assert.equal(L.liveRef(C, 0), null);
+});
+
+test('walk-forward : modèle du semestre en vigueur, rien avant juillet 2024', () => {
+  assert.equal(L.modelAt(Date.UTC(2024, 5, 30) / 1000), null);
+  assert.equal(L.modelAt(Date.UTC(2024, 6, 1) / 1000).b0, 0.8047);
+  assert.equal(L.modelAt(Date.UTC(2025, 9, 1) / 1000).b0, 0.7897);
+  assert.equal(L.modelAt(Date.UTC(2030, 0, 1) / 1000).b0, 0.3029);
+  // modèles triés, coefficients cohérents avec le modèle final (agitation +, hausse 200 j −, volatilité 30 j +, BTC +)
+  for (let i = 0; i < L.MODEL_WF.length; i++) {
+    const w = L.MODEL_WF[i].w;
+    if (i) assert.ok(L.MODEL_WF[i].from > L.MODEL_WF[i - 1].from);
+    assert.ok(w[1] > 0 && w[2] < 0 && w[3] > 0 && w[4] > 0);
+  }
+  // même formule que le score de l'app, avec un autre modèle
+  const f = { vol24: 1, tr200: 0, vold: 3, btc50: 0 };
+  assert.ok(Math.abs(L.entryScore(CL, f).prob - L.entryScore(CL, f, L.MODEL).prob) < 1e-12);
+  assert.notEqual(L.entryScore(CL, f, L.modelAt(Date.UTC(2025, 0, 15) / 1000)).prob, L.entryScore(CL, f).prob);
+});
+
+test('backtest walkForward : avant juillet 2024 pas de note (cycle lancé, compté non noté)', () => {
+  const t0 = Date.UTC(2024, 0, 1) / 1000;
+  const cs = Array.from({ length: 200 }, (_, i) => { const p = i === 100 ? 97 : 100; return { time: t0 + i * 3600, open: 100, high: 100.5, low: p, close: 100 }; });
+  const r = L.backtest(cs, CL, { startIndex: 30, scoreMin: 80, walkForward: true, daily: [], btcDaily: [] });
+  assert.ok(r.stats.unscored >= 1);
+  assert.ok(r.trades.length + (r.stats.openAtEnd ? 1 : 0) >= 1);
 });

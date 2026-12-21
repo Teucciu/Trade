@@ -411,3 +411,32 @@ Test : 742 fenêtres de 6 mois (départ tous les 3 jours, juin 2023 → juin 202
 - **Paliers, bouton « Analyser au prix actuel »** : le palier 1 se place sur le prix en direct (repositionné dès que le prix bouge de 0,1 %), zone = prix → −2 %, score « si vous achetez le palier 1 maintenant ». Le score dépend du moment (agitation 24 h, hausse 200 j, volatilité 30 j, BTC 50 j), pas de l'endroit exact du palier. Actif seulement sans cycle en cours ; les alertes restent calculées sur le plan normal (plus haut 24 h −2 %). Réglage gardé (prefs.ladder.live).
 - **Carte « Trade de l'app » en haut de l'accueil** : position en cours de la strategy Spot active (achat, vente visée, stop, P&L avec 5 000 €), sinon le prochain achat proposé (maintenant, zone à toucher puis rebond, ordre limite) ou la raison de ne pas acheter ; dernier trade vendu ; lignes vertes « App achat » / « App ↗ » sur le graphique. Même calcul que le Journal (apptrade.js : strategy rejouée depuis le début du mois), bougies complétées chaque minute.
 - **Journal** : section « Trades de l'app » (en cours d'abord, puis les ventes) avec l'endroit où ils sont proposés et un bouton vers l'accueil ; le mois en cours est recalculé toutes les 5 min.
+
+## 15. Version 19 (21 déc. 2026) : capital bloqué, score walk-forward, accueil simplifié
+
+**Recherche** (détails et tableaux : `docs/recherche/2026-12-21-paliers-capital-bloque.txt`, scripts : `docs/recherche/scripts/blocage/`). Banc d'essai qui reproduit exactement `Ladder.backtest` (vérifié par `check.js`), 742 périodes de 6 mois (une tous les 3 jours, juin 2023 → déc. 2026, BTC et ETH, bougies 1h).
+
+- Rien de structurel ne bat le classique de façon fiable : écarts fixes 1,5 à 4 %, écarts croissants, écarts adaptés à la volatilité (24 h ou 30 j), tailles de parts différentes, 2/4/5 parts, filtres de tendance, gain 1,5 à 3 %. Tout est dans le bruit ou moins bien.
+- Les filtres de tendance n'agissent presque jamais : en marché baissier les 3 paliers sont déjà achetés, un filtre sur le démarrage d'un cycle n'a rien à bloquer.
+- Sortie « panier » (tout revendre au prix moyen + g %) : ne se déclenche jamais, avec des écarts égaux de 2 % le palier le plus bas se revend toujours avant.
+- P1 à +5 % « hors cycle » : moins bien hors échantillon (−25 € par 6 mois), et moins bien combiné au score (+235 € au lieu de +499 €). **Retour à +2 % par défaut.**
+- **Concluant : filtre de score ≥ 80 % en walk-forward.** Le modèle est réentraîné chaque semestre uniquement sur les cycles passés (6 modèles, `Ladder.MODEL_WF`, à partir de juillet 2024). Hors échantillon, 478 périodes qui commencent à partir de juillet 2024 :
+
+| Mesure | Classique | Score ≥ 80 % |
+|---|---|---|
+| Résultat moyen par période de 6 mois | −1 € | **+499 €** (médiane +550 €) |
+| Bat le classique | — | 58 % des périodes (70 % en 2025-26) |
+| Gain moyen vs classique BTC / ETH | — | +345 € / +655 € |
+| Périodes négatives | 46 % | 33 % |
+| Pire latent | −2 091 € | −1 620 € |
+| Temps avec les 3 paliers achetés | 79 % | 56 % |
+
+  - Seuils voisins stables : ≥ 78 % → +452 €, ≥ 82 % → +385 €. ≥ 75 % → +149 € seulement.
+  - Vérifié avec le moteur de l'app (juil. 2024 → déc. 2026, BTC + ETH) : classique −1 302 €, score ≥ 80 % walk-forward +1 154 € (le modèle final, qui connaît la suite, donnait +4 267 € : trop optimiste).
+
+**Appliqué dans l'app (v19)**
+- Migration unique (`prefs.ladder.v19`) : gain du palier le plus haut 5 % → 2 % (si l'utilisateur avait le défaut), filtre de score 80 % activé s'il n'avait rien choisi. La strategy « Paliers · score ≥ 80 % (recommandé) » est en premier.
+- Backtests de l'onglet Strategy honnêtes : `walkForward: true` (score noté avec le modèle du semestre, sans connaître la suite ; avant juillet 2024 pas de filtre). Le message rappelle le résultat de la même période sans filtre.
+- **Test de robustesse** (bouton sous le résultat d'un backtest Paliers) : rejoue la strategy sur toutes les périodes de 6 mois depuis juillet 2024 (une par semaine) et la compare au classique : moyenne, médiane, périodes gagnantes, pire période, « bat le classique », graphique en barres (classique en traits). Exemple BTC au 21 déc. 2026 : 103 périodes, +495 € en moyenne (classique +104 €), 80 % gagnantes, bat le classique 55 %.
+- **Accueil simplifié** : carte « Décision » juste sous le prix, une seule action claire (Attendre · score / Placer l'achat du palier n / Acheter / Vendre / Tous achetés), anneau du score (toucher = détail), échelle visuelle P1-P2-P3 avec le prix, ordre limite à copier, bouton « J'ai acheté / J'ai vendu », bouton « Analyser au prix actuel », ligne « Trade de l'app ». Le panneau Paliers complet et l'analyse spot sont dans des volets repliés (ouverture gardée : `prefs.folds`). Logique pure `Decision.action` testée (`tests/decision.test.js`).
+- Limites : le score peut se tromper (≈ 1 cycle sur 5 à 80 %+ n'est pas revendu en 7 jours), les krachs bloquent toujours le capital, ce sont des simulations (frais 0,1 %, pas de glissement).

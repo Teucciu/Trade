@@ -8,7 +8,7 @@
 (function (root) {
   'use strict';
 
-  const DEFAULTS = { totalEur: 5500, parts: 3, stepPct: 2, gainPct: 2, feePct: 0.1, topGainPct: 5 };
+  const DEFAULTS = { totalEur: 5500, parts: 3, stepPct: 2, gainPct: 2, feePct: 0.1, topGainPct: 2 };
   const num = v => (typeof v === 'number' ? v : Number(String(v == null ? '' : v).replace(/[\s  ]/g, '').replace(',', '.')));
 
   function normalize(c) {
@@ -83,6 +83,22 @@
   // hausse 200 j, volatilité 30 j (marché endormi = risque de crash), BTC sur 50 j (marché crypto).
   // z = b0 + bRefl·logit(réflexion) + bTr200·hausse200/100 + bVold·ln(vol30j) + bBtc50·btc50/100 ; réflexion = 2·(1 − Φ(gain / (0,85 · agitation · √168))).
   const MODEL = { b0: 0.3114, bRefl: 0.2899, bTr200: -0.2143, bVold: 0.3531, bBtc50: 0.0593, hours: 168, volK: 0.85 };
+  // modèles walk-forward (docs/memoire.md §15) : à partir de `from` (s), le modèle entraîné seulement sur les cycles connus
+  // 30 jours avant ; le backtest s'en sert pour noter chaque moment sans connaître la suite. w = [b0, bRefl, bTr200, bVold, bBtc50]
+  const MODEL_WF = [
+    { from: 1719792000, w: [0.8047, 0.4357, -0.4767, 0.1154, 0.0812] },  // 2024-07-01, 476 cycles
+    { from: 1735560000, w: [0.6457, 0.5726, -0.4792, 0.014, 0.1017] },   // 2024-12-30, 739 cycles
+    { from: 1751328000, w: [0.7897, 0.3586, -0.3851, 0.0525, 0.0694] },  // 2025-07-01, 1 021 cycles
+    { from: 1767096000, w: [0.6082, 0.3732, -0.4494, 0.1558, 0.1106] },  // 2025-12-30, 1 263 cycles
+    { from: 1782864000, w: [0.4128, 0.3093, -0.2494, 0.2788, 0.0692] },  // 2026-07-01, 1 535 cycles
+    { from: 1798632000, w: [0.3029, 0.2904, -0.2093, 0.3546, 0.064] },   // 2026-12-30, 1 778 cycles
+  ];
+  /** Modèle walk-forward en vigueur à l'instant t (s) ; null avant juillet 2024 (pas assez de passé pour apprendre). */
+  function modelAt(t) {
+    let m = null;
+    for (const x of MODEL_WF) if (x.from <= t) m = x;
+    return m && { b0: m.w[0], bRefl: m.w[1], bTr200: m.w[2], bVold: m.w[3], bBtc50: m.w[4], hours: MODEL.hours, volK: MODEL.volK };
+  }
 
   function normCdf(x) {
     const t = 1 / (1 + 0.2316419 * Math.abs(x));
@@ -113,12 +129,13 @@
       vold, btc50: (bd[bd.length - 1].close / bd[bd.length - 50].close - 1) * 100 };
   }
 
-  function entryScore(c, f) {
+  function entryScore(c, f, model) {
+    const M = model || MODEL;
     const up = ((1 + c.gainPct / 100) / (1 - c.feePct / 100) ** 2 - 1) * 100;
-    let refl = 2 * (1 - normCdf(up / (MODEL.volK * f.vol24 * Math.sqrt(MODEL.hours))));
+    let refl = 2 * (1 - normCdf(up / (M.volK * f.vol24 * Math.sqrt(M.hours))));
     refl = Math.min(0.999, Math.max(0.001, refl));
-    const z = MODEL.b0 + MODEL.bRefl * Math.log(refl / (1 - refl)) + MODEL.bTr200 * f.tr200 / 100
-      + MODEL.bVold * Math.log(Math.max(0.1, f.vold)) + MODEL.bBtc50 * f.btc50 / 100;
+    const z = M.b0 + M.bRefl * Math.log(refl / (1 - refl)) + M.bTr200 * f.tr200 / 100
+      + M.bVold * Math.log(Math.max(0.1, f.vold)) + M.bBtc50 * f.btc50 / 100;
     return { prob: 100 / (1 + Math.exp(-z)), refl: refl * 100 };
   }
 
@@ -169,8 +186,9 @@
    * Rejoue les paliers sur des bougies 1h (même règles que le panneau : 1er achat −step % sous le plus haut 24 h, suivants
    * −step % sous le palier le plus bas qui bloque, revente de chaque palier à son objectif ; palier le plus haut hors cycle
    * au-dessus de son +gain %, jugé sur la clôture précédente : aucune information future).
-   * o : { startIndex, scoreMin, daily, btcDaily, score(i, prix) } ; scoreMin > 0 : un nouveau cycle ne démarre que si le
-   * score d'entrée (calculé sur les données jusqu'à la bougie précédente) l'atteint.
+   * o : { startIndex, scoreMin, daily, btcDaily, score(i, prix), walkForward } ; scoreMin > 0 : un nouveau cycle ne démarre que si le
+   * score d'entrée (calculé sur les données jusqu'à la bougie précédente) l'atteint. walkForward : chaque moment est noté par le
+   * modèle appris seulement sur le passé (MODEL_WF) ; avant juillet 2024, pas de note (le cycle part, compté dans `unscored`).
    * → { trades, equity, stats } ; montants en € (capital totalEur coupé en parts).
    */
   function backtest(h1, c, o) {
@@ -182,8 +200,10 @@
     const latentAt = price => held.reduce((a, t) => a + t.qty * price * (1 - fee) - part, 0);
     const scoreAt = (i, price) => {
       if (o.score) return o.score(i, price);
+      const model = o.walkForward ? modelAt(h1[i].time) : null;
+      if (o.walkForward && !model) return null;
       const f = features(h1.slice(Math.max(0, i - 25), i + 1), dailyBefore(o.daily, h1[i].time), price, dailyBefore(o.btcDaily, h1[i].time));
-      return f ? entryScore(c, f).prob : null;
+      return f ? entryScore(c, f, model).prob : null;
     };
     const buy = (i, price, top, n) => held.push({ entry: price, qty: (part * (1 - fee)) / price, i, time: h1[i].time, top, n });
     if (h1.length <= start) return { trades, equity, stats: null };
@@ -244,7 +264,7 @@
     return { trades, equity, stats };
   }
 
-  const api = { DEFAULTS, normalize, trancheEur, sellPrice, isRunner, high24, plan, buyTranche, pnl, MODEL, normCdf, features, entryScore, BANDS, scoreBand, scoreColor, entryZone, liveRef, backtest };
+  const api = { DEFAULTS, MODEL_WF, modelAt, normalize, trancheEur, sellPrice, isRunner, high24, plan, buyTranche, pnl, MODEL, normCdf, features, entryScore, BANDS, scoreBand, scoreColor, entryZone, liveRef, backtest };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Ladder = api;
 })(typeof window !== 'undefined' ? window : globalThis);

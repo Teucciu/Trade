@@ -105,6 +105,7 @@
     $('at-last').textContent = !d || d.status !== 'ok' ? '' : tr
       ? t('at.last', { entry: App.price(tr.entry), d1: App.date(tr.entryTime), exit: App.price(tr.exit), d2: App.date(tr.exitTime), pnl: eurStr((STAKE * tr.netPct) / 100), out: tr.outcome === 'target' ? 'Take profit' : 'Stop loss', n: d.run.trades.length })
       : t('at.noLast');
+    App.emit('appTrade');
   }
 
   // lignes du graphique : trade de l'app en cours (vert)

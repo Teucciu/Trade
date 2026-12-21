@@ -471,3 +471,43 @@ summary { cursor: pointer; color: var(--ink); min-height: 32px; font-weight: 500
 #jr-app-list li.open { border: 1px solid var(--app); }
 #jr-app-list li.open .d:last-child { color: var(--app); font-weight: 600; }
 .ld-score-pct { white-space: nowrap; }
+/* v19 : robustesse (Strategy) */
+.bt-rob { margin: 18px 0; }
+.bt-rob .primary { width: 100%; margin: 6px 0 10px; }
+.rob-bars { height: 170px; }
+.rob-axis { display: flex; justify-content: space-between; margin-top: 2px; }
+
+/* ---------- v19 : carte Décision (haut de l'accueil) ---------- */
+.dc { margin: 6px 12px 6px; padding: 10px 12px; border-radius: 18px; background: var(--surface); border: 1.5px solid var(--line); }
+.dc-main { display: flex; gap: 12px; align-items: center; }
+.dc-ring-btn { flex: none; width: 56px; height: 56px; padding: 0; border: 0; background: none; border-radius: 50%; }
+.dc-ring { width: 56px; height: 56px; display: block; }
+.dc-txt { min-width: 0; }
+.dc-title { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.25; }
+.dc-sub { margin: 3px 0 0; color: var(--muted); font-size: 13px; line-height: 1.35; }
+.dc-dist { margin: 3px 0 0; font-size: 13px; font-weight: 600; }
+.dc-dist:empty, .dc-sub:empty { display: none; }
+.dc-ladder-wrap { margin: 4px 0 0; }
+.dc-ladder { width: 100%; height: auto; display: block; }
+.dc .order { margin-top: 6px; }
+.dc-btns { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+.dc-btns > button { flex: 1 1 140px; min-height: 40px; }
+.dc-btns .ld-live { margin: 0; }
+.dc-app { display: block; width: 100%; margin-top: 8px; padding: 6px 10px; text-align: left; border-radius: 10px; border: 0;
+  background: color-mix(in srgb, var(--app) 10%, transparent); color: var(--ink); font-size: 13px; box-shadow: inset 3px 0 0 var(--app); }
+.dc-sell, .dc-buy { border-color: var(--app); box-shadow: 0 0 0 3px color-mix(in srgb, var(--app) 18%, transparent); }
+.dc-sell .dc-title, .dc-buy .dc-title { color: var(--app); }
+.dc-order .dc-title { color: var(--ink); }
+.dc-wait { border-color: color-mix(in srgb, var(--warn) 60%, var(--line)); }
+.dc-wait .dc-title { color: var(--warn); }
+@media (min-width: 900px) { .dc { max-width: 760px; } }
+
+/* volets repliables (accueil) */
+details.fold { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+details.fold > summary { list-style: none; cursor: pointer; padding: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::after { content: "▾"; margin-left: auto; color: var(--muted); transition: transform .15s; }
+details.fold[open] > summary::after { transform: rotate(180deg); }
+details.fold > .panel { border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; }
+details.fold > .panel:last-child { border-radius: 0 0 16px 16px; }
+details.fold { color: var(--ink); font-size: 15px; margin-top: 0; }

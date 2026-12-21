@@ -98,7 +98,7 @@
     key: 'zones-ladder-strategies', label: 'Steps',
     form: 'lsf-form', formTitle: 'lsf-form-title', formError: 'lsf-form-error',
     presets: () => LPRESETS.map(p => Object.assign({}, p, { name: t('ls.preset.' + p.key) })),
-    defaults: () => LADDER.presets()[1],
+    defaults: () => LADDER.presets()[0],
     fields: ['parts', 'stepPct', 'gainPct', 'topGainPct', 'scoreMin', 'months'],
     numeric: ['stepPct', 'gainPct', 'topGainPct'],
     normalize(s) {
@@ -126,7 +126,7 @@
     messages(st, step, s) {
       const out = [];
       if (st.openAtEnd) out.push(t('ls.open', { n: st.openAtEnd.n, eur: eurTxt(st.openAtEnd.latentEur) }));
-      if (s.scoreMin) out.push(t('ls.bias'));
+      if (s.scoreMin) out.push(t('ls.wf', { eur: st.baseEur != null ? eurTxt(st.baseEur) : '—' }));
       return out;
     },
     tiles(st, step, s, res) {
@@ -379,7 +379,9 @@
     const candles = h1.candles;
     let startIndex = candles.findIndex(x => x.time * 1000 >= periodStart);
     if (startIndex < 25) startIndex = 25;
-    const res = Ladder.backtest(candles, c, { startIndex, scoreMin: s.scoreMin, daily, btcDaily });
+    // score noté sans connaître la suite (modèles walk-forward) ; même période sans filtre pour comparer
+    const res = Ladder.backtest(candles, c, { startIndex, scoreMin: s.scoreMin, daily, btcDaily, walkForward: true });
+    if (res.stats && s.scoreMin) res.stats.baseEur = Ladder.backtest(candles, c, { startIndex }).stats.profitEur;
     if (token !== runToken) return;
     if (!res.stats) { prog.hidden = true; $('bt-msg').textContent = t('bt.error'); $('bt-msg').hidden = false; return; }
     result = Object.assign(res, {
@@ -389,6 +391,95 @@
     });
     prog.hidden = true;
     renderResult();
+  }
+
+  // ---------- robustesse : toutes les périodes de 6 mois depuis juillet 2024 (départ chaque semaine) ----------
+  const ROB_FROM = Date.UTC(2024, 6, 1), ROB_WIN = Math.round(182.6 * 24), ROB_STEP = 7 * 24;
+  const robCache = {};
+  /** Fenêtres glissantes : pour chacune, la strategy et le classique (même capital, sans filtre ni P1 plus haut). */
+  function robustWindows(h1, c, s, daily, btcDaily) {
+    const cl = Ladder.normalize(Object.assign({}, c, { topGainPct: c.gainPct }));
+    const k0 = h1.findIndex(x => x.time * 1000 >= ROB_FROM), out = [];
+    if (k0 < 0) return out;
+    for (let k = Math.max(k0, 30); k + ROB_WIN <= h1.length; k += ROB_STEP) {
+      const part = h1.slice(k - 30, k + ROB_WIN);
+      const a = Ladder.backtest(part, c, { startIndex: 30, scoreMin: s.scoreMin, daily, btcDaily, walkForward: true }).stats;
+      const b = Ladder.backtest(part, cl, { startIndex: 30 }).stats;
+      out.push({ time: h1[k].time, eur: a.profitEur, base: b.profitEur, worst: a.worstLatentEur });
+    }
+    return out;
+  }
+  async function runRobust() {
+    const r = result;
+    if (!r || r.kind !== 'ladder') return;
+    const token = runToken, s = r.strategy, sym = prefs.symbol;
+    const prog = $('bt-rob-progress'), box = $('bt-rob-out');
+    $('bt-rob-go').hidden = true; box.hidden = true; prog.hidden = false;
+    const setP = p => { prog.querySelector('i').style.width = Math.round(p * 100) + '%'; prog.querySelector('span').textContent = t('bt.loading', { p: Math.round(p * 100) }); };
+    setP(0);
+    try {
+      const from = ROB_FROM - 40 * 3600e3;
+      const key = sym;
+      if (!robCache[key] || Date.now() - robCache[key].at > 3600e3) {
+        const h1 = (await Market.fetchHistory(sym, '1h', from, p => { if (token === runToken) setP(p * 0.8); })).candles;
+        const daily = (await Market.fetchHistory(sym, '1d', ROB_FROM - 240 * 864e5)).candles;
+        const btcDaily = sym === 'BTCUSDT' ? daily : (await Market.fetchHistory('BTCUSDT', '1d', ROB_FROM - 240 * 864e5)).candles;
+        robCache[key] = { h1, daily, btcDaily, at: Date.now() };
+      }
+      if (token !== runToken) return;
+      prog.querySelector('span').textContent = t('bt.computing');
+      await new Promise(res => setTimeout(res, 30));
+      const d = robCache[key];
+      const c = Ladder.normalize({ totalEur: r.capital, parts: s.parts, stepPct: s.stepPct, gainPct: s.gainPct, topGainPct: s.topGainPct, feePct: 0.1 });
+      const ws = robustWindows(d.h1, c, s, d.daily, d.btcDaily);
+      if (token !== runToken) return;
+      prog.hidden = true;
+      renderRobust(ws, s);
+    } catch (e) {
+      if (token !== runToken) return;
+      prog.hidden = true; $('bt-rob-go').hidden = false;
+      box.hidden = false; box.textContent = t('bt.error');
+    }
+  }
+  function renderRobust(ws, s) {
+    const box = $('bt-rob-out');
+    box.hidden = false; box.textContent = '';
+    if (!ws.length) { box.textContent = t('bt.error'); return; }
+    const vals = ws.map(w => w.eur).sort((a, b) => a - b), med = vals[vals.length >> 1];
+    const pos = ws.filter(w => w.eur > 0).length, beat = ws.filter(w => w.eur > w.base + 0.5).length, same = ws.filter(w => Math.abs(w.eur - w.base) <= 0.5).length;
+    const diff = ws.reduce((a, w) => a + w.eur - w.base, 0) / ws.length, baseMean = ws.reduce((a, w) => a + w.base, 0) / ws.length, mean = ws.reduce((a, w) => a + w.eur, 0) / ws.length;
+    const differs = same < ws.length;
+    const tiles = [
+      [t('rob.n'), String(ws.length), ''],
+      [t('rob.mean'), eurTxt(mean), sign(mean)],
+      [t('rob.pos'), Math.round((100 * pos) / ws.length) + ' %', ''],
+      [t('rob.med'), eurTxt(med), sign(med)],
+      [t('rob.worst'), eurTxt(vals[0]), sign(vals[0])],
+    ];
+    if (differs) tiles.push([t('rob.base'), eurTxt(baseMean), sign(baseMean)], [t('rob.beat'), Math.round((100 * beat) / ws.length) + ' %', ''], [t('rob.diff'), eurTxt(diff), sign(diff)]);
+    const st = document.createElement('div'); st.className = 'stats';
+    for (const [k, v, cls] of tiles) { const d = document.createElement('div'); d.className = 'stat'; d.innerHTML = '<b></b><span></span>'; d.querySelector('b').textContent = v; if (cls) d.querySelector('b').className = cls; d.querySelector('span').textContent = k; st.appendChild(d); }
+    box.appendChild(st);
+    // barres : résultat de chaque période ; trait : classique
+    const c = App.colors().chart, W = 600, H = 170, pad = 8, n = ws.length;
+    const lo = Math.min(0, ...ws.map(w => Math.min(w.eur, w.base))), hi = Math.max(0, ...ws.map(w => Math.max(w.eur, w.base)));
+    const y = v => H - pad - ((v - lo) / (hi - lo || 1)) * (H - 2 * pad), bw = (W - 2 * pad) / n;
+    let svg = `<line x1="${pad}" x2="${W - pad}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}" stroke="${c.line}"/>`;
+    ws.forEach((w, i) => {
+      const x = pad + i * bw, y0 = y(0), y1 = y(w.eur);
+      svg += `<rect x="${(x + bw * 0.12).toFixed(1)}" y="${Math.min(y0, y1).toFixed(1)}" width="${(bw * 0.76).toFixed(1)}" height="${Math.max(1, Math.abs(y1 - y0)).toFixed(1)}" fill="${w.eur >= 0 ? c.up : c.down}" opacity="0.85"/>`;
+      if (differs) svg += `<line x1="${x.toFixed(1)}" x2="${(x + bw).toFixed(1)}" y1="${y(w.base).toFixed(1)}" y2="${y(w.base).toFixed(1)}" stroke="${c.ink}" stroke-width="2" opacity="0.7"/>`;
+    });
+    const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    el.setAttribute('viewBox', `0 0 ${W} ${H}`); el.setAttribute('class', 'equity rob-bars'); el.setAttribute('preserveAspectRatio', 'none');
+    el.innerHTML = svg;
+    box.appendChild(el);
+    const ax = document.createElement('p'); ax.className = 'fine rob-axis';
+    ax.textContent = `${App.date(ws[0].time, false)} → ${App.date(ws[n - 1].time, false)}`;
+    box.appendChild(ax);
+    const lg = document.createElement('p'); lg.className = 'fine';
+    lg.textContent = t(differs ? 'rob.legend' : 'rob.legendSame') + ' ' + (s.scoreMin ? t('rob.wf') : '');
+    box.appendChild(lg);
   }
 
   async function run(k, s) {
@@ -481,6 +572,9 @@
       ol.appendChild(li);
     }
     $('bt-out').hidden = false;
+    const rob = $('bt-rob');
+    if (rob.dataset.for !== String(runToken)) { rob.dataset.for = String(runToken); $('bt-rob-out').hidden = true; $('bt-rob-out').textContent = ''; $('bt-rob-go').hidden = false; $('bt-rob-progress').hidden = true; }
+    rob.hidden = result.kind !== 'ladder';
     drawEquity();
   }
 
@@ -526,6 +620,7 @@
     $('lsf-cancel').addEventListener('click', () => show('list'));
     $('bt-back').addEventListener('click', () => { runToken++; show('list'); });
     $('bt-copy').addEventListener('click', e => { if (result) copy(strategyText(result.kind, result.strategy, result), e.currentTarget); });
+    $('bt-rob-go').addEventListener('click', runRobust);
 
     const onList = e => {
       const b = e.target.closest('button[data-act]');

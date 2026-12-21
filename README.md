@@ -27,6 +27,12 @@ Les mises à jour arrivent toutes seules : il suffit de rouvrir l'app avec du r�
 
 Pas de stop loss par défaut : l'app ne conseille jamais de revendre à perte.
 
+**Carte Décision** (en haut, juste sous le prix) : ce qu'il faut faire maintenant avec vos paliers, en une phrase
+(*Attendre · score 79 %*, *Placer l'achat du palier 1 à …*, *Acheter le palier 1 : prix atteint*, *Vendre le palier 2 à …*, *Tous les paliers sont achetés*).
+L'anneau montre le score du moment (touchez-le pour le détail), l'échelle montre P1, P2, P3 et le prix actuel ; l'ordre limite est prêt à copier,
+avec le bouton **J'ai acheté / J'ai vendu** et **Analyser au prix actuel**. Dessous, une ligne résume le trade de l'app. Le panneau Paliers complet et
+l'analyse spot détaillée sont dans des volets repliés (l'app se souvient s'ils sont ouverts).
+
 | Élément | Rôle |
 |---|---|
 | **BTC / ETH**, **5m … 1D** | Actif et timeframe (le timeframe suit la strategy active : 15m par défaut). |
@@ -64,7 +70,8 @@ Votre capital (par défaut **5 500 € en 3 paliers**, soit 1 833 € chacun) es
 - Le 1er palier achète à **−2 % sous le plus haut des 24 h**.
 - Le 2e palier achète 2 % plus bas, et le 3e encore 2 % plus bas.
 - Chaque palier est revendu seul, dès qu'il fait **+2 % net de frais**.
-- Exception : le **palier le plus haut** (1er achat d'un cycle) vise **+5 %**. Tant que le prix est au-dessus de son +2 %, il ne bloque plus : un nouveau cycle peut démarrer avec les autres parts (testé sur 742 périodes de 6 mois sans information du futur : mieux que tout à +2 % dans 56 % des cas, +50 € en moyenne par 6 mois, moins bien en 2025-26 ; l'écart est faible, mettre 2 % revient au classique, voir `docs/memoire.md`, §12).
+- **Filtre de score ≥ 80 %** (par défaut) : un nouveau cycle ne démarre que si le score du moment atteint 80 %. Testé sans connaître la suite (modèle réappris chaque semestre sur le passé seulement), sur 478 périodes de 6 mois depuis juillet 2024 : **+499 €** en moyenne par période contre −1 € sans filtre, 33 % de périodes perdantes au lieu de 46 %, capital entièrement bloqué 56 % du temps au lieu de 79 % (voir `docs/memoire.md`, §15).
+- Option : le **palier le plus haut** peut viser plus (ex. +5 %, « hors cycle ») ; hors échantillon ce n'est pas mieux, d'où +2 % par défaut.
 
 Le panneau donne l'ordre limite OKX de chaque palier (prix et quantité, avec **Copier**). Il affiche aussi les lignes P1, P2 et P3 sur le graphique.
 
@@ -91,7 +98,7 @@ Testé sans regarder la suite, de juillet 2024 à décembre 2026 :
 | 70-80 % | 68 % | 19 % |
 | < 70 % | 49 % | 28 % |
 
-Conseil : lancer le 1er palier à 75 % ou plus (voir `docs/memoire.md`, §9).
+Conseil : lancer le 1er palier à 80 % ou plus (c'est le réglage par défaut, voir `docs/memoire.md`, §9 et §15).
 
 **Profil de volume.** Le bouton **Profil** (menu Affichage) range le volume par prix. Il affiche l'histogramme de la veille et les lignes POC, VAH, VAL, ainsi que le POC des 7 jours.
 
@@ -105,6 +112,10 @@ Le panneau Paliers signale ce qu'il y a entre l'achat et la revente :
 Mesuré sur 1 751 cycles (voir `docs/memoire.md`, §10).
 
 ## Onglet Strategy
+
+**Paliers** : trois strategies backtestables, **score ≥ 80 % (recommandé)**, classique tout à +2 %, P1 à +5 % hors cycle. Le backtest note le score
+sans connaître la suite (modèle réappris chaque semestre sur le passé). Sous le résultat, **Tester sur toutes les périodes de 6 mois** rejoue la strategy
+sur chaque période de 6 mois depuis juillet 2024 (une par semaine) et la compare au classique : moyenne, médiane, périodes gagnantes, pire période, graphique.
 
 Deux strategies sont fournies, choisies parmi **1 728 réglages** testés sur 4 mois réels de BTC et ETH
 (13 août → 15 décembre 2026, bougies 5m, 15m et 1h, mise de 5 000 €) :

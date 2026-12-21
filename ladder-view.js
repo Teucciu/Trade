@@ -16,6 +16,13 @@
     if (!prefs.ladder || typeof prefs.ladder !== 'object') prefs.ladder = {};
     prefs.ladder.cfg = Ladder.normalize(prefs.ladder.cfg);
     if (!prefs.ladder.held || typeof prefs.ladder.held !== 'object') prefs.ladder.held = {};
+    // v19 (docs/memoire.md §15) : P1 +5 % fait moins bien hors échantillon → retour à +2 % ; filtre score ≥ 80 % par défaut
+    if (!prefs.ladder.v19) {
+      if (prefs.ladder.cfg.topGainPct === 5) prefs.ladder.cfg = Ladder.normalize(Object.assign({}, prefs.ladder.cfg, { topGainPct: prefs.ladder.cfg.gainPct }));
+      if (prefs.ladder.scoreMin == null) prefs.ladder.scoreMin = 80;
+      prefs.ladder.v19 = true;
+      App.save();
+    }
     return prefs.ladder;
   }
   const cfg = () => store().cfg;
@@ -168,6 +175,7 @@
     const sk = JSON.stringify([I18n.getLang(), k, x.live, x.score && Math.round(x.score.prob), x.f && [x.f.vol24.toFixed(2), Math.round(x.f.tr200), Math.round(x.f.tr50), x.f.dd30.toFixed(1), x.f.vold.toFixed(1), Math.round(x.f.btc50)], held().length, x.rt && [x.rt.pocDay, x.rt.pocWeek, x.rt.dayRoute < 0.3]]);
     if (force || sk !== scoreKey) { scoreKey = sk; renderScore(x); }
     live(x, c, r);
+    App.emit('ladderState');
   }
 
   function build(x, c) {
@@ -342,7 +350,15 @@
 
   // détail pour la fiche de la double touche (chart-view.js) : paliers, score, réglages
   const detail = () => current && { zone: current.zone, score: current.score, slots: current.slots, rt: current.rt, cfg: cfg(), eur: eurRate() };
-  window.LadderView = { profile: () => current && current.vp, lines, zone, detail };
+  // carte Décision (decision-view.js) : état courant, seuil de score, ouverture des formulaires
+  const gate = () => (prefs.ladder && prefs.ladder.scoreMin) || 0;
+  const state = () => current && Object.assign({}, current, { gate: gate(), cfg: cfg(), trancheUsdt: trancheUsdt() });
+  function openFormPublic(mode, n) {
+    const fold = $('ld').closest('details');
+    if (fold && !fold.open) fold.open = true;
+    openForm(mode, n);
+  }
+  window.LadderView = { profile: () => current && current.vp, lines, zone, detail, state, openForm: openFormPublic };
 
   App.on('start', () => {
     store();
@@ -372,7 +388,6 @@
       if (prefs.ladder.live) loadFeed();
       key = ''; scoreKey = '';
       render(true);
-      if (prefs.ladder.live) $('ld-score').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
     $('ld-form').addEventListener('submit', submitForm);
     $('ld-cancel').addEventListener('click', closeForm);

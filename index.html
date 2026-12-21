@@ -51,6 +51,23 @@
       <span id="price" class="price">—</span>
       <span id="status" class="status" data-i18n="status.loading">…</span>
     </div>
+    <section id="dc" class="dc dc-loading" aria-live="polite">
+      <div class="dc-main">
+        <button type="button" id="dc-ring" class="dc-ring-btn" data-i18n-aria="dc.ringAria" aria-label="Score"></button>
+        <div class="dc-txt">
+          <p id="dc-title" class="dc-title" data-i18n="dc.loading">Analyse en cours…</p>
+          <p id="dc-sub" class="dc-sub"></p>
+          <p id="dc-dist" class="dc-dist"></p>
+        </div>
+      </div>
+      <div id="dc-ladder" class="dc-ladder-wrap"></div>
+      <div id="dc-order" class="order" hidden></div>
+      <div class="dc-btns">
+        <button type="button" id="dc-act" class="primary" hidden></button>
+        <button type="button" id="ld-live" class="toggle ld-live" aria-pressed="false" data-i18n="ld.liveOff">Analyser au prix actuel</button>
+      </div>
+      <button type="button" id="dc-app" class="dc-app" hidden></button>
+    </section>
     <div class="toolbar">
       <div class="seg" id="intervals" role="group" data-i18n-aria="top.timeframe">
         <button type="button" data-v="5m">5m</button>
@@ -91,6 +108,43 @@
           <p id="at-last" class="fine"></p>
           <p class="fine"><span id="at-lead"></span> <button type="button" id="at-journal" class="link" data-i18n="at.journal">Voir dans le Journal ›</button></p>
         </section>
+        <details class="fold" id="fold-ld">
+          <summary data-i18n="fold.ld">Paliers : détail, score et réglages</summary>
+        <section class="panel" id="ld">
+          <div class="panel-head"><h2 data-i18n="ld.title">Paliers</h2><span id="ld-sum" class="pill"></span></div>
+          <p id="ld-ref" class="fine"></p>
+          <p id="ld-live-note" class="fine" hidden></p>
+          <div id="ld-score" class="ld-score" hidden></div>
+          <ol id="ld-list" class="ld"></ol>
+          <form id="ld-form" class="pos-form ld-form" hidden novalidate>
+            <b id="ld-form-title"></b>
+            <p id="ld-form-amount" class="fine"></p>
+            <label><span data-i18n="ld.price">Prix (USDT)</span><input name="price" type="text" inputmode="decimal" autocomplete="off"></label>
+            <p id="ld-form-error" class="error" hidden></p>
+            <div class="actions">
+              <button type="button" id="ld-cancel" data-i18n="sp.cancel">Annuler</button>
+              <button type="submit" class="primary" data-i18n="sp.save">Enregistrer</button>
+            </div>
+          </form>
+          <details class="ld-set">
+            <summary data-i18n="ld.settings">Réglages des paliers</summary>
+            <form id="ld-set-form" class="pos-form" novalidate>
+              <label><span data-i18n="ld.total">Capital total (€)</span><input name="total" type="text" inputmode="decimal" autocomplete="off"></label>
+              <div class="ld-parts-row"><span data-i18n="ld.parts">Nombre de paliers</span>
+                <div class="seg" id="ld-parts" role="group"><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div>
+              </div>
+              <label><span data-i18n="ld.step">Écart entre paliers (%)</span><input name="step" type="text" inputmode="decimal" autocomplete="off"></label>
+              <label><span data-i18n="ld.gain">Gain visé par palier, net de frais (%)</span><input name="gain" type="text" inputmode="decimal" autocomplete="off"></label>
+              <label><span data-i18n="ld.topGain">Gain visé par le palier le plus haut (%)</span><input name="topgain" type="text" inputmode="decimal" autocomplete="off"></label>
+              <p class="fine" data-i18n="ld.topGainHelp"></p>
+              <div class="actions"><button type="submit" class="primary" data-i18n="sp.save">Enregistrer</button></div>
+            </form>
+          </details>
+          <p class="fine" data-i18n-html="ld.note"></p>
+        </section>
+        </details>
+        <details class="fold" id="fold-spot">
+          <summary data-i18n="fold.spot">Analyse spot : supports et zones d'achat</summary>
         <section class="panel now" id="sp-now">
           <div class="panel-head"><h2 data-i18n="now.title">Maintenant</h2><span id="sp-trend" class="pill"></span><span id="sp-pnl" class="pill"></span></div>
           <p id="sp-verdict" class="verdict" data-i18n="state.loading">Analyse en cours…</p>
@@ -121,45 +175,13 @@
             </form>
           </div>
         </section>
-        <section class="panel" id="ld">
-          <div class="panel-head"><h2 data-i18n="ld.title">Paliers</h2><span id="ld-sum" class="pill"></span></div>
-          <p id="ld-ref" class="fine"></p>
-          <button type="button" id="ld-live" class="toggle ld-live" aria-pressed="false" data-i18n="ld.liveOff">Analyser au prix actuel</button>
-          <p id="ld-live-note" class="fine" hidden></p>
-          <div id="ld-score" class="ld-score" hidden></div>
-          <ol id="ld-list" class="ld"></ol>
-          <form id="ld-form" class="pos-form ld-form" hidden novalidate>
-            <b id="ld-form-title"></b>
-            <p id="ld-form-amount" class="fine"></p>
-            <label><span data-i18n="ld.price">Prix (USDT)</span><input name="price" type="text" inputmode="decimal" autocomplete="off"></label>
-            <p id="ld-form-error" class="error" hidden></p>
-            <div class="actions">
-              <button type="button" id="ld-cancel" data-i18n="sp.cancel">Annuler</button>
-              <button type="submit" class="primary" data-i18n="sp.save">Enregistrer</button>
-            </div>
-          </form>
-          <details class="ld-set">
-            <summary data-i18n="ld.settings">Réglages des paliers</summary>
-            <form id="ld-set-form" class="pos-form" novalidate>
-              <label><span data-i18n="ld.total">Capital total (€)</span><input name="total" type="text" inputmode="decimal" autocomplete="off"></label>
-              <div class="ld-parts-row"><span data-i18n="ld.parts">Nombre de paliers</span>
-                <div class="seg" id="ld-parts" role="group"><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div>
-              </div>
-              <label><span data-i18n="ld.step">Écart entre paliers (%)</span><input name="step" type="text" inputmode="decimal" autocomplete="off"></label>
-              <label><span data-i18n="ld.gain">Gain visé par palier, net de frais (%)</span><input name="gain" type="text" inputmode="decimal" autocomplete="off"></label>
-              <label><span data-i18n="ld.topGain">Gain visé par le palier le plus haut (%)</span><input name="topgain" type="text" inputmode="decimal" autocomplete="off"></label>
-              <p class="fine" data-i18n="ld.topGainHelp"></p>
-              <div class="actions"><button type="submit" class="primary" data-i18n="sp.save">Enregistrer</button></div>
-            </form>
-          </details>
-          <p class="fine" data-i18n-html="ld.note"></p>
-        </section>
         <section class="panel" id="sp-zones">
           <div class="panel-head"><h2 data-i18n="bz.title">Zones d'achat</h2></div>
           <label class="budget"><span data-i18n="bz.budget">Mon budget par achat (USDT)</span><input id="bz-budget" type="text" inputmode="decimal" autocomplete="off" placeholder="USDT"></label>
           <ol id="bz-list" class="bz"></ol>
           <p class="fine" data-i18n="bz.tap"></p>
         </section>
+        </details>
         <p class="fine" data-i18n="disclaimer"></p>
         <p class="fine" id="install-hint" data-i18n="install.hint" hidden></p>
       </aside>
@@ -282,6 +304,13 @@
         <div id="bt-stats" class="stats"></div>
         <h2 data-i18n="bt.equity">Equity</h2>
         <svg id="bt-equity" class="equity" role="img"></svg>
+        <section id="bt-rob" class="bt-rob" hidden>
+          <h2 data-i18n="rob.title">Robustesse</h2>
+          <p class="fine" data-i18n="rob.help"></p>
+          <button type="button" id="bt-rob-go" class="primary" data-i18n="rob.go">Tester sur toutes les périodes de 6 mois</button>
+          <div id="bt-rob-progress" class="progress" hidden><i></i><span></span></div>
+          <div id="bt-rob-out" hidden></div>
+        </section>
         <div class="pane-head">
           <h2 data-i18n="bt.trades">Trades</h2>
           <button type="button" id="bt-copy" data-i18n="st.copy">Copier</button>
@@ -491,6 +520,7 @@
 <script src="chart-view.js"></script>
 <script src="journal-view.js"></script>
 <script src="ladder-view.js"></script>
+<script src="decision-view.js"></script>
 <script src="apptrade-view.js"></script>
 <script src="settings-view.js"></script>
 <script src="push-view.js"></script>
