@@ -276,3 +276,10 @@ test('backtest walkForward : avant juillet 2024 pas de note (cycle lancé, compt
   assert.ok(r.stats.unscored >= 1);
   assert.ok(r.trades.length + (r.stats.openAtEnd ? 1 : 0) >= 1);
 });
+
+test('scoreShown : jamais « 80 % » affiché si le seuil de 80 % n\'est pas atteint', () => {
+  assert.equal(L.scoreShown(79.6, 80), 79);
+  assert.equal(L.scoreShown(80, 80), 80);
+  assert.equal(L.scoreShown(79.6, 0), 80);
+  assert.equal(L.scoreShown(64.4, 80), 64);
+});

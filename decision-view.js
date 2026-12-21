@@ -9,7 +9,8 @@
   'use strict';
 
   /**
-   * x : { price, slots, zone, score, gate, live } → { kind, n, price, dist, held, sellNext }
+   * x : { price, slots, zone, score, gate, live, struct, structGate } → { kind, n, price, dist, held, sellNext, why }
+   * structGate : option « prudente » (structure 4h haussière exigée pour lancer un cycle) ; struct : { dir } ou null.
    * kind : loading | sell | buy | order | wait | hold
    */
   function action(x) {
@@ -24,7 +25,9 @@
     const dist = Math.max(0, (x.price / buy.buy - 1) * 100);
     if (buy.start) {
       if (!x.score) return { kind: 'loading' };
-      if (x.gate > 0 && x.score.prob < x.gate) return { kind: 'wait', n: buy.n, price: buy.buy, dist, score: x.score.prob, gate: x.gate, held: held.length, sellNext: next };
+      if (x.gate > 0 && x.score.prob < x.gate) return { kind: 'wait', why: 'score', n: buy.n, price: buy.buy, dist, score: x.score.prob, gate: x.gate, held: held.length, sellNext: next };
+      if (x.structGate && !x.struct) return { kind: 'loading' };
+      if (x.structGate && x.struct.dir !== 1) return { kind: 'wait', why: 'struct', n: buy.n, price: buy.buy, dist, score: x.score.prob, gate: x.gate, held: held.length, sellNext: next };
     }
     return { kind: x.price <= buy.buy ? 'buy' : 'order', n: buy.n, price: buy.buy, dist, start: !!buy.start, held: held.length, sellNext: next };
   }
@@ -47,11 +50,11 @@
   const prefs = App.prefs;
   let key = '';
 
-  function ring(p, col) {
+  function ring(p, col, gate) {
     const r = 26, c = 2 * Math.PI * r, v = p == null ? 0 : Math.max(0, Math.min(100, p));
     return `<svg viewBox="0 0 64 64" class="dc-ring" aria-hidden="true"><circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--line)" stroke-width="7"/>` +
       `<circle cx="32" cy="32" r="${r}" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(c * v / 100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 32 32)"/>` +
-      `<text x="32" y="37" text-anchor="middle" font-size="17" font-weight="700" fill="${col}">${p == null ? '…' : Math.round(p)}</text></svg>`;
+      `<text x="32" y="37" text-anchor="middle" font-size="17" font-weight="700" fill="${col}">${p == null ? '…' : Ladder.scoreShown(p, gate)}</text></svg>`;
   }
 
   // échelle horizontale : achats prévus (cercles verts), paliers achetés (bleu) et leur revente (trait vert), prix (trait)
@@ -88,15 +91,16 @@
     const p = x && x.score ? x.score.prob : null;
     const col = p == null ? c.line : Ladder.scoreColor(p, c.score);
     // texte et boutons : reconstruits seulement s'ils changent (pas sous le doigt à chaque tick)
-    const k = JSON.stringify([I18n.getLang(), prefs.symbol, a.kind, a.n, a.price && App.price(a.price), p == null ? null : Math.round(p), a.gate, !!(x && x.live), x && x.trancheUsdt && x.trancheUsdt.toFixed(1), a.held, a.sellNext && App.price(a.sellNext.price)]);
+    const k = JSON.stringify([I18n.getLang(), prefs.symbol, a.kind, a.n, a.price && App.price(a.price), p == null ? null : Ladder.scoreShown(p, x && x.gate), a.gate, !!(x && x.live), x && x.trancheUsdt && x.trancheUsdt.toFixed(1), a.held, a.sellNext && App.price(a.sellNext.price), a.why, x && x.struct && x.struct.dir, x && x.structGate]);
     if (k !== key) {
       key = k;
       box.className = 'dc dc-' + a.kind;
-      $('dc-ring').innerHTML = ring(p, col);
-      const v = { n: a.n, p: App.price(a.price || 0), s: p == null ? '' : Math.round(p), g: a.gate, sym: App.symbolName().replace('/USDT', '') };
-      $('dc-title').textContent = t('dc.' + a.kind, v);
+      $('dc-ring').innerHTML = ring(p, col, x && x.gate);
+      const v = { n: a.n, p: App.price(a.price || 0), s: p == null ? '' : Ladder.scoreShown(p, x && x.gate), g: a.gate, sym: App.symbolName().replace('/USDT', '') };
+      const why = a.kind === 'wait' && a.why === 'struct';
+      $('dc-title').textContent = t(why ? 'dc.waitStruct' : 'dc.' + a.kind, v);
       let sub = '';
-      if (a.kind === 'wait') sub = t('dc.waitSub', v);
+      if (a.kind === 'wait') sub = t(why ? 'dc.waitStructSub' : 'dc.waitSub', v);
       else if (a.kind === 'order' || a.kind === 'buy') sub = t(!a.start ? 'dc.subNext' : p == null ? 'dc.subStartNoScore' : x.gate > 0 || p >= 75 ? 'dc.subStart' : 'dc.subStartLow', v);
       else if (a.kind === 'sell') sub = t('dc.sellSub', v);
       else if (a.kind === 'hold') sub = a.sellNext ? t('dc.holdSub', { n: a.sellNext.n, p: App.price(a.sellNext.price) }) : '';
@@ -118,6 +122,10 @@
     $('dc-dist').textContent = a.dist != null && a.kind !== 'buy' && a.kind !== 'sell'
       ? (a.dist < 0.05 ? t('dc.inZone', { n: a.n }) : t('dc.dist', { d: App.num(a.dist, 1) }))
       : a.kind === 'hold' && a.sellNext ? t('dc.distUp', { d: App.num(Math.max(0, a.sellNext.dist), 1) }) : '';
+    // structure 4h (indicateur LGS) : information ; bloquante seulement avec l'option « prudente »
+    const sEl = $('dc-struct'), sd = x && x.struct ? x.struct.dir : 0;
+    sEl.hidden = !sd;
+    if (sd) { sEl.textContent = t(sd === 1 ? 'dc.structUp' : 'dc.structDown') + (x.structGate ? ' · ' + t('dc.structGate') : ''); sEl.className = 'dc-struct ' + (sd === 1 ? 'up' : 'down'); }
     $('dc-ladder').innerHTML = x ? ladderSvg(x, c) : '';
     renderApp();
   }

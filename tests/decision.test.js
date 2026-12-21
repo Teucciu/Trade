@@ -46,3 +46,14 @@ test('échelle : positions entre 0 et 1, prix compris', () => {
   assert.ok(f(94) > 0 && f(94) < 0.05 && f(100) < 1 && f(100) > 0.95 && f(96) > f(94));
   assert.equal(D.scale([], null), null);
 });
+
+test('option prudente (structure 4h) : attendre si baissière, même avec un bon score', () => {
+  const x = st(100, [], 99, 85, 80);
+  assert.equal(D.action(Object.assign({}, x, { structGate: true, struct: { dir: -1 } })).kind, 'wait');
+  assert.equal(D.action(Object.assign({}, x, { structGate: true, struct: { dir: -1 } })).why, 'struct');
+  assert.equal(D.action(Object.assign({}, x, { structGate: true, struct: { dir: 1 } })).kind, 'order');
+  assert.equal(D.action(Object.assign({}, x, { structGate: true, struct: null })).kind, 'loading');
+  assert.equal(D.action(Object.assign({}, x, { structGate: false, struct: { dir: -1 } })).kind, 'order'); // simple information
+  // le score passe avant : score trop bas → attendre pour le score
+  assert.equal(D.action(Object.assign({}, st(100, [], 99, 70, 80), { structGate: true, struct: { dir: -1 } })).why, 'score');
+});

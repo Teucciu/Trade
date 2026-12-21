@@ -65,6 +65,10 @@
     });
     series = chart.addCandlestickSeries({ borderVisible: false });
     for (const p of EMA_P) emaSeries[p] = chart.addLineSeries({ lineWidth: p === 200 ? 2 : 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, visible: false });
+    // structure 4h (indicateur LGS) : Structure High / Low en escalier, sur option
+    // autoscaleInfoProvider → null : ces lignes ne changent pas l'échelle (un sommet lointain n'écrase pas les bougies)
+    const so = { lineWidth: 2, lineType: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, visible: false, autoscaleInfoProvider: () => null };
+    structHi = chart.addLineSeries(so); structLo = chart.addLineSeries(so);
     volSeries = chart.addHistogramSeries({ priceScaleId: 'vol', priceFormat: { type: 'volume' }, priceLineVisible: false, lastValueVisible: false, visible: false });
     chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.8, bottom: 0 } });
     applyColors();
@@ -85,6 +89,7 @@
     });
     series.applyOptions({ upColor: c.up, downColor: c.down, wickUpColor: c.up, wickDownColor: c.down });
     for (const p of EMA_P) emaSeries[p].applyOptions({ color: c.ema[p] });
+    structHi.applyOptions({ color: c.warn }); structLo.applyOptions({ color: c.accent });
     document.querySelector('#ema-legend .e200').style.color = c.ink;
     setIndicatorData();
     priceLinesKey = ''; updatePriceLines();
@@ -254,8 +259,30 @@
   }
 
   // lignes de prix natives (étiquette sur l'axe) : Entry, Take profit, Stop, Mon achat
+  // structure 4h sur le graphique : chaque bougie affichée prend l'état des bougies 4h terminées à sa clôture
+  let structHi = null, structLo = null, structKey = '';
+  function updateStruct() {
+    if (!structHi) return;
+    const on = !!prefs.structLines, h4 = on && window.LadderView && LadderView.h4();
+    structHi.applyOptions({ visible: on }); structLo.applyOptions({ visible: on });
+    if (!on || !h4 || h4.length < 3 || !closed.length) { if (structKey) { structHi.setData([]); structLo.setData([]); structKey = ''; } return; }
+    const all = live ? closed.concat([live]) : closed;
+    const key = [prefs.symbol, prefs.interval, all.length, all[all.length - 1].time, h4[h4.length - 1].time].join();
+    if (key === structKey) return;
+    structKey = key;
+    const s = Structure.compute(h4), iv = Market.INTERVAL_MS[prefs.interval] / 1000, hi = [], lo = [];
+    let j = -1;
+    for (const k of all) {
+      while (j + 1 < h4.length && h4[j + 1].time + 14400 <= k.time + iv) j++;
+      if (j < 0) continue;
+      hi.push({ time: k.time, value: s.hi[j] }); lo.push({ time: k.time, value: s.lo[j] });
+    }
+    structHi.setData(hi); structLo.setData(lo);
+  }
+
   function updatePriceLines() {
     if (!series) return;
+    updateStruct();
     const c = col(), a = analysis, want = [];
     if (a) {
       const pos = App.position();
@@ -305,8 +332,8 @@
     volSeries.update(volBar(k, col()));
   }
   function syncViews() {
-    for (const [id, key] of [['tg-levels', 'levels'], ['tg-ema', 'ema'], ['tg-volume', 'volume'], ['longterm', 'longTerm'], ['tg-vp', 'vprofile']]) $(id).setAttribute('aria-pressed', String(!!prefs[key]));
-    $('tg-levels').textContent = t('tg.levels'); $('tg-ema').textContent = t('tg.ema'); $('tg-volume').textContent = t('tg.volume'); $('longterm').textContent = t('lt.toggle'); $('tg-vp').textContent = t('tg.vprofile');
+    for (const [id, key] of [['tg-struct', 'structLines'], ['tg-levels', 'levels'], ['tg-ema', 'ema'], ['tg-volume', 'volume'], ['longterm', 'longTerm'], ['tg-vp', 'vprofile']]) $(id).setAttribute('aria-pressed', String(!!prefs[key]));
+    $('tg-struct').textContent = t('tg.struct'); $('tg-levels').textContent = t('tg.levels'); $('tg-ema').textContent = t('tg.ema'); $('tg-volume').textContent = t('tg.volume'); $('longterm').textContent = t('lt.toggle'); $('tg-vp').textContent = t('tg.vprofile');
     if (!series) return;
     for (const p of EMA_P) emaSeries[p].applyOptions({ visible: !!prefs.ema });
     volSeries.applyOptions({ visible: !!prefs.volume });
@@ -944,6 +971,7 @@
     vb.addEventListener('click', () => setMenu(vm.hidden));
     document.addEventListener('click', e => { if (!vm.hidden && !e.target.closest('.views-wrap')) setMenu(false); });
     $('tg-ema').addEventListener('click', () => { prefs.ema = !prefs.ema; App.save(); syncViews(); });
+    $('tg-struct').addEventListener('click', () => { prefs.structLines = !prefs.structLines; App.save(); syncViews(); updateStruct(); });
     $('tg-levels').addEventListener('click', () => { prefs.levels = !prefs.levels; App.save(); syncViews(); priceLinesKey = ''; updatePriceLines(); renderBanner(); });
     $('tg-vp').addEventListener('click', () => { prefs.vprofile = !prefs.vprofile; App.save(); syncViews(); });
     $('tg-volume').addEventListener('click', () => { prefs.volume = !prefs.volume; App.save(); syncViews(); });
@@ -1032,6 +1060,7 @@
   App.on('position', () => { if (chart) { spotPrev = null; analyze(true); } });
   App.on('theme', () => { if (chart) applyColors(); });
   App.on('ladder', () => updatePriceLines());
+  App.on('struct', () => updateStruct());
 
   // pour le panneau Paliers (ladder-view.js)
   window.ChartView = {

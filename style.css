@@ -511,3 +511,8 @@ details.fold[open] > summary::after { transform: rotate(180deg); }
 details.fold > .panel { border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; }
 details.fold > .panel:last-child { border-radius: 0 0 16px 16px; }
 details.fold { color: var(--ink); font-size: 15px; margin-top: 0; }
+
+/* v21 : structure 4h (indicateur LGS) sur la carte Décision */
+.dc-struct { display: inline-block; margin: 4px 0 0; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.dc-struct.up { color: var(--up); background: color-mix(in srgb, var(--up) 12%, transparent); }
+.dc-struct.down { color: var(--down); background: color-mix(in srgb, var(--down) 12%, transparent); }

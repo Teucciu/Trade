@@ -186,7 +186,7 @@
    * Rejoue les paliers sur des bougies 1h (même règles que le panneau : 1er achat −step % sous le plus haut 24 h, suivants
    * −step % sous le palier le plus bas qui bloque, revente de chaque palier à son objectif ; palier le plus haut hors cycle
    * au-dessus de son +gain %, jugé sur la clôture précédente : aucune information future).
-   * o : { startIndex, scoreMin, daily, btcDaily, score(i, prix), walkForward } ; scoreMin > 0 : un nouveau cycle ne démarre que si le
+   * o : { startIndex, scoreMin, daily, btcDaily, score(i, prix), walkForward, startOk(i) } ; startOk : filtre en plus (connu avant i) ; scoreMin > 0 : un nouveau cycle ne démarre que si le
    * score d'entrée (calculé sur les données jusqu'à la bougie précédente) l'atteint. walkForward : chaque moment est noté par le
    * modèle appris seulement sur le passé (MODEL_WF) ; avant juillet 2024, pas de note (le cycle part, compté dans `unscored`).
    * → { trades, equity, stats } ; montants en € (capital totalEur coupé en parts).
@@ -227,7 +227,8 @@
         let m = -Infinity;
         for (let q = i - 24; q < i; q++) m = Math.max(m, h1[q].high);
         const lvl = m * k;
-        if (cd.low <= lvl) {
+        if (cd.low <= lvl && o.startOk && !o.startOk(i)) { skipNow = true; if (!wasSkipped) skipped++; } // filtre en plus (ex. structure 4h)
+        else if (cd.low <= lvl) {
           const sc = o.scoreMin > 0 ? scoreAt(i, lvl) : null;
           if (o.scoreMin > 0 && sc == null) unscored++;
           if (sc != null && sc < o.scoreMin) { skipNow = true; if (!wasSkipped) skipped++; }
@@ -264,7 +265,10 @@
     return { trades, equity, stats };
   }
 
-  const api = { DEFAULTS, MODEL_WF, modelAt, normalize, trancheEur, sellPrice, isRunner, high24, plan, buyTranche, pnl, MODEL, normCdf, features, entryScore, BANDS, scoreBand, scoreColor, entryZone, liveRef, backtest };
+  /** Score affiché : arrondi, mais jamais au niveau du seuil s'il n'est pas atteint (79,6 % avec un seuil de 80 → « 79 % »). */
+  function scoreShown(prob, gate) { const r = Math.round(prob); return gate > 0 && prob < gate ? Math.min(r, gate - 1) : r; }
+
+  const api = { scoreShown, DEFAULTS, MODEL_WF, modelAt, normalize, trancheEur, sellPrice, isRunner, high24, plan, buyTranche, pnl, MODEL, normCdf, features, entryScore, BANDS, scoreBand, scoreColor, entryZone, liveRef, backtest };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Ladder = api;
 })(typeof window !== 'undefined' ? window : globalThis);

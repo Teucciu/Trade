@@ -1,0 +1,109 @@
+Indicateur TradingView « LGS Structure Premium V4 » : ce qu'on peut en tirer (21 déc. 2026)
+==========================================================================================
+L'indicateur contient : 5 moyennes (EMA 5/10/20/50/200), un ATR sur un timeframe plus long, un filigrane, et surtout
+« LGS Market Structure V4 » : Structure High / Low en escalier, cassures par le CORPS des bougies, retournement
+(sommet / creux du cycle) et continuation (dernier mouvement vendeur / acheteur ou repli interne).
+- Moyennes : l'app a déjà EMA 10/20/50/200 (menu Affichage). ATR et filigrane : rien à tester.
+- Structure : portée à l'identique en JavaScript (structure.js de l'app, vérifiée contre le portage de recherche, sans
+  information future : couper la série ne change pas le passé). Bougies 4h et 1D construites à partir du 1h, seulement terminées.
+Données : 9 ans de bougies 1h Binance (2017-08 → 2026-12), découverte 2017-2022, validation 2023-2026, BTC et ETH.
+Mesure : revente +2 % net de frais en 7 jours (comme le score de l'app). Scripts : docs/recherche/scripts/structure-lgs/.
+
+Activité de l'indicateur (sanity.js) :
+BTC 1h {"bosUp":1409,"chochDown":779,"bosDown":1200,"chochUp":778} haussier 48 % high 2.75 % low -2.74 % inversés 0
+BTC 4h {"bosUp":481,"chochDown":201,"bosDown":337,"chochUp":200} haussier 50 % high 5.45 % low -4.96 % inversés 0
+BTC 24h {"chochUp":39,"bosUp":94,"chochDown":39,"bosDown":56} haussier 48 % high 12.39 % low -10.69 % inversés 0
+ETH 1h {"chochDown":806,"bosDown":1221,"chochUp":805,"bosUp":1456} haussier 48 % high 3.36 % low -3.70 % inversés 0
+ETH 4h {"chochDown":218,"chochUp":218,"bosUp":458,"bosDown":326} haussier 47 % high 6.74 % low -6.80 % inversés 0
+ETH 24h {"bosUp":71,"chochDown":35,"bosDown":55,"chochUp":34} haussier 41 % high 18.00 % low -15.16 % inversés 0
+
+A, B, C : signaux de l'indicateur seuls
+A) Événements de structure (achat à la clôture de la bougie qui casse)
+  1h retournement haussier                                   | BTC IS +  2.7 pts (80 %) z  1.4 n  468 | BTC OOS  -1.1 pts (68 %) z -0.4 n  312 | ETH IS +  0.7 pts (82 %) z  0.4 n  485 | ETH OOS  -1.1 pts (74 %) z -0.4 n  328
+  1h cassure haussière (continuation)                        | BTC IS +  2.0 pts (79 %) z  1.3 n  719 | BTC OOS  -1.1 pts (68 %) z -0.5 n  479 | ETH IS +  4.0 pts (85 %) z  2.8 n  738 | ETH OOS  -0.5 pts (74 %) z -0.2 n  488
+  1h retournement baissier                                   | BTC IS +  3.7 pts (81 %) z  1.9 n  467 | BTC OOS +  1.7 pts (71 %) z  0.6 n  314 | ETH IS +  1.0 pts (82 %) z  0.6 n  484 | ETH OOS  -4.3 pts (71 %) z -1.8 n  329
+= 1h cassure baissière (continuation)                        | BTC IS +  3.8 pts (81 %) z  2.2 n  597 | BTC OOS +  2.2 pts (72 %) z  1.0 n  425 | ETH IS +  2.9 pts (84 %) z  1.8 n  592 | ETH OOS +  2.1 pts (77 %) z  1.0 n  429
+= 4h retournement haussier                                   | BTC IS +  1.8 pts (79 %) z  0.5 n  125 | BTC OOS +  3.7 pts (73 %) z  0.7 n   78 | ETH IS +  3.1 pts (84 %) z  0.9 n  129 | ETH OOS +  1.9 pts (77 %) z  0.4 n   86
+  4h cassure haussière (continuation)                        | BTC IS +  0.5 pts (78 %) z  0.2 n  308 | BTC OOS  -2.5 pts (67 %) z -0.7 n  178 | ETH IS +  5.2 pts (87 %) z  2.2 n  277 | ETH OOS +  2.0 pts (77 %) z  0.6 n  177
+  4h retournement baissier                                   | BTC IS  -3.8 pts (74 %) z -1.0 n  125 | BTC OOS +  2.4 pts (72 %) z  0.5 n   78 | ETH IS +  5.3 pts (87 %) z  1.5 n  128 | ETH OOS  -2.4 pts (72 %) z -0.5 n   87
+  4h cassure baissière (continuation)                        | BTC IS +  7.7 pts (85 %) z  2.6 n  208 | BTC OOS +  6.0 pts (75 %) z  1.5 n  130 | ETH IS  -2.1 pts (79 %) z -0.8 n  193 | ETH OOS +  1.9 pts (77 %) z  0.5 n  129
+  1D retournement haussier                                   | BTC IS -12.2 pts (65 %) z -1.4 n   23 | BTC OOS  -4.7 pts (65 %) z -0.4 n   17 | ETH IS +  2.8 pts (84 %) z  0.3 n   19 | ETH OOS -31.1 pts (44 %) z -2.9 n   16
+= 1D cassure haussière (continuation)                        | BTC IS +  3.6 pts (81 %) z  0.7 n   58 | BTC OOS +  5.6 pts (75 %) z  0.7 n   36 | ETH IS + 10.3 pts (92 %) z  1.8 n   48 | ETH OOS +  0.2 pts (75 %) z  0.0 n   24
+  1D retournement baissier                                   | BTC IS +  1.7 pts (79 %) z  0.2 n   24 | BTC OOS  -4.7 pts (65 %) z -0.4 n   17 | ETH IS + 13.6 pts (95 %) z  1.6 n   20 | ETH OOS +  6.4 pts (81 %) z  0.6 n   16
+  1D cassure baissière (continuation)                        | BTC IS +  8.7 pts (86 %) z  1.2 n   36 | BTC OOS +  4.3 pts (74 %) z  0.4 n   19 | ETH IS  -3.0 pts (78 %) z -0.5 n   37 | ETH OOS +  7.5 pts (82 %) z  0.7 n   17
+
+B) État de la structure (une mesure par jour, 0h UTC)
+  1h structure haussière                                     | BTC IS  -1.3 pts (76 %) z -0.9 n  990 | BTC OOS +  1.0 pts (70 %) z  0.5 n  664 | ETH IS  -2.8 pts (79 %) z -2.2 n  960 | ETH OOS +  0.6 pts (75 %) z  0.4 n  660
+  1h structure baissière                                     | BTC IS  -1.0 pts (76 %) z -0.7 n  971 | BTC OOS  -1.7 pts (68 %) z -1.0 n  757 | ETH IS +  0.1 pts (82 %) z  0.1 n 1001 | ETH OOS  -1.4 pts (73 %) z -0.9 n  761
+  4h structure haussière                                     | BTC IS +  0.1 pts (78 %) z  0.1 n  980 | BTC OOS +  2.2 pts (72 %) z  1.3 n  727 | ETH IS  -1.0 pts (80 %) z -0.7 n  894 | ETH OOS  -1.3 pts (74 %) z -0.8 n  691
+  4h structure baissière                                     | BTC IS  -2.4 pts (75 %) z -1.8 n  981 | BTC OOS  -3.2 pts (66 %) z -1.8 n  694 | ETH IS  -1.5 pts (80 %) z -1.3 n 1067 | ETH OOS +  0.4 pts (75 %) z  0.2 n  730
+  1D structure haussière                                     | BTC IS +  0.2 pts (78 %) z  0.2 n  953 | BTC OOS  -2.1 pts (67 %) z -1.2 n  681 | ETH IS +  1.5 pts (83 %) z  1.2 n  918 | ETH OOS  -6.4 pts (68 %) z -3.3 n  500
+  1D structure baissière                                     | BTC IS  -2.3 pts (75 %) z -1.8 n 1007 | BTC OOS +  1.0 pts (70 %) z  0.6 n  740 | ETH IS  -3.8 pts (78 %) z -3.1 n 1042 | ETH OOS +  2.8 pts (78 %) z  1.9 n  921
+
+C) Achat limite sur la ligne « Structure Low » (support) / « Structure High » cassée
+  1h touche Structure Low en structure haussière             | BTC IS +  3.1 pts (81 %) z  1.7 n  544 | BTC OOS  -1.1 pts (68 %) z -0.4 n  347 | ETH IS +  1.6 pts (83 %) z  1.0 n  566 | ETH OOS  -2.5 pts (72 %) z -1.1 n  380
+  1h touche Structure Low en structure baissière             | BTC IS +  2.7 pts (80 %) z  1.9 n  811 | BTC OOS +  2.6 pts (72 %) z  1.4 n  582 | ETH IS +  0.6 pts (82 %) z  0.4 n  821 | ETH OOS  -0.9 pts (74 %) z -0.5 n  592
+  1h retest de l'ancien Structure High après retournement haussier | BTC IS +  3.9 pts (81 %) z  1.8 n  370 | BTC OOS  -1.7 pts (68 %) z -0.6 n  269 | ETH IS  -0.5 pts (81 %) z -0.3 n  392 | ETH OOS +  0.8 pts (76 %) z  0.3 n  279
+  4h touche Structure Low en structure haussière             | BTC IS  -1.3 pts (76 %) z -0.4 n  151 | BTC OOS +  1.3 pts (71 %) z  0.3 n   99 | ETH IS +  5.5 pts (87 %) z  1.8 n  153 | ETH OOS +  3.3 pts (78 %) z  0.8 n  110
+  4h touche Structure Low en structure baissière             | BTC IS +  4.0 pts (81 %) z  2.0 n  435 | BTC OOS +  8.4 pts (78 %) z  3.0 n  274 | ETH IS +  1.4 pts (83 %) z  0.7 n  400 | ETH OOS  -3.0 pts (72 %) z -1.1 n  270
+= 4h retest de l'ancien Structure High après retournement haussier | BTC IS +  1.4 pts (79 %) z  0.3 n  104 | BTC OOS +  5.6 pts (75 %) z  1.0 n   64 | ETH IS +  4.6 pts (86 %) z  1.2 n  107 | ETH OOS +  2.9 pts (78 %) z  0.6 n   72
+  1D touche Structure Low en structure haussière             | BTC IS  -2.4 pts (75 %) z -0.3 n   28 | BTC OOS + 18.1 pts (88 %) z  1.9 n   24 | ETH IS + 10.6 pts (92 %) z  1.4 n   25 | ETH OOS  -1.2 pts (74 %) z -0.1 n   19
+= 1D touche Structure Low en structure baissière             | BTC IS +  7.3 pts (85 %) z  1.7 n   98 | BTC OOS + 10.6 pts (80 %) z  1.9 n   65 | ETH IS +  1.5 pts (83 %) z  0.4 n  105 | ETH OOS +  6.6 pts (81 %) z  1.1 n   54
+  1D retest de l'ancien Structure High après retournement haussier | BTC IS -12.7 pts (65 %) z -1.3 n   17 | BTC OOS +  5.6 pts (75 %) z  0.4 n   12 | ETH IS  -0.1 pts (81 %) z -0.0 n   16 | ETH OOS -10.6 pts (64 %) z -0.9 n   14
+  repère : touche du P1 classique (plus haut 24 h −2 %)      | BTC IS +  2.2 pts (80 %) z  2.0 n 1487 | BTC OOS +  2.1 pts (71 %) z  1.3 n  830 | ETH IS +  0.6 pts (82 %) z  0.6 n 1694 | ETH OOS  -0.1 pts (75 %) z -0.1 n 1028
+
+Lecture : aucun signal ★ (robuste sur BTC et ETH, en découverte ET en validation). Retournements, cassures, état
+haussier / baissier, achat sur la Structure Low ou sur le retest de l'ancien sommet : bruit ou incohérent.
+La structure seule ne prédit pas la revente +2 % en 7 jours.
+
+D) Risque au moment où le P1 classique est touché (risk.js) : la structure 4h haussière diminue le risque, sur les 4 tests
+BTC IS tous            n  1542 | revendu 7 j 80 % | P3 acheté 35 % | bloqué > 30 j 10.1 % | baisse moy. avant revente -6.2 %
+BTC IS 4h haussière    n   744 | revendu 7 j 82 % | P3 acheté 33 % | bloqué > 30 j 8.5 % | baisse moy. avant revente -5.4 %
+BTC IS 4h baissière    n   798 | revendu 7 j 78 % | P3 acheté 38 % | bloqué > 30 j 11.7 % | baisse moy. avant revente -7.0 %
+BTC IS 1D baissière    n   798 | revendu 7 j 80 % | P3 acheté 36 % | bloqué > 30 j 9.0 % | baisse moy. avant revente -6.2 %
+BTC IS 1D haussière    n   743 | revendu 7 j 79 % | P3 acheté 34 % | bloqué > 30 j 11.3 % | baisse moy. avant revente -6.2 %
+BTC OOS tous           n   877 | revendu 7 j 71 % | P3 acheté 35 % | bloqué > 30 j 13.1 % | baisse moy. avant revente -5.4 %
+BTC OOS 4h baissière   n   433 | revendu 7 j 69 % | P3 acheté 39 % | bloqué > 30 j 14.3 % | baisse moy. avant revente -6.3 %
+BTC OOS 1D baissière   n   458 | revendu 7 j 71 % | P3 acheté 36 % | bloqué > 30 j 13.5 % | baisse moy. avant revente -5.9 %
+BTC OOS 4h haussière   n   444 | revendu 7 j 73 % | P3 acheté 32 % | bloqué > 30 j 11.9 % | baisse moy. avant revente -4.6 %
+BTC OOS 1D haussière   n   419 | revendu 7 j 71 % | P3 acheté 34 % | bloqué > 30 j 12.6 % | baisse moy. avant revente -4.9 %
+ETH IS tous            n  1765 | revendu 7 j 82 % | P3 acheté 37 % | bloqué > 30 j 10.0 % | baisse moy. avant revente -7.2 %
+ETH IS 4h haussière    n   819 | revendu 7 j 83 % | P3 acheté 35 % | bloqué > 30 j 8.5 % | baisse moy. avant revente -6.4 %
+ETH IS 4h baissière    n   946 | revendu 7 j 81 % | P3 acheté 39 % | bloqué > 30 j 11.2 % | baisse moy. avant revente -7.9 %
+ETH IS 1D baissière    n   924 | revendu 7 j 79 % | P3 acheté 39 % | bloqué > 30 j 11.5 % | baisse moy. avant revente -8.1 %
+ETH IS 1D haussière    n   840 | revendu 7 j 85 % | P3 acheté 36 % | bloqué > 30 j 8.3 % | baisse moy. avant revente -6.2 %
+ETH OOS tous           n  1071 | revendu 7 j 75 % | P3 acheté 39 % | bloqué > 30 j 11.7 % | baisse moy. avant revente -6.2 %
+ETH OOS 4h haussière   n   527 | revendu 7 j 74 % | P3 acheté 38 % | bloqué > 30 j 10.2 % | baisse moy. avant revente -5.9 %
+ETH OOS 1D baissière   n   697 | revendu 7 j 76 % | P3 acheté 38 % | bloqué > 30 j 11.3 % | baisse moy. avant revente -6.3 %
+ETH OOS 4h baissière   n   544 | revendu 7 j 76 % | P3 acheté 39 % | bloqué > 30 j 13.1 % | baisse moy. avant revente -6.6 %
+ETH OOS 1D haussière   n   374 | revendu 7 j 72 % | P3 acheté 40 % | bloqué > 30 j 12.3 % | baisse moy. avant revente -6.2 %
+=> 4h haussière vs baissière : bloqué > 30 j 8,5 vs 11,7 % (BTC 2017-22), 11,9 vs 14,3 % (BTC 2023-26), 8,5 vs 11,2 % (ETH 2017-22),
+   10,2 vs 13,1 % (ETH 2023-26) ; baisse avant revente moins profonde de 0,7 à 1,7 point. 1D : pas cohérent.
+
+E) Dans les paliers avec le score ≥ 80 % walk-forward (478 périodes de 6 mois depuis juillet 2024, ladder.js)
+variante                              moy    méd | bat base Δmoy Δméd | 23-24: gagne Δ | 25-26: gagne Δ | BTC Δ ETH Δ | fenêtres<0 | pire lat | 3 achetés bloc max j | ventes | 2023→2026
+classique (sans filtre)                -1   +221 |  26 %  -500  -107 |  27 %   -12 |  26 %  -671 |  -345  -655 |  46 % | -2 091 | 79 %  106 |   36 |  -1 302
+score ≥ 80 (actuel)                  +499   +550 |   0 %     0     0 |   0 %     0 |   0 %     0 |     0     0 |  33 % | -1 620 | 56 %   68 |   34 |    +881
+score ≥ 80 + structure 1h haussière   +456   +403 |  17 %   -44  -183 |   2 %  -282 |  22 %   +40 |   +19  -106 |  26 % | -1 505 | 51 %   64 |   30 |  +2 253
+score ≥ 80 + structure 1h pas baissière   +456   +403 |  17 %   -44  -183 |   2 %  -282 |  22 %   +40 |   +19  -106 |  26 % | -1 505 | 51 %   64 |   30 |  +2 253
+structure 1h haussière seule (sans score)    -40   +220 |  23 %  -539  -220 |  11 %  -131 |  28 %  -682 |  -389  -690 |  46 % | -2 075 | 77 %  105 |   35 |  -1 412
+score ≥ 80, P1 sur la Structure Low 1h   +398   +481 |  29 %  -101   -24 |  33 %   -99 |  28 %  -102 |    +1  -203 |  34 % | -1 576 | 52 %   66 |   30 |  +1 542
+score ≥ 80 + structure 4h haussière   +565   +257 |  31 %   +66  -147 |   2 %  -261 |  41 %  +180 |  -131  +262 |  14 % | -1 110 | 34 %   43 |   27 |  +5 361
+score ≥ 80 + structure 4h pas baissière   +565   +257 |  31 %   +66  -147 |   2 %  -261 |  41 %  +180 |  -131  +262 |  14 % | -1 110 | 34 %   43 |   27 |  +5 361
+structure 4h haussière seule (sans score)     +8   +105 |  28 %  -491  -252 |  27 %   -61 |  28 %  -642 |  -337  -646 |  48 % | -2 019 | 73 %   98 |   35 |  -1 302
+score ≥ 80, P1 sur la Structure Low 4h   +453   +495 |  32 %   -46     0 |  23 %  -103 |  35 %   -26 |   -46   -46 |  34 % | -1 560 | 55 %   68 |   31 |  +1 792
+score ≥ 80 + structure 1D haussière   +362   +110 |  31 %  -137  -322 |   3 %  -620 |  40 %   +32 |  -136  -139 |  10 % |   -725 | 20 %   26 |   19 |  +4 473
+score ≥ 80 + structure 1D pas baissière   +362   +110 |  31 %  -137  -322 |   3 %  -620 |  40 %   +32 |  -136  -139 |  10 % |   -725 | 20 %   26 |   19 |  +4 473
+structure 1D haussière seule (sans score)   -134      0 |  27 %  -633  -563 |  11 %  -586 |  32 %  -649 |  -547  -719 |  42 % | -1 625 | 56 %   77 |   26 |  -1 705
+score ≥ 80, P1 sur la Structure Low 1D   +493   +545 |   5 %    -6     0 |  10 %    -4 |   3 %    -6 |    +1   -13 |  33 % | -1 614 | 56 %   68 |   33 |    +972
+
+Lecture (score ≥ 80 % + structure 4h haussière) : moyenne +565 € (+66 €), mais médiane +257 € (−147 €) ; périodes perdantes
+14 % au lieu de 33 % ; pire latent −1 110 € au lieu de −1 620 € ; 3 paliers achetés 34 % du temps au lieu de 56 % ; blocage max
+43 j au lieu de 68 j ; moins de ventes. 2024 (marché haussier) : nettement moins bien ; 2025-26 : mieux. BTC −131 €, ETH +262 €.
+Moteur de l'app (juil. 2024 → déc. 2026, en continu, BTC + ETH) : classique −1 302 €, score ≥ 80 % +1 154 €, + structure 4h +5 097 €
+(surtout parce qu'elle évite d'être plein au moment de la baisse finale de 2026).
+P1 placé sur la Structure Low : moins bien. Structure 1h : moins bien. Structure 1D : très prudent mais gain plus bas.
+
+Conclusion : c'est une option de PRUDENCE (moins de capital bloqué, moins de périodes perdantes), pas un gain en plus.
+Dans l'app : strategy « Paliers · score ≥ 80 % + structure 4h (prudent) », pastille « Structure 4h » sur la carte Décision,
+lignes Structure 4h en option sur le graphique. Le réglage par défaut reste score ≥ 80 % seul.

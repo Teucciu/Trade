@@ -45,6 +45,8 @@
     try {
       if (!f.daily || now - f.dTime > 3600e3) { f.daily = (await Market.fetchCandles(sym, '1d', 215)).slice(0, -1); f.dTime = now; }
       if (!f.h1 || now - f.hTime > 600e3) { f.h1 = await Market.fetchCandles(sym, '1h', 30); f.hTime = now; }
+      // structure 4h (indicateur LGS) : 50 jours de bougies 4h terminées
+      if (!f.h4 || now - f.h4Time > 600e3) { f.h4 = (await Market.fetchCandles(sym, '4h', 300)).filter(k => (k.time + 14400) * 1000 <= now); f.h4Time = now; f.struct = Structure.last(f.h4); if (sym === prefs.symbol) App.emit('struct'); }
       // profil de volume (veille + 7 jours) : bougies 15 min des 8 derniers jours
       if (!f.m15 || now - f.mTime > 900e3) { f.m15 = await Market.fetchCandles(sym, '15m', 8 * 96 + 8); f.mTime = now; }
       // ETH : le score utilise aussi BTC sur 50 jours (tout le marché crypto suit BTC)
@@ -87,7 +89,7 @@
   function zone() {
     if (!current || !current.zone) return null;
     const s = current.score;
-    return Object.assign({}, current.zone, { color: s ? Ladder.scoreColor(s.prob, App.colors().chart.score) : null, label: 'P' + current.zone.n + (s ? ` · ${Math.round(s.prob)} %` : '') });
+    return Object.assign({}, current.zone, { color: s ? Ladder.scoreColor(s.prob, App.colors().chart.score) : null, label: 'P' + current.zone.n + (s ? ` · ${Ladder.scoreShown(s.prob, current.zone.start ? gate() : 0)} %` : '') });
   }
 
   // pourquoi ce moment est bon ou non : chaque variable du score, plus le contexte
@@ -122,7 +124,7 @@
     box.style.background = col + '1f';
     box.textContent = '';
     const head = document.createElement('div'); head.className = 'ld-score-head';
-    const pct = document.createElement('b'); pct.className = 'ld-score-pct'; pct.style.color = col; pct.textContent = `${Math.round(p)} %`;
+    const pct = document.createElement('b'); pct.className = 'ld-score-pct'; pct.style.color = col; pct.textContent = `${Ladder.scoreShown(p, x.zone.start ? (prefs.ladder && prefs.ladder.scoreMin) || 0 : 0)} %`;
     const lab = document.createElement('span'); lab.textContent = x.live ? t('ld.scoreLive') : t('ld.scoreLabel', { n: x.zone.n });
     head.append(pct, lab);
     const meter = document.createElement('div'); meter.className = 'ld-meter';
@@ -132,6 +134,8 @@
     // filtre de la strategy : score minimum pour lancer un cycle
     const gate = (prefs.ladder && prefs.ladder.scoreMin) || 0;
     if (gate && x.zone.start) verdict.textContent += ' ' + t(p >= gate ? 'ld.gateOk' : 'ld.gate', { m: gate });
+    const sx = struct();
+    if (structGate() && x.zone.start && sx) verdict.textContent += ' ' + t(sx.dir === 1 ? 'ld.structOk' : 'ld.structWait');
     const crash = document.createElement('p'); crash.className = 'ld-crash' + (band.crash >= 10 ? ' hi' : '');
     crash.textContent = t('ld.crash', { c: band.crash, f: band.full3 });
     const ul = document.createElement('ul'); ul.className = 'ld-why';
@@ -262,6 +266,7 @@
     if (!z || !z.start || !x.score || x.price == null) return;
     const gate = Math.max(Alerts.GREAT, (prefs.ladder && prefs.ladder.scoreMin) || 0);
     if (x.score.prob < gate || x.price > z.top * (1 + Alerts.NEAR / 100)) return;
+    if (structGate() && !(feed[prefs.symbol] && feed[prefs.symbol].struct && feed[prefs.symbol].struct.dir === 1)) return; // option prudente
     let st = {};
     try { st = JSON.parse(localStorage.getItem(ALERT_STATE) || '{}'); } catch (e) { /* vide */ }
     if (!Alerts.shouldSend(st, prefs.symbol, { type: 'zone', level: z.top }, Date.now() / 1000)) return;
@@ -352,13 +357,15 @@
   const detail = () => current && { zone: current.zone, score: current.score, slots: current.slots, rt: current.rt, cfg: cfg(), eur: eurRate() };
   // carte Décision (decision-view.js) : état courant, seuil de score, ouverture des formulaires
   const gate = () => (prefs.ladder && prefs.ladder.scoreMin) || 0;
-  const state = () => current && Object.assign({}, current, { gate: gate(), cfg: cfg(), trancheUsdt: trancheUsdt() });
+  const structGate = () => !!(prefs.ladder && prefs.ladder.struct4h);
+  const struct = () => (feed[prefs.symbol] && feed[prefs.symbol].struct) || null;
+  const state = () => current && Object.assign({}, current, { gate: gate(), cfg: cfg(), trancheUsdt: trancheUsdt(), struct: struct(), structGate: structGate() });
   function openFormPublic(mode, n) {
     const fold = $('ld').closest('details');
     if (fold && !fold.open) fold.open = true;
     openForm(mode, n);
   }
-  window.LadderView = { profile: () => current && current.vp, lines, zone, detail, state, openForm: openFormPublic };
+  window.LadderView = { h4: () => (feed[prefs.symbol] && feed[prefs.symbol].h4) || null, profile: () => current && current.vp, lines, zone, detail, state, openForm: openFormPublic };
 
   App.on('start', () => {
     store();

@@ -45,6 +45,7 @@ l'analyse spot détaillée sont dans des volets repliés (l'app se souvient s'il
 | **Tendance de fond** | Sous le verdict : prix comparé à celui d'il y a 50 jours, en vert (haussière) ou rouge (baissière). Sur 4 ans, rester hors du marché quand elle est baissière a évité l'essentiel des krachs. |
 | **Budget par achat (USDT)** | Donne l'**Achat limite** exact (prix au pas OKX, quantité = budget / prix). |
 | **Graphique simple** (par défaut) | Seulement les bougies, vos paliers (P1 en trait épais avec « Achat P1 · score », P2 et P3 en pointillés), vos trades (bleu) et ceux de l'app (vert). Tout le reste s'active dans **Affichage**. |
+| **Structure 4h** (menu Affichage, et pastille sur la carte Décision) | Structure haute / basse 4h de l'indicateur LGS (cassures par le corps des bougies 4h terminées) : ▲ haussière ou ▼ baissière. |
 | **Zones S/R** (menu Affichage) | Supports / résistances, zones de stagnation, lignes Entry / Take profit / Stop de l'analyse spot et son bandeau. |
 | **EMA · Volume** (menu Affichage) | Moyennes mobiles EMA 10, 20, 50, 200 sur le graphique ; volume en direct sous les bougies. |
 | **Long terme** (menu Affichage) | Supports et résistances de **3 ans de bougies 1D**, touchés **au moins 4 fois** : en ambre (**LT · 9×**) sur le graphique, les 3 plus proches de chaque côté ; hors de l'écran, une étiquette en haut / en bas. Une zone d'achat posée dessus est marquée **confirmé long terme**. |
@@ -115,7 +116,7 @@ Mesuré sur 1 751 cycles (voir `docs/memoire.md`, §10).
 
 ## Onglet Strategy
 
-**Paliers** : trois strategies backtestables, **score ≥ 80 % (recommandé)**, classique tout à +2 %, P1 à +5 % hors cycle. Le backtest note le score
+**Paliers** : quatre strategies backtestables, **score ≥ 80 % (recommandé)**, **score ≥ 80 % + structure 4h (prudent)**, classique tout à +2 %, P1 à +5 % hors cycle. La prudente ne lance un cycle que si la structure 4h est haussière : moins de capital bloqué et moins de périodes perdantes, mais moins de ventes et un gain médian plus bas (voir `docs/memoire.md`, §17). Le backtest note le score
 sans connaître la suite (modèle réappris chaque semestre sur le passé). Sous le résultat, **Tester sur toutes les périodes de 6 mois** rejoue la strategy
 sur chaque période de 6 mois depuis juillet 2024 (une par semaine) et la compare au classique : moyenne, médiane, périodes gagnantes, pire période, graphique.
 

@@ -91,6 +91,7 @@
   const ladderCapital = () => Ladder.normalize(prefs.ladder && prefs.ladder.cfg).totalEur;
   const LPRESETS = [
     { key: 'score', parts: 3, stepPct: 2, gainPct: 2, topGainPct: 2, scoreMin: 80, months: 6 },
+    { key: 'struct', parts: 3, stepPct: 2, gainPct: 2, topGainPct: 2, scoreMin: 80, struct: 1, months: 6 },
     { key: 'classic', parts: 3, stepPct: 2, gainPct: 2, topGainPct: 2, scoreMin: 0, months: 6 },
     { key: 'top', parts: 3, stepPct: 2, gainPct: 2, topGainPct: 5, scoreMin: 0, months: 6 },
   ];
@@ -99,7 +100,7 @@
     form: 'lsf-form', formTitle: 'lsf-form-title', formError: 'lsf-form-error',
     presets: () => LPRESETS.map(p => Object.assign({}, p, { name: t('ls.preset.' + p.key) })),
     defaults: () => LADDER.presets()[0],
-    fields: ['parts', 'stepPct', 'gainPct', 'topGainPct', 'scoreMin', 'months'],
+    fields: ['parts', 'stepPct', 'gainPct', 'topGainPct', 'scoreMin', 'struct', 'months'],
     numeric: ['stepPct', 'gainPct', 'topGainPct'],
     normalize(s) {
       const c = Ladder.normalize({ parts: s.parts, stepPct: s.stepPct, gainPct: s.gainPct, topGainPct: s.topGainPct == null ? s.gainPct : s.topGainPct });
@@ -107,6 +108,7 @@
         id: s.id || uid(), name: String(s.name || t('ls.preset.classic')).slice(0, 60),
         parts: c.parts, stepPct: c.stepPct, gainPct: c.gainPct, topGainPct: c.topGainPct,
         scoreMin: [0, 70, 75, 80, 85].includes(+s.scoreMin) ? +s.scoreMin : 0,
+        struct: +s.struct === 1 ? 1 : 0,
         months: MONTHS.includes(+s.months) ? +s.months : 6,
       };
     },
@@ -115,10 +117,11 @@
       const parts = [t('ls.sum', { n: s.parts, s: n1(s.stepPct), g: n1(s.gainPct) })];
       if (s.topGainPct > s.gainPct) parts.push(t('ls.sumTop', { t: n1(s.topGainPct) }));
       if (s.scoreMin) parts.push(t('ls.sumScore', { m: s.scoreMin }));
+      if (s.struct) parts.push(t('ls.sumStruct'));
       parts.push(t('st.months', { n: s.months }));
       return parts.join(' · ');
     },
-    detail: s => `Steps ${s.parts} · Step ${s.stepPct} % · Gain ${s.gainPct} % · Top step ${s.topGainPct} % · Score ≥ ${s.scoreMin} %`,
+    detail: s => `Steps ${s.parts} · Step ${s.stepPct} % · Gain ${s.gainPct} % · Top step ${s.topGainPct} % · Score ≥ ${s.scoreMin} % · 4h structure ${s.struct ? 'up only' : 'any'}`,
     statsText: st => [
       `Result ${eurTxt(st.profitEur)} · Realized ${eurTxt(st.realizedEur)} · Still held ${eurTxt(st.latentEur)} · Sells ${st.sells} · Buy & hold ${App.pct(st.buyHoldPct, 1)}`,
       `Worst unrealized ${eurTxt(st.worstLatentEur)} · All steps bought ${App.num(st.fullPct, 0)} % of the time · Max hold ${App.duration(st.maxBars * 3600)}`,
@@ -127,6 +130,7 @@
       const out = [];
       if (st.openAtEnd) out.push(t('ls.open', { n: st.openAtEnd.n, eur: eurTxt(st.openAtEnd.latentEur) }));
       if (s.scoreMin) out.push(t('ls.wf', { eur: st.baseEur != null ? eurTxt(st.baseEur) : '—' }));
+      if (s.struct) out.push(t('ls.struct'));
       return out;
     },
     tiles(st, step, s, res) {
@@ -142,7 +146,7 @@
         ['s.maxHold', st.maxBars ? App.duration(st.maxBars * 3600) : '—', ''],
         ['s.drawdown', App.num(st.maxDrawdownPct, 1) + ' %', st.maxDrawdownPct > 0 ? 'neg' : ''],
       ];
-      if (s.scoreMin) tiles.push(['ls.skipped', String(st.skipped), '']);
+      if (s.scoreMin || s.struct) tiles.push(['ls.skipped', String(st.skipped), '']);
       return tiles;
     },
     trade: tr => [
@@ -158,13 +162,14 @@
   // strategy Paliers « active » : celle dont les réglages sont ceux du panneau Paliers
   function ladderIsActive(s) {
     const c = Ladder.normalize(prefs.ladder && prefs.ladder.cfg), m = (prefs.ladder && prefs.ladder.scoreMin) || 0;
-    return c.parts === s.parts && c.stepPct === s.stepPct && c.gainPct === s.gainPct && c.topGainPct === s.topGainPct && m === s.scoreMin;
+    return c.parts === s.parts && c.stepPct === s.stepPct && c.gainPct === s.gainPct && c.topGainPct === s.topGainPct && m === s.scoreMin && !!(prefs.ladder && prefs.ladder.struct4h) === !!s.struct;
   }
   function useLadder(s) {
     if (!prefs.ladder || typeof prefs.ladder !== 'object') prefs.ladder = {};
     const c = Ladder.normalize(prefs.ladder.cfg);
     prefs.ladder.cfg = Ladder.normalize(Object.assign({}, c, { parts: s.parts, stepPct: s.stepPct, gainPct: s.gainPct, topGainPct: s.topGainPct }));
     prefs.ladder.scoreMin = s.scoreMin;
+    prefs.ladder.struct4h = !!s.struct;
     App.save();
     App.emit('ladderCfg');
   }
@@ -186,7 +191,12 @@
     try { version = +localStorage.getItem(vKey) || 0; } catch (e) { /* rien */ }
     if (!Array.isArray(l)) { l = []; version = 0; }
     if (kind === 'ladder') {
-      if (version < 1) { l = LADDER.presets().concat(l); try { localStorage.setItem(K.key, JSON.stringify(l.map(K.normalize))); localStorage.setItem(vKey, '1'); } catch (e) { /* reste en mémoire */ } }
+      // v1 : strategies Paliers fournies ; v2 : + « score ≥ 80 % + structure 4h » (prudente), en 2e position
+      if (version < 2) {
+        if (version < 1) l = LADDER.presets().concat(l);
+        else l.splice(Math.min(1, l.length), 0, LADDER.presets().find(p => p.key === 'struct'));
+        try { localStorage.setItem(K.key, JSON.stringify(l.map(K.normalize))); localStorage.setItem(vKey, '2'); } catch (e) { /* reste en mémoire */ }
+      }
       lists[kind] = l.filter(x => x && typeof x === 'object').map(K.normalize);
       return;
     }
@@ -364,7 +374,7 @@
     const c = Ladder.normalize({ totalEur: capital, parts: s.parts, stepPct: s.stepPct, gainPct: s.gainPct, topGainPct: s.topGainPct, feePct: 0.1 });
     let h1, daily = null, btcDaily = null;
     try {
-      h1 = await Market.fetchHistory(sym, '1h', periodStart - 30 * 3600e3, p => { if (token === runToken) setP(p * (s.scoreMin ? 0.85 : 1)); });
+      h1 = await Market.fetchHistory(sym, '1h', periodStart - (s.struct ? 30 * 864e5 : 30 * 3600e3), p => { if (token === runToken) setP(p * (s.scoreMin ? 0.85 : 1)); });
       if (s.scoreMin) {
         daily = (await Market.fetchHistory(sym, '1d', periodStart - 230 * 864e5)).candles;
         if (sym !== 'BTCUSDT') btcDaily = (await Market.fetchHistory('BTCUSDT', '1d', periodStart - 230 * 864e5)).candles;
@@ -380,8 +390,9 @@
     let startIndex = candles.findIndex(x => x.time * 1000 >= periodStart);
     if (startIndex < 25) startIndex = 25;
     // score noté sans connaître la suite (modèles walk-forward) ; même période sans filtre pour comparer
-    const res = Ladder.backtest(candles, c, { startIndex, scoreMin: s.scoreMin, daily, btcDaily, walkForward: true });
-    if (res.stats && s.scoreMin) res.stats.baseEur = Ladder.backtest(candles, c, { startIndex }).stats.profitEur;
+    const sDir = s.struct ? Structure.dirOnHourly(candles, 4) : null;
+    const res = Ladder.backtest(candles, c, { startIndex, scoreMin: s.scoreMin, daily, btcDaily, walkForward: true, startOk: sDir && (i => sDir[i - 1] === 1) });
+    if (res.stats && (s.scoreMin || s.struct)) res.stats.baseEur = Ladder.backtest(candles, c, { startIndex }).stats.profitEur;
     if (token !== runToken) return;
     if (!res.stats) { prog.hidden = true; $('bt-msg').textContent = t('bt.error'); $('bt-msg').hidden = false; return; }
     result = Object.assign(res, {
@@ -400,10 +411,12 @@
   function robustWindows(h1, c, s, daily, btcDaily) {
     const cl = Ladder.normalize(Object.assign({}, c, { topGainPct: c.gainPct }));
     const k0 = h1.findIndex(x => x.time * 1000 >= ROB_FROM), out = [];
+    const sDir = s.struct ? Structure.dirOnHourly(h1, 4) : null; // calculée sur tout l'historique (pas de démarrage à froid)
     if (k0 < 0) return out;
     for (let k = Math.max(k0, 30); k + ROB_WIN <= h1.length; k += ROB_STEP) {
       const part = h1.slice(k - 30, k + ROB_WIN);
-      const a = Ladder.backtest(part, c, { startIndex: 30, scoreMin: s.scoreMin, daily, btcDaily, walkForward: true }).stats;
+      const off = k - 30;
+      const a = Ladder.backtest(part, c, { startIndex: 30, scoreMin: s.scoreMin, daily, btcDaily, walkForward: true, startOk: sDir && (i => sDir[off + i - 1] === 1) }).stats;
       const b = Ladder.backtest(part, cl, { startIndex: 30 }).stats;
       out.push({ time: h1[k].time, eur: a.profitEur, base: b.profitEur, worst: a.worstLatentEur });
     }
@@ -418,7 +431,7 @@
     const setP = p => { prog.querySelector('i').style.width = Math.round(p * 100) + '%'; prog.querySelector('span').textContent = t('bt.loading', { p: Math.round(p * 100) }); };
     setP(0);
     try {
-      const from = ROB_FROM - 40 * 3600e3;
+      const from = ROB_FROM - 30 * 864e5; // 30 jours de chauffe (structure 4h)
       const key = sym;
       if (!robCache[key] || Date.now() - robCache[key].at > 3600e3) {
         const h1 = (await Market.fetchHistory(sym, '1h', from, p => { if (token === runToken) setP(p * 0.8); })).candles;
@@ -478,7 +491,7 @@
     ax.textContent = `${App.date(ws[0].time, false)} → ${App.date(ws[n - 1].time, false)}`;
     box.appendChild(ax);
     const lg = document.createElement('p'); lg.className = 'fine';
-    lg.textContent = t(differs ? 'rob.legend' : 'rob.legendSame') + ' ' + (s.scoreMin ? t('rob.wf') : '');
+    lg.textContent = t(differs ? 'rob.legend' : 'rob.legendSame') + ' ' + (s.scoreMin ? t('rob.wf') : '') + (s.struct ? ' ' + t('rob.struct') : '');
     box.appendChild(lg);
   }
 
@@ -537,7 +550,7 @@
 
     const msgs = [];
     if (result.truncated) msgs.push(t('bt.truncated', { days: result.days }));
-    if (!st.trades && !(st.openAtEnd)) msgs.push(t('bt.noTrades'));
+    if (!st.trades && !(st.openAtEnd)) msgs.push(t(result.kind === 'ladder' ? 'ls.noTrades' : 'bt.noTrades'));
     msgs.push(...K.messages(st, step, s));
     $('bt-msg').textContent = msgs.join(' ');
     $('bt-msg').hidden = !msgs.length;

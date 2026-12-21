@@ -58,6 +58,7 @@
           <p id="dc-title" class="dc-title" data-i18n="dc.loading">Analyse en cours…</p>
           <p id="dc-sub" class="dc-sub"></p>
           <p id="dc-dist" class="dc-dist"></p>
+          <p id="dc-struct" class="dc-struct" hidden></p>
         </div>
       </div>
       <div id="dc-ladder" class="dc-ladder-wrap"></div>
@@ -83,6 +84,7 @@
       <div class="views-wrap">
         <button type="button" id="views-btn" class="toggle" aria-expanded="false" aria-controls="views-menu"><span data-i18n="views.btn">Affichage</span> ▾</button>
         <div id="views-menu" class="views-menu" hidden>
+          <button type="button" id="tg-struct" class="toggle small" aria-pressed="false" data-i18n="tg.struct">Structure 4h</button>
           <button type="button" id="tg-levels" class="toggle small" aria-pressed="false" data-i18n="tg.levels">Zones S/R</button>
           <button type="button" id="tg-ema" class="toggle small" aria-pressed="false" data-i18n="tg.ema">EMA</button>
           <button type="button" id="tg-volume" class="toggle small" aria-pressed="false" data-i18n="tg.volume">Volume</button>
@@ -283,6 +285,9 @@
         <select name="scoreMin"><option value="0" data-i18n="lsf.scoreNone">Toujours (pas de filtre)</option><option value="70">70 %</option><option value="75">75 %</option><option value="80">80 %</option><option value="85">85 %</option></select>
       </label>
       <p class="fine" data-i18n="lsf.help"></p>
+      <label><span data-i18n="lsf.struct">Structure 4h (indicateur LGS)</span>
+        <select name="struct"><option value="0" data-i18n="lsf.structAny">Peu importe</option><option value="1" data-i18n="lsf.structUp">Seulement si haussière (prudent)</option></select>
+      </label>
       <label><span data-i18n="f.period">Période</span>
         <select name="months">
           <option value="1"></option><option value="3"></option><option value="6"></option><option value="12"></option>
@@ -511,6 +516,7 @@
 <script src="spot-backtest.js"></script>
 <script src="journal.js"></script>
 <script src="ladder.js"></script>
+<script src="structure.js"></script>
 <script src="volprofile.js"></script>
 <script src="chartinfo.js"></script>
 <script src="alerts.js"></script>
