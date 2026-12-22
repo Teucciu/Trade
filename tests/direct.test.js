@@ -28,14 +28,20 @@ test('far : le prix annoncé a bien la chance annoncée', () => {
   assert.equal(D.far(f, 100, 24, 1), null);
 });
 
-test('track : la chance monte avec le prix, échéance, vente atteinte', () => {
-  const now = 2e9, tr = { entry: P, time: now - 3600, qty: 1, amountUsdt: P }, at = p => D.track(D.state(h1, p, 1), cfg, tr, now);
+test('first : à égale distance, au moins un des deux prix est touché aussi souvent que chacun seul (coefficients non faussés)', () => {
+  // marché calme : les coefficients arrondis de la v25 annonçaient deux fois trop de « ni l'un ni l'autre »
+  const calm = h1.map(k => Object.assign({}, k, { high: k.open + (k.high - k.open) / 3, low: k.open - (k.open - k.low) / 3 }));
+  for (const g of [f, D.state(calm, P, 1)]) for (const u of [1, 2, 3]) {
+    const r = D.first(g, P * (1 + u / 100), P * (1 - u / 100)), one = Math.max(D.reach(g, P * (1 + u / 100), 72), D.reach(g, P * (1 - u / 100), 72));
+    assert.ok(r.up + r.down > one - 3, `${u} : ${r.up + r.down} / ${one}`);
+  }
+});
+
+test('track : la chance monte avec le prix, vente atteinte, jamais de date limite', () => {
+  const tr = { entry: P, time: 1, qty: 1, amountUsdt: P }, at = p => D.track(D.state(h1, p, 1), cfg, tr);
   assert.ok(at(P * 1.015).sell > at(P).sell && at(P).sell > at(P * 0.97).sell);
   assert.equal(at(P * 0.99).back, null); assert.ok(at(P * 1.015).back < at(P * 1.005).back);
   assert.deepEqual(at(P * 1.03), { done: true });
-  assert.deepEqual(D.track(f, cfg, Object.assign({}, tr, { time: now - 8 * 86400 }), now), { late: true });
-  const free = D.track(f, cfg, Object.assign({}, tr, { free: true }), now); assert.ok(free.until === null && free.sell > at(P).sell);
-  assert.ok(D.track(f, cfg, Object.assign({}, tr, { time: now - 6 * 86400 }), now).sell < at(P).sell); // moins de temps devant soi
 });
 
 test('flow : part des achats, volume, et rien si trop peu d\'échanges', () => {

@@ -8,6 +8,7 @@
   const t = (k, v) => I18n.t(k, v);
   const prefs = App.prefs;
   const part = () => { const r = App.rate(); return r ? Ladder.trancheEur(App.cfg()) / r : null; }; // une part, en USDT
+  const MAYBE = 70; // % : à partir de là, acheter sans attendre la zone se défend (docs/memoire.md §23)
   let shown = null, prev = null;
 
   function state() {
@@ -17,8 +18,8 @@
     const v = rb && price ? Rebound.verdict(rb, price) : null;
     // prix du 1er achat : la zone, ou le prix actuel s'il est déjà dedans
     const start = v && v.kind === 'buy' ? price : zone ? zone.price : null;
-    const live = Direct.state(d.h1, price, prefs.symbol === 'ETHUSDT'), slots = Ladder.plan(App.cfg(), start, held), now = Date.now() / 1000;
-    if (live) for (const s of slots) if (s.kind === 'held') s.live = Direct.track(live, App.cfg(), s.tranche, now); // chance d'atteindre la vente, au prix du moment
+    const live = Direct.state(d.h1, price, prefs.symbol === 'ETHUSDT'), slots = Ladder.plan(App.cfg(), start, held);
+    if (live) for (const s of slots) if (s.kind === 'held') s.live = Direct.track(live, App.cfg(), s.tranche); // chance d'atteindre la vente, au prix du moment
     return { price, rb, zone, held, mine, verdict: v, start, slots, live, error: d.error, phase: d.phase };
   }
   const chanceAt = p => { const rb = Feed.get(prefs.symbol).rb, now = ChartView.price(); return rb && p > 0 && now && p <= now * 1.0005 ? Rebound.chance(rb.f, p) : null; };
@@ -44,16 +45,33 @@
     if (s.mine.length) {
       const done = s.slots.find(x => x.kind === 'held' && x.tranche && !x.free && s.price >= x.sell);
       if (done) return ['buy', t('v.sold', { p: App.price(done.sell) }), t('v.soldSub')];
-      const old = s.slots.find(x => x.deadline && x.deadline * 1000 <= Date.now());
-      if (old) return ['late', t('v.late', { p: App.price(old.entry) }), t('v.lateSub')];
       const full = s.mine.length >= App.cfg().parts, nx = s.slots.find(x => x.next), first = s.slots.filter(x => x.kind === 'held' && !x.free && !x.tranche.free).reduce((a, x) => (x.sell < a.sell ? x : a));
       const half = s.live && Direct.far(s.live, 50, 24, 1);
-      return ['hold', t('v.hold', { p: App.price(first.sell) }), [first.live && first.live.sell ? t(first.live.until ? 'v.live' : 'v.liveFree', { c: Math.floor(first.live.sell), d: App.date(first.live.until || 0) }) : '', half ? t('v.half', { p: App.price(half) }) : '', full ? t('v.holdFull') : t('v.holdNext', { p: App.price(nx.buy), n: s.mine.length })].filter(Boolean).join(' ')];
+      return ['hold', t('v.hold', { p: App.price(first.sell) }), [first.live && first.live.sell ? t('v.live', { c: Math.floor(first.live.sell) }) : '', half ? t('v.half', { p: App.price(half) }) : '', full ? t('v.holdFull') : t('v.holdNext', { p: App.price(nx.buy), n: s.mine.length })].filter(Boolean).join(' ')];
     }
     const c = Math.floor(v.chance);
     if (v.kind === 'buy') return ['buy', t('v.buy'), t('v.buySub', { c })];
-    if (v.kind === 'order') return ['order', t(v.near ? 'v.near' : 'v.order', { p: App.price(v.price) }), t('v.orderSub', { d: App.num(v.dist / (1 + v.dist / 100), 1), c })];
+    if (v.kind === 'order') return ['order', t(s.rb.now >= MAYBE ? 'v.maybe' : v.near ? 'v.near' : 'v.order', { p: App.price(v.price) }), t('v.orderSub', { d: App.num(v.dist / (1 + v.dist / 100), 1) })];
     return ['wait', t('v.wait'), t('v.waitSub', { c: Math.floor(s.rb.best.chance) })];
+  }
+
+  /** « J'achète maintenant ou j'attends ? » : la chance de chaque choix, le risque d'être bloqué, et celui de louper la hausse. */
+  function renderChoice(s) {
+    const box = $('choice'), v = s.verdict;
+    box.textContent = ''; box.hidden = !v || !s.live || s.mine.length > 0;
+    if (box.hidden) return;
+    const row = (title, chance, sub, id) => {
+      const d = el('div', 'way' + (chance >= Rebound.MIN ? ' ok' : '')), h = el('p', 'duo'), m = el('div', 'meter'); d.id = id;
+      h.append(el('span', '', title), el('b', '', Math.floor(chance) + ' %'));
+      m.innerHTML = `<i style="width:${Math.floor(chance)}%"></i><u style="left:${Rebound.MIN}%"></u>`;
+      d.append(h, m, el('p', 'fine', sub)); box.append(d);
+    };
+    const stuck = c => t('ci.stuck', { b: Math.round(Rebound.stuck(c)) });
+    box.append(el('p', 'fine', t('ci.lead')));
+    row(t('ci.now'), s.rb.now, stuck(s.rb.now), 'ci-now');
+    if (v.kind !== 'order') return;
+    const f = Direct.first(s.live, Ladder.sellPrice(App.cfg(), s.price), v.price);
+    row(t('ci.wait', { p: App.price(v.price) }), v.chance, stuck(v.chance) + ' ' + t('ci.race', { d: Math.round(f.down), u: Math.round(f.up) }), 'ci-wait');
   }
 
   function copyBtn(label, value, raw) {
@@ -87,7 +105,7 @@
       const li = el('li', x.kind + (x.next ? ' next' : '')), held = x.kind === 'held', p = held ? x.entry : x.buy;
       li.append(el('span', 'n', x.n || '•'));
       const mid = el('div', 'mid');
-      mid.append(el('b', '', App.price(p)), el('span', '', t(x.deadline ? 'st.sellBy' : 'st.sell', { p: App.price(x.sell), d: x.deadline ? App.date(x.deadline) : '' })));
+      mid.append(el('b', '', App.price(p)), el('span', '', t('st.sell', { p: App.price(x.sell) })));
       li.append(mid);
       const end = el('div', 'end');
       if (held) {
@@ -99,7 +117,7 @@
       li.append(end);
       if (x.live && x.live.sell) {
         const c = Math.floor(x.live.sell), w = el('div', 'live'), m = el('div', 'meter'), i = el('i'); i.style.width = c + '%'; m.append(i);
-        w.append(m, el('p', '', t(x.live.until ? 'st.live' : 'st.liveFree', { c }) + (x.live.back == null ? '' : ' ' + t('st.back', { c: Math.round(x.live.back) }))));
+        w.append(m, el('p', '', t('st.live', { c }) + (x.live.back == null ? '' : ' ' + t('st.back', { c: Math.round(x.live.back) }))));
         li.append(w);
       }
       ol.append(li);
@@ -112,9 +130,9 @@
     const txt = $('app-text');
     if (!r) { txt.textContent = t(st.error ? 'ap.error' : 'ap.loading'); box.classList.remove('on'); return; }
     box.classList.toggle('on', r.held.length > 0);
-    const last = r.trades[r.trades.length - 1], end = Math.min(...r.held.map(x => x.time)) + App.cfg().maxDays * 86400;
+    const last = r.trades[r.trades.length - 1];
     txt.textContent = r.held.length
-      ? t(r.held.length === 1 ? 'ap.held1' : 'ap.held', { n: r.held.length, p: r.held.map(x => App.price(x.entry)).join(' / '), s: App.price(Math.min(...r.held.map(x => x.sell))), d: App.date(end) })
+      ? t(r.held.length === 1 ? 'ap.held1' : 'ap.held', { n: r.held.length, p: r.held.map(x => App.price(x.entry)).join(' / '), s: App.price(Math.min(...r.held.map(x => x.sell))) })
       : last ? t('ap.idle', { d: App.date(last.exitTime), p: App.price(last.exit), e: App.eur(last.pnlEur) }) : t('ap.none');
   }
 
@@ -123,7 +141,7 @@
     const [cls, title, sub] = verdictText(s);
     $('verdict').className = 'verdict ' + cls;
     $('v-title').textContent = title; $('v-sub').textContent = sub; $('v-sub').hidden = !sub;
-    renderOrder(s); renderSteps(s);
+    renderChoice(s); renderOrder(s); renderSteps(s);
     App.emit('home', s);
   }
 
@@ -170,9 +188,9 @@
   let form = null;
   function open(mode, x) {
     form = { mode, x };
-    const f = $('trade-form'), buy = mode === 'buy', late = !buy && Ladder.deadline(App.cfg(), x) * 1000 <= Date.now() && Ladder.deadline(App.cfg(), x) > 0;
+    const f = $('trade-form'), buy = mode === 'buy';
     $('trade-title').textContent = t(buy ? 'f.buy' : 'f.sell', { c: App.coin() });
-    f.elements.price.value = String(+(buy ? x : late && shown.price < Ladder.sellPrice(App.cfg(), x.entry) ? shown.price : Ladder.sellPrice(App.cfg(), x.entry)).toFixed(2));
+    f.elements.price.value = String(+(buy ? x : Ladder.sellPrice(App.cfg(), x.entry)).toFixed(2));
     $('f-amount').hidden = !buy;
     f.elements.amount.value = String(Math.round(Ladder.trancheEur(App.cfg())));
     $('f-delete').hidden = buy;

@@ -8,8 +8,8 @@ for s in('BTC','ETH'):
 X,x,T,e,Y,t=[np.concatenate([f[j] for f in F]) for j in range(6)]
 NE=[0,1,2,3,4,5]   # agitation seulement : élan, tendance, heure n'aident pas à savoir ce qui vient d'abord (m4.py)
 def neu(X): Z=np.zeros_like(X);Z[:,NE]=X[:,NE];return Z
-def fit3(A,y):
-    m,s=A.mean(0),A.std(0)+1e-9;h=LogisticRegression(C=.02,max_iter=400).fit((A-m)/s,y);k=h.coef_/s;i=h.intercept_-(k*m).sum(1);return [np.r_[i[j]-i[0],k[j]-k[0]] for j in(1,2)]
+def fit3(A,y):   # une colonne constante (72 h) recevait un coefficient énorme, faussé par l'arrondi : elle est ignorée
+    m,s=A.mean(0),A.std(0);m,s=np.where(s<1e-6,0,m),np.where(s<1e-6,np.inf,s);h=LogisticRegression(C=.02,max_iter=400).fit((A-m)/s,y);k=h.coef_/s;i=h.intercept_-(k*m).sum(1);return [np.r_[i[j]-i[0],k[j]-k[0]] for j in(1,2)]
 def p3_(W,A): a,b=[np.exp(np.clip(w[0]+A@w[1:],-40,40)) for w in W];return a/(1+a+b),b/(1+a+b)
 def p3(W,X,u,T,d):   # symétrique : monter de u avant −d = descendre de u avant +d
     a,b=p3_(W,design(X,u,T,d));c,e_=p3_(W,design(X,d,T,u));return (a+e_)/2,(b+c)/2

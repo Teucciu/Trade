@@ -5,7 +5,7 @@ const c = L.normalize({ totalEur: '5 500' });
 const near = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) < e, `${a} ≠ ${b}`);
 
 test('réglages : seul le capital compte, valeurs invalides ignorées', () => {
-  assert.deepEqual(L.normalize({ totalEur: 9000, parts: 5, stepPct: 4, gainPct: 9, topGainPct: 5 }), { totalEur: 9000, parts: 3, stepPct: 2, gainPct: 2, feePct: 0.1, maxDays: 7 });
+  assert.deepEqual(L.normalize({ totalEur: 9000, parts: 5, stepPct: 4, gainPct: 9, topGainPct: 5 }), { totalEur: 9000, parts: 3, stepPct: 2, gainPct: 2, feePct: 0.1 });
   for (const v of [null, undefined, {}, { totalEur: 'x' }, { totalEur: -5 }]) assert.equal(L.normalize(v).totalEur, 5500);
   near(L.trancheEur(c), 5500 / 3);
 });
@@ -31,10 +31,9 @@ test('échelle : après un achat, la suite part du palier détenu le plus bas (m
   assert.equal(L.plan(c, 80, [a, b, L.buyTranche(c, 'd', 93, 2000, 1)]).length, 3);
 });
 
-test('7 jours pour revendre, sauf achat hors strategy', () => {
-  const a = L.buyTranche(c, 'a', 99, 2000, 1000);
-  assert.equal(L.plan(c, null, [a])[0].deadline, 1000 + 7 * 86400);
-  assert.equal(L.deadline(c, Object.assign({ free: true }, a)), null);
+test('jamais de vente à perte : même un vieux palier garde son prix de vente à +2 % net', () => {
+  const a = L.buyTranche(c, 'a', 99, 2000, 1000), s = L.plan(c, null, [a])[0];
+  near(s.sell, L.sellPrice(c, 99)); assert.ok(!('deadline' in s));
 });
 
 test('achat hors strategy : suivi, sans prendre la place d\'un palier', () => {

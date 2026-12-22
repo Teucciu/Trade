@@ -71,7 +71,9 @@ main { padding-bottom: calc(var(--bar) + var(--sab) + 24px); }
 .status.live { background: var(--up); } .status.err { background: var(--down); }
 .verdict { display: grid; gap: 6px; }
 .verdict p { color: var(--muted); max-width: 60ch; }
-.verdict.buy h1 { color: var(--accent-text); } .verdict.late h1 { color: var(--down); }
+.verdict.buy h1 { color: var(--accent-text); }
+#choice { display: grid; gap: 14px; } .way { display: grid; gap: 8px; } .way .duo { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.way .duo b { font-size: 22px; font-weight: 680; font-stretch: 108%; } .way.ok .duo b { color: var(--accent-text); } .way.ok .meter i { background: var(--accent); }
 .verdict.flash { animation: flash .5s 3; }
 @keyframes flash { 50% { opacity: .35; } }
 .chart-col { margin-top: 18px; }

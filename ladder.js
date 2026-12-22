@@ -1,12 +1,12 @@
 /*
  * Paliers : le capital est coupé en 3 parts. Le 1er achat se fait dans la zone de rebond (rebound.js), chaque achat
- * suivant 2 % sous le palier détenu le plus bas ; chaque part est revendue à SON prix d'achat +2 % net de frais, ou au prix
- * du marché si ce prix n'est pas atteint au bout de 7 jours (docs/memoire.md §19).
+ * suivant 2 % sous le palier détenu le plus bas ; chaque part est revendue à SON prix d'achat +2 % net de frais, jamais à
+ * perte, quelle que soit l'attente (docs/memoire.md §23).
  */
 (function (root) {
   'use strict';
 
-  const DEFAULTS = { totalEur: 5500, parts: 3, stepPct: 2, gainPct: 2, feePct: 0.1, maxDays: 7 };
+  const DEFAULTS = { totalEur: 5500, parts: 3, stepPct: 2, gainPct: 2, feePct: 0.1 };
   const num = v => (typeof v === 'number' ? v : Number(String(v == null ? '' : v).replace(/[\s  ]/g, '').replace(',', '.')));
 
   /** Une seule strategy : seul le capital se règle. */
@@ -18,19 +18,16 @@
   const trancheEur = c => c.totalEur / c.parts;
   const sellPrice = (c, entry) => (entry * (1 + c.gainPct / 100)) / (1 - c.feePct / 100) ** 2;
 
-  /** Instant (s) où un palier non revendu doit l'être au prix du marché ; null pour un achat hors strategy. */
-  const deadline = (c, tr) => (tr.free || tr.old || !(tr.time > 0) ? null : tr.time + c.maxDays * 86400);
-
   /**
    * Échelle des paliers. start = prix de la zone (null : pas de zone) ; held = [{ id, entry, qty, amountUsdt, time, free }].
    * free : achat déclaré hors strategy (suivi et revente, sans compter dans les 3 paliers).
-   * → slots du plus haut au plus bas : { n, kind: 'held', tranche, entry, sell, deadline } ou { n, kind: 'buy', buy, sell, start, next }.
+   * → slots du plus haut au plus bas : { n, kind: 'held', tranche, entry, sell } ou { n, kind: 'buy', buy, sell, start, next }.
    * next : le prochain achat à préparer.
    */
   function plan(c, start, held) {
     held = held || [];
     const k = 1 - c.stepPct / 100, mine = held.filter(x => !x.free);
-    const slots = held.map(tr => ({ kind: 'held', tranche: tr, entry: tr.entry, sell: sellPrice(c, tr.entry), deadline: deadline(c, tr) }));
+    const slots = held.map(tr => ({ kind: 'held', tranche: tr, entry: tr.entry, sell: sellPrice(c, tr.entry) }));
     let p = mine.length ? Math.min(...mine.map(x => x.entry)) * k : start;
     for (let i = mine.length; i < c.parts && p > 0; i++, p *= k) slots.push({ kind: 'buy', buy: p, sell: sellPrice(c, p), start: !mine.length && i === 0, next: i === mine.length });
     slots.sort((x, y) => (y.entry || y.buy) - (x.entry || x.buy));
@@ -50,7 +47,7 @@
     return { usdt, pct: (usdt / tr.amountUsdt) * 100 };
   }
 
-  const api = { DEFAULTS, normalize, trancheEur, sellPrice, deadline, plan, buyTranche, pnl };
+  const api = { DEFAULTS, normalize, trancheEur, sellPrice, plan, buyTranche, pnl };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Ladder = api;
 })(typeof window !== 'undefined' ? window : globalThis);

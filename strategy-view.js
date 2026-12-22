@@ -8,7 +8,7 @@
   const t = (k, v) => I18n.t(k, v);
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   const PERIODS = { 6: 182, 12: 365, 30: 912 };
-  const WORDS = ['zone', 'chance', 'live', 'palier', 'stage', 'mom', 'agit', 'flow', 'sweep'];
+  const WORDS = ['zone', 'chance', 'miss', 'stuck', 'live', 'palier', 'stage', 'mom', 'agit', 'flow', 'sweep'];
   const GONE = ['struct', 'sr', 'profile', 'ema', 'long', 'volume', 'updown', 'masters', 'famous', 'small', 'allin', 'trail', 'strats'];
   let period = '6', result = null, busy = false;
 
@@ -35,13 +35,13 @@
     const g = el('div'); g.innerHTML = lineChart(p.equity.map(v => v * k), [[0, '2020'], ...years, [p.equity.length - 1, '2026']].filter((x, i, a) => !i || x[1] !== a[i - 1][1]), t('pf.aria', { c: coin }));
     box.append(g.firstChild);
     box.append(dl([
-      [t('pf.sells'), App.num(p.sells, 0)], [t('pf.win'), p.win + ' %'], [t('pf.median'), App.duration(p.median * 3600)],
-      [t('pf.loss'), App.pct(p.lossPct), 'down'], [t('pf.full'), p.full + ' %'], [t('pf.worst'), App.eur(p.worst * k), 'down'],
+      [t('pf.sells'), App.num(p.sells, 0)], [t('pf.median'), App.duration(p.median * 3600)], [t('pf.d30'), App.num(p.in720, 0) + ' %'], [t('pf.long'), App.duration(p.longest * 3600)],
+      [t('pf.full'), p.full + ' %'], [t('pf.worst'), App.eur(p.worst * k), 'down'],
     ]));
     box.append(el('h3', '', t('pf.cmp')));
     const tb = el('table', 'cmp'); tb.innerHTML = `<thead><tr><th></th><th>${t('pf.mean')}</th><th>${t('pf.lose')}</th><th>${t('pf.bad')}</th></tr></thead>`;
     const body = el('tbody');
-    for (const q of ['zone', 'nolimit', 'classic', 'hold']) { const r = el('tr', q === 'zone' ? 'me' : ''); r.append(el('th', '', t('pf.' + q)), el('td', '', App.eur(w[q].mean * k)), el('td', '', w[q].lose + ' %'), el('td', '', App.eur(w[q].bad * k))); body.append(r); }
+    for (const q of ['zone', 'limit', 'classic', 'hold']) { const r = el('tr', q === 'zone' ? 'me' : ''); r.append(el('th', '', t('pf.' + q)), el('td', '', App.eur(w[q].mean * k)), el('td', '', w[q].lose + ' %'), el('td', '', App.eur(w[q].bad * k))); body.append(r); }
     tb.append(body); box.append(tb, el('p', 'fine', t('pf.note')));
   }
 
@@ -73,7 +73,7 @@
     box.append(dl(s.by.map(x => [t('bt.by', { c: App.coin(x.sym), n: App.num(x.sells, 0), h: App.pct(x.holdPct, 0) }), App.eur(x.profitEur), x.profitEur >= 0 ? 'up' : 'down'])));
     const g = el('div'); g.innerHTML = lineChart(v.map(x => x.value - c.totalEur), [[0, App.date(v[0].time, false)], [v.length - 1, App.date(v[v.length - 1].time, false)]], t('bt.aria'));
     box.append(g.firstChild);
-    box.append(dl([[t('pf.median'), s.sells ? App.duration(s.medianHours * 3600) : '—'], [t('pf.win'), s.sells ? App.num(100 * s.wins / s.sells, 0) + ' %' : '—'], [t('pf.full'), App.num(s.fullPct, 0) + ' %'], [t('pf.worst'), App.eur(s.worstLatentEur), 'down'], [t('bt.zone'), App.num(s.zonePct, 0) + ' %']]));
+    box.append(dl([[t('pf.median'), s.sells ? App.duration(s.medianHours * 3600) : '—'], [t('pf.full'), App.num(s.fullPct, 0) + ' %'], [t('pf.worst'), App.eur(s.worstLatentEur), 'down'], [t('bt.zone'), App.num(s.zonePct, 0) + ' %']]));
   }
 
   function renderWords() {

@@ -1,0 +1,29 @@
+NE JAMAIS VENDRE À PERTE, ET « J'ACHÈTE MAINTENANT OU J'ATTENDS ? » (22 déc. 2026)
+Données : bougies 5 min BTC et ETH, juillet 2020 à décembre 2026, chances calculées par des modèles appris sur le passé. Scripts : scripts/attendre/.
+
+1) SEUIL DE LA ZONE QUAND ON GARDE JUSQU'À +2 % NET (un compte de 5 500 € pour BTC et ETH, 3 paliers), par période de 6 mois
+seuil   depuis 2020                         depuis 2024                         3 paliers bloqués (2024+)
+75 %    +709 €, 42 % perdantes              +560 €, 44 %                        75 % du temps
+77 %    +929 €, 38 %                        +290 €, 54 %                        88 %
+79 %    +1 336 €, 23 %                      +1 229 €, 18 %                      67 %
+80 %    +1 645 €, 17 %                      +1 212 €, 19 %                      61 %, 180 j d'affilée au pire
+81 %    +1 687 €, 13 %                      +1 414 €, 8 %                       44 %
+83 %    +1 530 €, 16 %                      +1 102 €, 15 %                      46 %
+87 %    +1 321 €, 15 %                      +974 €, 8 %                         15 %
+Plateau de 79 à 87 % : 80 % retenu (la zone la plus proche du plateau, pas le meilleur chiffre).
+Avec 77 % et vente à perte après 7 jours : +1 482 €, 9 % / +1 445 €, 12 %. Ne jamais vendre à perte a donc un prix : l'argent bloqué.
+Achats à 80 % depuis 2024 (172, un par jour au plus) : +2 % net atteint en 3 j 83 %, 7 j 94 %, 30 j 98 % ; attente max 157 j ; pire baisse −52 %.
+Au hasard : 58 %, 72 %, 86 %. Depuis 2020 au seuil 80 % : attente max 572 j.
+
+2) LA CHANCE AFFICHÉE EST-ELLE JUSTE ? (achat à chaque heure, 112 796 heures depuis 2020)
+annoncé 49 → 3 j 51 %, 30 j 85 % | 58 → 60, 88 | 62 → 61, 89 | 67 → 66, 89 | 72 → 73, 92 | 77 → 78, 95 | 82 → 82, 95 | 87 → 86, 94 | 93 → 92, 97
+Depuis 2024 : 62 → 60, 67 → 62, 72 → 72, 77 → 77, 82 → 79, 87 → 85.
+Risque affiché « plus d'un mois » = 100 − la colonne 30 j, lissé (Rebound.stuck).
+
+3) ATTENDRE LA ZONE (80 %) QUAND LE PRIX EST AU-DESSUS, sous 3 jours (depuis 2020)
+zone à 0-2 % : touchée d'abord 71 %, +2 % d'abord 29 % | 2-4 % : 41, 58 | 4-6 % : 27, 67 | 6-8 % : 18, 67 | 8-10 % : 11, 64
+Prochaine entrée en zone, BTC ou ETH, depuis 2024 : 14,9 jours une fois sur deux, 37 jours trois fois sur quatre, 64 jours neuf fois sur dix.
+
+4) ERREUR CORRIGÉE DANS direct.js (v25) : « lequel d'abord » recevait des coefficients énormes sur des colonnes constantes (72 h) ; l'arrondi à
+6 chiffres les faussait. En marché calme, ±2,2 % : annoncé 15 % / 15 %, réel 42 % / 37 %. Le « risque de repasser par le prix d'achat » était donc
+trop bas. Après correction : 37 → 43, 47 → 48 ; +2,2 % contre −8 % : 52 → 55, 70 → 70. `reach` (chance de vendre) n'était pas touché.

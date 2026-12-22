@@ -529,3 +529,12 @@ Indicateur TradingView donné par l'utilisateur (Pine v6, non recopié dans le d
 
 - **Résultat** : pas de gain en plus démontré, deux fois plus de périodes perdantes. Zone et paliers inchangés. Chiffres : `recherche/2026-12-22-tout-d-un-coup.txt`.
 - **`Rebound.account(markets, c, from)`** : plusieurs cryptos, un seul capital, 3 paliers au total. Le test de l'onglet Stratégie l'utilise ; `proof.js` et le Journal comptent encore un capital par crypto.
+
+## 23. Version 27 (22 déc. 2026) : jamais à perte, acheter ou attendre
+
+**Demande** : ne jamais vendre à perte ; savoir s'il faut acheter ou attendre, avec un pourcentage ; peur de louper la hausse.
+
+- **Règle** : `Rebound.MIN` = 80 (77 avant), plus de limite de 7 jours (`Ladder.deadline` supprimé). Avec 77 % et sans vente à perte, 54 % des périodes perdaient depuis 2024 ; plateau de 79 à 87 %.
+- **`#choice`** (home-view.js, sous le verdict, sans palier détenu) : chance d'acheter maintenant et d'attendre la zone, `Rebound.stuck` (risque de plus de 30 jours), `Direct.first` (zone d'abord ou +2 % d'abord). Titre « Achat possible » à partir de 70 %.
+- **Corrigé** : `Direct.first` faussé par l'arrondi des coefficients depuis la v25. Toujours recontrôler les chances avec les coefficients écrits dans l'app, pas ceux du script.
+- **Preuve** : `preuve.js` compare avec l'ancienne règle (77 %, vente à 7 jours : +1 335 €, 8 % perdantes, contre +1 170 €, 12 %). Chiffres : `recherche/2026-12-22-acheter-ou-attendre.txt`.

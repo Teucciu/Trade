@@ -13,7 +13,7 @@
 })(typeof window !== 'undefined' ? window : globalThis, function (Phase, Ladder, Model) {
   'use strict';
 
-  const MIN = 77;            // % : chance exigée pour ouvrir un cycle
+  const MIN = 80;            // % : chance exigée pour ouvrir un cycle ; en ne vendant jamais à perte, 77 bloquait trop souvent (memoire.md §23)
   const STEP = 0.25, MAX = 10; // prix examinés : de 0 à 10 % sous le marché
   const WARM = 720;          // bougies 1h nécessaires avant la première note
   const DAILY = Phase.DAILY; // bougies jour à charger
@@ -211,12 +211,12 @@
 
   /**
    * Rejoue la strategy sur des bougies 1h. lv : levels(h1, daily). o : { startIndex, endIndex, always } ; always : 1er achat à −2 %
-   * sous le plus haut 24 h sans condition ; maxHours : 0 = jamais de sortie forcée (comparaisons). Aucun achat et vente du même palier dans la même bougie.
+   * sous le plus haut 24 h sans condition ; maxHours : sortie forcée au bout de x heures (comparaisons ; par défaut, jamais). Aucun achat et vente du même palier dans la même bougie.
    * → { trades, equity, held, stats } en € (capital totalEur coupé en parts).
    */
   function backtest(h1, lv, c, o) {
     o = o || {};
-    const start = Math.max(o.startIndex || 0, 24), end = Math.min(o.endIndex || h1.length, h1.length), fee = 1 - c.feePct / 100, hold = (o.maxHours == null ? c.maxDays * 24 : o.maxHours) || Infinity, part = Ladder.trancheEur(c), k = 1 - c.stepPct / 100;
+    const start = Math.max(o.startIndex || 0, 24), end = Math.min(o.endIndex || h1.length, h1.length), fee = 1 - c.feePct / 100, hold = o.maxHours || Infinity, part = Ladder.trancheEur(c), k = 1 - c.stepPct / 100;
     const held = [], trades = [], equity = [];
     let realized = 0, worst = 0, full = 0, inMarket = 0, cycles = 0, lastSell = -1, peak = c.totalEur, maxDd = 0, zoned = 0;
     const value = p => held.reduce((a, x) => a + (part * fee / x.entry) * p * fee - part, 0);
@@ -225,7 +225,7 @@
       const q = h1[i];
       for (let j = held.length - 1; j >= 0; j--) {
         const x = held[j];
-        const late = i - x.i >= hold; // 7 jours passés : vente au marché à l'ouverture
+        const late = i - x.i >= hold; // sortie forcée : vente au marché à l'ouverture
         if (x.i >= i || (!late && q.high < x.sell)) continue;
         const exit = late ? q.open : x.sell, pnl = part * ((exit / x.entry) * fee * fee - 1);
         realized += pnl; lastSell = i;
@@ -257,12 +257,24 @@
   }
 
   /**
+   * Risque (%) d'attendre plus de 30 jours les +2 % net, selon la chance de rebond au moment de l'achat : mesuré à chaque heure
+   * de juillet 2020 à novembre 2026, BTC et ETH (docs/recherche/2026-12-22-acheter-ou-attendre.txt).
+   */
+  const STUCK = [[49, 15], [58, 12], [67, 11], [72, 8], [77, 5], [87, 5], [93, 3]];
+  function stuck(chance) {
+    let i = 1;
+    while (i < STUCK.length - 1 && chance > STUCK[i][0]) i++;
+    const [a, p] = STUCK[i - 1], [b, q] = STUCK[i];
+    return p + (q - p) * Math.min(1, Math.max(0, (chance - a) / (b - a)));
+  }
+
+  /**
    * Même stratégie sur plusieurs cryptos avec un seul capital : 3 paliers au total, à la première crypto qui arrive dans sa zone.
    * markets : [{ sym, h1, lv }], from : heure de début (s). Avec une seule crypto, même résultat que backtest().
    * → { trades, equity, held, stats }
    */
   function account(markets, c, from) {
-    const fee = 1 - c.feePct / 100, k = 1 - c.stepPct / 100, part = Ladder.trancheEur(c), hold = c.maxDays * 24;
+    const fee = 1 - c.feePct / 100, k = 1 - c.stepPct / 100, part = Ladder.trancheEur(c);
     const mk = markets.map(m => ({ sym: m.sym, h1: m.h1, lv: m.lv, i: Math.max(24, m.h1.findIndex(q => q.time >= from)), held: [], last: 0, lastSell: -1, cur: null }));
     for (const m of mk) m.start = m.i;
     const trades = [], equity = [], used = () => mk.reduce((a, m) => a + m.held.length, 0);
@@ -274,11 +286,11 @@
       for (const m of mk) { // les ventes d'abord : elles libèrent l'argent
         const q = m.cur; if (!q) continue;
         for (let j = m.held.length - 1; j >= 0; j--) {
-          const x = m.held[j], late = m.i - x.i >= hold;
-          if (!late && q.high < x.sell) continue;
-          const exit = late ? q.open : x.sell, pnl = part * ((exit / x.entry) * fee * fee - 1);
+          const x = m.held[j];
+          if (q.high < x.sell) continue;
+          const exit = x.sell, pnl = part * ((exit / x.entry) * fee * fee - 1);
           realized += pnl; m.lastSell = m.i;
-          trades.push({ sym: m.sym, entry: x.entry, exit, entryTime: x.time, exitTime: time, netPct: (pnl / part) * 100, pnlEur: pnl, n: x.n, bars: m.i - x.i, outcome: late ? 'time' : 'target' });
+          trades.push({ sym: m.sym, entry: x.entry, exit, entryTime: x.time, exitTime: time, netPct: (pnl / part) * 100, pnlEur: pnl, n: x.n, bars: m.i - x.i, outcome: 'target' });
           m.held.splice(j, 1);
         }
       }
@@ -312,5 +324,5 @@
     return { trades, equity, held: mk.flatMap(m => m.held), stats };
   }
 
-  return { MIN, STEP, MAX, WARM, DAILY, BOX, MODELS, modelAt, at, chance, effect, zone, each, levels, box, now, verdict, backtest, account };
+  return { MIN, STEP, MAX, WARM, DAILY, BOX, MODELS, modelAt, at, chance, effect, zone, each, levels, box, now, verdict, stuck, backtest, account };
 });

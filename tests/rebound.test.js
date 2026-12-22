@@ -14,8 +14,9 @@ test('chance de rebond : mêmes valeurs que la recherche', () => {
   assert.equal(R.chance(BTC, BTC.open * 0.5), R.chance(BTC, BTC.open * 0.9));
 });
 
-test('zone : le prix le plus haut au seuil demandé ; creux du 16 décembre vu dès 42 699', () => {
-  assert.equal(R.zone(BTC).drop, 0);
+test('zone : le prix le plus haut au seuil demandé ; creux du 16 décembre à 42 699', () => {
+  assert.equal(R.zone(BTC, 77).drop, 0);
+  assert.deepEqual([R.MIN, R.zone(BTC).drop], [80, 1]); // au seuil de l'app, 1 % plus bas
   const z = R.zone(BTC, 82);
   assert.ok(z.chance >= 82 && z.drop > 0 && R.chance(BTC, BTC.open * (1 - (z.drop - R.STEP) / 100)) < 82);
   assert.equal(R.zone(BTC, 99), null);
@@ -110,13 +111,13 @@ test('backtest : 3 paliers, chacun revendu à +2 % net, pas de vente dans la bou
   for (const t of r.trades) assert.ok(Math.abs(t.pnlEur - 20) < 1e-6);
   assert.equal(r.held.length, 0);
   assert.equal(r.stats.cycles, 1);
-  // pas de rebond : vente au prix du marché, 7 jours (168 bougies) après l'achat, à l'ouverture
+  // comparaison avec une sortie forcée : vente au prix du marché, 168 bougies après l'achat, à l'ouverture
   const flat = Array.from({ length: 24 + 180 }, (_, i) => bar(i, i < 24 ? 100 : 97, i < 24 ? 100 : 98, 97, 97));
-  const late = R.backtest(flat, new Float64Array(204).fill(98), c, { startIndex: 24, endIndex: 24 + 169 });
+  const late = R.backtest(flat, new Float64Array(204).fill(98), c, { startIndex: 24, endIndex: 24 + 169, maxHours: 168 });
   assert.equal(late.trades.length, 1);
   assert.deepEqual([late.trades[0].bars, late.trades[0].exit, late.trades[0].outcome], [168, 97, 'time']);
   assert.ok(Math.abs(late.trades[0].pnlEur - 1000 * (0.999 ** 2 - 1)) < 1e-9); // achetée à l'ouverture (97), revendue 97 : seulement les frais
-  assert.equal(R.backtest(flat, new Float64Array(204).fill(98), c, { startIndex: 24, maxHours: 0 }).trades.length, 0);
+  assert.equal(R.backtest(flat, new Float64Array(204).fill(98), c, { startIndex: 24 }).trades.length, 0); // la règle de l'app : jamais à perte
   // sans zone : rien
   assert.equal(R.backtest(h, new Float64Array(28).fill(NaN), c, { startIndex: 24 }).stats.cycles, 0);
   assert.ok(R.backtest(h, new Float64Array(28).fill(NaN), c, { startIndex: 24, always: true }).stats.cycles >= 1);
@@ -141,4 +142,10 @@ test('account : une crypto = backtest ; deux cryptos = un seul capital, 3 palier
   assert.deepEqual(two.held.map(q => q.sym), ['A', 'A', 'B']);
   assert.equal(two.stats.fullPct, 100);
   assert.equal(R.account([{ sym: 'A', h1: [], lv: [] }], c, 0).stats, null);
+});
+
+test('stuck : le risque de rester bloqué baisse quand la chance monte', () => {
+  let p = 100;
+  for (let c = 0; c <= 100; c++) { const x = R.stuck(c); assert.ok(x <= p && x >= 3 && x <= 15); p = x; }
+  assert.equal(R.stuck(72), 8);
 });
