@@ -69,6 +69,7 @@
     const s = window.HomeView && HomeView.state(), y0 = price ? series.priceToCoordinate(price) : null;
     const plotW = w - chart.priceScale('right').width(), plotH = h - chart.timeScale().height();
     const sweep = sweepAt ? (performance.now() - sweepAt) / 1300 : 1;
+    countdown(y0, plotW, plotH, w);
     const key = [w, h, y0, plotW, plotH, picked, s && s.rb && s.rb.f.time, s && s.rb && s.rb.f.open, s && s.zone && s.zone.price, series.coordinateToPrice(0), series.coordinateToPrice(100), lines().map(l => l.kind + l.price).join(), boxed && s && s.rb && Math.floor(s.rb.now)].join('|');
     if (key === last && !dirty && !sweepAt) return; // après l'animation : une dernière image, sans le trait
     last = key; dirty = false;
@@ -86,6 +87,17 @@
     levels(s, c, plotW, plotH, area);
     if (picked) { const y = series.priceToCoordinate(picked); if (y != null) { ctx.setLineDash([2, 3]); line(0, plotW, y, c.ink, 1); ctx.setLineDash([]); } }
     ctx.restore();
+  }
+  /** Compte à rebours de la bougie en cours, sous l'étiquette du prix (au-dessus tout en bas du graphique). */
+  let shown = '';
+  function countdown(y0, plotW, plotH, w) {
+    const el = $('countdown');
+    if (y0 == null || !live) { if (!el.hidden) { el.hidden = true; shown = ''; } return; }
+    const text = Market.countdown(prefs.interval, Date.now()), c = App.colors().chart, bg = live.close >= live.open ? c.up : c.down;
+    const y = Math.max(0, Math.min(plotH, y0)), top = Math.round(y + 8 + 18 > plotH ? y - 26 : y + 8), k = [text, bg, top, plotW, w].join('|');
+    if (k === shown) return;
+    shown = k; el.hidden = false; el.textContent = text;
+    Object.assign(el.style, { top: top + 'px', left: plotW + 'px', width: w - plotW + 'px', background: bg, color: Theme.contrast('#0a1d28', bg) > 4.5 ? '#0a1d28' : '#ffffff' });
   }
   function line(x0, x1, y, col, width) { ctx.strokeStyle = col; ctx.lineWidth = width; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke(); }
 

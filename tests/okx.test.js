@@ -200,3 +200,12 @@ test('limitOrder : prix et quantité au pas OKX, minimum respecté', () => {
   assert.deepEqual(M.limitOrder('BTCUSDT', 'sell', 45437.21, 0.011284), { price: 45437.3, qty: 0.01128, ok: true });
   assert.deepEqual(M.limitOrder('BTCUSDT', 'sell', 45437.2, 0.01), { price: 45437.2, qty: 0.01, ok: true });   // déjà au pas : inchangé
 });
+
+test('countdown : temps avant la fin de la bougie', () => {
+  const O = require('../okx.js'), at = (h, m, s) => Date.UTC(2026, 11, 22, h, m, s);
+  assert.equal(O.countdown('15m', at(10, 14, 55)), '00:05');
+  assert.equal(O.countdown('1h', at(10, 0, 0)), '60:00');
+  assert.equal(O.countdown('1h', at(10, 47, 55)), '12:05');
+  assert.equal(O.countdown('4h', at(20, 47, 55)), '3:12:05'); // bougie de 20 h à minuit UTC
+  assert.equal(O.countdown('1d', at(23, 59, 59)), '0:00:01');
+});

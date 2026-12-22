@@ -589,3 +589,7 @@ Indicateur TradingView donné par l'utilisateur (Pine v6, non recopié dans le d
 - **Avant** : coller un trade vendu dans le Journal laissait l'achat ouvert à l'accueil.
 - **Maintenant** : `Journal.closedBy()` retrouve l'achat (même crypto, même jour, prix à 0,3 % près), le retire de l'accueil et garde sa chance notée à l'achat.
 - **Limite** : les alertes GitHub (app fermée) passent toutes les 3 à 7 h en réalité, pas toutes les 10 min, et `PUSH_CONFIG` n'est pas rempli. L'utilisateur met ses alertes dans OKX.
+
+## 30. Version 34 (22 déc. 2026) : compte à rebours de la bougie
+
+- Sous l'étiquette du prix, à droite du graphique : temps avant la fin de la bougie affichée (`Market.countdown`, bougies calées sur l'heure UTC), de la couleur de la bougie.

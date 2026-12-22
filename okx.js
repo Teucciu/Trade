@@ -13,6 +13,11 @@
   const BAR = { '5m': '5m', '15m': '15m', '1h': '1H', '4h': '4H', '1d': '1Dutc' };
   const INTERVAL_MS = { '5m': 300e3, '15m': 900e3, '1h': 3600e3, '4h': 14400e3, '1d': 86400e3 };
   const PAGE = 300;
+  /** Temps avant la fin de la bougie en cours : « 12:05 », ou « 3:12:05 » au-delà d'une heure (bougies calées sur l'heure UTC). */
+  function countdown(interval, now) {
+    const iv = INTERVAL_MS[interval], s = Math.ceil((iv - (now % iv)) / 1000), two = n => String(n).padStart(2, '0');
+    return (iv > 3600e3 ? Math.floor(s / 3600) + ':' + two(Math.floor(s / 60) % 60) : two(Math.floor(s / 60))) + ':' + two(s % 60);
+  }
   // OKX : 20 requêtes / 2 s sur l'historique → au moins 105 ms entre deux requêtes ; retryMs : attente avant de réessayer
   const config = { pauseMs: 105, retryMs: 1000, retries: 3 };
 
@@ -207,7 +212,7 @@
     };
   }
 
-  const api = { BAR, INTERVAL_MS, config, instId, parseRow, parseWs, parseTrade, fetchCandles, fetchHistory, fetchTicker, limitOrder, subscribe, subscribeTrades };
+  const api = { BAR, INTERVAL_MS, countdown, config, instId, parseRow, parseWs, parseTrade, fetchCandles, fetchHistory, fetchTicker, limitOrder, subscribe, subscribeTrades };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Market = api;
 })(typeof window !== 'undefined' ? window : globalThis);
