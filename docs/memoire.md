@@ -567,3 +567,5 @@ Indicateur TradingView donné par l'utilisateur (Pine v6, non recopié dans le d
 - **Enregistré** : `chance` sur le palier au clic « J'ai acheté » (`home-view.js`), recopiée dans le trade à la vente. `hit` : heures pour faire +2 % net, 0 si raté après 3 jours, absent tant qu'on ne sait pas. `calc` : chance recalculée après coup. `fx` : prix en € pour 1 USDT à l'heure d'achat.
 - **Achats importés ou anciens** : `score()` (`journal-view.js`) les complète avec `Feed.past` (depuis juillet 2026). Ajout à la main : pas d'heure d'achat, donc pas de chance.
 - **Bilan honnête** : `Journal.compare` compte aussi les paliers encore détenus, et seulement les achats de plus de 3 jours (les réussites arrivent plus vite que les échecs). L'heure de l'achat est ignorée dans `Journal.outcome`.
+
+**Précision, dernier tour (22 déc. 2026)** : réseaux de neurones, sens imposé, recalage récent, réapprentissage mensuel, or, euro, stablecoins, chance lissée, autre crypto : rien ne passe dans les deux périodes. Modèle inchangé. Chiffres : `recherche/2026-12-22-limite-du-modele.txt`.
