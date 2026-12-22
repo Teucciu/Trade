@@ -107,6 +107,7 @@
     const ol = $('steps'), r = App.rate(), c = App.cfg();
     $('ladder').hidden = !s.slots.length || !s.price;
     ol.textContent = '';
+    $('to-widget').hidden = !Object.values(prefs.held).some(a => a.length);
     if (!s.price) return;
     for (const x of s.slots) {
       const li = el('li', x.kind + (x.next ? ' next' : '')), held = x.kind === 'held', p = held ? x.entry : x.buy;
@@ -236,6 +237,7 @@
 
   App.on('start', () => {
     eur(); setInterval(eur, 600e3);
+    $('to-widget').addEventListener('click', e => App.copy(t('st.widgetMsg') + '\n' + JSON.stringify(Ladder.widget(prefs.held, Date.now())), e.currentTarget));
     document.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (b) App.copy(b.dataset.copy, b); });
     $('order').addEventListener('click', e => { const b = e.target.closest('[data-buy]'); if (b) open('buy', +b.dataset.buy); });
     $('steps').addEventListener('click', e => { const b = e.target.closest('[data-sell]'); if (b) open('sell', App.held().find(x => x.id === b.dataset.sell)); });

@@ -56,7 +56,13 @@
     return { usdt, pct: (usdt / tr.amountUsdt) * 100 };
   }
 
-  const api = { DEFAULTS, normalize, trancheEur, sellPrice, nextBuy, plan, buyTranche, pnl };
+  /** Positions détenues au format lu par le widget iPhone « Ma position » (data.json) : prix et montants en USDT, heures en ms. */
+  function widget(held, now) {
+    const positions = Object.keys(held || {}).flatMap(sym => (held[sym] || []).map(x => ({ coin: sym.replace('USDT', ''), entry: +(+x.entry).toFixed(2), amount: +(+x.amountUsdt).toFixed(2), time: x.time ? x.time * 1000 : null })));
+    return { at: new Date(now).toISOString().slice(0, 19) + 'Z', positions };
+  }
+
+  const api = { DEFAULTS, normalize, trancheEur, sellPrice, nextBuy, plan, buyTranche, pnl, widget };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Ladder = api;
 })(typeof window !== 'undefined' ? window : globalThis);

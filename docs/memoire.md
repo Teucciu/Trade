@@ -569,3 +569,10 @@ Indicateur TradingView donné par l'utilisateur (Pine v6, non recopié dans le d
 - **Bilan honnête** : `Journal.compare` compte aussi les paliers encore détenus, et seulement les achats de plus de 3 jours (les réussites arrivent plus vite que les échecs). L'heure de l'achat est ignorée dans `Journal.outcome`.
 
 **Précision, dernier tour (22 déc. 2026)** : réseaux de neurones, sens imposé, recalage récent, réapprentissage mensuel, or, euro, stablecoins, chance lissée, autre crypto : rien ne passe dans les deux périodes. Modèle inchangé. Chiffres : `recherche/2026-12-22-limite-du-modele.txt`.
+
+## 27. Version 31 (22 déc. 2026) : widget iPhone « Ma position »
+
+- **Widget** : fait avec le modèle « iPhone widget » de Claude (application Claude, iOS 26.4 ou plus), dans un artefact privé, hors du dépôt. Prix OKX, gain en €, vente à +2 % net, chance sous 1, 3 et 7 jours (coefficients `up` de `direct.js`, recopiés : les changer aussi là-bas). 300 bougies 1 h + 4 h au lieu de 721 bougies 1 h : écart moyen 0,26 point, 1 au plus.
+- **Lien avec l'app** : un widget ne peut pas lire les données du téléphone de l'app. « Copier pour le widget » (accueil, sous les paliers) copie `Ladder.widget()` ; collé dans Claude, ce texte remplace le `data.json` du widget. Sans cela, ses boutons « Acheté » (prix du moment, 5000 €) et « Vendu » suffisent.
+- **Limite d'iOS** : le widget demande un nouveau prix toutes les 5 minutes, iOS n'accorde souvent que 15 à 60 minutes. Le bouton ↻ le fait tout de suite.
+- **Vie privée** : ne jamais mettre la position dans ce dépôt public.

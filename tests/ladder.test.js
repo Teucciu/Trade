@@ -50,3 +50,9 @@ test('achat hors strategy : suivi, sans prendre la place d\'un palier', () => {
   assert.deepEqual(s.map(x => [x.kind, x.n]), [['held', 0], ['buy', 1], ['buy', 2], ['buy', 3]]);
   assert.equal(L.plan(c, null, [f]).length, 1);
 });
+
+test('widget iPhone : toutes les positions, en USDT, heures en millisecondes', () => {
+  const tr = L.buyTranche(c, 'a', 60000.5, 5512, 1000);
+  assert.deepEqual(L.widget({ BTCUSDT: [tr], ETHUSDT: [{ entry: 1310.123, amountUsdt: 2000 }] }, 0), { at: '1970-01-01T00:00:00Z', positions: [{ coin: 'BTC', entry: 60000.5, amount: 5512, time: 1e6 }, { coin: 'ETH', entry: 1310.12, amount: 2000, time: null }] });
+  assert.deepEqual(L.widget({}, 0).positions, []);
+});

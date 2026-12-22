@@ -95,7 +95,9 @@ main { padding-bottom: calc(var(--bar) + var(--sab) + 24px); }
 .copy .ok { position: absolute; top: 9px; right: 12px; font-size: 13px; font-weight: 600; color: var(--up); opacity: 0; background: var(--surface2); padding-left: 6px; z-index: 1; }
 .copy.done .ok { opacity: 1; }
 .then { margin: 14px 0; color: var(--muted); }
-#order .line { width: 100%; }
+#order .line, #to-widget { width: 100%; }
+#to-widget { margin-top: 12px; }
+#to-widget.done { color: var(--accent-text); }
 #steps { border-left: 2px solid var(--line); margin-left: 5px; }
 #steps li { position: relative; display: flex; align-items: center; gap: 14px; padding: 9px 0 9px 18px; min-height: 60px; }
 #steps .n { position: absolute; left: -8px; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); border: 2px solid var(--muted); font-size: 0; }
