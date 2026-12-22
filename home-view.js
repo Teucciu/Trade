@@ -17,7 +17,9 @@
     const v = rb && price ? Rebound.verdict(rb, price) : null;
     // prix du 1er achat : la zone, ou le prix actuel s'il est déjà dedans
     const start = v && v.kind === 'buy' ? price : zone ? zone.price : null;
-    return { price, rb, zone, held, mine, verdict: v, start, slots: Ladder.plan(App.cfg(), start, held), error: d.error, phase: d.phase };
+    const live = Direct.state(d.h1, price, prefs.symbol === 'ETHUSDT'), slots = Ladder.plan(App.cfg(), start, held), now = Date.now() / 1000;
+    if (live) for (const s of slots) if (s.kind === 'held') s.live = Direct.track(live, App.cfg(), s.tranche, now); // chance d'atteindre la vente, au prix du moment
+    return { price, rb, zone, held, mine, verdict: v, start, slots, live, error: d.error, phase: d.phase };
   }
   const chanceAt = p => { const rb = Feed.get(prefs.symbol).rb, now = ChartView.price(); return rb && p > 0 && now && p <= now * 1.0005 ? Rebound.chance(rb.f, p) : null; };
 
@@ -26,7 +28,7 @@
     if (!shown || !shown.verdict) return [];
     const out = [];
     for (const s of shown.slots) {
-      if (s.kind === 'held') { out.push({ kind: 'held', price: s.entry, label: s.n ? t('ln.held', { n: s.n }) : t('ln.free') }, { kind: 'sell', price: s.sell, label: t('ln.sell') }); } else if (s.next) out.push({ kind: 'buy', main: true, price: s.buy, label: s.start ? t('ln.zone', { c: Math.floor(shown.verdict.chance) }) : t('ln.buy', { n: s.n }) });
+      if (s.kind === 'held') { out.push({ kind: 'held', price: s.entry, label: s.n ? t('ln.held', { n: s.n }) : t('ln.free') }, { kind: 'sell', price: s.sell, label: s.live && s.live.sell ? t('ln.sellC', { c: Math.floor(s.live.sell) }) : t('ln.sell') }); } else if (s.next) out.push({ kind: 'buy', main: true, price: s.buy, label: s.start ? t('ln.zone', { c: Math.floor(shown.verdict.chance) }) : t('ln.buy', { n: s.n }) });
       else out.push({ kind: 'next', price: s.buy, label: t('ln.buy', { n: s.n }) });
     }
     return out;
@@ -44,8 +46,9 @@
       if (done) return ['buy', t('v.sold', { p: App.price(done.sell) }), t('v.soldSub')];
       const old = s.slots.find(x => x.deadline && x.deadline * 1000 <= Date.now());
       if (old) return ['late', t('v.late', { p: App.price(old.entry) }), t('v.lateSub')];
-      const full = s.mine.length >= App.cfg().parts, nx = s.slots.find(x => x.next), sell = Math.min(...s.mine.map(x => Ladder.sellPrice(App.cfg(), x.entry)));
-      return ['hold', t('v.hold', { p: App.price(sell) }), full ? t('v.holdFull') : t('v.holdNext', { p: App.price(nx.buy), n: s.mine.length })];
+      const full = s.mine.length >= App.cfg().parts, nx = s.slots.find(x => x.next), first = s.slots.filter(x => x.kind === 'held' && !x.free && !x.tranche.free).reduce((a, x) => (x.sell < a.sell ? x : a));
+      const half = s.live && Direct.far(s.live, 50, 24, 1);
+      return ['hold', t('v.hold', { p: App.price(first.sell) }), [first.live && first.live.sell ? t(first.live.until ? 'v.live' : 'v.liveFree', { c: Math.floor(first.live.sell), d: App.date(first.live.until || 0) }) : '', half ? t('v.half', { p: App.price(half) }) : '', full ? t('v.holdFull') : t('v.holdNext', { p: App.price(nx.buy), n: s.mine.length })].filter(Boolean).join(' ')];
     }
     const c = Math.floor(v.chance);
     if (v.kind === 'buy') return ['buy', t('v.buy'), t('v.buySub', { c })];
@@ -94,6 +97,11 @@
         end.append(v, b);
       } else end.append(el('span', '', App.pct((p / s.price - 1) * 100)));
       li.append(end);
+      if (x.live && x.live.sell) {
+        const c = Math.floor(x.live.sell), w = el('div', 'live'), m = el('div', 'meter'), i = el('i'); i.style.width = c + '%'; m.append(i);
+        w.append(m, el('p', '', t(x.live.until ? 'st.live' : 'st.liveFree', { c }) + (x.live.back == null ? '' : ' ' + t('st.back', { c: Math.round(x.live.back) }))));
+        li.append(w);
+      }
       ol.append(li);
     }
   }
@@ -132,7 +140,7 @@
     $('chg').textContent = chg == null ? '' : t('p.d24', { p: App.pct(chg) });
     $('chg').className = chg > 0 ? 'up' : chg < 0 ? 'down' : '';
     document.title = `${App.price(p)} ${App.coin()}`;
-    const s = state(), k = [prefs.symbol, I18n.getLang(), s.rb && s.rb.f.time, s.rb && Math.floor(s.rb.now), s.verdict && [s.verdict.kind, Math.floor(s.verdict.chance), (s.verdict.dist || 0).toFixed(1)], s.held.length, s.verdict && s.verdict.kind === 'buy' ? App.price(p) : '', s.slots.map(x => x.kind === 'held' && p >= x.sell).join(), s.held.map(x => Math.round(Ladder.pnl(App.cfg(), x, p).usdt)).join(), !!r].join('|');
+    const s = state(), k = [prefs.symbol, I18n.getLang(), s.rb && s.rb.f.time, s.rb && Math.floor(s.rb.now), s.verdict && [s.verdict.kind, Math.floor(s.verdict.chance), (s.verdict.dist || 0).toFixed(1)], s.held.length, s.verdict && s.verdict.kind === 'buy' ? App.price(p) : '', s.slots.map(x => x.kind === 'held' && p >= x.sell).join(), s.held.map(x => Math.round(Ladder.pnl(App.cfg(), x, p).usdt)).join(), s.slots.map(x => x.live && x.live.sell && [Math.floor(x.live.sell), x.live.back == null ? '' : Math.round(x.live.back)].join('/')).join(), !!r].join('|');
     if (k !== key) { key = k; render(); }
     alerts(s, prev, p);
     prev = p;

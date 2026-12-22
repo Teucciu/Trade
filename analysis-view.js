@@ -1,6 +1,7 @@
 /*
  * « Analyser le marché » : encadre les 6 dernières heures sur le graphique avec la chance de rebond, et affiche sous le
  * graphique le verdict puis 5 points (tendance, momentum, agitation, acheteurs, repli) avec ce que chacun ajoute ou retire.
+ * Entre les deux : jusqu'où le prix peut aller en 24 h, et qui achète ou vend en ce moment.
  * L'analyse reste à jour tant qu'elle est ouverte.
  */
 (function () {
@@ -51,11 +52,41 @@
     return out;
   }
 
-  let open = false, run = 0, ready = false, box = null;
+  let open = false, run = 0, ready = false, box = null, trades = [], stopTrades = null, timer = null;
+  const WINDOW = 15; // minutes d'échanges regardées
+
+  function listen(sym) {
+    quiet();
+    trades = [];
+    stopTrades = Market.subscribeTrades(sym, k => { const old = Date.now() - WINDOW * 60e3; trades = trades.concat(k).filter(x => x.time > old); });
+    timer = setInterval(renderLive, 2000);
+  }
+  function quiet() { if (stopTrades) stopTrades(); stopTrades = null; clearInterval(timer); }
+
+  /** Jusqu'où en 24 h (3 chances sur 4, 1 sur 2, 1 sur 4), puis les échanges des dernières minutes. */
+  function renderLive() {
+    const s = HomeView.state(), host = $('an-live');
+    if (!open || !host || !s.live) return;
+    const tb = el('table', 'cmp reach'), head = el('tr'), body = el('tbody');
+    head.append(el('th', '', ''), ...['an.c75', 'an.c50', 'an.c25'].map(k => el('th', '', t(k))));
+    const th = el('thead'); th.append(head);
+    for (const side of [1, -1]) {
+      const tr = el('tr', side > 0 ? 'up' : 'down'); tr.append(el('th', '', t(side > 0 ? 'an.high' : 'an.low')));
+      for (const c of [75, 50, 25]) { const p = Direct.far(s.live, c, 24, side); tr.append(el('td', '', p ? App.price(p) : '—')); }
+      body.append(tr);
+    }
+    tb.append(th, body);
+    const f = Direct.flow(trades, s.live, Date.now(), WINDOW), out = [el('h3', '', t('an.reach')), tb];
+    if (f) {
+      const b = Math.round(f.buy), m = el('div', 'meter two'); m.innerHTML = `<i style="width:${b}%"></i>`;
+      out.push(el('h3', '', t('an.live', { m: f.minutes })), m, el('p', '', t('an.liveV', { b, s: 100 - b }) + (f.volume == null ? '' : ' ' + t(f.volume > 1.5 ? 'an.vol1' : f.volume < 0.6 ? 'an.vol3' : 'an.vol2', { x: App.num(f.volume, 1) }))));
+    } else out.push(el('p', '', t('an.liveNone')));
+    host.replaceChildren(...out);
+  }
 
   async function start() {
     const my = ++run, sym = App.prefs.symbol, sec = $('analysis');
-    open = true; ready = false;
+    open = true; ready = false; quiet();
     sec.hidden = false;
     $('an-title').textContent = t('an.title', { c: App.coin() });
     $('an-body').textContent = '';
@@ -69,6 +100,7 @@
     if (!d.rb || !ChartView.price()) { $('an-body').textContent = ''; $('an-body').append(el('p', 'error', t('v.error') + '. ' + t('v.errorSub'))); return; }
     ready = true;
     ChartView.sweep();
+    listen(sym);
     render();
     $('an-body').classList.remove('in'); void $('an-body').offsetWidth; $('an-body').classList.add('in');
     const other = App.SYMBOLS.find(s => s !== sym);
@@ -96,7 +128,9 @@
       list.append(li);
     }
     body.textContent = '';
-    body.append(res, el('p', 'fine ptshead', t('an.pts')), list);
+    const liveBox = el('div', 'live24'); liveBox.id = 'an-live';
+    body.append(res, liveBox, el('p', 'fine ptshead', t('an.pts')), list);
+    renderLive();
     // l'autre crypto
     const other = App.SYMBOLS.find(q => q !== App.prefs.symbol), o = Feed.get(other);
     if (o.rb && o.h1) {
@@ -107,7 +141,7 @@
       body.append(b);
     }
   }
-  function close() { run++; open = ready = false; $('analysis').hidden = true; ChartView.box(false); }
+  function close() { run++; open = ready = false; quiet(); $('analysis').hidden = true; ChartView.box(false); }
 
   window.AnalysisView = { open: start, close, points, GROUPS };
   App.on('start', () => { $('analyse').addEventListener('click', start); $('an-close').addEventListener('click', close); });

@@ -8,8 +8,8 @@
   const t = (k, v) => I18n.t(k, v);
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   const PERIODS = { 6: 182, 12: 365, 30: 912 };
-  const WORDS = ['zone', 'chance', 'palier', 'stage', 'mom', 'agit', 'flow', 'sweep'];
-  const GONE = ['struct', 'sr', 'profile', 'ema', 'long', 'volume', 'famous', 'small', 'strats'];
+  const WORDS = ['zone', 'chance', 'live', 'palier', 'stage', 'mom', 'agit', 'flow', 'sweep'];
+  const GONE = ['struct', 'sr', 'profile', 'ema', 'long', 'volume', 'updown', 'masters', 'famous', 'small', 'trail', 'strats'];
   let period = '6', result = null, busy = false;
 
   /** Courbe : points = [{ x (0-1), y }], une ligne, zéro en repère. */

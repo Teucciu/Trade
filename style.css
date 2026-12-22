@@ -78,7 +78,7 @@ main { padding-bottom: calc(var(--bar) + var(--sab) + 24px); }
 .chart-wrap { position: relative; height: min(46dvh, 420px); min-height: 280px; }
 #chart, #overlay { position: absolute; inset: 0; width: 100%; height: 100%; }
 #overlay { z-index: 2; pointer-events: none; }
-#readout { position: absolute; z-index: 3; top: 6px; left: 8px; padding: 6px 10px; border-radius: 8px; background: var(--surface2); font-size: 14px; font-weight: 560; }
+#readout { position: absolute; pointer-events: none; z-index: 3; top: 6px; left: 8px; padding: 6px 10px; border-radius: 8px; background: var(--surface2); font-size: 14px; font-weight: 560; }
 #intervals { display: flex; margin: 10px var(--pad) 0; }
 #intervals button { flex: 1; padding: 4px; }
 .chart-col > .fine { margin: 12px var(--pad) 0; max-width: 68ch; }
@@ -103,6 +103,8 @@ main { padding-bottom: calc(var(--bar) + var(--sab) + 24px); }
 #steps .mid b { font-size: 18px; font-weight: 620; font-stretch: 104%; }
 #steps .mid span { font-size: 14px; color: var(--muted); }
 #steps .end { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 15px; }
+#steps .held { flex-wrap: wrap; }
+#steps .live { flex: 1 0 100%; display: grid; gap: 7px; margin-top: -4px; padding-bottom: 6px; } #steps .live .meter { height: 6px; } #steps .live .meter i { background: var(--mine); } #steps .live p { font-size: 14px; color: var(--muted); }
 #app-now { display: grid; gap: 4px; text-align: left; padding: 16px 0 0; border-radius: 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }
 #app-now b { color: var(--ink); font-weight: 640; font-stretch: 104%; }
 @media (min-width: 900px) {
@@ -128,6 +130,9 @@ main { padding-bottom: calc(var(--bar) + var(--sab) + 24px); }
 .result .say { color: var(--ink); font-size: 18px; font-weight: 560; line-height: 1.35; }
 .meter { position: relative; height: 10px; border-radius: 5px; background: var(--line); } .meter i { position: absolute; inset: 0 auto 0 0; border-radius: 5px; background: var(--muted); } .result.buy .meter i { background: var(--accent); }
 .meter u { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--accent-text); }
+.live24 { display: grid; gap: 10px; margin-top: 24px; } .live24:empty { display: none; } .live24 h3 { font-size: 17px; font-weight: 640; font-stretch: 104%; } .live24 table + h3 { margin-top: 12px; } .live24 p { color: var(--muted); }
+.reach .up td { color: var(--up); } .reach .down td { color: var(--down); }
+.meter.two { background: var(--down); } .meter.two i { background: var(--up); border-radius: 5px 0 0 5px; }
 .ptshead { margin-top: 22px; }
 .points { margin: 4px 0 14px; }
 .points details { border-bottom: 1px solid var(--line); } .points details:last-child { border: 0; }

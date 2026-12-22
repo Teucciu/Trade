@@ -1,0 +1,3 @@
+import fs from 'fs';const S=4*3600e3,NOW=Math.floor(Date.now()/S)*S;
+for(const iv of ['4h']) await Promise.all(['BNB','SOL','XRP','ADA','DOGE','LTC','LINK','AVAX','DOT','TRX','BCH','ETC'].map(async s=>{let a=Date.UTC(2019,6,1),o=[];for(;;){let r;for(let k=0;k<6;k++){try{const q=await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${s}USDT&interval=${iv}&startTime=${a}&limit=1000`);if(q.ok){r=await q.json();break}}catch(e){}await new Promise(z=>setTimeout(z,1000*(k+1)))}
+ if(!r)throw new Error(s);o.push(...r);if(r.length<1000)break;a=r.at(-1)[0]+1}fs.writeFileSync(`data/${s}4h.json`,JSON.stringify(o.filter(x=>x[0]<NOW).map(x=>[x[0]/1000,+x[1],+x[2],+x[3],+x[4],+x[5],+x[9]])));}));console.log('ok');

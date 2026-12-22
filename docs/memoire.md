@@ -511,3 +511,14 @@ Indicateur TradingView donné par l'utilisateur (Pine v6, non recopié dans le d
 - **Ne pas viser +0,5 % ou +1 %** : réussi plus souvent, mais perdant en moyenne. Les figures connues (RSI, Bollinger, double creux, balayage…) n'ont pas d'avantage.
 - **Réentraîner** : `t12.py` écrit `v24.json` ; en tirer `model.js` (modèles depuis 2024) et `scripts/rebond/modeles-v24.js` (tous) avec `mkmodel.js`, puis `verif-v24.js` (écart Python / JS nul) et `preuve.js`.
 - **Analyse** : `<section id="analysis">` sous le graphique ; `ChartView.box(true)` encadre les `Rebound.BOX` dernières heures et zoome sur la journée (4 h et 1 jour repassent en 1 h). Points de chance par thème : `Rebound.effect` (remplace un groupe de variables par sa valeur médiane).
+
+## 21. Version 25 (22 déc. 2026) : suivi en direct
+
+**Demande** : analyser en direct, prédire si ça monte ou descend et jusqu'où, voir le pourcentage évoluer sur sa position, tester flux d'ordres, volume, Fibonacci, Wyckoff, méthodes de traders et de mathématiciens, tout garder dans une app simple.
+
+- **Moteur** : `direct.js` (coefficients écrits par `scripts/direct/mkdirect.js`). `state(h1, prix, eth)`, `reach` (toucher un prix en T h), `first` (lequel d'abord), `far` (prix à x % de chance), `track` (palier : chance de vendre avant l'échéance, risque de repasser par l'achat), `flow` (échanges récents). Chiffres : `recherche/2026-12-22-suivi-en-direct.txt`.
+- **Où** : Marché, sous le verdict et sur chaque palier (`#steps .live`), étiquette « Vente, x % » du graphique, barres vertes au-dessus du prix (chance d'y monter en 24 h) ; Analyse, bloc `#an-live`.
+- **La direction ne se prévoit pas** (AUC ≈ 0,50) : ne jamais afficher « monte / descend d'abord » comme un signal. `first` n'utilise que l'agitation, exprès.
+- **Flux d'ordres** : `Market.subscribeTrades` (OKX, seulement pendant l'analyse), affiché pour information ; il ne change aucune chance.
+- **Zone et stratégie inchangées** : aucune famille de variables, aucun stop suiveur, aucune vente anticipée n'a fait mieux.
+- **Piège de mesure** : comparer un achat à la moyenne de son mois fait fuiter le futur.

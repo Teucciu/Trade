@@ -1,7 +1,7 @@
 /*
  * Graphique en direct (prix OKX). À droite des bougies, le « profil de rebond » : pour chaque prix sous le marché, une barre
- * d'autant plus longue que la chance de rebond est forte ; elle s'allume dans la zone. Toucher le graphique donne la chance
- * au prix touché. Lignes : prochains achats, vos paliers et leur prix de vente. Pendant l'analyse : les 6 dernières heures
+ * d'autant plus longue que la chance de rebond est forte ; elle s'allume dans la zone. Au-dessus du prix, la barre donne la
+ * chance d'y monter en 24 h. Toucher le graphique donne la chance au prix touché. Lignes : prochains achats, vos paliers et leur prix de vente. Pendant l'analyse : les 6 dernières heures
  * encadrées, avec la chance de rebond si on achète maintenant.
  */
 (function () {
@@ -9,7 +9,7 @@
   const $ = id => document.getElementById(id);
   const t = (k, v) => I18n.t(k, v);
   const prefs = App.prefs;
-  const LIMIT = 300, BARS = 96, CLOSE = { '15m': 64, '1h': 26 }, PROFILE = 76; // largeur (px) du profil de rebond
+  const LIMIT = 300, BARS = 96, CLOSE = { '15m': 64, '1h': 26 }, PROFILE = 76, DAY = 24; // largeur (px) du profil de rebond ; heures pour « y monter »
   let chart, series, canvas, ctx, live = null, gen = 0, unsubscribe = null, price = null, syncing = false, picked = null, dirty = true, sweepAt = 0, cut = null, rows = [], boxed = false;
 
   const fmtTick = (tm, type) => {
@@ -101,6 +101,14 @@
       ctx.globalAlpha = on ? 0.9 : 0.3;
       ctx.fillRect(W - len(v), y, len(v), 2);
     }
+    if (s.live) {
+      ctx.fillStyle = c.up; ctx.globalAlpha = 0.55;
+      for (let y = Math.floor(Math.min(H, y0)) - 3; y > Math.max(0, y0 - y0 * Math.min(1, sweep)); y -= 4) {
+        const w = (Direct.reach(s.live, series.coordinateToPrice(y), DAY) / 100) * PROFILE;
+        if (w < 1.5) break;
+        ctx.fillRect(W - w, y, w, 2);
+      }
+    }
     ctx.globalAlpha = 0.5;
     ctx.setLineDash([1, 3]); ctx.strokeStyle = c.text; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x80, top + 4); ctx.lineTo(x80, H); ctx.stroke(); ctx.setLineDash([]);
     ctx.globalAlpha = 1;
@@ -160,7 +168,8 @@
     dirty = true;
     el.hidden = !picked;
     if (!picked) return;
-    el.textContent = picked > price ? t('ch.above', { p: App.price(picked) }) : v == null ? t('ch.none') : t('ch.at', { p: App.price(picked), d: App.pct((picked / price - 1) * 100), c: Math.floor(v) });
+    const live = HomeView.state().live;
+    el.textContent = picked > price ? (live ? t('ch.above', { p: App.price(picked), d: App.pct((picked / price - 1) * 100), c: Math.floor(Direct.reach(live, picked, DAY)) }) : t('ch.none')) : v == null ? t('ch.none') : t('ch.at', { p: App.price(picked), d: App.pct((picked / price - 1) * 100), c: Math.floor(v) });
   }
 
   // ---------- flux ----------

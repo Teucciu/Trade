@@ -9,7 +9,7 @@
 
   const REST = 'https://www.okx.com/api/v5/market';
   const WS_HOSTS = ['wss://ws.okx.com:8443', 'wss://ws.okx.com']; // port officiel, puis 443 (réseaux qui bloquent 8443)
-  const WS_PATH = '/ws/v5/business';
+  const WS_PATH = '/ws/v5/business', WS_PUBLIC = '/ws/v5/public';
   const BAR = { '5m': '5m', '15m': '15m', '1h': '1H', '4h': '4H', '1d': '1Dutc' };
   const INTERVAL_MS = { '5m': 300e3, '15m': 900e3, '1h': 3600e3, '4h': 14400e3, '1d': 86400e3 };
   const PAGE = 300;
@@ -34,13 +34,15 @@
     };
   }
 
-  function parseWs(data) {
+  function parseData(data, channel) {
     if (data === 'pong') return [];
     let m;
     try { m = JSON.parse(data); } catch (e) { return []; }
-    if (!m || !m.arg || !/^candle/.test(m.arg.channel || '') || !Array.isArray(m.data)) return [];
-    return m.data.map(parseRow);
+    return m && m.arg && channel.test(m.arg.channel || '') && Array.isArray(m.data) ? m.data : [];
   }
+  const parseWs = data => parseData(data, /^candle/).map(parseRow);
+  /** Échange : heure (ms), quantité, et buy = l'acheteur a pris le prix du vendeur. */
+  const parseTrade = r => ({ time: +r.ts, size: +r.sz, buy: r.side === 'buy' });
 
   /** GET avec réessai (jusqu'à config.retries fois) si OKX limite (429 / 50011), est en panne (5xx) ou si le réseau coupe. */
   async function getJson(path) {
@@ -140,9 +142,20 @@
    * Retourne une fonction pour se désabonner.
    */
   function subscribe(symbol, interval, onCandle, onStatus, onReconnect) {
+    return stream(WS_PATH, { channel: 'candle' + BAR[interval], instId: instId(symbol) }, data => { for (const p of parseWs(data)) onCandle(p.candle, p.isClosed); }, onStatus, onReconnect);
+  }
+
+  /** Échanges en direct : les 500 derniers d'abord, puis le flux. onTrades([{ time, size, buy }]). Retourne une fonction pour arrêter. */
+  function subscribeTrades(symbol, onTrades) {
+    let on = true;
+    getJson(`/trades?instId=${instId(symbol)}&limit=500`).then(k => { if (on) onTrades(k.map(parseTrade)); }).catch(() => { /* le flux suffit */ });
+    const stop = stream(WS_PUBLIC, { channel: 'trades', instId: instId(symbol) }, data => { const k = parseData(data, /^trades$/); if (k.length) onTrades(k.map(parseTrade)); });
+    return () => { on = false; stop(); };
+  }
+
+  function stream(path, arg, onData, onStatus, onReconnect) {
     let ws = null, stopped = false, host = 0, tries = 0, timer = null, dog = null, pinger = null, everOpened = false;
     const status = code => onStatus && onStatus(code); // connecting | reconnecting | live | disconnected
-    const arg = { channel: 'candle' + BAR[interval], instId: instId(symbol) };
 
     function kill() {
       clearTimeout(dog); clearTimeout(pinger);
@@ -161,7 +174,7 @@
     function open() {
       if (stopped) return;
       status(tries ? 'reconnecting' : 'connecting');
-      try { ws = new WebSocket(WS_HOSTS[host] + WS_PATH); } catch (e) { return retry(); }
+      try { ws = new WebSocket(WS_HOSTS[host] + path); } catch (e) { return retry(); }
       ws.onopen = () => {
         tries = 0;
         try { ws.send(JSON.stringify({ op: 'subscribe', args: [arg] })); } catch (e) { /* géré par onclose */ }
@@ -172,7 +185,7 @@
       };
       ws.onmessage = ev => {
         feed();
-        for (const p of parseWs(ev.data)) onCandle(p.candle, p.isClosed);
+        onData(ev.data);
       };
       ws.onerror = () => { kill(); retry(); };
       ws.onclose = () => { kill(); retry(); };
@@ -194,7 +207,7 @@
     };
   }
 
-  const api = { BAR, INTERVAL_MS, config, instId, parseRow, parseWs, fetchCandles, fetchHistory, fetchTicker, limitOrder, subscribe };
+  const api = { BAR, INTERVAL_MS, config, instId, parseRow, parseWs, parseTrade, fetchCandles, fetchHistory, fetchTicker, limitOrder, subscribe, subscribeTrades };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Market = api;
 })(typeof window !== 'undefined' ? window : globalThis);

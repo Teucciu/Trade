@@ -1,0 +1,36 @@
+SUIVI EN DIRECT, DIRECTION ET MÉTHODES CÉLÈBRES (22 déc. 2026, version 25)
+Données : bougies 5 min Binance BTC et ETH, 2020-01 à 2026-12 (1,47 million), avec les achats agressifs ; 12 autres cryptos en 4 h.
+Scripts : scripts/direct/ (dl.mjs, dl4.mjs, puis f.py, g1-3, h1-3, k1-3, m1-5). k1, k2, g3 et m2 lisent aussi les fichiers de scripts/rebond (dossier ../r13).
+
+1. MONTER OU DESCENDRE D'ABORD (g1, g2, m4) : non prévisible
+  80 variables par familles (élan, flux d'achats, volume, supports, Fibonacci, contexte), appris sur le passé, noté année par année 2022-2026.
+  AUC à ±1 % : 0,498 à 0,512 ; à ±2 % : 0,490 à 0,521 ; à ±0,25 % : 0,509 à 0,517. Tout ensemble : 0,503 à ±1 %, 0,508 à ±2 %. (0,5 = pile ou face.)
+  Fibonacci 0,501, faux niveaux 33/44/56/70 % : 0,500 à 0,502.
+  m4 : à ±2 %, un modèle avec élan et tendance annonce de 36 à 65 %, la réalité reste à 50 %. Retiré de l'app.
+
+2. MÉTHODES CÉLÈBRES (h2, h3)
+  h1 comparait à la moyenne du mois : elle contient le futur et avantage les achats de baisse. Corrigé dans h2 (moyenne de toute la période).
+  2 808 règles : 4 durées de bougie, filtre de l'unité supérieure (d'accord, contraire, aucun), 3 durées de détention, achat et vente.
+  Recherche 2020-23 (t > 2) puis confirmation 2024-26 (t > 2) : 6 règles. 12 marchés au hasard : 0,4 en moyenne, 1 au plus.
+  Tient à l'achat : cassure d'un sommet + volume en 4 h (Livermore). BTC et ETH, 2 jours, net : +1,26 % puis +0,60 % ; 12 autres cryptos : +1,83 % puis +0,81 %. 2026 : -0,59 %.
+  Seule, 5 500 € par achat, par crypto et par 6 mois depuis 2024 : +284 €, 35 % de périodes perdantes, 1 sur 20 pire que -1 149 €. Non retenue.
+  Wyckoff (spring, signe de force, test, effort sans résultat, climax), order blocks, FVG, killzones, divergences, Weinstein, Darvas, Ornstein-Uhlenbeck, Kalman, Markov : pas confirmés.
+
+3. AMÉLIORER LA ZONE (k1) : non
+  Ajout au modèle v24 : flux, maths, Wyckoff, niveaux, tout. AUC avant / après 2024 : v24 .669 / .645 ; les autres .662 à .667 / .641 à .648.
+  Argent (6 mois, arbres remplacés dans le mélange) : v24 +1 301 €, 8 % de périodes perdantes ; les autres +1 198 à +1 270 €, 8 à 13 %.
+  Depuis 2024 : v24 +988 €, 7 % ; flux +1 008 € mais 13 % ; tout +846 €, 4 %.
+
+4. LAISSER MONTER (g3, k2) : non
+  Bougies 5 min : vendre à +2 % +1 169 € par 6 mois (+923 € depuis 2024). Stop suiveur de 0,3 à 3 % (12 réglages) : +818 à +1 026 € (+682 à +888 €).
+  Garder seulement pendant une cassure : +1 140 à +1 149 €. Objectif +1 % : +1 093 € (+814 €) ; +2,5 % : +1 169 € (+932 €) ; +4 % : +1 164 € (+907 €).
+
+5. JUSQU'OÙ, ET CHANCE DE VENDRE (m1, m2, m3) : prévisible
+  P(toucher +u % en T h), u de 0,15 à 10 %, T de 3 à 168 h : AUC .90, annoncé / réel 2024-26 : 25/22 35/34 45/44 55/55 65/65 75/73 85/83.
+  P(toucher -d %) : 25/27 35/38 45/47 55/59 65/66 75/76 85/84.
+  Lequel d'abord, agitation seulement et symétrique : AUC .85, écarts de 0 à 6 points selon l'année.
+  Paliers réellement achetés par la stratégie, notés chaque heure (585 paliers, 2024-26) : 45/41 55/58 65/70 75/78 85/86 93/90. Une heure après l'achat : 85 / 85.
+  Garder jusqu'à l'échéance moins vendre tout de suite, par tranche de % annoncé : de +0,1 à +1,4 % par palier depuis 2024, jamais négatif. Donc pas de vente anticipée.
+
+LIMITES
+  Beaucoup d'essais sur les mêmes données. Les 585 paliers ne sont pas indépendants (3 par cycle). La zone et ses achats viennent de bougies Binance, l'app suit OKX.

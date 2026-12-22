@@ -60,6 +60,7 @@ Site statique sans étape de build. `npm test` lance les tests.
 
 | Fichier | Rôle |
 |---|---|
+| `direct.js` | Suivi en direct : jusqu'où le prix peut aller, chance de vendre chaque palier |
 | `rebound.js` | Chance de rebond, zone, verdict, backtest |
 | `model.js` | Les modèles, un par semestre depuis 2024 (généré par `docs/recherche/scripts/rebond/t12.py`) |
 | `ladder.js` | Les 3 paliers, prix de vente, limite de 7 jours |
