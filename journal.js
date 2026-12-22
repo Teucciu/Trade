@@ -172,7 +172,21 @@
     return { list: res, added, skipped };
   }
 
-  const api = { WAIT, buyTime, timed, outcome, compare, tradeResult, dayKey, fromBacktest, fromMine, daily, monthTotals, monthGrid, parseImport, mergeImport };
+  /**
+   * Achats suivis à l'accueil que des trades importés viennent de vendre : même actif, acheté le même jour, prix à 0,3 % près.
+   * held : { BTCUSDT: [...], ETHUSDT: [...] }. Un trade ferme un seul achat, le plus proche en heure. → [{ trade, step }]
+   */
+  function closedBy(held, trades) {
+    const used = new Set(), out = [];
+    for (const t of trades) {
+      const step = ((held || {})[t.sym] || []).filter(x => !used.has(x.id) && x.time && dayKey(x.time) === dayKey(t.buyTime) && Math.abs(x.entry / t.entry - 1) < 0.003)
+        .sort((a, b) => Math.abs(a.time - t.buyTime) - Math.abs(b.time - t.buyTime))[0];
+      if (step) { used.add(step.id); out.push({ trade: t, step }); }
+    }
+    return out;
+  }
+
+  const api = { WAIT, buyTime, timed, outcome, compare, tradeResult, dayKey, fromBacktest, fromMine, daily, monthTotals, monthGrid, parseImport, mergeImport, closedBy };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Journal = api;
 })(typeof window !== 'undefined' ? window : globalThis);

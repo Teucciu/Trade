@@ -135,3 +135,12 @@ test('annoncé contre arrivé : achats de plus de 3 jours seulement, détenus co
   assert.deepEqual([J.compare([], now).n, J.compare([], now).bands.length], [0, 0]);
   assert.equal(J.timed({ buyTime: old, sellTime: old }), false); // ajout à la main : heure d'achat inconnue
 });
+
+test('import : un trade vendu retire l\'achat correspondant de l\'accueil, et lui seul', () => {
+  const t = J.parseImport('BTC 03/11/2026 12:19 40000 09/11/2026 23:18 41000 1000 USDC 0.93').trades, at = t[0].buyTime;
+  const held = { BTCUSDT: [{ id: 'a', entry: 40010, time: at + 60 }, { id: 'b', entry: 40000, time: at + 7200 }, { id: 'c', entry: 38000, time: at }, { id: 'd', entry: 40000, time: at - 3 * 86400 }], ETHUSDT: [{ id: 'e', entry: 40000, time: at }] };
+  assert.deepEqual(J.closedBy(held, t).map(x => x.step.id), ['a']);
+  assert.deepEqual(J.closedBy(held, t.concat(t)).map(x => x.step.id), ['a', 'b']); // deux ventes : deux achats
+  assert.deepEqual(J.closedBy({ BTCUSDT: [held.BTCUSDT[2]] }, t), []);
+  assert.deepEqual(J.closedBy(undefined, t), []);
+});

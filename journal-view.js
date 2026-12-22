@@ -251,21 +251,26 @@
     const r = Journal.parseImport(f.elements.text.value);
     if (r.errors.length) { err.textContent = t('jr.impBad', { lines: r.errors.map(x => x.line).join(', ') }); err.hidden = false; return; }
     if (!r.trades.length && !r.open.length) { err.textContent = t('jr.impEmpty'); err.hidden = false; return; }
+    const closed = Journal.closedBy(prefs.held, r.trades); // l'achat suivi à l'accueil est vendu : il en sort, avec sa chance notée à l'achat
+    for (const { trade, step } of closed) for (const k of ['chance', 'calc', 'hit']) if (step[k] != null) trade[k] = step[k];
     const m = Journal.mergeImport(prefs.journal, r.trades);
     const pnl = Journal.fromMine(m.list.filter(x => !prefs.journal.includes(x))).reduce((s, x) => s + x.pnlEur, 0);
     const has = p => App.held(p.sym).some(x => x.free);
     const openNew = r.open.filter(p => !has(p));
     const parts = [t('jr.impSum', { n: m.added, pnl: eurStr(pnl) })];
     if (m.skipped) parts.push(t('jr.impSkip', { n: m.skipped }));
+    for (const { step, trade } of closed) parts.push(t('jr.impSold', { sym: App.coin(trade.sym), price: App.price(step.entry) }));
     for (const p of openNew) parts.push(t('jr.impOpen', { sym: App.coin(p.sym), price: App.price(p.entry) }));
     for (const p of r.open.filter(has)) parts.push(t('jr.impOpenKept', { sym: App.coin(p.sym) }));
     if (!window.confirm(parts.join('\n') + '\n\n' + t('jr.impConfirm'))) return;
     prefs.journal = m.list;
+    for (const { step, trade } of closed) prefs.held[trade.sym] = App.held(trade.sym).filter(x => x.id !== step.id);
     App.save();
     // position encore ouverte : suivie à l'accueil (prix en USDT ; une position en € est convertie au taux actuel)
     const rate = App.rate() || 1;
     for (const p of openNew) { const k = p.quote === 'EUR' ? rate : 1; App.held(p.sym).push(Object.assign(Ladder.buyTranche(App.cfg(), App.uid(), p.entry / k, p.amount / k, p.time), { free: true })); }
     App.save();
+    if (closed.length || openNew.length) HomeView.render();
     f.hidden = true; f.elements.text.value = '';
     const done = $('jr-imp-done');
     done.textContent = parts.join(' · '); done.hidden = false;

@@ -583,3 +583,9 @@ Indicateur TradingView donné par l'utilisateur (Pine v6, non recopié dans le d
 - **Maintenant** : `Rebound.live()` compte la bougie en cours comme terminée. `Feed` relit la bougie toutes les 20 s et à chaque appui sur « Analyser » ; la note est refaite si le prix a bougé de 0,25 % ou au bout de 5 min (sinon la zone sautillerait). `d.start` garde la note du début de l'heure.
 - **Affiché** : mouvement et volume de la bougie en cours, chance avant et après, et après +1 % dans l'heure la fréquence d'un retour de 1 % (3 fois sur 4 en 24 h).
 - **Inchangé** : la strategy rejouée, le Journal et les notifications (app fermée) restent sur les heures terminées. Chiffres : `recherche/2026-12-22-bougie-en-cours.txt`.
+
+## 29. Version 33 (22 déc. 2026) : importer une vente ferme l'achat suivi
+
+- **Avant** : coller un trade vendu dans le Journal laissait l'achat ouvert à l'accueil.
+- **Maintenant** : `Journal.closedBy()` retrouve l'achat (même crypto, même jour, prix à 0,3 % près), le retire de l'accueil et garde sa chance notée à l'achat.
+- **Limite** : les alertes GitHub (app fermée) passent toutes les 3 à 7 h en réalité, pas toutes les 10 min, et `PUSH_CONFIG` n'est pas rempli. L'utilisateur met ses alertes dans OKX.
