@@ -14,6 +14,7 @@
   'use strict';
 
   const MIN = 80;            // % : chance exigée pour ouvrir un cycle ; en ne vendant jamais à perte, 77 bloquait trop souvent (memoire.md §23)
+  const NEXT = 75;           // % : chance exigée pour les paliers 2 et 3, au moins 2 % sous le précédent (memoire.md §24)
   const STEP = 0.25, MAX = 10; // prix examinés : de 0 à 10 % sous le marché
   const WARM = 720;          // bougies 1h nécessaires avant la première note
   const DAILY = Phase.DAILY; // bougies jour à charger
@@ -70,10 +71,10 @@
     return at(f.x, f.m, d) - at(x, f.m, d);
   }
 
-  /** Prix le plus haut (pas de 0,25 %) où la chance atteint `min` ; null si aucun jusqu'à −10 %. */
-  function zone(f, min) {
+  /** Prix le plus haut (pas de 0,25 %) où la chance atteint `min` ; null si aucun jusqu'à −10 %. from : baisse (%) à partir de laquelle chercher. */
+  function zone(f, min, from) {
     const m = min || MIN;
-    for (let k = 0; k * STEP <= MAX; k++) {
+    for (let k = Math.round((from || 0) / STEP); k * STEP <= MAX; k++) {
       const p = f.open * (1 - (k * STEP) / 100), c = chance(f, p);
       if (c >= m) return { price: p, chance: c, drop: k * STEP };
     }
@@ -170,10 +171,15 @@
     }
   }
 
-  /** Prix de la zone connu à l'ouverture de chaque bougie 1h (NaN : pas de zone, rien à acheter). */
+  /** Prix de la zone connu à l'ouverture de chaque bougie 1h (NaN : pas de zone, rien à acheter). .next : zone des paliers 2 et 3. */
   function levels(h1, daily, btc, min) {
-    const out = new Float64Array(h1.length).fill(NaN);
-    each(h1, daily, btc, (i, f) => { const z = f && zone(f, min); if (z) out[i] = z.price; });
+    const out = new Float64Array(h1.length).fill(NaN), next = new Float64Array(h1.length).fill(NaN);
+    each(h1, daily, btc, (i, f) => {
+      const a = f && !min && zone(f, NEXT), z = f && (min ? zone(f, min) : a && zone(f, MIN, a.drop));
+      if (a) next[i] = a.price;
+      if (z) out[i] = z.price;
+    });
+    if (!min) out.next = next;
     return out;
   }
 
@@ -185,7 +191,7 @@
 
   /**
    * État actuel. h1 : la dernière bougie est l'heure en cours ; daily : jours terminés ; price : prix en direct ; btc : voir each.
-   * → { f, zone, now (chance au prix actuel), profile: [{ price, drop, chance }], best } ou null.
+   * → { f, zone, next (zone des paliers 2 et 3), now (chance au prix actuel), profile: [{ price, drop, chance }], best } ou null.
    */
   function now(h1, daily, price, btc) {
     if (!h1 || !daily || h1.length <= WARM) return null;
@@ -194,7 +200,7 @@
     if (!f) return null;
     const p = price > 0 ? price : f.open, profile = [];
     for (let k = 0; k * STEP <= MAX; k++) { const q = f.open * (1 - (k * STEP) / 100); profile.push({ price: q, drop: k * STEP, chance: chance(f, q) }); }
-    return { f, zone: zone(f), now: chance(f, p), profile, best: profile.reduce((a, x) => (x.chance > a.chance ? x : a)) };
+    return { f, zone: zone(f), next: zone(f, NEXT), now: chance(f, p), profile, best: profile.reduce((a, x) => (x.chance > a.chance ? x : a)) };
   }
 
   /**
@@ -211,7 +217,7 @@
 
   /**
    * Rejoue la strategy sur des bougies 1h. lv : levels(h1, daily). o : { startIndex, endIndex, always } ; always : 1er achat à −2 %
-   * sous le plus haut 24 h sans condition ; maxHours : sortie forcée au bout de x heures (comparaisons ; par défaut, jamais). Aucun achat et vente du même palier dans la même bougie.
+   * sous le plus haut 24 h sans condition ; fixed : paliers suivants posés 2 % plus bas sans regarder la zone ; maxHours : sortie forcée au bout de x heures (comparaisons ; par défaut, jamais). Aucun achat et vente du même palier dans la même bougie.
    * → { trades, equity, held, stats } en € (capital totalEur coupé en parts).
    */
   function backtest(h1, lv, c, o) {
@@ -237,8 +243,8 @@
       if (l > 0) zoned++;
       if (!held.length && lastSell < i && q.low <= l) { buy(i, Math.min(q.open, l)); cycles++; }
       while (held.length && held.length < c.parts) {
-        const next = Math.min(...held.map(x => x.entry)) * k;
-        if (q.low > next) break;
+        const next = o.fixed ? Math.min(...held.map(x => x.entry)) * k : Ladder.nextBuy(c, held, (lv.next || lv)[i]);
+        if (!next || q.low > next) break;
         buy(i, Math.min(q.open, next));
       }
       const lat = value(q.close), v = c.totalEur + realized + lat;
@@ -274,7 +280,7 @@
    * → { trades, equity, held, stats }
    */
   function account(markets, c, from) {
-    const fee = 1 - c.feePct / 100, k = 1 - c.stepPct / 100, part = Ladder.trancheEur(c);
+    const fee = 1 - c.feePct / 100, part = Ladder.trancheEur(c);
     const mk = markets.map(m => ({ sym: m.sym, h1: m.h1, lv: m.lv, i: Math.max(24, m.h1.findIndex(q => q.time >= from)), held: [], last: 0, lastSell: -1, cur: null }));
     for (const m of mk) m.start = m.i;
     const trades = [], equity = [], used = () => mk.reduce((a, m) => a + m.held.length, 0);
@@ -301,8 +307,8 @@
         if (l > 0) any = true;
         if (!m.held.length && m.lastSell < m.i && q.low <= l && used() < c.parts) buy(Math.min(q.open, l));
         while (m.held.length && used() < c.parts) {
-          const next = Math.min(...m.held.map(x => x.entry)) * k;
-          if (q.low > next) break;
+          const next = Ladder.nextBuy(c, m.held, (m.lv.next || m.lv)[m.i]);
+          if (!next || q.low > next) break;
           buy(Math.min(q.open, next));
         }
         m.last = q.close; m.i++;
@@ -324,5 +330,5 @@
     return { trades, equity, held: mk.flatMap(m => m.held), stats };
   }
 
-  return { MIN, STEP, MAX, WARM, DAILY, BOX, MODELS, modelAt, at, chance, effect, zone, each, levels, box, now, verdict, stuck, backtest, account };
+  return { MIN, NEXT, STEP, MAX, WARM, DAILY, BOX, MODELS, modelAt, at, chance, effect, zone, each, levels, box, now, verdict, stuck, backtest, account };
 });

@@ -16,8 +16,8 @@
     const zone = rb && rb.zone, mine = held.filter(x => !x.free);
     if (rb && price) rb.now = Rebound.chance(rb.f, price);
     const v = rb && price ? Rebound.verdict(rb, price) : null;
-    // prix du 1er achat : la zone, ou le prix actuel s'il est déjà dedans
-    const start = v && v.kind === 'buy' ? price : zone ? zone.price : null;
+    // prix de l'achat : la zone (celle des paliers suivants si le 1er est détenu), ou le prix actuel s'il est déjà dedans
+    const z = mine.length ? rb && rb.next : zone, start = z && price ? Math.min(z.price, price) : null;
     const live = Direct.state(d.h1, price, prefs.symbol === 'ETHUSDT'), slots = Ladder.plan(App.cfg(), start, held);
     if (live) for (const s of slots) if (s.kind === 'held') s.live = Direct.track(live, App.cfg(), s.tranche); // chance d'atteindre la vente, au prix du moment
     return { price, rb, zone, held, mine, verdict: v, start, slots, live, error: d.error, phase: d.phase };
@@ -29,7 +29,7 @@
     if (!shown || !shown.verdict) return [];
     const out = [];
     for (const s of shown.slots) {
-      if (s.kind === 'held') { out.push({ kind: 'held', price: s.entry, label: s.n ? t('ln.held', { n: s.n }) : t('ln.free') }, { kind: 'sell', price: s.sell, label: s.live && s.live.sell ? t('ln.sellC', { c: Math.floor(s.live.sell) }) : t('ln.sell') }); } else if (s.next) out.push({ kind: 'buy', main: true, price: s.buy, label: s.start ? t('ln.zone', { c: Math.floor(shown.verdict.chance) }) : t('ln.buy', { n: s.n }) });
+      if (s.kind === 'held') { out.push({ kind: 'held', price: s.entry, label: s.n ? t('ln.held', { n: s.n }) : t('ln.free') }, { kind: 'sell', price: s.sell, label: s.live && s.live.sell ? t('ln.sellC', { c: Math.floor(s.live.sell) }) : t('ln.sell') }); } else if (s.next && !s.wait) out.push({ kind: 'buy', main: true, price: s.buy, label: s.start ? t('ln.zone', { c: Math.floor(shown.verdict.chance) }) : t('ln.buy', { n: s.n }) });
       else out.push({ kind: 'next', price: s.buy, label: t('ln.buy', { n: s.n }) });
     }
     return out;
@@ -38,6 +38,13 @@
   // ---------- rendu ----------
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 
+  /** Palier suivant : dans la zone du moment et au moins 2 % sous le précédent, sinon on attend. */
+  function nextText(s, nx) {
+    if (!nx) return t('v.holdFull');
+    const n = s.mine.length, p = App.price(nx.buy);
+    return nx.wait ? t('v.holdWait', { n, p }) : t(nx.buy >= s.price ? 'v.holdNow' : 'v.holdNext', { n, p, c: Math.floor(Rebound.chance(s.rb.f, nx.buy)) });
+  }
+
   function verdictText(s) {
     const v = s.verdict;
     if (s.error && !s.rb) return ['wait', t('v.error'), t('v.errorSub')];
@@ -45,9 +52,9 @@
     if (s.mine.length) {
       const done = s.slots.find(x => x.kind === 'held' && x.tranche && !x.free && s.price >= x.sell);
       if (done) return ['buy', t('v.sold', { p: App.price(done.sell) }), t('v.soldSub')];
-      const full = s.mine.length >= App.cfg().parts, nx = s.slots.find(x => x.next), first = s.slots.filter(x => x.kind === 'held' && !x.free && !x.tranche.free).reduce((a, x) => (x.sell < a.sell ? x : a));
+      const nx = s.slots.find(x => x.next), first = s.slots.filter(x => x.kind === 'held' && !x.free && !x.tranche.free).reduce((a, x) => (x.sell < a.sell ? x : a));
       const half = s.live && Direct.far(s.live, 50, 24, 1);
-      return ['hold', t('v.hold', { p: App.price(first.sell) }), [first.live && first.live.sell ? t('v.live', { c: Math.floor(first.live.sell) }) : '', half ? t('v.half', { p: App.price(half) }) : '', full ? t('v.holdFull') : t('v.holdNext', { p: App.price(nx.buy), n: s.mine.length })].filter(Boolean).join(' ')];
+      return ['hold', t('v.hold', { p: App.price(first.sell) }), [first.live && first.live.sell ? t('v.live', { c: Math.floor(first.live.sell) }) : '', half ? t('v.half', { p: App.price(half) }) : '', nextText(s, nx)].filter(Boolean).join(' ')];
     }
     const c = Math.floor(v.chance);
     if (v.kind === 'buy') return ['buy', t('v.buy'), t('v.buySub', { c })];
@@ -82,11 +89,11 @@
 
   function renderOrder(s) {
     const box = $('order'), nx = s.slots.find(x => x.next), u = part();
-    box.hidden = !nx || !s.price;
+    box.hidden = !nx || nx.wait || !s.price;
     if (box.hidden) return;
     const c = App.cfg(), o = u ? Market.limitOrder(prefs.symbol, 'buy', nx.buy, u) : null;
     box.textContent = '';
-    box.append(el('h2', '', t(nx.start && s.verdict.kind === 'buy' ? 'or.now' : nx.start ? 'or.title' : 'or.next', { n: nx.n })));
+    box.append(el('h2', '', t(nx.buy >= s.price ? 'or.now' : nx.start ? 'or.title' : 'or.next', { n: nx.n })));
     const row = el('div', 'copies');
     row.append(copyBtn(t('or.price'), App.exact(o ? o.price : nx.buy), String(o ? o.price : nx.buy)));
     if (o) row.append(copyBtn(t('or.qty', { c: App.coin() }), App.num(o.qty, prefs.symbol === 'BTCUSDT' ? 5 : 4), String(o.qty)));
@@ -105,7 +112,7 @@
       const li = el('li', x.kind + (x.next ? ' next' : '')), held = x.kind === 'held', p = held ? x.entry : x.buy;
       li.append(el('span', 'n', x.n || '•'));
       const mid = el('div', 'mid');
-      mid.append(el('b', '', App.price(p)), el('span', '', t('st.sell', { p: App.price(x.sell) })));
+      mid.append(el('b', '', !held && (x.wait || !x.next) ? t('st.max', { p: App.price(p) }) : App.price(p)), el('span', '', t('st.sell', { p: App.price(x.sell) })));
       li.append(mid);
       const end = el('div', 'end');
       if (held) {
@@ -113,7 +120,7 @@
         const v = el('b', g.usdt > 0 ? 'up' : 'down', r ? App.eur(g.usdt * r) : App.pct(g.pct)); v.dataset.pnl = '';
         const b = el('button', 'mini', t('st.sold')); b.type = 'button'; b.dataset.sell = x.tranche.id;
         end.append(v, b);
-      } else end.append(el('span', '', App.pct((p / s.price - 1) * 100)));
+      } else end.append(el('span', '', x.wait || (!x.next && !x.start) ? t('st.wait') : App.pct((p / s.price - 1) * 100)));
       li.append(end);
       if (x.live && x.live.sell) {
         const c = Math.floor(x.live.sell), w = el('div', 'live'), m = el('div', 'meter'), i = el('i'); i.style.width = c + '%'; m.append(i);
@@ -169,7 +176,7 @@
   function alerts(s, a, b) {
     if (a == null || a === b) return;
     for (const l of lines()) {
-      const hit = l.kind === 'sell' ? a < l.price && b >= l.price : l.main && s.verdict && s.verdict.kind !== 'wait' && a > l.price && b <= l.price;
+      const hit = l.kind === 'sell' ? a < l.price && b >= l.price : l.main && a > l.price && b <= l.price;
       if (!hit) continue;
       const k = prefs.symbol + l.kind + Math.round(l.price);
       if (sent[k] && Date.now() - sent[k] < 900e3) continue;

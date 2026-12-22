@@ -538,3 +538,14 @@ Indicateur TradingView donné par l'utilisateur (Pine v6, non recopié dans le d
 - **`#choice`** (home-view.js, sous le verdict, sans palier détenu) : chance d'acheter maintenant et d'attendre la zone, `Rebound.stuck` (risque de plus de 30 jours), `Direct.first` (zone d'abord ou +2 % d'abord). Titre « Achat possible » à partir de 70 %.
 - **Corrigé** : `Direct.first` faussé par l'arrondi des coefficients depuis la v25. Toujours recontrôler les chances avec les coefficients écrits dans l'app, pas ceux du script.
 - **Preuve** : `preuve.js` compare avec l'ancienne règle (77 %, vente à 7 jours : +1 335 €, 8 % perdantes, contre +1 170 €, 12 %). Chiffres : `recherche/2026-12-22-acheter-ou-attendre.txt`.
+
+## 24. Version 28 (22 déc. 2026) : chaque palier dans une zone
+
+**Demande** : continuer à améliorer la précision des zones d'achat.
+
+- **Règle** : 1er palier dans la zone à 80 % (`Rebound.MIN`), paliers 2 et 3 dans une zone à 75 % (`Rebound.NEXT`), au moins 2 % sous le palier le plus bas (`Ladder.nextBuy`). Sans zone : aucun ordre, `plan` renvoie `wait`. Avant : posés 2 % plus bas quoi qu'il arrive (option `fixed` de `Rebound.backtest`, pour comparer).
+- **Où** : `Rebound.now().next` (écran Marché dès qu'un palier est détenu), `levels().next` (backtests, Journal, test OKX).
+- **Effet, un compte pour BTC et ETH** : gain total presque égal depuis 2020 (−1 %, moteur de l'app), +19 % depuis 2024, périodes de 6 mois perdantes depuis 2024 : 7 % contre 19 %. Moins bon quand le marché rebondit vite : 6 derniers mois +129 € contre +639 € (test OKX de l'app), 2 ans et demi +6 435 € contre +7 166 €.
+- **Modèle inchangé** : 16 autres cryptos (705 000 exemples) et données des futures (financement, positions ouvertes, prime, long / short, flux) n'améliorent ni l'AUC ni la calibration. Ne pas les retenter sans idée nouvelle.
+- **À savoir** : le 1er palier fait +2 % net en 3 jours 79 fois sur 100 depuis 2020, 74 depuis 2024 (82 achats seulement, donc ± 10 points).
+- **Preuve** : `preuve.js` ; chiffres : `recherche/2026-12-22-paliers-dans-la-zone.txt`, scripts `recherche/scripts/paliers/`.

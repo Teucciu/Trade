@@ -22,6 +22,14 @@ test('échelle : 3 achats depuis la zone, espacés de 2 %', () => {
   assert.deepEqual(L.plan(c, null, []), []);
 });
 
+test('palier suivant : dans la zone du moment, au moins 2 % sous le plus bas ; sans zone, on attend', () => {
+  const a = L.buyTranche(c, 'a', 100, 2000, 1), next = z => L.plan(c, z, [a]).find(x => x.next);
+  near(next(99.5).buy, 98); assert.ok(!next(99.5).wait);  // zone trop proche : 2 % sous le palier détenu
+  near(next(95).buy, 95); near(next(95).sell, L.sellPrice(c, 95)); // zone plus basse : on attend la zone
+  assert.ok(next(null).wait); near(next(null).buy, 98);
+  assert.equal(L.nextBuy(c, [a], null), null); assert.equal(L.nextBuy(c, [], NaN), null); near(L.nextBuy(c, [], 90), 90);
+});
+
 test('échelle : après un achat, la suite part du palier détenu le plus bas (même sans zone)', () => {
   const a = L.buyTranche(c, 'a', 99, 2000, 1), b = L.buyTranche(c, 'b', 95, 2000, 1);
   const s = L.plan(c, null, [a, b]);

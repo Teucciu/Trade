@@ -1,6 +1,6 @@
 /*
  * Paliers : le capital est coupé en 3 parts. Le 1er achat se fait dans la zone de rebond (rebound.js), chaque achat
- * suivant 2 % sous le palier détenu le plus bas ; chaque part est revendue à SON prix d'achat +2 % net de frais, jamais à
+ * suivant dans la zone du moment, au moins 2 % sous le palier détenu le plus bas (§24) ; chaque part est revendue à SON prix d'achat +2 % net de frais, jamais à
  * perte, quelle que soit l'attente (docs/memoire.md §23).
  */
 (function (root) {
@@ -18,18 +18,27 @@
   const trancheEur = c => c.totalEur / c.parts;
   const sellPrice = (c, entry) => (entry * (1 + c.gainPct / 100)) / (1 - c.feePct / 100) ** 2;
 
+  const lowest = held => Math.min(...held.map(x => x.entry));
+
+  /** Prix du prochain achat : dans la zone, et au moins 2 % sous le palier détenu le plus bas. null : pas de zone, on attend. */
+  function nextBuy(c, held, zone) {
+    if (!(zone > 0)) return null;
+    return held.length ? Math.min(zone, lowest(held) * (1 - c.stepPct / 100)) : zone;
+  }
+
   /**
    * Échelle des paliers. start = prix de la zone (null : pas de zone) ; held = [{ id, entry, qty, amountUsdt, time, free }].
    * free : achat déclaré hors strategy (suivi et revente, sans compter dans les 3 paliers).
    * → slots du plus haut au plus bas : { n, kind: 'held', tranche, entry, sell } ou { n, kind: 'buy', buy, sell, start, next }.
-   * next : le prochain achat à préparer.
+   * next : le prochain achat à préparer. wait : pas de zone en ce moment, donc pas d'ordre ; buy est alors le prix le plus haut possible.
    */
   function plan(c, start, held) {
     held = held || [];
     const k = 1 - c.stepPct / 100, mine = held.filter(x => !x.free);
     const slots = held.map(tr => ({ kind: 'held', tranche: tr, entry: tr.entry, sell: sellPrice(c, tr.entry) }));
-    let p = mine.length ? Math.min(...mine.map(x => x.entry)) * k : start;
-    for (let i = mine.length; i < c.parts && p > 0; i++, p *= k) slots.push({ kind: 'buy', buy: p, sell: sellPrice(c, p), start: !mine.length && i === 0, next: i === mine.length });
+    let p = nextBuy(c, mine, start), wait = false;
+    if (mine.length && !p) { wait = true; p = lowest(mine) * k; }
+    for (let i = mine.length; i < c.parts && p > 0; i++, p *= k) slots.push({ kind: 'buy', buy: p, sell: sellPrice(c, p), start: !mine.length && i === 0, next: i === mine.length, wait });
     slots.sort((x, y) => (y.entry || y.buy) - (x.entry || x.buy));
     let n = 0;
     slots.forEach(s => { s.n = s.kind === 'held' && s.tranche.free ? 0 : ++n; });
@@ -47,7 +56,7 @@
     return { usdt, pct: (usdt / tr.amountUsdt) * 100 };
   }
 
-  const api = { DEFAULTS, normalize, trancheEur, sellPrice, plan, buyTranche, pnl };
+  const api = { DEFAULTS, normalize, trancheEur, sellPrice, nextBuy, plan, buyTranche, pnl };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Ladder = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -31,7 +31,7 @@ les points de chance que chacun ajoute ou retire. Touchez un point pour le déta
 ## La stratégie (une seule)
 
 1. Attendre la **zone** : le prix le plus haut où la chance de rebond atteint 80 %.
-2. Acheter en **3 paliers** (5 500 € par défaut, soit 1 833 € chacun), espacés de 2 %.
+2. Acheter en **3 paliers** (5 500 € par défaut, soit 1 833 € chacun) : le 1er dans cette zone, les suivants dans une zone à **75 %**, au moins 2 % sous le précédent. Pas de zone, pas d'achat.
 3. Revendre chaque palier séparément, à **+2 % net** de frais.
 4. Ne **jamais vendre à perte** : garder le palier jusqu'à +2 %, même si c'est long.
 
@@ -39,7 +39,8 @@ Résultats en simulation, frais compris, 5 500 € par crypto, 624 périodes de 
 
 | | Gain moyen | Périodes perdantes | Cas très défavorable (5 %) |
 |---|---|---|---|
-| **Zone de rebond, jamais à perte** | **+1 170 €** | **12 %** | **−1 196 €** |
+| **Zone de rebond, jamais à perte** | **+1 143 €** | **11 %** | **−781 €** |
+| Même zone, mais paliers 2 et 3 posés 2 % plus bas quoi qu'il arrive (v27) | +1 170 € | 12 % | −1 196 € |
 | Zone à 77 %, vente à perte après 7 jours | +1 335 € | 8 % | −106 € |
 | Achat à chaque baisse de 2 % | +880 € | 36 % | −2 649 € |
 | Acheter et garder | +2 168 € | 42 % | −2 859 € |
@@ -47,7 +48,7 @@ Résultats en simulation, frais compris, 5 500 € par crypto, 624 périodes de 
 À chaque date, la chance est calculée avec un modèle appris seulement sur le passé. Limites : c'est une simulation, plusieurs variantes ont
 été essayées sur les mêmes données, ne jamais vendre à perte bloque parfois l'argent des mois (20 mois au pire), et l'ordre doit être ajusté toutes les 6 à 8 heures
 (une fois par jour : environ un quart de gain en moins).
-Détails : [`docs/memoire.md`](docs/memoire.md) §20 et §23. Ce n'est pas un conseil financier.
+Détails : [`docs/memoire.md`](docs/memoire.md) §20, §23 et §24. Ce n'est pas un conseil financier.
 
 ## Notifications, app fermée
 

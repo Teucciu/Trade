@@ -9,7 +9,7 @@
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   const PERIODS = { 6: 182, 12: 365, 30: 912 };
   const WORDS = ['zone', 'chance', 'miss', 'stuck', 'live', 'palier', 'stage', 'mom', 'agit', 'flow', 'sweep'];
-  const GONE = ['struct', 'sr', 'profile', 'ema', 'long', 'volume', 'updown', 'masters', 'famous', 'small', 'allin', 'trail', 'strats'];
+  const GONE = ['struct', 'sr', 'profile', 'ema', 'long', 'volume', 'updown', 'masters', 'famous', 'small', 'allin', 'trail', 'fut', 'coins', 'strats'];
   let period = '6', result = null, busy = false;
 
   /** Courbe : points = [{ x (0-1), y }], une ligne, zéro en repère. */

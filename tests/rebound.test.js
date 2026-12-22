@@ -75,6 +75,8 @@ test('now : même zone que levels pour la dernière heure, sans tenir compte de 
   for (const n of [800, 890, 977]) {
     const s = h.slice(0, n), dd = d.filter(k => k.time + 86400 <= s[n - 1].time), a = R.levels(s, dd, null)[n - 1], x = R.now(s, dd, s[n - 1].open, null);
     if (x.zone) assert.ok(Math.abs(x.zone.price - a) < 1e-9); else assert.ok(Number.isNaN(a));
+    const nx = R.levels(s, dd, null).next[n - 1]; // zone des paliers 2 et 3 : jamais plus basse que celle du 1er
+    if (x.next) assert.ok(Math.abs(x.next.price - nx) < 1e-9 && x.next.chance >= R.NEXT && !(x.zone && x.zone.price > x.next.price)); else assert.ok(Number.isNaN(nx) && !x.zone);
     const s2 = s.slice(); s2[n - 1] = Object.assign({}, s[n - 1], { high: 1e6, low: 1, volume: 1e9 });
     assert.deepEqual(R.now(s2, dd, s[n - 1].open).profile, x.profile);
     assert.equal(x.profile.length, 41);
@@ -121,6 +123,18 @@ test('backtest : 3 paliers, chacun revendu à +2 % net, pas de vente dans la bou
   // sans zone : rien
   assert.equal(R.backtest(h, new Float64Array(28).fill(NaN), c, { startIndex: 24 }).stats.cycles, 0);
   assert.ok(R.backtest(h, new Float64Array(28).fill(NaN), c, { startIndex: 24, always: true }).stats.cycles >= 1);
+});
+
+test('paliers suivants : seulement dans une zone, sauf avec fixed', () => {
+  const c = L.normalize({});
+  const h = Array.from({ length: 30 }, (_, i) => { const p = i < 26 ? 100 : 90; return { time: i * 3600, open: p, high: p, low: p, close: p, volume: 1 }; });
+  const lv = new Float64Array(30).fill(NaN); lv[25] = 100; lv[29] = 88; // 1er achat à 100, puis chute sans zone, puis zone à 88
+  const n = o => R.backtest(h, lv, c, Object.assign({ startIndex: 24 }, o)).held.length;
+  assert.equal(n({}), 1); assert.equal(n({ fixed: true }), 2);
+  h[29].low = 88; const x = R.backtest(h, lv, c, { startIndex: 24 }).held; assert.deepEqual(x.map(y => y.entry), [100, 88]);
+  assert.deepEqual(R.account([{ sym: 'A', h1: h, lv }], c, 24 * 3600).held.map(y => y.entry), [100, 88]);
+  const both = lv.slice(); both[29] = NaN; both.next = new Float64Array(30).fill(NaN); both.next[29] = 89; // zone à 75 % seulement : assez pour un palier suivant
+  assert.deepEqual(R.backtest(h, both, c, { startIndex: 24 }).held.map(y => y.entry), [100, 89]);
 });
 
 test('account : une crypto = backtest ; deux cryptos = un seul capital, 3 paliers au total', () => {

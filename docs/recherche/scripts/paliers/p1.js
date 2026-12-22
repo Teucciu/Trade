@@ -1,0 +1,8 @@
+const fs=require('fs'),root=require('path').join(__dirname,'../../../../');const R=require(root+'rebound.js'),L=require(root+'ladder.js'),D=86400;
+R.MODELS.splice(0,R.MODELS.length,...require(root+'docs/recherche/scripts/rebond/modeles-v24.js').m);
+const toDays=a=>{const m=new Map();for(const k of a){const t=Math.floor(k.time/D)*D,y=m.get(t);if(!y)m.set(t,Object.assign({},k,{time:t}));else{y.high=Math.max(y.high,k.high);y.low=Math.min(y.low,k.low);y.close=k.close;y.volume+=k.volume;}}return[...m.values()];};
+const c=L.normalize({totalEur:5500}),load=s=>JSON.parse(fs.readFileSync((process.env.DATA||'./')+'data9/'+s+'1h.json')),b0=load('BTCUSDT'),btc={h1:b0,daily:toDays(b0)};
+const acc={};const ms=['BTCUSDT','ETHUSDT'].map(s=>{const h=load(s);return{sym:s,h1:h,lv:R.levels(h,toDays(h),s==='BTCUSDT'?null:btc)}});
+for(const from of['2020-07-01','2024-01-01'])for(const fixed of[true,false]){let b=[];for(const m of ms){const r=R.backtest(m.h1,m.lv,c,{fixed,startIndex:m.h1.findIndex(x=>x.time>=Date.parse(from)/1000)}),e=m.h1[m.h1.length-1].time;for(const x of r.trades)b.push([x.n,x.bars]);for(const x of r.held)b.push([x.n,(e-x.time)/3600>720?1e9:NaN]);}
+ const f=(q,h)=>{const z=b.filter(x=>q(x[0])&&x[1]===x[1]);return Math.round(100*z.filter(x=>x[1]<=h).length/z.length)+'%/'+z.length};console.log(from,fixed?'tous les 2 %':'dans la zone','| 1er : 3j',f(n=>n==1,72),'30j',f(n=>n==1,720),'| 2e-3e : 3j',f(n=>n>1,72),'7j',f(n=>n>1,168),'30j',f(n=>n>1,720));}
+for(const from of['2020-07-01','2024-01-01','2026-06-24']){const r=R.account(ms,c,Date.parse(from)/1000);console.log('compte',from,JSON.stringify(r.stats));}
