@@ -593,3 +593,8 @@ Indicateur TradingView donné par l'utilisateur (Pine v6, non recopié dans le d
 ## 30. Version 34 (22 déc. 2026) : compte à rebours de la bougie
 
 - Sous l'étiquette du prix, à droite du graphique : temps avant la fin de la bougie affichée (`Market.countdown`, bougies calées sur l'heure UTC), de la couleur de la bougie.
+
+## 31. Fibonacci testé seul (22 déc. 2026) : rien à en tirer
+
+- 5 tracés (impulsion de 3 et 6 %, plus bas et plus haut de 3, 7, 30 jours), 5 niveaux, comparés aux niveaux voisins : +2 % net en 72 h, 66,9 contre 66,6 % (2020-23) et 57,7 contre 58,1 % (2024-26). Pas ajouté. Chiffres : `recherche/2026-12-22-fibonacci.txt`.
+- L'affichage du pourcentage reste tel quel : l'idée d'un mot ou d'une note à côté n'a pas été retenue.

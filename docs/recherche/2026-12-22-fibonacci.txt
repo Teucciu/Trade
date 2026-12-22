@@ -1,0 +1,62 @@
+RETRACEMENTS DE FIBONACCI (22 décembre 2026)
+Question : le prix rebondit-il mieux à 23,6 / 38,2 / 50 / 61,8 / 78,6 % d'une hausse qu'aux niveaux voisins ?
+Scripts : scripts/fibonacci/ (fibo.js : dernière impulsion ; fenetre.js : plus bas et plus haut de 3, 7, 30 jours ; bilan.py). Bougies 5 min, BTC et ETH, 2020 à décembre 2026.
+Entre parenthèses : écart avec les niveaux voisins (4 à 7 points de chaque côté), en points, et t par blocs de 28 jours. « Faux niveaux » : même écart calculé aux autres pourcentages.
+
++2 % net en 72 h, au toucher, tracés 3, 7 et 30 jours réunis (moyenne par niveau) :
+  2020-23  Fibonacci 66,9 %  autres niveaux 66,6 %
+  2024-26  Fibonacci 57,7 %  autres niveaux 58,1 %
+Aucun niveau n'est meilleur que ses voisins dans les deux périodes. La zone 50-65 % (« golden pocket ») n'ajoute rien de fiable à la chance de l'app.
+=> Pas ajouté à l'app. Limite : tracés automatiques, pas un tracé choisi à l'œil.
+
+Xj3 +2 % net en 72 h             2020-23 n50=  491 | 23,6: 69% (+0.7, t +1.1) | 38,2: 66% (+0.2, t +0.2) | 50: 65% (-0.2, t -0.3) | 61,8: 65% (-0.4, t -0.4) | 78,6: 68% (+0.7, t +0.5) | faux niveaux : ecart type 0.8, max +1.3
+Xj3 +2 % net en 72 h             2024-26 n50=  372 | 23,6: 61% (+0.7, t +0.9) | 38,2: 57% (+0.4, t +0.5) | 50: 54% (-1.8, t -1.6) | 61,8: 59% (+1.0, t +0.9) | 78,6: 61% (+2.2, t +1.8) | faux niveaux : ecart type 1.3, max +3.3
+Xj3 +1 % avant -1 %              2020-23 n50=  491 | 23,6: 54% (+0.4, t +0.4) | 38,2: 49% (-0.7, t -0.4) | 50: 45% (-1.6, t -0.9) | 61,8: 46% (-1.0, t -0.6) | 78,6: 48% (-1.3, t -0.6) | faux niveaux : ecart type 1.7, max +3.7
+Xj3 +1 % avant -1 %              2024-26 n50=  372 | 23,6: 49% (-1.3, t -1.0) | 38,2: 43% (-1.1, t -0.8) | 50: 41% (-2.3, t -0.9) | 61,8: 49% (-0.3, t -0.2) | 78,6: 47% (-1.7, t -0.7) | faux niveaux : ecart type 2.0, max +5.1
+Xj3 monte de 10 % du mouvement a 2020-23 n50=  491 | 23,6: 56% (+1.6, t +1.2) | 38,2: 48% (-2.8, t -1.6) | 50: 45% (-1.7, t -0.9) | 61,8: 47% (+1.0, t +0.6) | 78,6: 49% (-1.0, t -0.4) | faux niveaux : ecart type 2.2, max +5.2
+Xj3 monte de 10 % du mouvement a 2024-26 n50=  372 | 23,6: 50% (-1.1, t -0.7) | 38,2: 45% (-1.2, t -0.7) | 50: 42% (-2.1, t -0.8) | 61,8: 49% (+0.7, t +0.3) | 78,6: 47% (-1.6, t -0.5) | faux niveaux : ecart type 2.3, max +6.5
+Xj3 repli arrete la (nouveau som 2020-23 n50= 3507 | 23,6: 3% (-0.8, t -2.4) | 38,2: 1% (-0.2, t -0.8) | 50: 1% (+0.0, t +0.1) | 61,8: 0% (-0.1, t -0.9) | 78,6: 0% (-0.2, t -1.8) | faux niveaux : ecart type 0.4, max +0.6
+Xj3 repli arrete la (nouveau som 2024-26 n50= 2403 | 23,6: 3% (-0.4, t -1.0) | 38,2: 1% (+0.0, t +0.1) | 50: 1% (-0.3, t -1.6) | 61,8: 1% (+0.0, t +0.1) | 78,6: 0% (-0.1, t -0.5) | faux niveaux : ecart type 0.4, max +0.7
+Xj7 +2 % net en 72 h             2020-23 n50=  216 | 23,6: 71% (+1.4, t +1.7) | 38,2: 70% (+1.1, t +0.6) | 50: 65% (-0.8, t -0.5) | 61,8: 64% (+1.4, t +0.8) | 78,6: 61% (-0.3, t -0.1) | faux niveaux : ecart type 1.5, max +2.3
+Xj7 +2 % net en 72 h             2024-26 n50=  143 | 23,6: 58% (+0.5, t +0.3) | 38,2: 52% (+0.8, t +0.4) | 50: 55% (+2.7, t +1.2) | 61,8: 55% (-2.3, t -1.2) | 78,6: 56% (-2.3, t -1.0) | faux niveaux : ecart type 1.7, max +3.6
+Xj7 +1 % avant -1 %              2020-23 n50=  216 | 23,6: 55% (-0.3, t -0.1) | 38,2: 51% (+1.6, t +0.7) | 50: 42% (-4.9, t -1.6) | 61,8: 51% (+1.3, t +0.3) | 78,6: 49% (+0.7, t +0.2) | faux niveaux : ecart type 2.8, max +6.7
+Xj7 +1 % avant -1 %              2024-26 n50=  143 | 23,6: 52% (+0.5, t +0.2) | 38,2: 48% (+3.3, t +1.1) | 50: 43% (-1.2, t -0.3) | 61,8: 46% (-3.7, t -0.9) | 78,6: 44% (-12.3, t -3.8) | faux niveaux : ecart type 4.6, max +11.4
+Xj7 monte de 10 % du mouvement a 2020-23 n50=  216 | 23,6: 59% (+4.6, t +3.0) | 38,2: 48% (-2.2, t -0.8) | 50: 45% (-3.7, t -1.3) | 61,8: 56% (+2.3, t +0.7) | 78,6: 55% (+4.5, t +1.3) | faux niveaux : ecart type 2.7, max +6.2
+Xj7 monte de 10 % du mouvement a 2024-26 n50=  143 | 23,6: 55% (+2.9, t +1.1) | 38,2: 49% (+2.7, t +0.9) | 50: 44% (+1.0, t +0.3) | 61,8: 40% (-7.5, t -1.9) | 78,6: 49% (-6.9, t -1.7) | faux niveaux : ecart type 4.2, max +13.1
+Xj7 repli arrete la (nouveau som 2020-23 n50= 2589 | 23,6: 2% (-0.7, t -2.4) | 38,2: 1% (-0.2, t -0.9) | 50: 1% (+0.0, t +0.2) | 61,8: 0% (-0.1, t -0.6) | 78,6: 0% (-0.2, t -1.8) | faux niveaux : ecart type 0.3, max +0.5
+Xj7 repli arrete la (nouveau som 2024-26 n50= 2244 | 23,6: 2% (+0.2, t +0.7) | 38,2: 1% (+0.0, t +0.3) | 50: 0% (+0.1, t +0.8) | 61,8: 0% (+0.0, t +0.3) | 78,6: 0% (+0.1, t +1.3) | faux niveaux : ecart type 0.1, max +0.2
+Xj30 +2 % net en 72 h             2020-23 n50=   46 | 23,6: 77% (-1.6, t -0.8) | 38,2: 77% (+3.1, t +0.9) | 50: 72% (+2.8, t +0.8) | 61,8: 69% (+0.4, t +0.1) | 78,6: 73% (+2.7, t +0.5) | faux niveaux : ecart type 4.4, max +11.2
+Xj30 +2 % net en 72 h             2024-26 n50=   34 | 23,6: 60% (-3.1, t -0.9) | 38,2: 59% (-3.2, t -0.6) | 50: 59% (+1.9, t +0.3) | 61,8: 57% (+1.9, t +0.2) | 78,6: 65% (-2.6, t -0.4) | faux niveaux : ecart type 6.0, max +17.8
+Xj30 +1 % avant -1 %              2020-23 n50=   46 | 23,6: 55% (+2.3, t +0.7) | 38,2: 50% (+2.9, t +0.4) | 50: 33% (-13.6, t -2.0) | 61,8: 42% (-1.6, t -0.2) | 78,6: 43% (+11.2, t +1.6) | faux niveaux : ecart type 7.9, max +21.1
+Xj30 +1 % avant -1 %              2024-26 n50=   34 | 23,6: 55% (+6.4, t +1.0) | 38,2: 55% (+7.4, t +0.9) | 50: 41% (-13.2, t -1.5) | 61,8: 39% (-12.2, t -1.5) | 78,6: 54% (+5.6, t +0.6) | faux niveaux : ecart type 7.3, max +21.8
+Xj30 monte de 10 % du mouvement a 2020-23 n50=   46 | 23,6: 59% (-1.1, t -0.4) | 38,2: 52% (-2.9, t -0.4) | 50: 52% (+2.6, t +0.4) | 61,8: 44% (-6.2, t -0.7) | 78,6: 35% (-8.2, t -1.2) | faux niveaux : ecart type 6.8, max +17.1
+Xj30 monte de 10 % du mouvement a 2024-26 n50=   34 | 23,6: 48% (-4.3, t -0.9) | 38,2: 59% (+5.2, t +1.0) | 50: 44% (-4.3, t -0.5) | 61,8: 42% (+0.8, t +0.1) | 78,6: 54% (+4.1, t +0.7) | faux niveaux : ecart type 5.2, max +8.8
+Xj30 repli arrete la (nouveau som 2020-23 n50= 1400 | 23,6: 2% (+0.0, t +0.1) | 38,2: 1% (+0.0, t +0.1) | 50: 0% (-0.1, t -0.7) | 61,8: 0% (+0.0, t +0.3) | 78,6: 0% (-0.0, t -0.6) | faux niveaux : ecart type 0.2, max +0.3
+Xj30 repli arrete la (nouveau som 2024-26 n50= 1299 | 23,6: 1% (+0.0, t +0.2) | 38,2: 1% (+0.4, t +1.6) | 50: 0% (+0.0, t +0.4) | 61,8: 0% (+0.1, t +0.9) | 78,6: 0% (-0.0, t -0.1) | faux niveaux : ecart type 0.2, max +0.5
+X3 +2 % net en 72 h             2020-23 n50= 1244 | 23,6: 81% (+0.1, t +0.6) | 38,2: 83% (+0.6, t +2.1) | 50: 83% (-0.2, t -0.6) | 61,8: 84% (+0.1, t +0.3) | 78,6: 86% (-0.4, t -1.5) | faux niveaux : ecart type 0.2, max +0.5
+X3 +2 % net en 72 h             2024-26 n50=  358 | 23,6: 74% (-0.1, t -0.1) | 38,2: 76% (+0.4, t +0.8) | 50: 77% (-0.2, t -0.4) | 61,8: 79% (-0.3, t -0.5) | 78,6: 81% (+0.9, t +1.3) | faux niveaux : ecart type 0.8, max +1.8
+X3 +1 % avant -1 %              2020-23 n50= 1244 | 23,6: 34% (-0.1, t -0.2) | 38,2: 37% (-0.2, t -0.2) | 50: 42% (+1.3, t +2.0) | 61,8: 45% (+1.2, t +1.4) | 78,6: 46% (+0.7, t +1.3) | faux niveaux : ecart type 0.7, max +1.5
+X3 +1 % avant -1 %              2024-26 n50=  358 | 23,6: 37% (-0.1, t -0.1) | 38,2: 37% (-2.4, t -1.9) | 50: 45% (+0.8, t +0.5) | 61,8: 50% (+0.7, t +0.4) | 78,6: 56% (+0.2, t +0.1) | faux niveaux : ecart type 1.2, max +2.5
+X3 monte de 10 % du mouvement a 2020-23 n50= 1244 | 23,6: 28% (+0.9, t +1.4) | 38,2: 31% (-0.1, t -0.1) | 50: 32% (-0.1, t -0.1) | 61,8: 35% (+0.7, t +0.6) | 78,6: 38% (+1.6, t +1.0) | faux niveaux : ecart type 0.8, max +1.3
+X3 monte de 10 % du mouvement a 2024-26 n50=  358 | 23,6: 32% (-0.6, t -0.4) | 38,2: 32% (-1.8, t -1.1) | 50: 41% (+3.9, t +1.9) | 61,8: 43% (+2.0, t +1.0) | 78,6: 50% (+1.3, t +0.7) | faux niveaux : ecart type 1.9, max +4.3
+X3 repli arrete la (nouveau som 2020-23 n50= 1345 | 23,6: 7% (+0.1, t +0.2) | 38,2: 5% (+0.6, t +0.9) | 50: 4% (+0.4, t +0.6) | 61,8: 3% (-0.0, t -0.0) | 78,6: 2% (-0.3, t -0.6) | faux niveaux : ecart type 0.5, max +0.9
+X3 repli arrete la (nouveau som 2024-26 n50=  374 | 23,6: 8% (+1.1, t +0.8) | 38,2: 4% (+0.3, t +0.4) | 50: 3% (-1.0, t -0.9) | 61,8: 3% (-1.3, t -1.2) | 78,6: 4% (+1.2, t +0.7) | faux niveaux : ecart type 1.1, max +2.4
+X6 +2 % net en 72 h             2020-23 n50=  218 | 23,6: 80% (+0.3, t +0.6) | 38,2: 84% (+0.6, t +0.7) | 50: 85% (-1.0, t -1.4) | 61,8: 87% (+0.1, t +0.1) | 78,6: 88% (-1.3, t -1.4) | faux niveaux : ecart type 0.6, max +1.3
+X6 +2 % net en 72 h             2024-26 n50=   40 | 23,6: 86% (+0.3, t +0.3) | 38,2: 91% (+3.6, t +1.7) | 50: 88% (-0.3, t -0.3) | 61,8: 83% (-4.3, t -1.5) | 78,6: 94% (+3.2, t +1.5) | faux niveaux : ecart type 2.5, max +4.4
+X6 +1 % avant -1 %              2020-23 n50=  218 | 23,6: 26% (-0.8, t -0.4) | 38,2: 36% (+2.6, t +0.9) | 50: 42% (+4.9, t +2.7) | 61,8: 40% (-0.4, t -0.1) | 78,6: 44% (+2.0, t +1.2) | faux niveaux : ecart type 2.0, max +4.8
+X6 +1 % avant -1 %              2024-26 n50=   40 | 23,6: 38% (-2.4, t -0.7) | 38,2: 35% (-7.7, t -1.2) | 50: 45% (+2.3, t +0.4) | 61,8: 45% (-1.9, t -0.4) | 78,6: 47% (-7.2, t -1.1) | faux niveaux : ecart type 6.4, max +11.1
+X6 monte de 10 % du mouvement a 2020-23 n50=  218 | 23,6: 24% (-1.6, t -1.0) | 38,2: 32% (+1.0, t +0.3) | 50: 34% (-0.2, t -0.1) | 61,8: 37% (+0.3, t +0.1) | 78,6: 43% (+5.2, t +1.3) | faux niveaux : ecart type 2.1, max +3.2
+X6 monte de 10 % du mouvement a 2024-26 n50=   40 | 23,6: 38% (-0.1, t -0.0) | 38,2: 42% (+2.9, t +0.5) | 50: 42% (+3.5, t +0.8) | 61,8: 46% (+0.0, t +0.0) | 78,6: 49% (+2.2, t +0.4) | faux niveaux : ecart type 5.9, max +12.4
+X6 repli arrete la (nouveau som 2020-23 n50=  247 | 23,6: 5% (-1.4, t -1.4) | 38,2: 6% (+1.8, t +1.5) | 50: 4% (+0.5, t +0.3) | 61,8: 3% (+1.0, t +1.0) | 78,6: 2% (-1.6, t -1.7) | faux niveaux : ecart type 1.7, max +4.9
+X6 repli arrete la (nouveau som 2024-26 n50=   44 | 23,6: 10% (+2.6, t +0.7) | 38,2: 10% (+5.7, t +1.7) | 50: 2% (-0.8, t -0.4) | 61,8: 0% (-4.0, t -2.3) | 78,6: 0% (-1.3, t -1.5) | faux niveaux : ecart type 3.4, max +9.0
+--- en plus de la chance de l app (reel - annonce, points)
+Xj3 2020-23 pres d un Fibo -0.4 (t -0.2, n 1017) | zone 50-65 -0.6 (t -0.3, n 1019) | faux niveaux -0.5 (t -0.3, n 829)
+Xj3 2024-26 pres d un Fibo -1.8 (t -0.8, n 830) | zone 50-65 +0.5 (t +0.2, n 902) | faux niveaux +0.5 (t +0.2, n 754)
+Xj7 2020-23 pres d un Fibo +0.5 (t +0.3, n 1003) | zone 50-65 +2.6 (t +0.9, n 1034) | faux niveaux -1.8 (t -0.9, n 863)
+Xj7 2024-26 pres d un Fibo +1.7 (t +0.7, n 844) | zone 50-65 +2.5 (t +0.8, n 916) | faux niveaux -1.7 (t -0.6, n 757)
+Xj30 2020-23 pres d un Fibo +0.6 (t +0.2, n 903) | zone 50-65 +0.5 (t +0.2, n 996) | faux niveaux +2.1 (t +0.9, n 735)
+Xj30 2024-26 pres d un Fibo -3.6 (t -1.2, n 775) | zone 50-65 -5.8 (t -1.5, n 805) | faux niveaux +3.9 (t +1.5, n 735)
+X3 2020-23 pres d un Fibo +6.3 (t +1.5, n 206) | zone 50-65 +6.8 (t +1.7, n 260) | faux niveaux -0.1 (t -0.0, n 188)
+X3 2024-26 pres d un Fibo -6.2 (t -1.1, n 117) | zone 50-65 +0.8 (t +0.2, n 149) | faux niveaux +4.0 (t +0.9, n 113)
+X6 2020-23 pres d un Fibo +7.0 (t +1.0, n 102) | zone 50-65 +9.7 (t +1.3, n 121) | faux niveaux -0.9 (t -0.1, n 97)
+X6 2024-26 pres d un Fibo -3.3 (t -0.5, n 45) | zone 50-65 -4.1 (t -0.7, n 57) | faux niveaux +5.3 (t +0.7, n 37)
