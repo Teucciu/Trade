@@ -181,7 +181,7 @@
     el.hidden = !picked;
     if (!picked) return;
     const live = HomeView.state().live;
-    el.textContent = picked > price ? (live ? t('ch.above', { p: App.price(picked), d: App.pct((picked / price - 1) * 100), c: Math.floor(Direct.reach(live, picked, DAY)) }) : t('ch.none')) : v == null ? t('ch.none') : t('ch.at', { p: App.price(picked), d: App.pct((picked / price - 1) * 100), c: Math.floor(v) });
+    el.textContent = picked > price ? (live ? t('ch.above', { p: App.price(picked), d: App.pct((picked / price - 1) * 100), c: Math.floor(Direct.reach(live, picked, DAY)) }) : t('ch.none')) : v == null ? t('ch.none') : t(live ? 'ch.at' : 'ch.atOnly', { p: App.price(picked), d: App.pct((picked / price - 1) * 100), c: Math.floor(v), r: live ? Math.floor(Direct.reach(live, picked, DAY)) : 0 });
   }
 
   // ---------- flux ----------

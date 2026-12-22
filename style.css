@@ -72,6 +72,7 @@ main { padding-bottom: calc(var(--bar) + var(--sab) + 24px); }
 .verdict { display: grid; gap: 6px; }
 .verdict p { color: var(--muted); max-width: 60ch; }
 .verdict.buy h1 { color: var(--accent-text); }
+.way .down { color: var(--muted); } .way .down b { font-weight: 560; }
 #choice { display: grid; gap: 14px; } .way { display: grid; gap: 8px; } .way .duo { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .way .duo b { font-size: 22px; font-weight: 680; font-stretch: 108%; } .way.ok .duo b { color: var(--accent-text); } .way.ok .meter i { background: var(--accent); }
 .verdict.flash { animation: flash .5s 3; }

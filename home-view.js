@@ -76,6 +76,10 @@
     const stuck = c => t('ci.stuck', { b: Math.round(Rebound.stuck(c)) });
     box.append(el('p', 'fine', t('ci.lead')));
     row(t('ci.now'), s.rb.now, stuck(s.rb.now), 'ci-now');
+    const dn = el('p', 'duo down'); dn.id = 'ci-down'; // l'autre côté : la chance de voir le prix 2 % plus bas, dans le même délai
+    dn.append(el('span', '', t('ci.down')), el('b', '', Math.floor(Direct.reach(s.live, s.price * 0.98, 72)) + ' %'));
+    $('ci-now').insertBefore(dn, $('ci-now').lastChild);
+    $('ci-now').lastChild.textContent = t('ci.both') + ' ' + stuck(s.rb.now);
     if (v.kind !== 'order') return;
     const f = Direct.first(s.live, Ladder.sellPrice(App.cfg(), s.price), v.price);
     row(t('ci.wait', { p: App.price(v.price) }), v.chance, stuck(v.chance) + ' ' + t('ci.race', { d: Math.round(f.down), u: Math.round(f.up) }), 'ci-wait');

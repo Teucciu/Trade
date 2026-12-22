@@ -598,3 +598,7 @@ Indicateur TradingView donné par l'utilisateur (Pine v6, non recopié dans le d
 
 - 5 tracés (impulsion de 3 et 6 %, plus bas et plus haut de 3, 7, 30 jours), 5 niveaux, comparés aux niveaux voisins : +2 % net en 72 h, 66,9 contre 66,6 % (2020-23) et 57,7 contre 58,1 % (2024-26). Pas ajouté. Chiffres : `recherche/2026-12-22-fibonacci.txt`.
 - L'affichage du pourcentage reste tel quel : l'idée d'un mot ou d'une note à côté n'a pas été retenue.
+
+## 32. Version 35 (23 déc. 2026) : la chance de baisse à côté de la chance de rebond
+
+- **Demande** : « pourquoi il y a la chance de monter mais pas de descendre ? ». Accueil : sous « Acheter maintenant », la chance que le prix baisse de 2 % dans les mêmes 3 jours (`Direct.reach`), avec « les deux peuvent arriver ». Graphique : toucher un prix plus bas donne la chance d'y descendre en 24 h, puis la chance de rebond.
