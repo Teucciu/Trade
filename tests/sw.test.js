@@ -49,13 +49,12 @@ test('toucher la notification ouvre l\'app (ou la remet au premier plan)', async
   assert.deepEqual(sw2.opened, ['https://teucciu.github.io/Trade/']);
 });
 
-test('scripts/alerts.js : textes des notifications (zone, trade intéressant)', () => {
+test('scripts/alerts.js : textes des notifications', () => {
   const { message } = require('../scripts/alerts.js');
-  const z = message('BTCUSDT', { type: 'zone', score: 82.4, price: 45500, level: 45260.9, distPct: 0.53, inZone: false }, 'fr');
-  assert.equal(z.title, 'BTC : très bonne zone d\'achat (82 %)');
-  assert.match(z.body, /^Prix 45\s500,00, à \+0,5 % du 1er palier \(achat limite à 45\s260,90\)\. Score 82 %/);
-  const s = message('ETHUSDT', { type: 'spot', level: 1400, target: 1450, netPct: 3.37, prob: 61.2 }, 'fr');
-  assert.equal(s.title, 'ETH : trade intéressant (Rebond 15m)');
-  assert.match(s.body, /Achat conseillé à 1\s400,00, objectif 1\s450,00 \(\+3,4 % net\), chance 61 %/);
-  assert.equal(message('BTCUSDT', { type: 'zone', score: 90, price: 1, level: 2, distPct: -50, inZone: true }, 'en').title, 'BTC: great buy zone (90 %)');
+  const z = message('BTCUSDT', { type: 'zone', chance: 80.4, price: 45000, level: 40500, dist: (45000 / 40500 - 1) * 100 }, 'fr');
+  assert.match(z.title, /^BTC : zone de rebond à 40\s500,00$/);
+  assert.match(z.body, /^10 % sous le prix\. .*80 % de chance.*vendez à 41\s392,/);
+  const h = message('ETHUSDT', { type: 'hit', chance: 86, price: 1390, level: 1400, dist: -0.7 }, 'en');
+  assert.equal(h.title, 'ETH is in the bounce zone');
+  assert.match(h.body, /86% chance.*up to 1,400\.00, sell at 1,420\./); // vente calculée sur le prix payé (1390)
 });

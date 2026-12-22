@@ -485,3 +485,18 @@ Indicateur TradingView donné par l'utilisateur (Pine v6, non recopié dans le d
 - Carte Décision : 4 tuiles ✓/✗, état « Attendre · n/4 confirmations », prix sous chaque palier ; la pastille structure 4h n'y reste qu'avec l'option prudente. Variation 24 h à côté du prix. Barre d'outils sur une ligne (icônes alertes et affichage).
 - Graphique : Affichage → « Stages » (bande colorée, haut et bas 20 jours, dernier balayage), masqué par défaut.
 - Alertes (app ouverte et GitHub Actions) : même filtre de 2 confirmations ; le code d'activation contient `conf` (absent des anciens codes : 2).
+
+## 19. Version 23 (22 déc. 2026) : une seule stratégie, la chance de rebond, app refaite
+
+**Demande** : tout expliquer, une seule stratégie (la plus rentable), un localisateur de zones de rebond, un bouton d'analyse, retirer le superflu, un beau design. Prompt : `prompt-v23.md`.
+
+- **Moteur** `rebound.js` : P(+2 % net en 72 h si le prix est touché dans les 24 h), 8 variables, modèles semestriels (dernier : toutes les données). Zone = prix le plus haut à ≥ 80 %.
+- **Stratégie** : 3 paliers à 2 %, chacun vendu à +2 % net, **ou au marché au bout de 7 jours** (`Ladder.DEFAULTS.maxDays`). Chiffres : `recherche/2026-12-22-chance-de-rebond.txt`.
+- La limite de 7 jours ne vaut que **avec** la zone. Sans elle, elle dégrade les résultats. Elle remplace la règle « jamais de vente à perte » des versions 1 à 22.
+- Paliers repris d'avant la v23 (`old: true`) ou achats hors stratégie (`free: true`) : pas de limite de 7 jours.
+- **Stage 1 à 4, structure, S/R, profil, EMA, chasse aux stops** : aucun gain mesuré sur les rebonds rapides. Le Stage et la manipulation restent affichés dans l'analyse, comme contexte, et ne changent pas la note.
+- **Retiré** : zones.js, levels.js, spot-backtest.js, backtest.js, structure.js, volprofile.js, chartinfo.js, apptrade.js et leurs vues. Les anciens scripts de `recherche/scripts` en dépendent : les lancer au commit `13442b1`.
+- **Design** : fond « abysse », une seule couleur vive (`--accent`) pour la zone et le bouton principal, police Archivo hébergée ici, profil de rebond dessiné à droite des bougies.
+- **Reprise des réglages** : `migrate.js` (journal, taux, paliers, positions, couleurs de bougies) ; copie de l'ancien contenu dans `zones-prefs-v22`.
+- **Notifications** : `alerts.js`, types `zone` (apparue, ou déplacée de plus de 2 %, au plus toutes les 8 h) et `hit` (atteinte, au plus toutes les 6 h). Même code d'abonnement qu'avant.
+- **Piège** : dans `feed.js`, `load` et `sim` s'appellent par événements ; sans le `await null` au début, boucle infinie de requêtes OKX (`tests/feed.test.js`).

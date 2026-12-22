@@ -1,0 +1,93 @@
+/*
+ * Données communes à tous les écrans, par actif : bougies 1h et jour (OKX), zone de rebond, phase du marché,
+ * et la strategy rejouée depuis juillet 2026 (« l'app »).
+ * Événement : 'feed' (actif) à chaque mise à jour ; 'sim' (actif) quand la strategy rejouée est prête.
+ */
+(function () {
+  'use strict';
+  const H = 3600, HOURS = Rebound.WARM + 26;
+  const SIM_FROM = Date.UTC(2026, 6, 1) / 1000; // début fixe : l'historique affiché ne change pas d'un mois à l'autre
+  const data = {}, sims = {};
+  let ready = false;
+  const wanted = new Set(); // simulations demandées avant que les prix soient là
+  const get = sym => (data[sym] = data[sym] || { h1: null, daily: null, rb: null, phase: null, error: false });
+  const nowSec = () => Date.now() / 1000;
+
+  function merge(old, fresh) {
+    const by = new Map((old || []).map(k => [k.time, k]));
+    for (const k of fresh) by.set(k.time, k);
+    return [...by.values()].sort((a, b) => a.time - b.time);
+  }
+  const fresh = d => !!d.h1 && Math.floor(d.h1[d.h1.length - 1].time / H) === Math.floor(nowSec() / H);
+
+  function load(sym) {
+    const d = get(sym);
+    if (d.busy) return d.busy;
+    d.busy = (async () => {
+      await null; // toujours après l'affectation de d.busy (sinon load et sim s'appellent en boucle)
+      try {
+        const day = Math.floor(nowSec() / 86400);
+        if (!d.daily || d.day !== day) {
+          const k = await Market.fetchCandles(sym, '1d', Rebound.DAILY);
+          d.daily = k.filter(x => x.time + 86400 <= nowSec());
+          if (Math.floor(d.daily[d.daily.length - 1].time / 86400) === day - 1) d.day = day;
+        }
+        if (!fresh(d)) {
+          const gap = d.h1 ? Math.ceil((nowSec() - d.h1[d.h1.length - 1].time) / H) + 2 : HOURS;
+          d.h1 = merge(d.h1, await Market.fetchCandles(sym, '1h', Math.min(HOURS, Math.max(3, gap)))).slice(-HOURS);
+        }
+        d.rb = Rebound.now(d.h1, d.daily, null);
+        d.phase = Phase.now(d.h1, d.daily);
+        d.error = false;
+      } catch (e) { d.error = true; }
+      d.busy = null;
+      App.emit('feed', sym);
+      return d;
+    })();
+    return d.busy;
+  }
+
+  // une nouvelle heure = une nouvelle note : on recharge dès que l'heure change (et au retour dans l'app)
+  function tick() {
+    for (const sym of App.SYMBOLS) {
+      const d = get(sym);
+      if ((sym === App.prefs.symbol || d.h1) && (!fresh(d) || d.day !== Math.floor(nowSec() / 86400) || d.error)) load(sym);
+    }
+  }
+
+  /** La strategy rejouée sur les prix OKX depuis SIM_FROM. → { trades, held, stats } */
+  function sim(sym) {
+    if (!ready) { wanted.add(sym); return Promise.resolve(null); }
+    const s = (sims[sym] = sims[sym] || {});
+    if (s.busy) return s.busy;
+    if (s.res && s.hour === Math.floor(nowSec() / H)) return Promise.resolve(s.res);
+    s.busy = (async () => {
+      await null;
+      try {
+        const d = await load(sym);
+        if (!d.h1 || !d.daily) throw new Error('feed');
+        if (!s.hist) s.hist = (await Market.fetchHistory(sym, '1h', (SIM_FROM - (Rebound.WARM + 2) * H) * 1000, null, 60000)).candles;
+        s.hist = merge(s.hist, d.h1);
+        const h = s.hist.filter(k => k.time + H <= nowSec()); // heures terminées seulement
+        const r = Rebound.backtest(h, Rebound.levels(h, d.daily), App.cfg(), { startIndex: Math.max(Rebound.WARM, h.findIndex(k => k.time >= SIM_FROM)) });
+        s.res = { trades: r.trades, held: r.held, stats: r.stats };
+        s.hour = Math.floor(nowSec() / H); s.error = false;
+      } catch (e) { s.error = true; setTimeout(() => sim(sym), 20000); } // OKX limite les requêtes : on réessaie
+      s.busy = null;
+      App.emit('sim', sym);
+      return s.res || null;
+    })();
+    return s.busy;
+  }
+
+  window.Feed = { get, load, sim, simState: sym => sims[sym] || {}, merge, SIM_FROM };
+
+  App.on('start', () => {
+    // l'essentiel d'abord (zone des deux actifs), l'historique de la simulation ensuite
+    load(App.prefs.symbol).then(() => load(App.SYMBOLS.find(s => s !== App.prefs.symbol))).then(() => { ready = true; wanted.add(App.prefs.symbol); wanted.forEach(sim); });
+    setInterval(tick, 10000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+  });
+  App.on('symbol', sym => load(sym));
+  App.on('capital', () => { for (const s of Object.values(sims)) { s.hour = null; s.res = null; } });
+})();

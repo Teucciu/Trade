@@ -1,0 +1,19 @@
+// Écrit ../../../../proof.js : la strategy unique rejouée par le moteur de l'app (rebound.js), modèles appris seulement sur le passé.
+// node preuve.js   (DATA = dossier contenant data9/BTCUSDT1h.json et ETHUSDT1h.json, bougies 1h Binance depuis 2017)
+const fs = require('fs'), path = require('path'), root = path.join(__dirname, '../../../../');
+const R = require(root + 'rebound.js'), L = require(root + 'ladder.js'), D = 86400, H = 24 * 182;
+const toDays = a => { const m = new Map(); for (const k of a) { const t = Math.floor(k.time / D) * D, y = m.get(t); if (!y) m.set(t, Object.assign({}, k, { time: t })); else { y.high = Math.max(y.high, k.high); y.low = Math.min(y.low, k.low); y.close = k.close; } } return [...m.values()]; };
+const c = L.normalize({ totalEur: 5500 }), out = { from: '2020-07', capital: 5500, months: [], syms: {} }, eq = {}, L_ = r => { const x = r.trades.filter(t => t.pnlEur < 0); return x.reduce((a, t) => a + t.netPct, 0) / (x.length || 1); }, wins = [], winsNo = [], winsBase = [], winsHold = [];
+for (const s of ['BTCUSDT', 'ETHUSDT']) {
+  const h = JSON.parse(fs.readFileSync((process.env.DATA || './') + 'data9/' + s + '1h.json')), lv = R.levels(h, toDays(h));
+  const k = h.findIndex(x => x.time >= Date.UTC(2020, 6, 1) / 1000), r = R.backtest(h, lv, c, { startIndex: k });
+  const m = new Map(); for (const x of r.equity) m.set(new Date(x.time * 1000).toISOString().slice(0, 7), Math.round(x.value - c.totalEur));
+  eq[s] = [...m.values()]; out.months = [...m.keys()];
+  const hours = r.trades.map(x => x.bars).sort((a, b) => a - b), q = p => +(100 * hours.filter(x => x <= p).length / hours.length).toFixed(0);
+  out.syms[s] = { equity: eq[s], sells: r.trades.length, cycles: r.stats.cycles, profit: Math.round(r.stats.profitEur), median: r.stats.medianHours, in72: q(72), win: Math.round(100 * r.stats.wins / r.trades.length), lossPct: +(L_(r)).toFixed(1), worst: Math.round(r.stats.worstLatentEur), full: Math.round(r.stats.fullPct), zone: Math.round(r.stats.zonePct), dd: Math.round(r.stats.maxDrawdownPct) };
+  for (let a = k; a + H <= h.length; a += 168) { const w = { startIndex: a, endIndex: a + H }; wins.push(R.backtest(h, lv, c, w).stats.profitEur); winsNo.push(R.backtest(h, lv, c, Object.assign({ maxHours: 0 }, w)).stats.profitEur); winsBase.push(R.backtest(h, lv, c, Object.assign({ always: true, maxHours: 0 }, w)).stats.profitEur); winsHold.push(5500 * (h[a + H - 1].close / h[a].open - 1)); }
+}
+const sum = a => { const b = a.slice().sort((x, y) => x - y); return { mean: Math.round(a.reduce((x, y) => x + y, 0) / a.length), lose: Math.round(100 * a.filter(x => x < 0).length / a.length), bad: Math.round(b[Math.floor(b.length * 0.05)]) }; };
+out.windows = { n: wins.length, zone: sum(wins), nolimit: sum(winsNo), classic: sum(winsBase), hold: sum(winsHold) };
+fs.writeFileSync(root + 'proof.js', '/* Résultats de la strategy sur 6,5 ans, calculés par docs/recherche/scripts/rebond/preuve.js (ne pas modifier à la main). */\n(function (root, p) { if (typeof module !== \'undefined\' && module.exports) module.exports = p; else root.Proof = p; })(typeof window !== \'undefined\' ? window : globalThis,\n' + JSON.stringify(out) + ');\n');
+console.log(JSON.stringify(out.windows), Object.entries(out.syms).map(([k, v]) => [k, v.sells, v.cycles, v.profit, v.median, v.in72, v.worst, v.full, v.win, v.lossPct].join(' ')));

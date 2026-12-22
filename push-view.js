@@ -35,7 +35,7 @@
       const same = sub && sub.options && sub.options.applicationServerKey && b64u(sub.options.applicationServerKey) === k.pub;
       if (sub && !same) { await sub.unsubscribe(); sub = null; }
       if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: unb64u(k.pub) });
-      const code = JSON.stringify({ v: 1, sub: sub.toJSON(), pub: k.pub, priv: k.priv, th: 80, conf: (App.prefs.ladder && App.prefs.ladder.confMin) || 0, lang: I18n.getLang() });
+      const code = JSON.stringify({ v: 1, sub: sub.toJSON(), pub: k.pub, priv: k.priv, lang: I18n.getLang() });
       $('push-code').value = code;
       $('push-box').hidden = false;
       status('push.ready', 'ok');
@@ -52,7 +52,7 @@
     const v = $('push-code').value;
     let ok = false;
     try { await navigator.clipboard.writeText(v); ok = true; } catch (e) { $('push-code').select(); try { ok = document.execCommand('copy'); } catch (e2) { ok = false; } }
-    if (ok) { const old = btn.textContent; btn.textContent = t('st.copied'); setTimeout(() => { btn.textContent = old; }, 1500); }
+    if (ok) { const old = btn.textContent; btn.textContent = t('copied'); setTimeout(() => { btn.textContent = old; }, 1500); }
   }
 
   App.on('start', () => {

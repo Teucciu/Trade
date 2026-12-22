@@ -1,4 +1,4 @@
-/* Onglet Paramètres : langue (gérée par App), thème, couleur d'accent, couleurs des bougies. */
+/* Réglages : capital, langue (gérée par app.js), thème, couleur de la zone, couleurs des bougies. */
 (function () {
   'use strict';
 
@@ -80,7 +80,20 @@
     $('down-color').value = colors.chart.down;
   }
 
-  App.on('start', () => { build(); built = true; sync(App.colors()); });
+  function capital() {
+    const v = Ladder.normalize({ totalEur: $('capital').value }).totalEur;
+    $('capital').value = App.num(v, 0);
+    if (v !== prefs.capital) { prefs.capital = v; App.save(); App.emit('capital'); }
+    split();
+  }
+  function split() { $('capital-split').textContent = t('set.split', { a: App.eur(Ladder.trancheEur(App.cfg()), false) }); }
+
+  App.on('start', () => {
+    build(); built = true; sync(App.colors());
+    $('capital').value = App.num(prefs.capital, 0); split();
+    $('capital').addEventListener('change', capital);
+    $('capital').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+  });
   App.on('theme', sync);
-  I18n.onChange(() => { if ($('accent-custom')) $('accent-custom').parentNode.title = t('set.custom'); });
+  I18n.onChange(() => { if ($('accent-custom')) $('accent-custom').parentNode.title = t('set.custom'); if ($('capital')) { $('capital').value = App.num(prefs.capital, 0); split(); } });
 })();

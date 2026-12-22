@@ -1,0 +1,43 @@
+CHANCE DE REBOND (v23), 22 décembre 2026
+Données : BTC et ETH, bougies 1 h et 1 jour Binance, jusqu'au 21/12/2026. Capital 5 500 € par actif, frais 0,1 % par côté.
+Question : si le prix touche p dans les 24 h, reprend-il +2 % net dans les 72 h ? Régression logistique, 8 variables :
+repli depuis le plus haut 24 h, écart sous l'ouverture de l'heure, agitation 24 h, agitation 30 j, repli / agitation, volume, RSI jour, acheteurs (7 j).
+Modèle réappris chaque semestre sur le passé seulement. AUC hors échantillon 0,662.
+
+Calibration hors échantillon 2020-2026 : annoncé 80-85 % → réel 83 % ; 85-90 → 88 % ; 90+ → 91 %. Depuis 07/2024 : 80 %, 92 %, 98 %.
+
+Zone = prix le plus haut (pas 0,25 %, jusqu'à 15 % sous le prix) où la chance est ≥ 80 %. 3 paliers à 2 % d'écart, chacun vendu à +2 % net.
+Périodes glissantes de 6 mois, une par semaine et par actif (elles se chevauchent : environ 13 périodes indépendantes par actif).
+
+SORTIE AU BOUT DE T JOURS (q11, q12)          depuis 07/2020                          depuis 07/2024
+  jamais     moy +1068  perdantes 17 %  p5 -1211  pire -3003   |  +640  12 %  p5 -512  pire -1224
+  3 j        moy  +863  perdantes 13 %  p5  -456  pire -2345   |  +586   3 %  p5    0  pire  -512
+  5 j        moy +1114  perdantes 15 %  p5  -440  pire -1804   |  +686  10 %  p5  -65  pire  -512
+  7 j        moy +1098  perdantes 14 %  p5  -527  pire -2606   |  +730   3 %  p5    0  pire  -512   <- choisi
+  10 j       moy +1150  perdantes 14 %  p5  -512  pire -1975   |  +810   5 %  p5  -44  pire  -512
+  14 j       moy +1021  perdantes 17 %  p5  -690  pire -3121   |  +637   9 %  p5 -177  pire  -682
+  30 j       moy +1031  perdantes 22 %  p5  -963               |  +489  22 %  p5 -542
+De 4 à 12 jours les résultats se ressemblent : 7 est au milieu du plateau, pas le meilleur chiffre isolé.
+Par année de départ (7 j) : 2020 +5078, 2021 +1616, 2022 -29, 2023 +325, 2024 +1224, 2025 +761.
+Sans la zone (achat à -2 % sous le plus haut 24 h), la même limite de 7 jours fait perdre : +642 (42 % perdantes) et -439 depuis 2024.
+
+HASARD : mêmes écarts de zone décalés dans le temps, 200 tirages (sortie 7 j)
+  depuis 07/2020 : +1098 contre +231 (p < 0,005) ; perdantes 14 % contre 32 % (p = 0,01)
+  depuis 07/2024 :  +730 contre  -23 (p < 0,005) ; perdantes  3 % contre 34 % (p < 0,005)
+
+AUTRES ESSAIS NON RETENUS
+  paliers 2 et 3 recalculés dans la zone : moins de périodes perdantes (12 %) mais gain plus bas (+1029 / +543)
+  écart de 3, 4, 5, 7 % ; 1, 2, 4, 5 paliers : tous sous 3 paliers à 2 %
+  union avec l'ancienne règle (score 80 + 2 confirmations) : un peu mieux depuis 2024, bien plus compliqué
+
+EXÉCUTION (sans la limite de 7 jours) : ordre ajusté entre 7 h et 23 h seulement, aucun coût ; 3 fois par jour, +575 au lieu de +640 depuis 2024 ;
+1 fois par jour, +388 ; achat dans l'heure qui suit une alerte, +554.
+
+EN CONTINU depuis 07/2020 (moteur JS de l'app, preuve.js) : BTC +11 153 € (653 ventes, 90 % gagnantes, perte moyenne des autres -9 %, pire latent -1 769 €) ;
+ETH +18 002 € (1 344 ventes, 90 %, -11,1 %, -2 329 €).
+Prix OKX, app, BTC : 6 derniers mois -383 € (le marché : -30 %) ; 2 ans et demi +1 688 €.
+
+Moteur JS, 624 périodes de 6 mois (tableau de l'app) : +1 170 €, 13 % perdantes, p5 -584. Le même calcul en Python (une par semaine) donne +1 098, 14 %, -527.
+
+LIMITES : simulation ; exécution supposée au prix demandé ; beaucoup de variantes essayées sur les mêmes données, donc attendre moins que ces chiffres ;
+2022 est à zéro ; le krach de décembre 2026 a coûté environ 600 € sur BTC en trois ventes forcées.

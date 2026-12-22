@@ -1,4 +1,4 @@
-# Notifications quand l'app est fermée : très bonne zone d'achat, trade intéressant (scripts/alerts.js).
+# Notifications quand l'app est fermée : zone de rebond apparue, déplacée ou atteinte (scripts/alerts.js).
 # Le code d'abonnement de l'iPhone va dans le secret PUSH_CONFIG (Réglages → Notifications dans l'app).
 name: Alertes
 on:

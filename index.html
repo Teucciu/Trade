@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Zones — BTC · ETH</title>
-<meta name="description" content="Spot BTC et ETH sur prix OKX en direct : supports, résistances, zones d'achat, Ma position et backtest de strategies.">
-<meta name="theme-color" content="#0b0d11">
+<title>Zones, rebonds BTC et ETH</title>
+<meta name="description" content="Repère les zones où BTC et ETH ont au moins 80 % de chance de rebondir, sur les prix OKX en direct.">
+<meta name="theme-color" content="#0a1d28">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,532 +13,207 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="vendor/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span class="logo" aria-hidden="true"></span><span class="brand-name">Zones</span></div>
+  <span class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5l7 13 4-7 3 3 4-6"/><circle cx="10" cy="18" r="2.6"/></svg>Zones</span>
   <div class="seg" id="symbols" role="group" data-i18n-aria="top.asset">
     <button type="button" data-v="BTCUSDT">BTC</button>
     <button type="button" data-v="ETHUSDT">ETH</button>
   </div>
-  <button type="button" id="help" class="help" data-i18n-aria="help.aria" aria-label="Guide">?</button>
   <nav class="tabbar" id="tabs">
-    <button type="button" data-tab="chart">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v3M6 15v5M4 7h4v8H4zM12 3v5M12 13v4M10 8h4v5h-4zM18 6v3M18 16v4M16 9h4v7h-4z"/></svg>
-      <span data-i18n="tab.market">Marché</span>
-    </button>
-    <button type="button" data-tab="strategy">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M5 15l4-5 4 3 6-7M15 6h4v4"/></svg>
-      <span data-i18n="tab.strategy">Strategy</span>
-    </button>
-    <button type="button" data-tab="journal">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v12a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5zM4 10h16M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></svg>
-      <span data-i18n="tab.journal">Journal</span>
-    </button>
-    <button type="button" data-tab="settings">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4"/></svg>
-      <span data-i18n="tab.settings">Réglages</span>
-    </button>
+    <button type="button" data-tab="market"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5l7 13 4-7 3 3 4-6"/></svg><span data-i18n="tab.market"></span></button>
+    <button type="button" data-tab="strategy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v4h5v4h5v4"/></svg><span data-i18n="tab.strategy"></span></button>
+    <button type="button" data-tab="journal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v12a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5zM4 10h16M8 3v4M16 3v4"/></svg><span data-i18n="tab.journal"></span></button>
+    <button type="button" data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4"/></svg><span data-i18n="tab.settings"></span></button>
   </nav>
 </header>
 
 <main>
-  <!-- ======================= CHART ======================= -->
-  <section id="view-chart" class="view">
-    <div class="pricebar">
-      <span id="pair" class="pair">BTC/USDT</span>
-      <span id="price" class="price">—</span>
-      <span id="chg" class="chg"></span>
-      <span id="status" class="status" data-i18n="status.loading">…</span>
-    </div>
-    <section id="dc" class="dc dc-loading" aria-live="polite">
-      <div class="dc-main">
-        <button type="button" id="dc-ring" class="dc-ring-btn" data-i18n-aria="dc.ringAria" aria-label="Score"></button>
-        <div class="dc-txt">
-          <p id="dc-title" class="dc-title" data-i18n="dc.loading">Analyse en cours…</p>
-          <p id="dc-sub" class="dc-sub"></p>
-          <p id="dc-dist" class="dc-dist"></p>
-          <p id="dc-struct" class="dc-struct" hidden></p>
+  <!-- Marché -->
+  <section id="view-market" class="view">
+    <div class="market">
+      <div class="lead">
+        <div class="quote">
+          <p id="price" class="price">—</p>
+          <p class="under"><span id="price-sub"></span><span id="chg"></span><i id="status" class="status" role="img"></i></p>
         </div>
+        <div id="verdict" class="verdict" aria-live="polite"><h1 id="v-title"></h1><p id="v-sub"></p></div>
+        <button type="button" id="analyse" class="primary wide" data-i18n="analyse"></button>
+        <p id="offline" class="error" data-i18n="offline" hidden></p>
+        <p id="install-hint" class="fine" data-i18n="install.hint" hidden></p>
       </div>
-      <button type="button" id="dc-conf" class="dc-conf"></button>
-      <div id="dc-ladder" class="dc-ladder-wrap"></div>
-      <div id="dc-order" class="order" hidden></div>
-      <div class="dc-btns">
-        <button type="button" id="dc-act" class="primary" hidden></button>
-        <button type="button" id="ld-live" class="toggle ld-live" aria-pressed="false" data-i18n="ld.liveOff">Analyser au prix actuel</button>
-      </div>
-      <button type="button" id="dc-app" class="dc-app" hidden></button>
-    </section>
-    <div class="toolbar controls">
-      <div class="seg" id="intervals" role="group" data-i18n-aria="top.timeframe">
-        <button type="button" data-v="5m">5m</button>
-        <button type="button" data-v="15m">15m</button>
-        <button type="button" data-v="1h">1h</button>
-        <button type="button" data-v="4h">4h</button>
-        <button type="button" data-v="1d">1D</button>
-      </div>
-      <button type="button" id="alerts" class="toggle" aria-pressed="false" data-i18n="alerts.off">Alertes : OFF</button>
-      <div class="views-wrap">
-        <button type="button" id="views-btn" class="toggle" aria-expanded="false" aria-controls="views-menu"><span data-i18n="views.btn">Affichage</span> ▾</button>
-        <div id="views-menu" class="views-menu" hidden>
-          <button type="button" id="tg-phases" class="toggle small" aria-pressed="false" data-i18n="tg.phases">Stages</button>
-          <button type="button" id="tg-struct" class="toggle small" aria-pressed="false" data-i18n="tg.struct">Structure 4h</button>
-          <button type="button" id="tg-levels" class="toggle small" aria-pressed="false" data-i18n="tg.levels">Zones S/R</button>
-          <button type="button" id="tg-ema" class="toggle small" aria-pressed="false" data-i18n="tg.ema">EMA</button>
-          <button type="button" id="tg-volume" class="toggle small" aria-pressed="false" data-i18n="tg.volume">Volume</button>
-          <button type="button" id="longterm" class="toggle small" aria-pressed="false" data-i18n="lt.toggle">Long terme</button>
-          <button type="button" id="tg-vp" class="toggle small" aria-pressed="false" data-i18n="tg.vprofile">Profil</button>
+      <div class="chart-col">
+        <div class="chart-wrap">
+          <div id="chart"></div>
+          <canvas id="overlay"></canvas>
+          <p id="readout" hidden></p>
         </div>
+        <div class="seg" id="intervals" role="group" data-i18n-aria="ch.interval">
+          <button type="button" data-v="15m" data-i18n="iv.15m"></button>
+          <button type="button" data-v="1h" data-i18n="iv.1h"></button>
+          <button type="button" data-v="4h" data-i18n="iv.4h"></button>
+          <button type="button" data-v="1d" data-i18n="iv.1d"></button>
+        </div>
+        <p class="fine" data-i18n="ch.help"></p>
       </div>
-      <span id="ema-legend" class="ema-legend" hidden><i class="e10">10</i><i class="e20">20</i><i class="e50">50</i><i class="e200">200</i></span>
-    </div>
-    <p id="lt-note" class="fine lt-note" hidden></p>
-    <div id="banner" class="banner" hidden></div>
-    <div class="chart-layout">
-      <div class="chart-wrap">
-        <div id="chart"></div>
-        <canvas id="overlay"></canvas>
-        <div id="chart-info" class="chart-info" role="dialog" aria-live="polite" hidden><button type="button" class="ci-x" data-i18n-aria="info.close" aria-label="Fermer">×</button><div class="ci-body"></div></div>
+      <div class="act">
+        <section id="order" hidden></section>
+        <section id="ladder" hidden><h2 data-i18n="st.title"></h2><ol id="steps"></ol></section>
+        <button type="button" id="app-now"><b data-i18n="ap.title"></b><span id="app-text"></span></button>
       </div>
-      <aside class="side">
-        <section class="panel app-trade" id="at">
-          <div class="panel-head"><h2 data-i18n="at.title">Trade de l'app</h2><span id="at-strat" class="pill app"></span></div>
-          <p id="at-main" class="at-main" data-i18n="at.loading">Calcul du trade de l'app…</p>
-          <dl id="at-kv" class="kv"></dl>
-          <div id="at-order" class="order" hidden></div>
-          <p id="at-last" class="fine"></p>
-          <p class="fine"><span id="at-lead"></span> <button type="button" id="at-journal" class="link" data-i18n="at.journal">Voir dans le Journal ›</button></p>
-        </section>
-        <section class="panel ph" id="ph">
-          <div class="panel-head"><h2 data-i18n="ph.title">Phase du marché</h2><span id="ph-pill" class="pill"></span></div>
-          <div id="ph-body"></div>
-        </section>
-        <details class="fold" id="fold-ld">
-          <summary data-i18n="fold.ld">Paliers : détail, score et réglages</summary>
-        <section class="panel" id="ld">
-          <div class="panel-head"><h2 data-i18n="ld.title">Paliers</h2><span id="ld-sum" class="pill"></span></div>
-          <p id="ld-ref" class="fine"></p>
-          <p id="ld-live-note" class="fine" hidden></p>
-          <div id="ld-score" class="ld-score" hidden></div>
-          <ol id="ld-list" class="ld"></ol>
-          <form id="ld-form" class="pos-form ld-form" hidden novalidate>
-            <b id="ld-form-title"></b>
-            <p id="ld-form-amount" class="fine"></p>
-            <label><span data-i18n="ld.price">Prix (USDT)</span><input name="price" type="text" inputmode="decimal" autocomplete="off"></label>
-            <p id="ld-form-error" class="error" hidden></p>
-            <div class="actions">
-              <button type="button" id="ld-cancel" data-i18n="sp.cancel">Annuler</button>
-              <button type="submit" class="primary" data-i18n="sp.save">Enregistrer</button>
-            </div>
-          </form>
-          <details class="ld-set">
-            <summary data-i18n="ld.settings">Réglages des paliers</summary>
-            <form id="ld-set-form" class="pos-form" novalidate>
-              <label><span data-i18n="ld.total">Capital total (€)</span><input name="total" type="text" inputmode="decimal" autocomplete="off"></label>
-              <div class="ld-parts-row"><span data-i18n="ld.parts">Nombre de paliers</span>
-                <div class="seg" id="ld-parts" role="group"><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div>
-              </div>
-              <label><span data-i18n="ld.step">Écart entre paliers (%)</span><input name="step" type="text" inputmode="decimal" autocomplete="off"></label>
-              <label><span data-i18n="ld.gain">Gain visé par palier, net de frais (%)</span><input name="gain" type="text" inputmode="decimal" autocomplete="off"></label>
-              <label><span data-i18n="ld.topGain">Gain visé par le palier le plus haut (%)</span><input name="topgain" type="text" inputmode="decimal" autocomplete="off"></label>
-              <p class="fine" data-i18n="ld.topGainHelp"></p>
-              <div class="actions"><button type="submit" class="primary" data-i18n="sp.save">Enregistrer</button></div>
-            </form>
-          </details>
-          <p class="fine" data-i18n-html="ld.note"></p>
-        </section>
-        </details>
-        <details class="fold" id="fold-spot">
-          <summary data-i18n="fold.spot">Analyse spot : supports et zones d'achat</summary>
-        <button type="button" id="sp-chip" class="chip"></button>
-        <section class="panel now" id="sp-now">
-          <div class="panel-head"><h2 data-i18n="now.title">Maintenant</h2><span id="sp-trend" class="pill"></span><span id="sp-pnl" class="pill"></span></div>
-          <p id="sp-verdict" class="verdict" data-i18n="state.loading">Analyse en cours…</p>
-          <p id="sp-bg" class="bg-trend" hidden></p>
-          <dl id="sp-kv" class="kv"></dl>
-          <div id="sp-order" class="order" hidden></div>
-          <div id="sp-position">
-            <div id="sp-pos-view"></div>
-            <form id="sp-pos-form" class="pos-form" hidden novalidate>
-              <label><span data-i18n="sp.buyPrice">Prix d'achat (USDT)</span><input name="entry" type="text" inputmode="decimal" autocomplete="off"></label>
-              <label><span data-i18n="sp.amount">Montant investi (USDT, facultatif)</span><input name="amount" type="text" inputmode="decimal" autocomplete="off"></label>
-              <p id="sp-pos-error" class="error" hidden></p>
-              <div class="actions">
-                <button type="button" id="sp-pos-cancel" data-i18n="sp.cancel">Annuler</button>
-                <button type="submit" class="primary" data-i18n="sp.save">Enregistrer</button>
-              </div>
-            </form>
-            <form id="sp-sell-form" class="pos-form" hidden novalidate>
-              <p class="fine" data-i18n="sell.hint">Enregistrez la vente : elle s'ajoute à votre Journal.</p>
-              <label><span data-i18n="sell.price">Prix de vente (USDT)</span><input name="exit" type="text" inputmode="decimal" autocomplete="off"></label>
-              <label><span data-i18n="sell.amount">Montant investi (USDT)</span><input name="amount" type="text" inputmode="decimal" autocomplete="off"></label>
-              <p id="sp-sell-error" class="error" hidden></p>
-              <div class="actions">
-                <button type="button" id="sp-sell-cancel" data-i18n="sp.cancel">Annuler</button>
-                <button type="submit" class="primary" data-i18n="sell.save">Enregistrer la vente</button>
-              </div>
-              <button type="button" id="sp-sell-skip" class="link" data-i18n="sell.skip">Effacer la position sans l'enregistrer</button>
-            </form>
-          </div>
-        </section>
-        <section class="panel" id="sp-zones">
-          <div class="panel-head"><h2 data-i18n="bz.title">Zones d'achat</h2></div>
-          <label class="budget"><span data-i18n="bz.budget">Mon budget par achat (USDT)</span><input id="bz-budget" type="text" inputmode="decimal" autocomplete="off" placeholder="USDT"></label>
-          <ol id="bz-list" class="bz"></ol>
-          <p class="fine" data-i18n="bz.tap"></p>
-        </section>
-        </details>
-        <p class="fine" data-i18n="disclaimer"></p>
-        <p class="fine" id="install-hint" data-i18n="install.hint" hidden></p>
-      </aside>
     </div>
   </section>
 
-  <!-- ======================= STRATEGY ======================= -->
+  <!-- Stratégie -->
   <section id="view-strategy" class="view" hidden>
-    <div id="st-list-view" class="pane">
-      <div class="pane-head">
-        <h1 data-i18n="st.title">Strategies</h1>
-        <button type="button" id="st-new" class="primary" data-i18n="st.new">+ Nouvelle strategy</button>
+    <div class="pane">
+      <h1 data-i18n="how.title"></h1>
+      <p data-i18n="how.lead"></p>
+      <ol class="how"><li data-i18n="how.1"></li><li id="st-how2"></li><li id="st-how3"></li><li id="st-how4"></li></ol>
+      <p class="fine" data-i18n="how.order"></p>
+      <h2 data-i18n="pf.title"></h2>
+      <div id="proof"></div>
+      <h2 data-i18n="bt.title"></h2>
+      <div class="seg" id="bt-period" role="group">
+        <button type="button" data-v="6" data-i18n="bt.6"></button>
+        <button type="button" data-v="12" data-i18n="bt.12"></button>
+        <button type="button" data-v="30" data-i18n="bt.30"></button>
       </div>
-      <h2 class="st-sec" data-i18n="st.secLadder">Paliers</h2>
-      <p class="fine lead" data-i18n="st.hint.ladder"></p>
-      <ul id="st-ladder" class="cards"></ul>
-      <h2 class="st-sec" data-i18n="st.secSpot">Rebond sur support</h2>
-      <p class="fine lead" data-i18n="st.hint.spot"></p>
-      <ul id="st-list" class="cards"></ul>
-      <p class="fine" data-i18n="st.saved"></p>
+      <button type="button" id="bt-run" class="line"></button>
+      <progress id="bt-bar" max="1" value="0" hidden></progress>
+      <div id="bt-out" aria-live="polite"></div>
+      <h2 data-i18n="w.title"></h2>
+      <div id="words" class="words"></div>
+      <h2 data-i18n="x.title"></h2>
+      <div id="gone" class="words"></div>
     </div>
-
-    <form id="sp-form" class="pane form" hidden novalidate>
-      <h1 id="sp-form-title" data-i18n="f.title.new">Nouvelle strategy</h1>
-      <label><span data-i18n="f.name">Nom</span><input name="name" maxlength="60" required></label>
-      <div class="row2">
-        <label><span data-i18n="f.timeframe">Timeframe</span>
-          <select name="interval">
-            <option value="5m">5m</option><option value="15m">15m</option><option value="1h">1h</option>
-            <option value="4h">4h</option><option value="1d">1D</option>
-          </select>
-        </label>
-        <label><span data-i18n="fs.lookback">Historique analysé</span>
-          <select name="lookback"><option value="150"></option><option value="300"></option><option value="500"></option></select>
-        </label>
-      </div>
-      <div class="row2">
-        <label><span data-i18n="fs.minTouches">Touches minimum</span>
-          <select name="minTouches"><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
-        </label>
-        <label><span data-i18n="fs.tolerance">Largeur des niveaux</span>
-          <select name="tolerance">
-            <option value="tight" data-i18n="tol.tight">Serrée</option>
-            <option value="normal" data-i18n="tol.normal">Normale</option>
-            <option value="wide" data-i18n="tol.wide">Large</option>
-          </select>
-        </label>
-      </div>
-      <div class="row2">
-        <label><span data-i18n="fs.minProfit">Gain net minimum (%)</span><input name="minProfitPct" type="number" inputmode="decimal" min="0.1" max="20" step="0.1"></label>
-        <label><span data-i18n="fs.avoidDown">En tendance baissière</span>
-          <select name="avoidDowntrend">
-            <option value="true" data-i18n="ad.yes">Ne pas acheter</option>
-            <option value="false" data-i18n="ad.no">Acheter quand même</option>
-          </select>
-        </label>
-      </div>
-      <label><span data-i18n="fs.confirm">Avant d'acheter</span>
-        <select name="confirm">
-          <option value="none" data-i18n="cf.none">Acheter dans la zone (ordre limite)</option>
-          <option value="candle" data-i18n="cf.candle">Attendre une bougie de rebond</option>
-          <option value="volume" data-i18n="cf.volume">Rebond + volume au-dessus de la moyenne</option>
-        </select>
-      </label>
-      <div class="note"><b data-i18n="f.entry">Entry</b> — <span data-i18n="fs.entryText"></span></div>
-      <div class="row2">
-        <label><span data-i18n="fs.stop">Stop loss</span><input name="stopPct" type="number" inputmode="decimal" min="0" max="50" step="0.5"></label>
-        <label><span data-i18n="fs.alloc">Part du capital</span><input name="allocationPct" type="number" inputmode="decimal" min="1" max="100" step="5"></label>
-      </div>
-      <label><span data-i18n="f.fees">Frais</span><input name="feePct" type="number" inputmode="decimal" min="0" max="1" step="0.005"></label>
-      <p class="fine" data-i18n="f.feesHelp"></p>
-      <label><span data-i18n="f.period">Période</span>
-        <select name="months">
-          <option value="1"></option><option value="3"></option><option value="6"></option><option value="12"></option>
-        </select>
-      </label>
-      <p id="sp-form-error" class="error" hidden></p>
-      <div class="actions">
-        <button type="button" id="sp-cancel" data-i18n="f.cancel">Annuler</button>
-        <button type="submit" class="primary" data-i18n="f.save">Enregistrer</button>
-      </div>
-    </form>
-
-    <form id="lsf-form" class="pane form" hidden novalidate>
-      <h1 id="lsf-form-title" data-i18n="f.title.new">Nouvelle strategy</h1>
-      <label><span data-i18n="f.name">Nom</span><input name="name" maxlength="60" required></label>
-      <div class="row2">
-        <label><span data-i18n="ld.parts">Nombre de paliers</span>
-          <select name="parts"><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select>
-        </label>
-        <label><span data-i18n="ld.step">Écart entre paliers (%)</span><input name="stepPct" type="text" inputmode="decimal" autocomplete="off"></label>
-      </div>
-      <div class="row2">
-        <label><span data-i18n="ld.gain">Gain visé par palier, net de frais (%)</span><input name="gainPct" type="text" inputmode="decimal" autocomplete="off"></label>
-        <label><span data-i18n="ld.topGain">Gain visé par le palier le plus haut (%)</span><input name="topGainPct" type="text" inputmode="decimal" autocomplete="off"></label>
-      </div>
-      <label><span data-i18n="lsf.score">Lancer un cycle seulement si le score d'entrée atteint</span>
-        <select name="scoreMin"><option value="0" data-i18n="lsf.scoreNone">Toujours (pas de filtre)</option><option value="70">70 %</option><option value="75">75 %</option><option value="80">80 %</option><option value="85">85 %</option></select>
-      </label>
-      <p class="fine" data-i18n="lsf.help"></p>
-      <label><span data-i18n="lsf.conf">Confirmations (Stage, momentum, amplitude, acheteurs)</span>
-        <select name="conf"><option value="0" data-i18n="lsf.confAny">Peu importe</option><option value="2" data-i18n="lsf.conf2">Au moins 2 sur 4 (recommandé)</option><option value="3" data-i18n="lsf.conf3">Au moins 3 sur 4 (plus prudent)</option></select>
-      </label>
-      <label><span data-i18n="lsf.struct">Structure 4h (indicateur LGS)</span>
-        <select name="struct"><option value="0" data-i18n="lsf.structAny">Peu importe</option><option value="1" data-i18n="lsf.structUp">Seulement si haussière (prudent)</option></select>
-      </label>
-      <label><span data-i18n="f.period">Période</span>
-        <select name="months">
-          <option value="1"></option><option value="3"></option><option value="6"></option><option value="12"></option>
-        </select>
-      </label>
-      <p id="lsf-form-error" class="error" hidden></p>
-      <div class="actions">
-        <button type="button" id="lsf-cancel" data-i18n="f.cancel">Annuler</button>
-        <button type="submit" class="primary" data-i18n="f.save">Enregistrer</button>
-      </div>
-    </form>
-
-    <div id="bt-view" class="pane" hidden>
-      <button type="button" id="bt-back" class="link" data-i18n="bt.back">← Strategies</button>
-      <h1 id="bt-title"></h1>
-      <p id="bt-sub" class="fine"></p>
-      <div id="bt-progress" class="progress" hidden><i></i><span></span></div>
-      <p id="bt-msg" class="note" hidden></p>
-      <div id="bt-out" hidden>
-        <div id="bt-stats" class="stats"></div>
-        <h2 data-i18n="bt.equity">Equity</h2>
-        <svg id="bt-equity" class="equity" role="img"></svg>
-        <section id="bt-rob" class="bt-rob" hidden>
-          <h2 data-i18n="rob.title">Robustesse</h2>
-          <p class="fine" data-i18n="rob.help"></p>
-          <button type="button" id="bt-rob-go" class="primary" data-i18n="rob.go">Tester sur toutes les périodes de 6 mois</button>
-          <div id="bt-rob-progress" class="progress" hidden><i></i><span></span></div>
-          <div id="bt-rob-out" hidden></div>
-        </section>
-        <div class="pane-head">
-          <h2 data-i18n="bt.trades">Trades</h2>
-          <button type="button" id="bt-copy" data-i18n="st.copy">Copier</button>
-        </div>
-        <ol id="bt-trades" class="trades"></ol>
-        <details>
-          <summary data-i18n="bt.rules">Règles de simulation</summary>
-          <p data-i18n="bt.spotRule1"></p><p data-i18n="bt.spotRule2"></p><p data-i18n="bt.spotRule3"></p><p data-i18n="bt.spotRule4"></p><p data-i18n="bt.spotRule5"></p>
-        </details>
-      </div>
-    </div>
-
-    <details class="pane legend">
-      <summary data-i18n="lg.st.title">Comment lire les résultats</summary>
-      <ul>
-        <li><span data-i18n-html="lg.st.active"></span></li>
-        <li><span data-i18n-html="lg.st.return"></span></li>
-        <li><span data-i18n-html="lg.st.avg"></span></li>
-        <li><span data-i18n-html="lg.st.dd"></span></li>
-        <li><span data-i18n-html="lg.st.time"></span></li>
-      </ul>
-    </details>
   </section>
 
-  <!-- ======================= JOURNAL ======================= -->
+  <!-- Journal -->
   <section id="view-journal" class="view" hidden>
     <div class="pane journal">
-      <div class="pane-head">
-        <h1 data-i18n="jr.title">Journal</h1>
-        <div class="seg" id="jr-scope" role="group">
-          <button type="button" data-v="all" data-i18n="jr.all">Tout</button>
+      <div class="jr-top">
+        <div class="jr-month">
+          <button type="button" id="jr-prev" data-i18n-aria="jr.prev">‹</button>
+          <h1 id="jr-title"></h1>
+          <button type="button" id="jr-next" data-i18n-aria="jr.next">›</button>
+        </div>
+        <div class="seg" id="jr-scope" role="group" data-i18n-aria="top.asset">
+          <button type="button" data-v="all" data-i18n="jr.all"></button>
           <button type="button" data-v="BTCUSDT">BTC</button>
           <button type="button" data-v="ETHUSDT">ETH</button>
         </div>
       </div>
-      <p id="jr-sub" class="fine lead"></p>
-      <div class="jr-month">
-        <button type="button" id="jr-prev" class="ghost" aria-label="‹">‹</button>
-        <h2 id="jr-title"></h2>
-        <button type="button" id="jr-next" class="ghost" aria-label="›">›</button>
-      </div>
-      <div id="jr-totals" class="stats jr-totals"></div>
-      <p class="fine jr-legend"><i class="jr-k a"></i><span data-i18n="jr.legendApp">Conseils de l'app</span> <i class="jr-k m"></i><span data-i18n="jr.legendMe">Vous</span></p>
+      <div id="jr-totals" class="jr-totals"></div>
       <div id="jr-cal" class="jr-cal"></div>
-      <p id="jr-status" class="note" hidden></p>
-      <section id="jr-day" hidden>
-        <h2 id="jr-day-title"></h2>
-        <ol id="jr-day-list" class="trades"></ol>
-      </section>
-      <div class="pane-head jr-app-head">
-        <h2 data-i18n="jr.appTitle">Trades de l'app</h2>
-        <button type="button" id="jr-app-go" class="ghost" data-i18n="jr.appGo">Voir sur l'accueil</button>
+      <p id="jr-status" class="fine" hidden></p>
+      <section id="jr-day" hidden><h2 id="jr-day-title"></h2><ol id="jr-day-list" class="trades"></ol></section>
+      <div class="jr-head2">
+        <h2 data-i18n="jr.mine"></h2>
+        <span><button type="button" id="jr-imp" class="mini" data-i18n="jr.import"></button><button type="button" id="jr-add" class="mini" data-i18n="jr.add"></button></span>
       </div>
-      <p id="jr-app-sub" class="fine jr-app-sub"></p>
-      <ol id="jr-app-list" class="trades jr-app-list"></ol>
-      <div class="pane-head jr-mine-head">
-        <h2 data-i18n="jr.mine">Mes trades</h2>
-        <span class="jr-btns"><button type="button" id="jr-imp" class="ghost" data-i18n="jr.import">Importer</button><button type="button" id="jr-add" class="ghost" data-i18n="jr.add">+ Ajouter</button></span>
-      </div>
-      <form id="jr-imp-form" class="pos-form" hidden novalidate>
-        <label><span data-i18n="jr.impLabel">Collez vos trades (une ligne par trade)</span><textarea name="text" rows="6" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></label>
+      <form id="jr-imp-form" class="form" hidden novalidate>
+        <label><span data-i18n="jr.impLabel"></span><textarea name="text" rows="6" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></label>
         <p class="fine" data-i18n="jr.impHelp"></p>
         <p id="jr-imp-error" class="error" hidden></p>
-        <div class="actions">
-          <button type="button" id="jr-imp-cancel" data-i18n="sp.cancel">Annuler</button>
-          <button type="submit" class="primary" data-i18n="jr.impGo">Importer</button>
-        </div>
+        <div class="actions"><button type="button" id="jr-imp-cancel" class="line" data-i18n="sp.cancel"></button><button type="submit" class="primary" data-i18n="jr.impGo"></button></div>
       </form>
-      <p id="jr-imp-done" class="note" hidden></p>
-      <form id="jr-form" class="pos-form" hidden novalidate>
+      <p id="jr-imp-done" class="fine" hidden></p>
+      <form id="jr-form" class="form" hidden novalidate>
         <div class="row2">
-          <label><span data-i18n="jr.asset">Actif</span><select name="sym"><option value="BTCUSDT">BTC</option><option value="ETHUSDT">ETH</option></select></label>
-          <label><span data-i18n="jr.date">Date de vente</span><input name="date" type="date"></label>
+          <label><span data-i18n="jr.asset"></span><select name="sym"><option value="BTCUSDT">BTC</option><option value="ETHUSDT">ETH</option></select></label>
+          <label><span data-i18n="jr.date"></span><input name="date" type="date"></label>
         </div>
         <div class="row2">
-          <label><span data-i18n="sp.buyPrice">Prix d'achat (USDT)</span><input name="entry" type="text" inputmode="decimal" autocomplete="off"></label>
-          <label><span data-i18n="sell.price">Prix de vente (USDT)</span><input name="exit" type="text" inputmode="decimal" autocomplete="off"></label>
+          <label><span data-i18n="sp.buyPrice"></span><input name="entry" type="text" inputmode="decimal" autocomplete="off"></label>
+          <label><span data-i18n="sell.price"></span><input name="exit" type="text" inputmode="decimal" autocomplete="off"></label>
         </div>
-        <label><span data-i18n="sell.amount">Montant investi (USDT)</span><input name="amount" type="text" inputmode="decimal" autocomplete="off"></label>
+        <label><span data-i18n="sell.amount"></span><input name="amount" type="text" inputmode="decimal" autocomplete="off"></label>
         <p id="jr-form-error" class="error" hidden></p>
-        <div class="actions">
-          <button type="button" id="jr-cancel" data-i18n="sp.cancel">Annuler</button>
-          <button type="submit" class="primary" data-i18n="sp.save">Enregistrer</button>
-        </div>
+        <div class="actions"><button type="button" id="jr-cancel" class="line" data-i18n="sp.cancel"></button><button type="submit" class="primary" data-i18n="sp.save"></button></div>
       </form>
       <ol id="jr-mine" class="trades"></ol>
+      <h2 data-i18n="jr.appTitle"></h2>
+      <p id="jr-sub" class="fine"></p>
+      <ol id="jr-app-list" class="trades"></ol>
       <p class="fine" data-i18n="jr.note"></p>
     </div>
   </section>
 
-  <!-- ======================= GUIDE ======================= -->
-  <section id="view-guide" class="view" hidden>
-    <div class="pane guide">
-      <h1 data-i18n="tab.guide">Guide</h1>
-      <p class="fine lead" data-i18n-html="g.intro"></p>
-      <details open class="legend"><summary data-i18n="lg.title">Lire le graphique</summary>
-        <ul>
-          <li><span data-i18n-html="lg.verdict"></span></li>
-          <li><i class="sw s"></i><span data-i18n-html="lg.s"></span></li>
-          <li><i class="sw r"></i><span data-i18n-html="lg.r"></span></li>
-          <li><span data-i18n-html="lg.x"></span></li>
-          <li><i class="sw box"></i><span data-i18n-html="lg.box"></span></li>
-          <li><i class="sw lt"></i><span data-i18n-html="lg.lt"></span></li>
-          <li><span data-i18n-html="lg.win"></span></li>
-          <li><span data-i18n-html="lg.ema"></span></li>
-          <li><span data-i18n-html="lg.vol"></span></li>
-          <li><span data-i18n-html="lg.lines"></span></li>
-          <li><span data-i18n-html="lg.bounce"></span></li>
-        </ul>
-        <p class="fine" data-i18n="sp.advice"></p>
-      </details>
-      <details><summary data-i18n="g.v7.t"></summary><p data-i18n-html="g.v7.1"></p><p data-i18n-html="g.v7.2"></p><p data-i18n-html="g.v7.3"></p></details>
-      <details><summary data-i18n="g.read.t"></summary><p data-i18n-html="g.read.1"></p><p data-i18n-html="g.read.2"></p><p data-i18n-html="g.read.3"></p><p data-i18n="info.hint"></p></details>
-      <details><summary data-i18n="g.zones.t"></summary><p data-i18n-html="g.zones.1"></p><p data-i18n-html="g.zones.2"></p><p data-i18n-html="g.zones.3"></p></details>
-      <details><summary data-i18n="g.pos.t"></summary><p data-i18n-html="g.pos.1"></p><p data-i18n-html="g.pos.2"></p></details>
-      <details><summary data-i18n="g.st.t"></summary><p data-i18n-html="g.st.1"></p><p data-i18n-html="g.st.2"></p></details>
-      <details><summary data-i18n="g.confirm.t"></summary><p data-i18n-html="g.confirm.1"></p><p data-i18n-html="g.confirm.2"></p></details>
-      <details><summary data-i18n="g.win.t"></summary><p data-i18n-html="g.win.1"></p></details>
-      <details><summary data-i18n="g.bg.t"></summary><p data-i18n-html="g.bg.1"></p></details>
-      <details><summary data-i18n="g.ld.t"></summary><p data-i18n-html="g.ld.1"></p><p data-i18n-html="g.ld.2"></p><p data-i18n-html="g.ld.3"></p></details>
-      <details><summary data-i18n="g.vp.t"></summary><p data-i18n-html="g.vp.1"></p><p data-i18n-html="g.vp.2"></p></details>
-      <details><summary data-i18n="g.order.t"></summary><p data-i18n-html="g.order.1"></p></details>
-      <details><summary data-i18n="g.ind.t"></summary><p data-i18n-html="g.ind.1"></p></details>
-      <details><summary data-i18n="g.lt.t"></summary><p data-i18n-html="g.lt.1"></p><p data-i18n-html="g.lt.2"></p></details>
-      <details><summary data-i18n="g.eur.t"></summary><p data-i18n-html="g.eur.1"></p></details>
-      <details><summary data-i18n="g.jr.t"></summary><p data-i18n-html="g.jr.1"></p><p data-i18n-html="g.jr.2"></p></details>
-      <details><summary data-i18n="g.alerts.t"></summary><p data-i18n-html="g.alerts.1"></p></details>
-      <details>
-        <summary data-i18n="g.lex.t"></summary>
-        <ul class="lexicon">
-          <li><span data-i18n-html="lex.spot"></span></li><li><span data-i18n-html="lex.support"></span></li><li><span data-i18n-html="lex.resistance"></span></li>
-          <li><span data-i18n-html="lex.entry"></span></li><li><span data-i18n-html="lex.tp"></span></li><li><span data-i18n-html="lex.sl"></span></li>
-          <li><span data-i18n-html="lex.pnl"></span></li><li><span data-i18n-html="lex.tf"></span></li><li><span data-i18n-html="lex.trend"></span></li>
-          <li><span data-i18n-html="lex.bt"></span></li><li><span data-i18n-html="lex.bh"></span></li><li><span data-i18n-html="lex.dd"></span></li>
-        </ul>
-      </details>
-      <p class="fine" data-i18n="disclaimer"></p>
-    </div>
-  </section>
-
-  <!-- ======================= PARAMÈTRES ======================= -->
+  <!-- Réglages -->
   <section id="view-settings" class="view" hidden>
     <div class="pane settings">
-      <h1 data-i18n="tab.settings">Paramètres</h1>
-      <section class="group">
-        <h2 data-i18n="set.lang">Langue</h2>
-        <div class="seg" id="langs" role="group" data-i18n-aria="top.lang">
-          <button type="button" data-v="fr">Français</button>
-          <button type="button" data-v="en">English</button>
-        </div>
-      </section>
-      <section class="group">
-        <h2 data-i18n="set.theme">Thème</h2>
-        <div class="themes" id="themes" role="group" data-i18n-aria="set.theme"></div>
-      </section>
-      <section class="group">
-        <h2 data-i18n="set.accent">Couleur d'accent</h2>
-        <div class="swatches" id="accents" role="group" data-i18n-aria="set.accent"></div>
-      </section>
-      <section class="group">
-        <h2 data-i18n="set.candles">Couleurs des bougies</h2>
-        <div class="candle-presets" id="candles" role="group" data-i18n-aria="set.candles"></div>
-        <div class="row2 colors">
-          <label class="color"><input type="color" id="up-color"><span data-i18n="set.up">Hausse</span></label>
-          <label class="color"><input type="color" id="down-color"><span data-i18n="set.down">Baisse</span></label>
-        </div>
-      </section>
-      <button type="button" id="theme-reset" class="ghost" data-i18n="set.reset">Réinitialiser l'apparence</button>
+      <h1 data-i18n="tab.settings"></h1>
+      <section class="group"><label><h2 data-i18n="set.capital"></h2><input id="capital" type="text" inputmode="numeric" autocomplete="off"></label><p id="capital-split" class="fine"></p></section>
       <section class="group" id="push">
-        <h2 data-i18n="push.title">Notifications</h2>
+        <h2 data-i18n="push.title"></h2>
         <p class="fine" data-i18n="push.intro"></p>
-        <div class="push-btns"><button type="button" id="push-on" class="primary" data-i18n="push.on.btn">Activer les notifications</button><button type="button" id="push-test" data-i18n="push.test">Tester</button></div>
+        <div class="btns"><button type="button" id="push-on" class="line" data-i18n="push.on.btn"></button><button type="button" id="push-test" class="mini" data-i18n="push.test"></button></div>
         <p id="push-status" class="fine push-status"></p>
         <div id="push-box" hidden>
           <ol class="fine push-steps"><li data-i18n="push.step1"></li><li data-i18n-html="push.step2"></li><li data-i18n="push.step3"></li></ol>
           <textarea id="push-code" readonly rows="3"></textarea>
-          <div class="push-btns"><button type="button" id="push-copy" class="primary" data-i18n="push.copy">Copier le code</button><a id="push-link" class="btn" target="_blank" rel="noopener" data-i18n="push.open">Ouvrir GitHub</a></div>
+          <div class="btns"><button type="button" id="push-copy" class="line" data-i18n="push.copy"></button><a id="push-link" class="line" target="_blank" rel="noopener" data-i18n="push.open"></a></div>
           <p class="fine" data-i18n="push.privacy"></p>
         </div>
-        <p class="fine" data-i18n="push.lock"></p>
+      </section>
+      <section class="group"><h2 data-i18n="set.theme"></h2><div class="themes" id="themes" role="group" data-i18n-aria="set.theme"></div></section>
+      <section class="group"><h2 data-i18n="set.accent"></h2><div class="swatches" id="accents" role="group" data-i18n-aria="set.accent"></div></section>
+      <section class="group">
+        <h2 data-i18n="set.candles"></h2>
+        <div class="candle-presets" id="candles" role="group" data-i18n-aria="set.candles"></div>
+        <div class="row2 colors"><label class="color"><input type="color" id="up-color"><span data-i18n="set.up"></span></label><label class="color"><input type="color" id="down-color"><span data-i18n="set.down"></span></label></div>
+        <button type="button" id="theme-reset" class="mini" data-i18n="set.reset"></button>
       </section>
       <section class="group">
-        <h2 data-i18n="set.about">À propos</h2>
-        <p class="fine" data-i18n="set.aboutText"></p>
-        <p class="fine" data-i18n="lg.set"></p>
-        <p class="fine" data-i18n="disclaimer"></p>
+        <h2 data-i18n="set.lang"></h2>
+        <div class="seg" id="langs" role="group" data-i18n-aria="set.lang"><button type="button" data-v="fr">Français</button><button type="button" data-v="en">English</button></div>
       </section>
+      <section class="group"><h2 data-i18n="set.about"></h2><p class="fine" data-i18n="set.aboutText"></p><p class="fine" data-i18n="disclaimer"></p><p class="fine"><a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a> Lightweight Charts™</p></section>
     </div>
   </section>
 </main>
 
+<!-- Analyse -->
+<dialog id="analysis" class="sheet" aria-labelledby="an-title">
+  <div class="sheet-in">
+    <header><div tabindex="-1" autofocus><h2 id="an-title"></h2><p id="an-time" class="fine"></p></div><button type="button" class="x" data-close data-i18n-aria="close">×</button></header>
+    <div id="an-body"></div>
+  </div>
+</dialog>
+
+<!-- Achat ou vente d'un palier -->
+<dialog id="trade" class="sheet small" aria-labelledby="trade-title">
+  <form id="trade-form" class="sheet-in form" novalidate>
+    <header><h2 id="trade-title"></h2><button type="button" class="x" data-close data-i18n-aria="close">×</button></header>
+    <label><span data-i18n="f.price"></span><input name="price" type="text" inputmode="decimal" autocomplete="off"></label>
+    <label id="f-amount"><span data-i18n="f.amount"></span><input name="amount" type="text" inputmode="decimal" autocomplete="off"></label>
+    <p id="f-error" class="error" hidden></p>
+    <button type="submit" class="primary wide" data-i18n="sp.save"></button>
+    <button type="button" id="f-delete" class="text" data-i18n="f.delete" hidden></button>
+  </form>
+</dialog>
+
 <script src="vendor/lightweight-charts.standalone.production.js"></script>
 <script src="i18n.js"></script>
-<script src="zones.js"></script>
 <script src="okx.js"></script>
-<script src="levels.js"></script>
-<script src="spot-backtest.js"></script>
-<script src="journal.js"></script>
 <script src="ladder.js"></script>
-<script src="structure.js"></script>
 <script src="phase.js"></script>
-<script src="volprofile.js"></script>
-<script src="chartinfo.js"></script>
-<script src="alerts.js"></script>
-<script src="apptrade.js"></script>
+<script src="rebound.js"></script>
+<script src="proof.js"></script>
+<script src="journal.js"></script>
 <script src="theme.js"></script>
+<script src="migrate.js"></script>
 <script src="app.js"></script>
-<script src="strategy-view.js"></script>
+<script src="feed.js"></script>
 <script src="chart-view.js"></script>
+<script src="home-view.js"></script>
+<script src="analysis-view.js"></script>
+<script src="strategy-view.js"></script>
 <script src="journal-view.js"></script>
-<script src="ladder-view.js"></script>
-<script src="phase-view.js"></script>
-<script src="decision-view.js"></script>
-<script src="apptrade-view.js"></script>
 <script src="settings-view.js"></script>
 <script src="push-view.js"></script>
 <script>App.start();</script>

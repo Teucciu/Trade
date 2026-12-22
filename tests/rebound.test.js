@@ -1,0 +1,101 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const R = require('../rebound.js');
+const L = require('../ladder.js');
+
+// variables réelles (BTC, Binance, décembre 2026) ; chances calculées par le script de recherche en Python
+const F = { open: 59397.47, hi24: 60652.01, vol24: 0.9179819595931924, vold: 2.399694651675474, volr: 1.0786100054203256, rsi: 28.00213431760598, flow: -0.021194584393747613 };
+const W = R.MODELS.find(m => m.from === 1782864000).w;
+
+test('chance de rebond : mêmes valeurs que la recherche', () => {
+  const want = { 0: 61.15, 2: 67.18, 5: 72.48, 8: 76.57, 12: 81.06, 15: 83.88 };
+  for (const [d, p] of Object.entries(want)) assert.ok(Math.abs(R.chance(F, F.open * (1 - d / 100), W) - p) < 0.02, `${d} %`);
+});
+
+test('zone : le prix le plus haut à 80 % ou plus, null si le marché est trop calme', () => {
+  const z = R.zone(F, W);
+  assert.ok(z.chance >= 80 && z.drop > 10 && z.drop < 12);
+  assert.ok(R.chance(F, F.open * (1 - (z.drop - R.STEP) / 100), W) < 80);
+  assert.equal(R.zone(Object.assign({}, F, { vol24: 0.2 }), W), null);
+  assert.equal(R.zone(Object.assign({}, F, { vol24: 2.5 }), W).drop, 0); // marché très agité : dès le prix actuel
+});
+
+test('modelAt : seulement ce qui était connu à cette date', () => {
+  assert.equal(R.modelAt(1719792000), R.MODELS.find(m => m.from === 1719792000).w);
+  assert.equal(R.modelAt(1719791999), R.MODELS.find(m => m.from === 1704067200).w);
+  assert.equal(R.modelAt(2e9), R.MODELS[R.MODELS.length - 1].w);
+});
+
+// marché fabriqué : 900 heures, 400 jours, avec des chutes régulières
+const T0 = 1790000000 - (1790000000 % 86400);
+function market(n = 1000) {
+  let x = 100, s = 7;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const h = [];
+  for (let i = 0; i < n; i++) {
+    const o = x, c = o * (1 + (rnd() - 0.5) * 0.02 - (i % 200 > 190 ? 0.01 : -0.0005));
+    h.push({ time: T0 + i * 3600, open: o, high: Math.max(o, c) * (1 + rnd() * 0.006), low: Math.min(o, c) * (1 - rnd() * 0.006), close: c, volume: 50 + rnd() * 100 });
+    x = c;
+  }
+  const d = [];
+  let y = 100;
+  for (let i = 0; i < 400; i++) { const o = y, c = o * (1 + (rnd() - 0.5) * 0.05); d.push({ time: T0 - (400 - i) * 86400, open: o, high: Math.max(o, c) * 1.01, low: Math.min(o, c) * 0.99, close: c, volume: 1 }); y = c; }
+  for (let i = 0; i + 24 <= n; i += 24) { const k = h.slice(i, i + 24); d.push({ time: T0 + i * 3600, open: k[0].open, high: Math.max(...k.map(q => q.high)), low: Math.min(...k.map(q => q.low)), close: k[23].close, volume: 1 }); }
+  return { h, d };
+}
+
+test('levels : aucune information future (la suite du marché ne change pas les zones passées)', () => {
+  const { h, d } = market(), a = R.levels(h, d);
+  const cut = 850, t = h[cut].time;
+  const h2 = h.map((k, i) => (i > cut ? Object.assign({}, k, { high: k.high * 3, low: k.low / 3, close: k.close * 2, volume: 9999 }) : k));
+  const d2 = d.map(k => (k.time + 86400 > t ? Object.assign({}, k, { close: 1, high: 9999 }) : k));
+  const b = R.levels(h2, d2);
+  let seen = 0;
+  for (let i = 0; i <= cut; i++) { assert.ok(Object.is(a[i], b[i]), 'bougie ' + i); if (a[i] > 0) seen++; }
+  assert.ok(seen > 20);
+  assert.ok(a.slice(0, R.WARM).every(Number.isNaN));
+});
+
+test('now : même zone que levels pour la dernière heure, sans tenir compte de la bougie en cours', () => {
+  const { h, d } = market();
+  for (const n of [800, 890, 977]) {
+    const s = h.slice(0, n), dd = d.filter(k => k.time + 86400 <= s[n - 1].time), a = R.levels(s, dd)[n - 1], x = R.now(s, dd, s[n - 1].open);
+    if (x.zone) assert.ok(Math.abs(x.zone.price - a) < 1e-9); else assert.ok(Number.isNaN(a));
+    const s2 = s.slice(); s2[n - 1] = Object.assign({}, s[n - 1], { high: 1e6, low: 1, volume: 1e9 });
+    assert.deepEqual(R.now(s2, dd, s[n - 1].open).profile, x.profile);
+    assert.equal(x.profile.length, 61);
+  }
+  assert.equal(R.now(h.slice(0, 700), d, 100), null);
+});
+
+test('verdict : acheter, ordre plus bas, attendre', () => {
+  const s = { zone: { price: 95, chance: 81 }, now: 85 };
+  assert.deepEqual(R.verdict(s, 100), { kind: 'order', price: 95, chance: 81, dist: (100 / 95 - 1) * 100, near: false });
+  assert.equal(R.verdict(s, 95.5).near, true);
+  assert.equal(R.verdict(s, 94).kind, 'buy');
+  assert.equal(R.verdict({ zone: null, now: 60 }, 100).kind, 'wait');
+  assert.equal(R.verdict(null, 100), null);
+});
+
+test('backtest : 3 paliers, chacun revendu à +2 % net, pas de vente dans la bougie de l\'achat', () => {
+  const c = L.normalize({ totalEur: 3000 }), bar = (i, o, hi, lo, cl) => ({ time: i * 3600, open: o, high: hi, low: lo, close: cl, volume: 1 });
+  const h = Array.from({ length: 24 }, (_, i) => bar(i, 100, 100, 100, 100));
+  h.push(bar(24, 100, 103, 95.9, 97), bar(25, 97, 98.3, 97, 98), bar(26, 98, 103, 98, 102), bar(27, 102, 102, 102, 102));
+  const lv = new Float64Array(28).fill(98), r = R.backtest(h, lv, c, { startIndex: 24 });
+  // bougie 24 : 98, 96,04 achetés (94,12 pas atteint) ; le haut à 103 de la même bougie ne vend rien
+  assert.deepEqual(r.trades.map(t => +t.entry.toFixed(2)), [96.04, 98]);
+  assert.deepEqual(r.trades.map(t => t.bars), [1, 2]);
+  for (const t of r.trades) assert.ok(Math.abs(t.pnlEur - 20) < 1e-6);
+  assert.equal(r.held.length, 0);
+  assert.equal(r.stats.cycles, 1);
+  // pas de rebond : vente au prix du marché, 7 jours (168 bougies) après l'achat, à l'ouverture
+  const flat = Array.from({ length: 24 + 180 }, (_, i) => bar(i, i < 24 ? 100 : 97, i < 24 ? 100 : 98, 97, 97));
+  const late = R.backtest(flat, new Float64Array(204).fill(98), c, { startIndex: 24, endIndex: 24 + 169 });
+  assert.equal(late.trades.length, 1);
+  assert.deepEqual([late.trades[0].bars, late.trades[0].exit, late.trades[0].outcome], [168, 97, 'time']);
+  assert.ok(Math.abs(late.trades[0].pnlEur - 1000 * (0.999 ** 2 - 1)) < 1e-9); // achetée à l'ouverture (97), revendue 97 : seulement les frais
+  assert.equal(R.backtest(flat, new Float64Array(204).fill(98), c, { startIndex: 24, maxHours: 0 }).trades.length, 0);
+  // sans zone : rien
+  assert.equal(R.backtest(h, new Float64Array(28).fill(NaN), c, { startIndex: 24 }).stats.cycles, 0);
+  assert.ok(R.backtest(h, new Float64Array(28).fill(NaN), c, { startIndex: 24, always: true }).stats.cycles >= 1);
+});

@@ -1,7 +1,7 @@
 /*
  * Notifications quand l'app est fermée (GitHub Actions, toutes les 10 min) :
- *  - très bonne zone d'achat : score d'entrée ≥ 80 %, au moins 2 confirmations sur 4 (phase.js) et prix dans la zone du 1er palier ou à moins de 1 % ;
- *  - trade intéressant : la strategy « Rebond 15m (stop 3 %) » dit « Acheter maintenant ».
+ *  - une zone de rebond (rebound.js, chance ≥ 80 %) apparaît ou se déplace : ordre à poser ou à ajuster ;
+ *  - le prix atteint la zone : achat possible maintenant.
  * Envoi par Web Push à l'iPhone (app installée sur l'écran d'accueil). Le code d'abonnement est créé dans l'app
  * (Réglages → Notifications) et rangé dans le secret GitHub PUSH_CONFIG. Sans ce secret : calcul seulement (essai à blanc).
  * L'état (alertes déjà envoyées) est gardé entre deux passages dans .alerts-state.json (cache GitHub).
@@ -11,8 +11,8 @@ const fs = require('fs');
 const path = require('path');
 const Market = require('../okx.js');
 const Alerts = require('../alerts.js');
-const Phase = require('../phase.js');
-const SpotBacktest = require('../spot-backtest.js');
+const Ladder = require('../ladder.js');
+const Rebound = require('../rebound.js');
 
 const SYMS = ['BTCUSDT', 'ETHUSDT'];
 const APP_URL = 'https://teucciu.github.io/Trade/';
@@ -28,27 +28,23 @@ async function candles(sym, interval, limit) {
 }
 
 const fmt = (x, lang) => x.toLocaleString(lang === 'en' ? 'en-US' : 'fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const pct = (x, lang) => (x > 0 ? '+' : '') + x.toLocaleString(lang === 'en' ? 'en-US' : 'fr-FR', { maximumFractionDigits: 1 }) + ' %';
+const pct = (x, lang) => x.toLocaleString(lang === 'en' ? 'en-US' : 'fr-FR', { maximumFractionDigits: 1 }) + (lang === 'en' ? '%' : ' %');
 
 /** Texte de la notification (français par défaut). */
 function message(sym, sig, lang) {
-  const coin = sym.replace(/USDT$/, ''), en = lang === 'en', P = x => fmt(x, lang);
-  if (sig.type === 'zone') {
-    const sc = Math.round(sig.score);
+  const coin = sym.replace(/USDT$/, ''), en = lang === 'en', P = x => fmt(x, lang), ch = Math.round(sig.chance) + (en ? '%' : ' %');
+  const buy = Math.min(sig.level, sig.price), sell = P(Ladder.sellPrice(Ladder.normalize({}), buy));
+  if (sig.type === 'hit') {
     return {
-      title: en ? `${coin}: great buy zone (${sc} %)` : `${coin} : très bonne zone d'achat (${sc} %)`,
-      body: sig.inZone
-        ? (en ? `Price ${P(sig.price)} is below the 1st step buy (${P(sig.level)}). Score ${sc} %: great time to start a cycle. Open the app for details.`
-          : `Prix ${P(sig.price)}, sous l'achat du 1er palier (${P(sig.level)}). Score ${sc} % : très bon moment pour lancer un cycle. Ouvrez l'app pour le détail.`)
-        : (en ? `Price ${P(sig.price)}, ${pct(sig.distPct, lang)} above the 1st step (limit buy at ${P(sig.level)}). Score ${sc} %: great time to start a cycle.`
-          : `Prix ${P(sig.price)}, à ${pct(sig.distPct, lang)} du 1er palier (achat limite à ${P(sig.level)}). Score ${sc} % : très bon moment pour lancer un cycle.`),
+      title: en ? `${coin} is in the bounce zone` : `${coin} est dans la zone de rebond`,
+      body: en ? `Price ${P(sig.price)}, ${ch} chance of a +2% net bounce within 3 days. Buy up to ${P(sig.level)}, sell at ${sell}.`
+        : `Prix ${P(sig.price)}, ${ch} de chance de reprendre +2 % net en 3 jours. Achat jusqu'à ${P(sig.level)}, vente à ${sell}.`,
     };
   }
-  const prob = sig.prob != null ? Math.round(sig.prob) : null;
   return {
-    title: en ? `${coin}: interesting trade (15m bounce)` : `${coin} : trade intéressant (Rebond 15m)`,
-    body: en ? `Buy at ${P(sig.level)}, target ${P(sig.target)} (${pct(sig.netPct, lang)} net)${prob != null ? `, ${prob} % chance` : ''}.`
-      : `Achat conseillé à ${P(sig.level)}, objectif ${P(sig.target)} (${pct(sig.netPct, lang)} net)${prob != null ? `, chance ${prob} %` : ''}.`,
+    title: en ? `${coin}: bounce zone at ${P(sig.level)}` : `${coin} : zone de rebond à ${P(sig.level)}`,
+    body: en ? `${pct(sig.dist * 100 / (100 + sig.dist), lang)} below the price. Place or move your buy order there (${ch} chance), then sell at ${sell}.`
+      : `${pct(sig.dist * 100 / (100 + sig.dist), lang)} sous le prix. Posez ou déplacez votre ordre d'achat à ce prix (${ch} de chance), puis vendez à ${sell}.`,
   };
 }
 
@@ -60,21 +56,13 @@ async function main() {
   let state = {};
   try { state = JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch (e) { /* premier passage */ }
   const now = Math.floor(Date.now() / 1000), lang = cfg && cfg.lang;
-  const data = {};
-  for (const sym of SYMS) {
-    const [h1, d1, m15] = [await candles(sym, '1h', 300), await candles(sym, '1d', Phase.DAILY), await candles(sym, '15m', 1000)];
-    data[sym] = { h1, daily: d1.slice(0, -1), m15, price: m15[m15.length - 1].close };
-  }
   const out = [];
-  for (const sym of SYMS) {
-    const d = data[sym];
-    const sigs = [
-      Alerts.zoneSignal({ h1: d.h1, daily: d.daily, btcDaily: sym === 'BTCUSDT' ? null : data.BTCUSDT.daily, price: d.price }, { gainPct: 2, stepPct: 2 }, cfg && cfg.th, cfg && cfg.conf != null ? cfg.conf : 2),
-      Alerts.spotSignal(d.m15.slice(0, -1), d.price, SpotBacktest.PRESETS[0]),
-    ].filter(Boolean);
-    console.log(`${sym} ${d.price} : ${sigs.length ? sigs.map(s => s.type + (s.score ? ' ' + Math.round(s.score) + ' %' : '')).join(', ') : 'rien à signaler'}`);
-    for (const sig of sigs) if (Alerts.shouldSend(state, sym, sig, now)) out.push(Object.assign(message(sym, sig, lang), { tag: sym + '-' + sig.type }));
-  }
+  await Promise.all(SYMS.map(async sym => {
+    const [h1, d1] = await Promise.all([candles(sym, '1h', Rebound.WARM + 40), candles(sym, '1d', Rebound.DAILY)]);
+    const sig = Alerts.signal({ h1, daily: d1.slice(0, -1), price: h1[h1.length - 1].close });
+    console.log(`${sym} ${h1[h1.length - 1].close} : ${sig ? `${sig.type} ${fmt(sig.level)} (${Math.round(sig.chance)} %)` : 'pas de zone'}`);
+    if (Alerts.shouldSend(state, sym, sig, now)) out.push(Object.assign(message(sym, sig, lang), { tag: sym }));
+  }));
   if (cfg && cfg.sub && out.length) {
     const webpush = require('web-push');
     webpush.setVapidDetails(APP_URL, cfg.pub, cfg.priv);
@@ -88,7 +76,7 @@ async function main() {
       }
     }
   } else for (const m of out) console.log(cfg ? '' : '(essai à blanc, pas de secret PUSH_CONFIG)', m.title, '—', m.body);
-  // essai à blanc : rien n'a été envoyé, on ne retient pas les alertes (sinon la 1re vraie alerte attendrait jusqu'à 6 h)
+  // essai à blanc : rien n'a été envoyé, on ne retient pas les alertes (sinon la 1re vraie alerte attendrait jusqu'à 8 h)
   fs.writeFileSync(STATE, JSON.stringify(cfg && cfg.sub ? state : {}));
 }
 

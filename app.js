@@ -3,83 +3,101 @@
   'use strict';
 
   const PREF_KEY = 'zones-trading-prefs';
-  const TABS = ['chart', 'strategy', 'journal', 'guide', 'settings'];
-  const prefs = {
-    symbol: 'BTCUSDT', interval: '15m', alerts: false, lang: null, tab: 'chart',
-    theme: Object.assign({}, Theme.DEFAULT),
-    positions: {},                   // { BTCUSDT: { entry, amount, time } } — achats Spot déclarés (montant en USDT, facultatif)
-  };
-  try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || '{}')); } catch (e) { /* stockage indisponible */ }
-  if (!['BTCUSDT', 'ETHUSDT'].includes(prefs.symbol)) prefs.symbol = 'BTCUSDT';
-  delete prefs.mode; delete prefs.impulse; // anciennes versions (mode Long/Short retiré de l'interface)
-  if (!TABS.includes(prefs.tab)) prefs.tab = 'chart';
-  if (!prefs.theme || typeof prefs.theme !== 'object') prefs.theme = Object.assign({}, Theme.DEFAULT);
-  if (!prefs.positions || typeof prefs.positions !== 'object') prefs.positions = {};
+  const TABS = ['market', 'strategy', 'journal', 'settings'];
+  const INTERVALS = ['15m', '1h', '4h', '1d'];
+  const SYMBOLS = ['BTCUSDT', 'ETHUSDT'];
+
+  let saved = {}, raw = null;
+  try { raw = localStorage.getItem(PREF_KEY); saved = JSON.parse(raw || '{}') || {}; } catch (e) { /* stockage indisponible */ }
+  if (raw && saved.v !== 23) { try { localStorage.setItem('zones-prefs-v22', raw); } catch (e) { /* copie de sécurité facultative */ } }
+  const prefs = Migrate.v23(saved);
+  if (!SYMBOLS.includes(prefs.symbol)) prefs.symbol = SYMBOLS[0];
+  if (!INTERVALS.includes(prefs.interval)) prefs.interval = '1h';
+  if (!TABS.includes(prefs.tab)) prefs.tab = 'market';
   if (!prefs.lang) prefs.lang = /^fr\b/i.test(navigator.language || '') ? 'fr' : 'en';
 
   const handlers = {};
   let colors = Theme.resolve(prefs.theme);
+  const $ = id => document.getElementById(id);
 
   const App = {
-    prefs,
+    prefs, SYMBOLS,
     save() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) { /* ignore */ } },
     on(evt, fn) { (handlers[evt] = handlers[evt] || []).push(fn); },
     emit(evt, v) { (handlers[evt] || []).forEach(fn => fn(v)); },
-    symbolName(sym) { return { BTCUSDT: 'BTC/USDT', ETHUSDT: 'ETH/USDT' }[sym || prefs.symbol]; },
+
+    coin(sym) { return (sym || prefs.symbol).replace(/USDT$/, ''); },
+    cfg() { return Ladder.normalize({ totalEur: prefs.capital }); },
+    held(sym) { const s = sym || prefs.symbol; return (prefs.held[s] = prefs.held[s] || []); },
+    rate() { return prefs.eur && prefs.eur.rate > 0 ? prefs.eur.rate : null; },
+
     // nombres et dates selon la langue
     num(x, d = 2) { return x.toLocaleString(I18n.locale(), { minimumFractionDigits: d, maximumFractionDigits: d }); },
-    price(x) { return App.num(x, 2); },
-    pct(x, d = 2) { return (x > 0 ? '+' : '') + App.num(x, d) + ' %'; },
+    price(x) { return App.num(x, x >= 10000 ? 0 : x >= 1000 ? 1 : 2); },
+    exact(x, sym) { return App.num(x, (sym || prefs.symbol) === 'BTCUSDT' ? 1 : 2); },
+    pct(x, d = 1) { const r = +Math.abs(x).toFixed(d); return (r === 0 ? '' : x > 0 ? '+' : '−') + App.num(r, d) + ' %'; },
+    eur(x, sign = true) { const r = Math.round(Math.abs(x)); return (sign && r ? (x > 0 ? '+' : '−') : '') + App.num(r, 0) + ' €'; },
     date(t, withTime = true) {
-      const o = withTime ? { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' } : { day: '2-digit', month: 'short', year: 'numeric' };
+      const o = withTime ? { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' } : { day: 'numeric', month: 'short', year: 'numeric' };
       return new Date(t * 1000).toLocaleString(I18n.locale(), o);
     },
-    // durée lisible à partir d'un nombre de secondes
     duration(sec) {
       if (sec < 3600) return I18n.t('dur.m', { n: Math.max(1, Math.round(sec / 60)) });
       if (sec < 2 * 86400) return I18n.t('dur.h', { n: Math.round(sec / 3600) });
-      return I18n.t('dur.d', { n: App.num(sec / 86400, sec < 10 * 86400 ? 1 : 0) });
+      return I18n.t('dur.d', { n: Math.round(sec / 86400) });
     },
-    setSeg(seg, value) {
-      seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === value)));
+    readNumber(v) { return Number(String(v).replace(/[\s  ]/g, '').replace(',', '.')); },
+    uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); },
+    setSeg(seg, value) { seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === value))); },
+    async copy(text, btn) {
+      let ok = false;
+      try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+        const a = document.createElement('textarea'); a.value = text; a.style.position = 'fixed'; a.style.opacity = '0';
+        (btn.closest('dialog') || document.body).appendChild(a); a.select();
+        try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+        a.remove();
+      }
+      if (!ok) return;
+      btn.classList.add('done');
+      clearTimeout(btn._t);
+      btn._t = setTimeout(() => btn.classList.remove('done'), 1400);
     },
 
     // ---------- thème ----------
     colors() { return colors; },
     setTheme(patch) {
       prefs.theme = patch === null ? Object.assign({}, Theme.DEFAULT) : Object.assign({}, prefs.theme, patch);
-      App.save();
-      App.applyTheme();
+      App.save(); App.applyTheme();
     },
     applyTheme() {
       colors = Theme.resolve(prefs.theme);
       const root = document.documentElement.style;
       for (const [k, v] of Object.entries(colors.vars)) root.setProperty(k, v);
       root.setProperty('color-scheme', colors.scheme);
-      const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', colors.vars['--bg']);
+      document.querySelector('meta[name="theme-color"]').setAttribute('content', colors.vars['--bg']);
       // barre d'état de l'iPhone (app installée) : texte sombre sur le thème Clair
-      const bar = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
-      if (bar) bar.setAttribute('content', colors.scheme === 'light' ? 'default' : 'black-translucent');
+      document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]').setAttribute('content', colors.scheme === 'light' ? 'default' : 'black-translucent');
       App.emit('theme', colors);
     },
 
-    // ---------- position Spot déclarée ----------
-    position(sym) { const p = prefs.positions[sym || prefs.symbol]; return p && p.entry > 0 ? p : null; },
-    setPosition(sym, p) {
-      if (p) prefs.positions[sym] = { entry: p.entry, amount: p.amount > 0 ? p.amount : null, time: p.time || Math.floor(Date.now() / 1000) };
-      else delete prefs.positions[sym];
-      App.save();
-      App.emit('position', sym);
+    setSymbol(sym) {
+      if (sym === prefs.symbol) return;
+      prefs.symbol = sym; App.save();
+      App.setSeg($('symbols'), sym);
+      App.emit('symbol', sym);
     },
 
-    showTab: null,
+    showTab(tab) {
+      prefs.tab = TABS.includes(tab) ? tab : 'market'; App.save();
+      for (const k of TABS) $('view-' + k).hidden = prefs.tab !== k;
+      $('tabs').querySelectorAll('button').forEach(b => (b.dataset.tab === prefs.tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
+      App.emit('tab', prefs.tab);
+      window.scrollTo(0, 0);
+    },
 
     start() {
-      const $ = id => document.getElementById(id);
+      App.save();
       App.applyTheme();
-
-      // langue
       I18n.setLang(prefs.lang);
       App.setSeg($('langs'), prefs.lang);
       $('langs').addEventListener('click', e => {
@@ -89,46 +107,21 @@
         App.setSeg($('langs'), prefs.lang);
         I18n.setLang(prefs.lang);
       });
-
-      // actif
       App.setSeg($('symbols'), prefs.symbol);
-      $('symbols').addEventListener('click', e => {
-        const b = e.target.closest('button');
-        if (!b || b.dataset.v === prefs.symbol) return;
-        prefs.symbol = b.dataset.v; App.save();
-        App.setSeg($('symbols'), prefs.symbol);
-        App.emit('symbol', prefs.symbol);
-      });
+      $('symbols').addEventListener('click', e => { const b = e.target.closest('button'); if (b) App.setSymbol(b.dataset.v); });
+      $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) App.showTab(b.dataset.tab); });
 
-      // onglets
-      let lastTab = prefs.tab === 'guide' ? 'chart' : prefs.tab;
-      const showTab = tab => {
-        prefs.tab = TABS.includes(tab) ? tab : 'chart'; App.save();
-        if (prefs.tab !== 'guide') lastTab = prefs.tab;
-        $('help').setAttribute('aria-pressed', String(prefs.tab === 'guide'));
-        for (const k of TABS) $('view-' + k).hidden = prefs.tab !== k;
-        $('tabs').querySelectorAll('button').forEach(b =>
-          b.dataset.tab === prefs.tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-        App.emit('tab', prefs.tab);
-        window.scrollTo(0, 0);
-      };
-      App.showTab = showTab;
-      $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.tab); });
-      // « ? » ouvre le Guide ; un 2e appui revient où l'on était
-      $('help').addEventListener('click', () => showTab(prefs.tab === 'guide' ? lastTab : 'guide'));
-
-      // indication d'installation sur iPhone/iPad (Safari, pas encore installée)
+      // indication d'installation sur iPhone / iPad (Safari, pas encore installée)
       const standalone = window.navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
       const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       $('install-hint').hidden = !(ios && !standalone);
 
-      App.emit('start');
-      showTab(prefs.tab);
+      // feuilles (dialog) : un appui en dehors ou sur la croix ferme
+      document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }));
 
-      // mode hors ligne / installation (uniquement servi en https ou localhost)
-      if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-        navigator.serviceWorker.register('sw.js').catch(() => { /* facultatif */ });
-      }
+      App.emit('start');
+      App.showTab(prefs.tab);
+      if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => { /* facultatif */ });
     },
   };
   window.App = App;

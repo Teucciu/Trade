@@ -1,0 +1,218 @@
+/*
+ * Marché : le prix, le verdict (acheter, poser un ordre, attendre), l'ordre à saisir sur OKX, vos paliers, et où en est
+ * la strategy rejouée par l'app. Le graphique est dessiné par chart-view.js, l'analyse détaillée par analysis-view.js.
+ */
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const t = (k, v) => I18n.t(k, v);
+  const prefs = App.prefs;
+  const part = () => { const r = App.rate(); return r ? Ladder.trancheEur(App.cfg()) / r : null; }; // une part, en USDT
+  let shown = null, prev = null;
+
+  function state() {
+    const d = Feed.get(prefs.symbol), price = ChartView.price(), rb = d.rb, held = App.held();
+    const zone = rb && rb.zone, mine = held.filter(x => !x.free);
+    if (rb && price) rb.now = Rebound.chance(rb.f, Math.min(price, rb.f.open), rb.w);
+    const v = rb && price ? Rebound.verdict(rb, price) : null;
+    // prix du 1er achat : la zone, ou le prix actuel s'il est déjà dedans
+    const start = v && v.kind === 'buy' ? price : zone ? zone.price : null;
+    return { price, rb, zone, held, mine, verdict: v, start, slots: Ladder.plan(App.cfg(), start, held), error: d.error, phase: d.phase };
+  }
+  const chanceAt = p => { const rb = Feed.get(prefs.symbol).rb, now = ChartView.price(); return rb && p > 0 && now && p <= now * 1.0005 ? Rebound.chance(rb.f, Math.min(p, rb.f.open), rb.w) : null; };
+
+  /** Lignes du graphique : zone / prochain achat, achats suivants, paliers détenus et leur vente. */
+  function lines() {
+    if (!shown || !shown.verdict) return [];
+    const out = [];
+    for (const s of shown.slots) {
+      if (s.kind === 'held') { out.push({ kind: 'held', price: s.entry, label: s.n ? t('ln.held', { n: s.n }) : t('ln.free') }, { kind: 'sell', price: s.sell, label: t('ln.sell') }); } else if (s.next) out.push({ kind: 'buy', main: true, price: s.buy, label: s.start ? t('ln.zone', { c: Math.floor(shown.verdict.chance) }) : t('ln.buy', { n: s.n }) });
+      else out.push({ kind: 'next', price: s.buy, label: t('ln.buy', { n: s.n }) });
+    }
+    return out;
+  }
+
+  // ---------- rendu ----------
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+
+  function verdictText(s) {
+    const v = s.verdict;
+    if (s.error && !s.rb) return ['wait', t('v.error'), t('v.errorSub')];
+    if (!v) return ['wait', t('v.loading'), ''];
+    if (s.mine.length) {
+      const done = s.slots.find(x => x.kind === 'held' && x.tranche && !x.free && s.price >= x.sell);
+      if (done) return ['buy', t('v.sold', { p: App.price(done.sell) }), t('v.soldSub')];
+      const old = s.slots.find(x => x.deadline && x.deadline * 1000 <= Date.now());
+      if (old) return ['late', t('v.late', { p: App.price(old.entry) }), t('v.lateSub')];
+      const full = s.mine.length >= App.cfg().parts, nx = s.slots.find(x => x.next), sell = Math.min(...s.mine.map(x => Ladder.sellPrice(App.cfg(), x.entry)));
+      return ['hold', t('v.hold', { p: App.price(sell) }), full ? t('v.holdFull') : t('v.holdNext', { p: App.price(nx.buy), n: s.mine.length })];
+    }
+    const c = Math.floor(v.chance);
+    if (v.kind === 'buy') return ['buy', t('v.buy'), t('v.buySub', { c })];
+    if (v.kind === 'order') return ['order', t(v.near ? 'v.near' : 'v.order', { p: App.price(v.price) }), t('v.orderSub', { d: App.num(v.dist / (1 + v.dist / 100), 1), c })];
+    return ['wait', t('v.wait'), t('v.waitSub', { c: Math.floor(s.rb.best.chance) })];
+  }
+
+  function copyBtn(label, value, raw) {
+    const b = el('button', 'copy'); b.type = 'button'; b.dataset.copy = raw;
+    b.append(el('span', 'k', label), el('b', '', value), el('span', 'ok', t('copied')));
+    return b;
+  }
+
+  function renderOrder(s) {
+    const box = $('order'), nx = s.slots.find(x => x.next), u = part();
+    box.hidden = !nx || !s.price;
+    if (box.hidden) return;
+    const c = App.cfg(), o = u ? Market.limitOrder(prefs.symbol, 'buy', nx.buy, u) : null;
+    box.textContent = '';
+    box.append(el('h2', '', t(nx.start && s.verdict.kind === 'buy' ? 'or.now' : nx.start ? 'or.title' : 'or.next', { n: nx.n })));
+    const row = el('div', 'copies');
+    row.append(copyBtn(t('or.price'), App.exact(o ? o.price : nx.buy), String(o ? o.price : nx.buy)));
+    if (o) row.append(copyBtn(t('or.qty', { c: App.coin() }), App.num(o.qty, prefs.symbol === 'BTCUSDT' ? 5 : 4), String(o.qty)));
+    box.append(row);
+    box.append(el('p', 'then', t('or.then', { p: App.exact(Ladder.sellPrice(c, o ? o.price : nx.buy)), e: App.eur(Ladder.trancheEur(c) * c.gainPct / 100), a: App.eur(Ladder.trancheEur(c), false) })));
+    const b = el('button', 'line', t('or.bought')); b.type = 'button'; b.dataset.buy = nx.buy;
+    box.append(b);
+  }
+
+  function renderSteps(s) {
+    const ol = $('steps'), r = App.rate(), c = App.cfg();
+    $('ladder').hidden = !s.slots.length || !s.price;
+    ol.textContent = '';
+    if (!s.price) return;
+    for (const x of s.slots) {
+      const li = el('li', x.kind + (x.next ? ' next' : '')), held = x.kind === 'held', p = held ? x.entry : x.buy;
+      li.append(el('span', 'n', x.n || '•'));
+      const mid = el('div', 'mid');
+      mid.append(el('b', '', App.price(p)), el('span', '', t(x.deadline ? 'st.sellBy' : 'st.sell', { p: App.price(x.sell), d: x.deadline ? App.date(x.deadline) : '' })));
+      li.append(mid);
+      const end = el('div', 'end');
+      if (held) {
+        const g = Ladder.pnl(c, x.tranche, s.price);
+        const v = el('b', g.usdt > 0 ? 'up' : 'down', r ? App.eur(g.usdt * r) : App.pct(g.pct)); v.dataset.pnl = '';
+        const b = el('button', 'mini', t('st.sold')); b.type = 'button'; b.dataset.sell = x.tranche.id;
+        end.append(v, b);
+      } else end.append(el('span', '', App.pct((p / s.price - 1) * 100)));
+      li.append(end);
+      ol.append(li);
+    }
+  }
+
+  // ce que ferait la strategy suivie à la lettre depuis juillet (même calcul que le Journal)
+  function renderApp() {
+    const box = $('app-now'), st = Feed.simState(prefs.symbol), r = st.res;
+    const txt = $('app-text');
+    if (!r) { txt.textContent = t(st.error ? 'ap.error' : 'ap.loading'); box.classList.remove('on'); return; }
+    box.classList.toggle('on', r.held.length > 0);
+    const last = r.trades[r.trades.length - 1], end = Math.min(...r.held.map(x => x.time)) + App.cfg().maxDays * 86400;
+    txt.textContent = r.held.length
+      ? t(r.held.length === 1 ? 'ap.held1' : 'ap.held', { n: r.held.length, p: r.held.map(x => App.price(x.entry)).join(' / '), s: App.price(Math.min(...r.held.map(x => x.sell))), d: App.date(end) })
+      : last ? t('ap.idle', { d: App.date(last.exitTime), p: App.price(last.exit), e: App.eur(last.pnlEur) }) : t('ap.none');
+  }
+
+  function render() {
+    const s = shown = state();
+    const [cls, title, sub] = verdictText(s);
+    $('verdict').className = 'verdict ' + cls;
+    $('v-title').textContent = title; $('v-sub').textContent = sub; $('v-sub').hidden = !sub;
+    renderOrder(s); renderSteps(s);
+    App.emit('home', s);
+  }
+
+  // prix en direct : on ne redessine l'écran que si quelque chose de visible change
+  let key = '';
+  function onPrice(p) {
+    const el0 = $('price');
+    if (p == null) return;
+    el0.textContent = App.price(p);
+    el0.classList.toggle('up', prev != null && p > prev); el0.classList.toggle('down', prev != null && p < prev);
+    const r = App.rate(), h1 = Feed.get(prefs.symbol).h1, ref = h1 && h1.length > 24 ? h1[h1.length - 25].close : null;
+    const chg = ref ? (p / ref - 1) * 100 : null;
+    $('price-sub').textContent = [r ? App.num(p * r, p * r >= 1000 ? 0 : 2) + ' €' : null].filter(Boolean).join('');
+    $('chg').textContent = chg == null ? '' : t('p.d24', { p: App.pct(chg) });
+    $('chg').className = chg > 0 ? 'up' : chg < 0 ? 'down' : '';
+    document.title = `${App.price(p)} ${App.coin()}`;
+    const s = state(), k = [prefs.symbol, I18n.getLang(), s.rb && s.rb.f.time, s.verdict && [s.verdict.kind, Math.floor(s.verdict.chance), (s.verdict.dist || 0).toFixed(1)], s.held.length, s.verdict && s.verdict.kind === 'buy' ? App.price(p) : '', s.slots.map(x => x.kind === 'held' && p >= x.sell).join(), s.held.map(x => Math.round(Ladder.pnl(App.cfg(), x, p).usdt)).join(), !!r].join('|');
+    if (k !== key) { key = k; render(); }
+    alerts(s, prev, p);
+    prev = p;
+  }
+
+  // ---------- alertes, app ouverte ----------
+  const sent = {};
+  function alerts(s, a, b) {
+    if (a == null || a === b) return;
+    for (const l of lines()) {
+      const hit = l.kind === 'sell' ? a < l.price && b >= l.price : l.main && s.verdict && s.verdict.kind !== 'wait' && a > l.price && b <= l.price;
+      if (!hit) continue;
+      const k = prefs.symbol + l.kind + Math.round(l.price);
+      if (sent[k] && Date.now() - sent[k] < 900e3) continue;
+      sent[k] = Date.now();
+      notify(t(l.kind === 'sell' ? 'al.sell' : 'al.buy', { c: App.coin(), p: App.price(l.price) }), l.label);
+    }
+  }
+  // iPhone (app installée) : seules les notifications du service worker sont acceptées
+  function notify(title, body) {
+    const v = $('verdict'); v.classList.remove('flash'); void v.offsetWidth; v.classList.add('flash');
+    if (!('Notification' in window) || Notification.permission !== 'granted' || !navigator.serviceWorker) return;
+    navigator.serviceWorker.ready.then(r => r.showNotification(title, { body, icon: 'icons/icon-192.png', tag: 'zone' })).catch(() => {});
+  }
+
+  // ---------- achat / vente d'un palier ----------
+  let form = null;
+  function open(mode, x) {
+    form = { mode, x };
+    const f = $('trade-form'), buy = mode === 'buy', late = !buy && Ladder.deadline(App.cfg(), x) * 1000 <= Date.now() && Ladder.deadline(App.cfg(), x) > 0;
+    $('trade-title').textContent = t(buy ? 'f.buy' : 'f.sell', { c: App.coin() });
+    f.elements.price.value = String(+(buy ? x : late && shown.price < Ladder.sellPrice(App.cfg(), x.entry) ? shown.price : Ladder.sellPrice(App.cfg(), x.entry)).toFixed(2));
+    $('f-amount').hidden = !buy;
+    f.elements.amount.value = String(Math.round(Ladder.trancheEur(App.cfg())));
+    $('f-delete').hidden = buy;
+    $('f-error').hidden = true;
+    $('trade').showModal();
+  }
+  function submit(e) {
+    e.preventDefault();
+    const f = $('trade-form'), price = App.readNumber(f.elements.price.value), amount = App.readNumber(f.elements.amount.value), r = App.rate(), now = Math.floor(Date.now() / 1000);
+    const fail = k => { $('f-error').textContent = t(k); $('f-error').hidden = false; };
+    if (!(price > 0) || (form.mode === 'buy' && !(amount > 0))) return fail('f.invalid');
+    if (form.mode === 'buy') {
+      if (!r) return fail('f.noRate');
+      const tr = Ladder.buyTranche(App.cfg(), App.uid(), price, amount / r, now);
+      if (App.held().filter(x => !x.free).length >= App.cfg().parts) tr.free = true;
+      App.held().push(tr);
+    } else {
+      const x = form.x;
+      JournalView.addTrade({ sym: prefs.symbol, entry: x.entry, exit: price, amount: x.amountUsdt, buyTime: x.time || now, sellTime: now });
+      remove(x.id);
+    }
+    done();
+  }
+  function remove(id) { prefs.held[prefs.symbol] = App.held().filter(x => x.id !== id); }
+  function done() { App.save(); $('trade').close(); render(); App.emit('journal'); }
+
+  window.HomeView = { state, lines, chanceAt, render, part };
+
+  async function eur() {
+    try { prefs.eur = { rate: await Market.fetchTicker('USDT-EUR'), time: Date.now() }; App.save(); key = ''; onPrice(ChartView.price()); App.emit('eur'); } catch (e) { /* dernier taux connu gardé */ }
+  }
+  const all = () => { if (!$('price')) return; key = ''; onPrice(ChartView.price()); render(); renderApp(); };
+
+  App.on('start', () => {
+    eur(); setInterval(eur, 600e3);
+    document.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (b) App.copy(b.dataset.copy, b); });
+    $('order').addEventListener('click', e => { const b = e.target.closest('[data-buy]'); if (b) open('buy', +b.dataset.buy); });
+    $('steps').addEventListener('click', e => { const b = e.target.closest('[data-sell]'); if (b) open('sell', App.held().find(x => x.id === b.dataset.sell)); });
+    $('trade-form').addEventListener('submit', submit);
+    $('f-delete').addEventListener('click', () => { if (!window.confirm(t('f.confirmDelete'))) return; remove(form.x.id); done(); });
+    $('app-now').addEventListener('click', () => App.showTab('journal'));
+    render(); renderApp();
+  });
+  App.on('price', onPrice);
+  App.on('feed', sym => { if (sym !== prefs.symbol) return; all(); Feed.sim(sym); });
+  App.on('sim', sym => { if (sym === prefs.symbol) renderApp(); });
+  App.on('symbol', () => { prev = null; key = ''; $('price').textContent = '—'; $('price-sub').textContent = ''; $('chg').textContent = ''; render(); renderApp(); });
+  App.on('capital', () => { all(); Feed.sim(prefs.symbol); });
+  App.on('theme', all);
+  I18n.onChange(all);
+})();
