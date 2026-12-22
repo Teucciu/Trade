@@ -522,3 +522,10 @@ Indicateur TradingView donné par l'utilisateur (Pine v6, non recopié dans le d
 - **Flux d'ordres** : `Market.subscribeTrades` (OKX, seulement pendant l'analyse), affiché pour information ; il ne change aucune chance.
 - **Zone et stratégie inchangées** : aucune famille de variables, aucun stop suiveur, aucune vente anticipée n'a fait mieux.
 - **Piège de mesure** : comparer un achat à la moyenne de son mois fait fuiter le futur.
+
+## 22. Version 26 (22 déc. 2026) : tout d'un coup ou 3 paliers, un seul capital
+
+**Demande** : acheter avec tout le capital dans la zone et laisser monter à +3 … +10 % ; le test BTC affichait trop peu.
+
+- **Résultat** : pas de gain en plus démontré, deux fois plus de périodes perdantes. Zone et paliers inchangés. Chiffres : `recherche/2026-12-22-tout-d-un-coup.txt`.
+- **`Rebound.account(markets, c, from)`** : plusieurs cryptos, un seul capital, 3 paliers au total. Le test de l'onglet Stratégie l'utilise ; `proof.js` et le Journal comptent encore un capital par crypto.

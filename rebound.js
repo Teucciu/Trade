@@ -256,5 +256,61 @@
     return { trades, equity, held, stats };
   }
 
-  return { MIN, STEP, MAX, WARM, DAILY, BOX, MODELS, modelAt, at, chance, effect, zone, each, levels, box, now, verdict, backtest };
+  /**
+   * Même stratégie sur plusieurs cryptos avec un seul capital : 3 paliers au total, à la première crypto qui arrive dans sa zone.
+   * markets : [{ sym, h1, lv }], from : heure de début (s). Avec une seule crypto, même résultat que backtest().
+   * → { trades, equity, held, stats }
+   */
+  function account(markets, c, from) {
+    const fee = 1 - c.feePct / 100, k = 1 - c.stepPct / 100, part = Ladder.trancheEur(c), hold = c.maxDays * 24;
+    const mk = markets.map(m => ({ sym: m.sym, h1: m.h1, lv: m.lv, i: Math.max(24, m.h1.findIndex(q => q.time >= from)), held: [], last: 0, lastSell: -1, cur: null }));
+    for (const m of mk) m.start = m.i;
+    const trades = [], equity = [], used = () => mk.reduce((a, m) => a + m.held.length, 0);
+    let realized = 0, worst = 0, full = 0, zoned = 0, lat = 0;
+    for (;;) {
+      const time = Math.min(...mk.map(m => (m.i < m.h1.length ? m.h1[m.i].time : Infinity)));
+      if (time === Infinity) break;
+      for (const m of mk) m.cur = m.i < m.h1.length && m.h1[m.i].time === time ? m.h1[m.i] : null;
+      for (const m of mk) { // les ventes d'abord : elles libèrent l'argent
+        const q = m.cur; if (!q) continue;
+        for (let j = m.held.length - 1; j >= 0; j--) {
+          const x = m.held[j], late = m.i - x.i >= hold;
+          if (!late && q.high < x.sell) continue;
+          const exit = late ? q.open : x.sell, pnl = part * ((exit / x.entry) * fee * fee - 1);
+          realized += pnl; m.lastSell = m.i;
+          trades.push({ sym: m.sym, entry: x.entry, exit, entryTime: x.time, exitTime: time, netPct: (pnl / part) * 100, pnlEur: pnl, n: x.n, bars: m.i - x.i, outcome: late ? 'time' : 'target' });
+          m.held.splice(j, 1);
+        }
+      }
+      let any = false;
+      for (const m of mk) {
+        const q = m.cur; if (!q) continue;
+        const l = m.lv[m.i], buy = price => m.held.push({ sym: m.sym, entry: price, i: m.i, time, n: m.held.length + 1, sell: Ladder.sellPrice(c, price) });
+        if (l > 0) any = true;
+        if (!m.held.length && m.lastSell < m.i && q.low <= l && used() < c.parts) buy(Math.min(q.open, l));
+        while (m.held.length && used() < c.parts) {
+          const next = Math.min(...m.held.map(x => x.entry)) * k;
+          if (q.low > next) break;
+          buy(Math.min(q.open, next));
+        }
+        m.last = q.close; m.i++;
+      }
+      lat = 0;
+      for (const m of mk) for (const x of m.held) lat += (part * fee / x.entry) * m.last * fee - part;
+      equity.push({ time, value: c.totalEur + realized + lat });
+      worst = Math.min(worst, lat);
+      if (used() >= c.parts) full++;
+      if (any) zoned++;
+    }
+    const n = equity.length, bars = trades.map(x => x.bars).sort((a, b) => a - b);
+    const stats = n ? {
+      profitEur: realized + lat, realizedEur: realized, latentEur: lat, sells: trades.length, wins: trades.filter(x => x.pnlEur > 0).length,
+      medianHours: bars.length ? bars[bars.length >> 1] : 0, worstLatentEur: worst, fullPct: (full / n) * 100, zonePct: (zoned / n) * 100,
+      by: mk.map(m => ({ sym: m.sym, sells: trades.filter(x => x.sym === m.sym).length, holdPct: (m.last / m.h1[m.start].open - 1) * 100,
+        profitEur: trades.reduce((a, x) => a + (x.sym === m.sym ? x.pnlEur : 0), 0) + m.held.reduce((a, x) => a + (part * fee / x.entry) * m.last * fee - part, 0) })),
+    } : null;
+    return { trades, equity, held: mk.flatMap(m => m.held), stats };
+  }
+
+  return { MIN, STEP, MAX, WARM, DAILY, BOX, MODELS, modelAt, at, chance, effect, zone, each, levels, box, now, verdict, backtest, account };
 });

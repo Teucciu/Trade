@@ -121,3 +121,24 @@ test('backtest : 3 paliers, chacun revendu à +2 % net, pas de vente dans la bou
   assert.equal(R.backtest(h, new Float64Array(28).fill(NaN), c, { startIndex: 24 }).stats.cycles, 0);
   assert.ok(R.backtest(h, new Float64Array(28).fill(NaN), c, { startIndex: 24, always: true }).stats.cycles >= 1);
 });
+
+test('account : une crypto = backtest ; deux cryptos = un seul capital, 3 paliers au total', () => {
+  const c = L.normalize({ totalEur: 3000 }), bar = (i, o, hi, lo, cl) => ({ time: i * 3600, open: o, high: hi, low: lo, close: cl, volume: 1 });
+  const bare = a => a.map(x => { const y = Object.assign({}, x); delete y.sym; return y; });
+  const h = Array.from({ length: 24 }, (_, i) => bar(i, 100, 100, 100, 100));
+  h.push(bar(24, 100, 103, 95.9, 97), bar(25, 97, 98.3, 97, 98), bar(26, 98, 103, 98, 102), bar(27, 102, 102, 102, 102));
+  const lv = new Float64Array(28).fill(98), a = R.backtest(h, lv, c, { startIndex: 24 }), b = R.account([{ sym: 'A', h1: h, lv }], c, 24 * 3600);
+  assert.deepEqual(bare(b.trades), a.trades);
+  assert.equal(b.stats.by[0].holdPct, a.stats.holdPct);
+  const m = market(), z = m.h.map((q, i) => (i ? m.h[i - 1].close * 0.993 : NaN)), x = R.backtest(m.h, z, c, { startIndex: 760 }), y = R.account([{ sym: 'A', h1: m.h, lv: z }], c, m.h[760].time);
+  assert.ok(x.trades.length > 3);
+  assert.deepEqual(bare(y.trades), x.trades);
+  assert.deepEqual(y.equity.map(q => q.value.toFixed(6)), x.equity.map(q => q.value.toFixed(6)));
+  for (const k of ['profitEur', 'worstLatentEur', 'fullPct', 'medianHours']) assert.ok(Math.abs(y.stats[k] - x.stats[k]) < 1e-6, k);
+  assert.ok(Math.abs(y.stats.by[0].profitEur - x.stats.profitEur) < 1e-6);
+  // les deux arrivent en zone en même temps : A prend 2 paliers, il n'en reste qu'un pour B
+  const two = R.account([{ sym: 'A', h1: h.slice(0, 25), lv }, { sym: 'B', h1: h.slice(0, 25), lv }], c, 24 * 3600);
+  assert.deepEqual(two.held.map(q => q.sym), ['A', 'A', 'B']);
+  assert.equal(two.stats.fullPct, 100);
+  assert.equal(R.account([{ sym: 'A', h1: [], lv: [] }], c, 0).stats, null);
+});

@@ -9,7 +9,7 @@
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   const PERIODS = { 6: 182, 12: 365, 30: 912 };
   const WORDS = ['zone', 'chance', 'live', 'palier', 'stage', 'mom', 'agit', 'flow', 'sweep'];
-  const GONE = ['struct', 'sr', 'profile', 'ema', 'long', 'volume', 'updown', 'masters', 'famous', 'small', 'trail', 'strats'];
+  const GONE = ['struct', 'sr', 'profile', 'ema', 'long', 'volume', 'updown', 'masters', 'famous', 'small', 'allin', 'trail', 'strats'];
   let period = '6', result = null, busy = false;
 
   /** Courbe : points = [{ x (0-1), y }], une ligne, zéro en repère. */
@@ -47,18 +47,17 @@
 
   async function test() {
     if (busy) return;
-    const sym = App.prefs.symbol, days = PERIODS[period], bar = $('bt-bar'), to = Date.now();
+    const days = PERIODS[period], bar = $('bt-bar'), to = Date.now();
     busy = true; result = null; $('bt-run').disabled = true; $('bt-out').textContent = ''; bar.hidden = false; bar.value = 0;
     try {
       const from = to - days * 864e5, warm = (Rebound.WARM + 2) * 3600e3;
-      const two = sym === 'BTCUSDT' ? 1 : 2; // ETH est noté avec le Bitcoin sous les yeux : deux historiques à charger
       const get = async (s, k) => ({
-        h1: (await Market.fetchHistory(s, '1h', from - warm, x => { bar.value = ((k + x) / two) * 0.9; }, 60000)).candles,
+        h1: (await Market.fetchHistory(s, '1h', from - warm, x => { bar.value = ((k + x) / 2) * 0.9; }, 60000)).candles,
         daily: (await Market.fetchHistory(s, '1d', from - Rebound.DAILY * 864e5, null, 60000)).candles.filter(q => (q.time + 86400) * 1000 <= to),
       });
-      const { h1: h, daily: d } = await get(sym, 0), btc = two === 2 ? await get('BTCUSDT', 1) : null;
-      const r = Rebound.backtest(h, Rebound.levels(h, d, btc), App.cfg(), { startIndex: Math.max(Rebound.WARM, h.findIndex(k => k.time * 1000 >= from)) });
-      result = { sym, stats: r.stats, held: r.held.length, equity: r.equity };
+      const btc = await get('BTCUSDT', 0), eth = await get('ETHUSDT', 1); // ETH est noté avec le Bitcoin sous les yeux
+      const r = Rebound.account([{ sym: 'BTCUSDT', h1: btc.h1, lv: Rebound.levels(btc.h1, btc.daily, null) }, { sym: 'ETHUSDT', h1: eth.h1, lv: Rebound.levels(eth.h1, eth.daily, btc) }], App.cfg(), from / 1000);
+      result = { stats: r.stats, held: r.held.length, equity: r.equity };
     } catch (e) { result = { error: true }; }
     busy = false; $('bt-run').disabled = false; bar.hidden = true;
     renderTest();
@@ -70,7 +69,8 @@
     if (result.error || !result.stats) { box.append(el('p', 'error', t('bt.error'))); return; }
     const s = result.stats, eq = result.equity, step = Math.max(1, Math.floor(eq.length / 160)), v = eq.filter((x, i) => i % step === 0 || i === eq.length - 1), c = App.cfg();
     box.append(el('p', 'big ' + (s.profitEur >= 0 ? 'up' : 'down'), App.eur(s.profitEur)));
-    box.append(el('p', '', t('bt.sum', { c: App.coin(result.sym), n: App.num(s.sells, 0), r: App.eur(s.realizedEur), l: App.eur(s.latentEur), o: result.held, h: App.pct(s.holdPct, 0) })));
+    box.append(el('p', '', t('bt.sum', { k: App.eur(c.totalEur, false), n: App.num(s.sells, 0), r: App.eur(s.realizedEur), l: App.eur(s.latentEur), o: result.held })));
+    box.append(dl(s.by.map(x => [t('bt.by', { c: App.coin(x.sym), n: App.num(x.sells, 0), h: App.pct(x.holdPct, 0) }), App.eur(x.profitEur), x.profitEur >= 0 ? 'up' : 'down'])));
     const g = el('div'); g.innerHTML = lineChart(v.map(x => x.value - c.totalEur), [[0, App.date(v[0].time, false)], [v.length - 1, App.date(v[v.length - 1].time, false)]], t('bt.aria'));
     box.append(g.firstChild);
     box.append(dl([[t('pf.median'), s.sells ? App.duration(s.medianHours * 3600) : '—'], [t('pf.win'), s.sells ? App.num(100 * s.wins / s.sells, 0) + ' %' : '—'], [t('pf.full'), App.num(s.fullPct, 0) + ' %'], [t('pf.worst'), App.eur(s.worstLatentEur), 'down'], [t('bt.zone'), App.num(s.zonePct, 0) + ' %']]));
@@ -91,7 +91,7 @@
     $('st-how3').textContent = t('how.3', { e: App.eur(Ladder.trancheEur(c) * c.gainPct / 100) });
     $('st-how4').textContent = t('how.4');
     App.setSeg($('bt-period'), period);
-    $('bt-run').textContent = t('bt.run', { c: App.coin() });
+    $('bt-run').textContent = t('bt.run');
     renderProof(); renderTest(); renderWords();
   }
   App.on('start', () => {
@@ -99,6 +99,6 @@
     $('bt-run').addEventListener('click', test);
   });
   for (const ev of ['tab', 'theme', 'capital']) App.on(ev, render);
-  App.on('symbol', () => { result = null; render(); });
+  App.on('symbol', render);
   I18n.onChange(render);
 })();
