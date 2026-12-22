@@ -1,0 +1,17 @@
+LA BOUGIE EN COURS (22 décembre 2026)
+Question : après une bougie de +1,5 %, « Analyser » ne bougeait pas. La note datait du début de l'heure, et au-dessus de l'ouverture la chance était bloquée.
+Scripts : scripts/direct/bougie-en-cours.js puis bougie-bilan.js, et bougie-suite.py (bougies 5 min Binance, BTC et ETH, une heure sur 11, minute au hasard, juillet 2020 à décembre 2026).
+
+A = note du début de l'heure (v31), B = bougie en cours comptée comme terminée (v32), C = heures glissantes exactes.
+Chance de +2 % net en 72 h, moyenne annoncée contre réel, et gain de log-vraisemblance x 10 000 (t par semaine) :
+Au prix du moment   2020-23 (4756)  réel 64,5  A 64,0  B 63,6  C 63,6   B contre A : +1 (0,2)
+                    2024-26 (4718)  réel 58,7  A 59,7  B 59,4  C 59,5   B contre A : +5 (1,5)
+1 à 4 % plus bas    2020-23 (3304)  réel 73,2  A 72,6  B 72,4           -4 (-0,9)
+                    2024-26 (2594)  réel 64,0  A 66,6  B 66,4           +9 (1,4)
+Idem, prix à plus de 0,7 % de l'ouverture : 2020-23 +7 (0,5) ; 2024-26 +53 (2,4)
+Heures glissantes (C) contre B : rien de mieux. => B retenu : aussi juste, et l'app suit le marché.
+La chance bouge peu : 0,6 point en moyenne, -0,2 après une hausse de plus de 0,7 %.
+
+Après +1 % depuis le début de l'heure (une fois par 6 h au plus), 2020-23 puis 2024-26 :
+BTC  +2 % net en 72 h : 72 puis 64 % (moment ordinaire 63 puis 52)   baisse d'au moins 1 % en 24 h : 75 puis 69 % (65 puis 59)
+ETH  +2 % net en 72 h : 78 puis 68 % (68 puis 65)                    baisse d'au moins 1 % en 24 h : 78 puis 78 % (72 puis 70)

@@ -14,6 +14,15 @@ test('chance de rebond : mêmes valeurs que la recherche', () => {
   assert.equal(R.chance(BTC, BTC.open * 0.5), R.chance(BTC, BTC.open * 0.9));
 });
 
+test('live : la bougie en cours compte, au prix en direct ; les bougies d\'avant ne changent pas', () => {
+  const { h } = market(), k = h[h.length - 1], up = k.open * 1.03, v = R.live(h, up);
+  assert.equal(v.length, h.length + 1);
+  assert.deepEqual(v.slice(0, h.length - 1), h.slice(0, -1));
+  assert.deepEqual([v[h.length - 1].close, v[h.length - 1].high, v[h.length].open, v[h.length].time], [up, Math.max(k.high, up), up, k.time + 3600]);
+  assert.equal(R.live(h)[h.length].open, k.close);
+  assert.equal(h[h.length - 1], k); // rien de modifié sur place
+});
+
 test('zone : le prix le plus haut au seuil demandé ; creux du 16 décembre à 42 699', () => {
   assert.equal(R.zone(BTC, 76).drop, 0);
   assert.deepEqual([R.MIN, R.zone(BTC).drop], [80, 3.25]); // au seuil de l'app, 3,25 % plus bas

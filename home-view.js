@@ -166,7 +166,8 @@
     $('chg').textContent = chg == null ? '' : t('p.d24', { p: App.pct(chg) });
     $('chg').className = chg > 0 ? 'up' : chg < 0 ? 'down' : '';
     document.title = `${App.price(p)} ${App.coin()}`;
-    const s = state(), k = [prefs.symbol, I18n.getLang(), s.rb && s.rb.f.time, s.rb && Math.floor(s.rb.now), s.verdict && [s.verdict.kind, Math.floor(s.verdict.chance), (s.verdict.dist || 0).toFixed(1)], s.held.length, s.verdict && s.verdict.kind === 'buy' ? App.price(p) : '', s.slots.map(x => x.kind === 'held' && p >= x.sell).join(), s.held.map(x => Math.round(Ladder.pnl(App.cfg(), x, p).usdt)).join(), s.slots.map(x => x.live && x.live.sell && [Math.floor(x.live.sell), x.live.back == null ? '' : Math.round(x.live.back)].join('/')).join(), !!r].join('|');
+    Feed.follow(prefs.symbol, p);
+    const s = state(), k = [prefs.symbol, I18n.getLang(), s.rb && s.rb.f.time, s.rb && s.rb.f.open, s.rb && Math.floor(s.rb.now), s.verdict && [s.verdict.kind, Math.floor(s.verdict.chance), (s.verdict.dist || 0).toFixed(1)], s.held.length, s.verdict && s.verdict.kind === 'buy' ? App.price(p) : '', s.slots.map(x => x.kind === 'held' && p >= x.sell).join(), s.held.map(x => Math.round(Ladder.pnl(App.cfg(), x, p).usdt)).join(), s.slots.map(x => x.live && x.live.sell && [Math.floor(x.live.sell), x.live.back == null ? '' : Math.round(x.live.back)].join('/')).join(), !!r].join('|');
     if (k !== key) { key = k; render(); }
     alerts(s, prev, p);
     prev = p;

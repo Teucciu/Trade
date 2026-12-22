@@ -576,3 +576,10 @@ Indicateur TradingView donné par l'utilisateur (Pine v6, non recopié dans le d
 - **Lien avec l'app** : un widget ne peut pas lire les données du téléphone de l'app. « Copier pour le widget » (accueil, sous les paliers) copie `Ladder.widget()` ; collé dans Claude, ce texte remplace le `data.json` du widget. Sans cela, ses boutons « Acheté » (prix du moment, 5000 €) et « Vendu » suffisent.
 - **Limite d'iOS** : le widget demande un nouveau prix toutes les 5 minutes, iOS n'accorde souvent que 15 à 60 minutes. Le bouton ↻ le fait tout de suite.
 - **Vie privée** : ne jamais mettre la position dans ce dépôt public.
+
+## 28. Version 32 (22 déc. 2026) : la bougie en cours compte
+
+- **Défaut corrigé** : la note datait du début de l'heure ; au-dessus de l'ouverture, la chance restait bloquée jusqu'à l'heure suivante.
+- **Maintenant** : `Rebound.live()` compte la bougie en cours comme terminée. `Feed` relit la bougie toutes les 20 s et à chaque appui sur « Analyser » ; la note est refaite si le prix a bougé de 0,25 % ou au bout de 5 min (sinon la zone sautillerait). `d.start` garde la note du début de l'heure.
+- **Affiché** : mouvement et volume de la bougie en cours, chance avant et après, et après +1 % dans l'heure la fréquence d'un retour de 1 % (3 fois sur 4 en 24 h).
+- **Inchangé** : la strategy rejouée, le Journal et les notifications (app fermée) restent sur les heures terminées. Chiffres : `recherche/2026-12-22-bougie-en-cours.txt`.

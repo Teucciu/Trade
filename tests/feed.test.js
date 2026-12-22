@@ -51,3 +51,22 @@ test('feed : une bougie 1h périmée est rechargée', async () => {
   assert.equal(calls.candles, 5);
   assert.equal(Math.floor(d.h1[d.h1.length - 1].time / 3600), Math.floor(Date.now() / 3600e3));
 });
+
+test('feed : une grosse bougie en cours change la note tout de suite, à l\'appui et avec le prix en direct', async () => {
+  const { ctx } = boot(), F = ctx.Feed;
+  ctx.App.emit('start');
+  await new Promise(r => setTimeout(r, 300));
+  const d = F.get('BTCUSDT'), last = d.h1[d.h1.length - 1], open = last.open;
+  ctx.Market.fetchCandles = async () => [Object.assign({}, last, { high: open * 1.05, close: open * 1.04, volume: 90 })];
+  const before = d.rb.f;
+  await F.refresh('BTCUSDT', true);
+  assert.equal(d.rb.f.open, open * 1.04);
+  assert.equal(d.start.f.open, open); // la note du début de l'heure est gardée pour comparer
+  assert.ok(d.rb.f.vol24 > before.vol24);
+  assert.equal(F.follow('BTCUSDT', open * 1.041), false); // à peine bougé
+  assert.equal(F.follow('BTCUSDT', open * 1.06), true);
+  assert.equal(d.rb.f.open, open * 1.06);
+  ctx.Market.fetchCandles = async () => { throw new Error('coupure'); };
+  await F.refresh('BTCUSDT', true); // coupure : la dernière note reste
+  assert.equal(d.rb.f.open, open * 1.06);
+});

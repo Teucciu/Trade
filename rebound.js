@@ -201,6 +201,15 @@
   }
 
   /**
+   * Bougies avec l'heure en cours comptée comme terminée au prix en direct, puis une heure qui s'ouvre à ce prix : now() lit alors
+   * le marché de maintenant, pas celui du début de l'heure. Aussi juste qu'à l'heure pile (docs/recherche/2026-12-22-bougie-en-cours.txt).
+   */
+  function live(h1, price) {
+    const k = h1[h1.length - 1], p = price > 0 ? price : k.close;
+    return h1.slice(0, -1).concat({ time: k.time, open: k.open, high: Math.max(k.high, p), low: Math.min(k.low, p), close: p, volume: k.volume }, { time: k.time + 3600, open: p, high: p, low: p, close: p, volume: 0 });
+  }
+
+  /**
    * État actuel. h1 : la dernière bougie est l'heure en cours ; daily : jours terminés ; price : prix en direct ; btc : voir each.
    * → { f, zone, next (zone des paliers 2 et 3), now (chance au prix actuel), profile: [{ price, drop, chance }], best } ou null.
    */
@@ -341,5 +350,5 @@
     return { trades, equity, held: mk.flatMap(m => m.held), stats };
   }
 
-  return { MIN, NEXT, STEP, MAX, WARM, DAILY, BOX, MODELS, modelAt, at, chance, effect, zone, each, levels, box, now, verdict, stuck, backtest, account };
+  return { MIN, NEXT, STEP, MAX, WARM, DAILY, BOX, MODELS, modelAt, at, chance, effect, zone, each, levels, box, live, now, verdict, stuck, backtest, account };
 });

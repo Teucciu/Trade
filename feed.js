@@ -20,6 +20,39 @@
   }
   const fresh = d => !!d.h1 && Math.floor(d.h1[d.h1.length - 1].time / H) === Math.floor(nowSec() / H);
 
+  const STEP = 0.25, OLD = 300; // la note est refaite si le prix a bougé de 0,25 %, ou au bout de 5 min
+  /** La note du moment : bougie en cours comptée, au prix en direct. d.start : la note au début de l'heure, pour comparer. */
+  function note(sym, price) {
+    const d = get(sym), b = sym === BTC ? null : get(BTC), last = d.h1[d.h1.length - 1];
+    if (!d.start || d.start.f.time !== last.time) d.start = Rebound.now(d.h1, d.daily, null, b);
+    d.rb = Rebound.now(Rebound.live(d.h1, price), d.daily, price, b && { h1: Rebound.live(b.h1), daily: b.daily });
+    d.noted = nowSec();
+  }
+  const moved = (d, p) => p > 0 && Math.abs(p / d.rb.f.open - 1) * 100 >= STEP;
+
+  /** Prix en direct de la crypto affichée : refait la note s'il s'est assez éloigné. true si elle a changé. */
+  function follow(sym, price) {
+    const d = get(sym);
+    if (!d.rb || !fresh(d) || !moved(d, price) || (sym !== BTC && !fresh(get(BTC)))) return false;
+    note(sym, price);
+    return true;
+  }
+
+  /** Relit la bougie en cours chez OKX. force : note refaite même si le prix a peu bougé (bouton Analyser). */
+  async function refresh(sym, force) {
+    await load(sym);
+    const d = get(sym), all = sym === BTC ? [BTC] : [BTC, sym];
+    if (!d.rb) return d;
+    d.read = nowSec();
+    try {
+      const rows = await Promise.all(all.map(s => Market.fetchCandles(s, '1h', 2)));
+      all.forEach((s, i) => { const x = get(s); x.h1 = merge(x.h1, rows[i]).slice(-HOURS); });
+      const p = d.h1[d.h1.length - 1].close;
+      if (force || moved(d, p) || nowSec() - d.noted > OLD) { note(sym, p); App.emit('feed', sym); }
+    } catch (e) { /* la dernière note reste, on réessaie au prochain passage */ }
+    return d;
+  }
+
   function load(sym) {
     const d = get(sym);
     if (d.busy) return d.busy;
@@ -28,7 +61,7 @@
       try {
         const btc = sym === BTC ? null : await load(BTC); // les autres cryptos sont notées avec le Bitcoin sous les yeux
         if (btc && (!btc.h1 || !btc.daily)) throw new Error('btc');
-        const day = Math.floor(nowSec() / 86400);
+        const day = Math.floor(nowSec() / 86400), old = [d.daily, d.h1];
         if (!d.daily || d.day !== day) {
           const k = await Market.fetchCandles(sym, '1d', Rebound.DAILY);
           d.daily = k.filter(x => x.time + 86400 <= nowSec());
@@ -38,8 +71,7 @@
           const gap = d.h1 ? Math.ceil((nowSec() - d.h1[d.h1.length - 1].time) / H) + 2 : HOURS;
           d.h1 = merge(d.h1, await Market.fetchCandles(sym, '1h', Math.min(HOURS, Math.max(3, gap)))).slice(-HOURS);
         }
-        d.rb = Rebound.now(d.h1, d.daily, null, btc);
-        d.phase = Phase.now(d.h1, d.daily);
+        if (!d.rb || old[0] !== d.daily || old[1] !== d.h1) { d.start = null; note(sym); d.phase = Phase.now(d.h1, d.daily); }
         d.error = false;
       } catch (e) { d.error = true; }
       d.busy = null;
@@ -55,6 +87,8 @@
       const d = get(sym);
       if ((sym === App.prefs.symbol || d.h1) && (!fresh(d) || d.day !== Math.floor(nowSec() / 86400) || d.error)) load(sym);
     }
+    const d = get(App.prefs.symbol);
+    if (!document.hidden && d.rb && fresh(d) && nowSec() - (d.read || 0) > 20) refresh(App.prefs.symbol);
   }
 
   // bougies 1h depuis SIM_FROM, une seule demande à la fois par crypto
@@ -99,7 +133,7 @@
     return { h, at: t => notes.get(hour(t)) };
   }
 
-  window.Feed = { get, past, load, sim, simState: sym => sims[sym] || {}, merge, SIM_FROM };
+  window.Feed = { get, past, load, refresh, follow, sim, simState: sym => sims[sym] || {}, merge, SIM_FROM };
 
   App.on('start', () => {
     // l'essentiel d'abord (zone des deux actifs), l'historique de la simulation ensuite

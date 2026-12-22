@@ -94,7 +94,7 @@
     ChartView.box(true);
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     document.querySelector('.chart-wrap').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
-    const d = await Feed.load(sym);
+    const d = await Feed.refresh(sym, true); // la bougie en cours, relue à chaque appui
     for (let i = 0; i < 100 && !ChartView.price(); i++) await new Promise(r => setTimeout(r, 100)); // 10 s au plus
     if (my !== run) return;
     if (!d.rb || !ChartView.price()) { $('an-body').textContent = ''; $('an-body').append(el('p', 'error', t('v.error') + '. ' + t('v.errorSub'))); return; }
@@ -104,7 +104,16 @@
     render();
     $('an-body').classList.remove('in'); void $('an-body').offsetWidth; $('an-body').classList.add('in');
     const other = App.SYMBOLS.find(s => s !== sym);
-    Feed.load(other).then(() => { if (my === run) render(); });
+    Feed.refresh(other, true).then(() => { if (my === run) render(); });
+  }
+
+  /** La bougie de l'heure en cours : son mouvement, son volume, et ce qu'elle change à la chance. */
+  function candle(d, price, c) {
+    const n = d.h1.length - 1, k = d.h1[n], move = (price / k.open - 1) * 100, was = d.start ? Math.floor(Rebound.chance(d.start.f, k.open)) : c;
+    const usual = d.h1.slice(n - 24, n).reduce((a, x) => a + (x.volume || 0), 0) / 24, part = Math.min(1, Math.max(1 / 12, (Date.now() / 1000 - k.time) / 3600));
+    const p = el('p', '', t('an.candle', { p: App.pct(move), v: App.num(usual > 0 ? k.volume / part / usual : 1, 1) }) + ' ' + t(was === c ? 'an.candleSame' : 'an.candleFrom', { a: was, b: c }) + (move >= 1 ? ' ' + t('an.candleUp') : ''));
+    p.id = 'an-candle';
+    return p;
   }
 
   function render() {
@@ -118,6 +127,7 @@
     const meter = el('div', 'meter'); meter.innerHTML = `<i style="width:${c}%"></i><u style="left:${Rebound.MIN}%"></u>`;
     res.append(top, meter);
     res.append(el('p', 'say', v.kind === 'buy' ? t('v.buy') : v.kind === 'order' ? t('an.order', { m: Rebound.MIN, p: App.price(v.price), c: Math.floor(v.chance), d: App.pct((v.price / s.price - 1) * 100) }) : t('v.wait') + '. ' + t('v.waitSub', { c: Math.floor(s.rb.best.chance) })));
+    res.append(candle(d, s.price, c));
     res.append(el('p', '', t('an.box', { h: Rebound.BOX, a: App.price(box.low), b: App.price(box.high), c: Math.floor(HomeView.chanceAt(box.low)) })));
     const list = el('div', 'points');
     for (const x of points(d, s.price)) {

@@ -69,7 +69,7 @@
     const s = window.HomeView && HomeView.state(), y0 = price ? series.priceToCoordinate(price) : null;
     const plotW = w - chart.priceScale('right').width(), plotH = h - chart.timeScale().height();
     const sweep = sweepAt ? (performance.now() - sweepAt) / 1300 : 1;
-    const key = [w, h, y0, plotW, plotH, picked, s && s.rb && s.rb.f.time, s && s.zone && s.zone.price, series.coordinateToPrice(0), series.coordinateToPrice(100), lines().map(l => l.kind + l.price).join(), boxed && s && s.rb && Math.floor(s.rb.now)].join('|');
+    const key = [w, h, y0, plotW, plotH, picked, s && s.rb && s.rb.f.time, s && s.rb && s.rb.f.open, s && s.zone && s.zone.price, series.coordinateToPrice(0), series.coordinateToPrice(100), lines().map(l => l.kind + l.price).join(), boxed && s && s.rb && Math.floor(s.rb.now)].join('|');
     if (key === last && !dirty && !sweepAt) return; // après l'animation : une dernière image, sans le trait
     last = key; dirty = false;
     if (sweep >= 1) sweepAt = 0;
