@@ -1,0 +1,52 @@
+Zones proches du prix (v24). Bougies 1 h Binance BTC et ETH, août 2017 à 21 décembre 2026. Scripts : scripts/rebond/t1 à t13.
+Objectif partout, sauf mention : +2 % net (frais 0,1 % à l'achat et à la vente) en 72 h. Modèles appris seulement sur le passé, un par semestre.
+
+POINT DE DÉPART
+Le 16/12/2026, BTC a touché 42 507 puis 46 493 le lendemain. La v23 donnait 71 % au prix du moment et plaçait la zone vers 40 700 : raté.
+
+1. PETITS OBJECTIFS (t1, 109 variables) : un piège
+  +0,5 % en 24 h, chance annoncée 80-85 % : réussi 81-84 % du temps, mais -0,17 à -0,25 % par achat en moyenne.
+  +1 % en 72 h, chance annoncée 80-85 % : -0,04 à -0,30 % par achat.
+  +2 % en 72 h, chance annoncée >= 80 % (arbres) : réussi 84 %, +0,96 % par achat depuis 2024.
+
+2. FIGURES ET SIGNAUX CONNUS (t3), gain moyen par achat 2024-2026 ; tous achats confondus : -0,31 %
+  balayage du plus bas 72 h puis reprise -0,63 | bougie verte après 3 rouges -0,29 | clôture > haut précédent -0,46
+  >= 1 % au-dessus du bas de 6 h -0,56 | volume x5 -0,75 | RSI(2) < 5 -0,37 | Bollinger -0,50 / -0,69 | double creux +0,07
+  retest du bas de 7 jours -0,66 | 21-23 h UTC -0,28
+  Positifs sur 2020-2023 ET 2024-2026 : chute >= 8 % (+0,32 / +0,42), >= 3 % sous le VWAP 24 h (+0,28 / +0,62),
+  agitation >= 1,2 %/h (+0,43 / +0,30), agitation + chute >= 5 % (+0,56 / +0,43).
+
+3. MODÈLE RETENU (t12) : moyenne d'une logistique à 8 variables, d'une logistique à 56 variables et de 250 petits arbres (LightGBM),
+  P(+2 % net en 72 h | prix touché dans les 6 h). AUC 0,671 (2020-2023), 0,641 (2024-2026).
+  Chance annoncée -> rebonds réels, gain moyen par achat (2020-2026) | depuis 2024
+    60-70 % -> 65 %, -0,37 % | 62 %, -0,53 %
+    70-75 % -> 74 %, +0,04 % | 71 %, +0,04 %
+    75-80 % -> 78 %, +0,20 % | 76 %, +0,32 %
+    80-85 % -> 84 %, +0,49 % | 85 %, +1,04 %
+    85 % +  -> 90 %, +0,59 % | 90 %, +1,28 %
+
+4. ARGENT (t12 ; 3 paliers, 5 500 EUR, sortie 7 jours, périodes de 6 mois) : moyenne, périodes perdantes, 5 % pires cas
+                      depuis 07/2020               depuis 01/2024
+  v23 (80 %, 24 h)    +1098  14 %   -527           +817   3 %     +0
+  v24 à 74 %          +1205  15 %   -767           +845  11 %   -179
+  v24 à 75 %          +1262  14 %   -640           +790  16 %   -680
+  v24 à 76 %          +1234  14 %   -308           +907  14 %   -148
+  v24 à 77 % (retenu) +1301   8 %   -106           +988   7 %    -59
+  v24 à 78 %          +1209  11 %   -194           +968   4 %    +67
+  v24 à 80 %          +1080  16 %   -464           +807   9 %   -257
+  Distance médiane de la zone depuis 2024 : BTC -6,8 % (v23 : -12 %), ETH -5,5 % (v23 : -10 %).
+  Moteur de l'app (preuve.js) : +1335, 8 %, -106.
+  200 décalages au hasard des mêmes zones : +276 (2020) et -19 (2024) ; aucun ne fait aussi bien (p < 0,005).
+  Par année de début : 2020 +2870, 2021 +2498, 2022 +694 (24 % perdantes), 2023 +476, 2024 +1237, 2025 +1550, 2026 +452.
+  Autres tirages des arbres et autres jeux de variables (t10) : +1168 à +1313 aux seuils 76 et 78 %, 7 à 14 % de périodes perdantes.
+  Autres fenêtres : 3 h et 12 h, AUC équivalentes. Objectif en 48 h : AUC un peu meilleure ; en 168 h : moins bonne.
+
+5. FRÉQUENCE D'AJUSTEMENT DE L'ORDRE (t13) : chaque heure +1301, 6 h +1260, 8 h +1189, 12 h +977, 24 h +998.
+
+6. LE CREUX DU 16/12/2026
+  BTC : dans la zone dès 16 h UTC à 42 847 (78 %) ; plus bas 42 507 entre 18 h et 19 h ; 43 789 à 20 h. ETH : dans la zone dès 15 h UTC à 1 338 (78 %).
+
+LIMITES
+  Des dizaines de variantes ont été essayées sur les mêmes données et le seuil de 77 % a été choisi après coup : attendre un peu moins en réel.
+  Les vrais creux restent durs à attraper : sur les creux suivis de +4 % en 48 h depuis 2024, 15 % (BTC) et 27 % (ETH) touchaient
+  la zone (v23 : 5 % et 17 %). Décembre 2026 (jusqu'au 21) reste légèrement perdant : BTC -95 EUR, ETH -119 EUR.

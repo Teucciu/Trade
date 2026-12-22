@@ -12,7 +12,7 @@ function market(wild) {
 }
 
 test('signal : zone sous le prix, puis atteinte ; sans historique → rien', () => {
-  const m = market(1), s = R.now(m.h1, m.daily, 100);
+  const m = market(2), s = R.now(m.h1, m.daily, 100);
   assert.ok(s.zone, 'une zone existe dans ce marché');
   const level = s.zone.price, at = price => A.signal(Object.assign({}, m, { price }));
   assert.deepEqual([at(level * 1.02).type, at(level * 1.004).type, at(level * 0.99).type], ['zone', 'hit', 'hit']);

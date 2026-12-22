@@ -1,7 +1,7 @@
 # Zones, rebonds BTC et ETH
 
 App pour iPhone (et ordinateur) qui repère, avec les **prix OKX en direct**, les prix où Bitcoin et Ethereum ont
-**au moins 80 % de chance de rebondir de +2 % net en 3 jours**, pour acheter en **spot** et prendre un gain rapide.
+**au moins 77 % de chance de rebondir de +2 % net en 3 jours**, pour acheter en **spot** et prendre un gain rapide.
 
 Aucun compte, aucune clé. L'app ne passe aucun ordre : vous achetez et vendez vous-même sur OKX. Français ou anglais.
 
@@ -22,15 +22,15 @@ Les mises à jour arrivent toutes seules, à l'ouverture de l'app avec du résea
 | **Réglages** | Capital par crypto, notifications, thème, couleurs, langue. |
 
 **Graphique** : à droite des bougies, le *profil de rebond*. Plus la barre est longue, plus un rebond à ce prix est probable ;
-elle s'allume à partir de 80 %. Touchez un prix pour lire sa chance.
+elle s'allume dans la zone, à partir de 77 %. Touchez un prix pour lire sa chance.
 
-**Analyser le marché** lit cinq points (Stage 1 à 4, momentum, agitation, acheteurs ou vendeurs, repli depuis le plus haut de 24 h),
-dit lesquels aident le rebond, puis donne la chance au prix actuel et ce qu'il faut faire. Le Stage est affiché pour le contexte :
-testé, il ne rend pas les rebonds rapides plus sûrs.
+**Analyser le marché** encadre les 6 dernières heures sur le graphique, avec la chance de rebond si on achète maintenant. Sous le graphique :
+quoi faire, la chance en bas de cette zone, puis cinq points (tendance, momentum, agitation, acheteurs ou vendeurs, repli sur 24 h) avec
+les points de chance que chacun ajoute ou retire. Touchez un point pour le détail.
 
 ## La stratégie (une seule)
 
-1. Attendre la **zone** : le prix le plus haut où la chance de rebond atteint 80 %.
+1. Attendre la **zone** : le prix le plus haut où la chance de rebond atteint 77 %.
 2. Acheter en **3 paliers** (5 500 € par défaut, soit 1 833 € chacun), espacés de 2 %.
 3. Revendre chaque palier séparément, à **+2 % net** de frais.
 4. Pas de rebond après **7 jours** : revendre le palier au prix du marché.
@@ -39,14 +39,15 @@ Résultats en simulation, frais compris, 5 500 € par crypto, 624 périodes de 
 
 | | Gain moyen | Périodes perdantes | Cas très défavorable (5 %) |
 |---|---|---|---|
-| **Zone de rebond** | **+1 170 €** | **13 %** | **−584 €** |
-| La même, sans la limite de 7 jours | +1 088 € | 16 % | −1 213 € |
+| **Zone de rebond** | **+1 335 €** | **8 %** | **−106 €** |
+| La même, sans la limite de 7 jours | +1 100 € | 23 % | −1 381 € |
 | Achat à chaque baisse de 2 % | +880 € | 36 % | −2 649 € |
 | Acheter et garder | +2 168 € | 42 % | −2 859 € |
 
 À chaque date, la chance est calculée avec un modèle appris seulement sur le passé. Limites : c'est une simulation, plusieurs variantes ont
-été essayées sur les mêmes données, une vente sur dix se fait à perte (−9 à −11 % en moyenne), et l'ordre doit être ajusté 2 ou 3 fois par jour.
-Détails : [`docs/memoire.md`](docs/memoire.md) §19. Ce n'est pas un conseil financier.
+été essayées sur les mêmes données, une vente sur dix se fait à perte (−9 à −10 % en moyenne), et l'ordre doit être ajusté toutes les 6 à 8 heures
+(une fois par jour : environ un quart de gain en moins).
+Détails : [`docs/memoire.md`](docs/memoire.md) §20. Ce n'est pas un conseil financier.
 
 ## Notifications, app fermée
 
@@ -60,6 +61,7 @@ Site statique sans étape de build. `npm test` lance les tests.
 | Fichier | Rôle |
 |---|---|
 | `rebound.js` | Chance de rebond, zone, verdict, backtest |
+| `model.js` | Les modèles, un par semestre depuis 2024 (généré par `docs/recherche/scripts/rebond/t12.py`) |
 | `ladder.js` | Les 3 paliers, prix de vente, limite de 7 jours |
 | `phase.js` | Stage 1 à 4, RSI, chasse aux stops |
 | `alerts.js`, `scripts/alerts.js` | Quand notifier, et envoi |

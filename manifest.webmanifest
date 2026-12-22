@@ -1,7 +1,7 @@
 {
   "name": "Zones, rebonds BTC et ETH",
   "short_name": "Zones",
-  "description": "Repère les zones où BTC et ETH ont au moins 80 % de chance de rebondir.",
+  "description": "Repère les zones où BTC et ETH ont de bonnes chances de rebondir.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

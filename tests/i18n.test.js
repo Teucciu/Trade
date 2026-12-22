@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const I = require('../i18n.js');
 const root = path.join(__dirname, '..');
-const views = fs.readdirSync(root).filter(f => /\.js$/.test(f) && !['i18n.js', 'sw.js', 'proof.js'].includes(f));
+const views = fs.readdirSync(root).filter(f => /\.js$/.test(f) && !['i18n.js', 'sw.js', 'proof.js', 'model.js'].includes(f));
 const src = views.map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 

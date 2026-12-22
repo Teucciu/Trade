@@ -3,27 +3,38 @@ const assert = require('node:assert/strict');
 const R = require('../rebound.js');
 const L = require('../ladder.js');
 
-// variables réelles (BTC, Binance, décembre 2026) ; chances calculées par le script de recherche en Python
-const F = { open: 59397.47, hi24: 60652.01, vol24: 0.9179819595931924, vold: 2.399694651675474, volr: 1.0786100054203256, rsi: 28.00213431760598, flow: -0.021194584393747613 };
-const W = R.MODELS.find(m => m.from === 1782864000).w;
+// heures réelles (Binance) ; variables et chances calculées par le script de recherche en Python (t12.py)
+const [BTC, ETH] = require('./fixtures/rebond.json').map(k => Object.assign(k, { x: Float64Array.from(k.x), m: R.modelAt(k.time) }));
 
 test('chance de rebond : mêmes valeurs que la recherche', () => {
-  const want = { 0: 61.15, 2: 67.18, 5: 72.48, 8: 76.57, 12: 81.06, 15: 83.88 };
-  for (const [d, p] of Object.entries(want)) assert.ok(Math.abs(R.chance(F, F.open * (1 - d / 100), W) - p) < 0.02, `${d} %`);
+  const GR = require('../model.js').gr;
+  for (const k of [BTC, ETH]) GR.forEach((d, i) => assert.ok(Math.abs(R.chance(k, k.open * (1 - d / 100)) - k.p[i]) < 0.02, `${k.s} ${d} %`));
+  assert.ok(Math.abs(R.chance(BTC, BTC.open * 0.965) - (BTC.p[6] + BTC.p[7]) / 2) < 0.02); // entre deux profondeurs : ligne droite
+  assert.equal(R.chance(BTC, BTC.open * 1.05), R.chance(BTC, BTC.open));       // au-dessus de l'ouverture : comme à l'ouverture
+  assert.equal(R.chance(BTC, BTC.open * 0.5), R.chance(BTC, BTC.open * 0.9));
 });
 
-test('zone : le prix le plus haut à 80 % ou plus, null si le marché est trop calme', () => {
-  const z = R.zone(F, W);
-  assert.ok(z.chance >= 80 && z.drop > 10 && z.drop < 12);
-  assert.ok(R.chance(F, F.open * (1 - (z.drop - R.STEP) / 100), W) < 80);
-  assert.equal(R.zone(Object.assign({}, F, { vol24: 0.2 }), W), null);
-  assert.equal(R.zone(Object.assign({}, F, { vol24: 2.5 }), W).drop, 0); // marché très agité : dès le prix actuel
+test('zone : le prix le plus haut au seuil demandé ; creux du 16 décembre vu dès 42 699', () => {
+  assert.equal(R.zone(BTC).drop, 0);
+  const z = R.zone(BTC, 82);
+  assert.ok(z.chance >= 82 && z.drop > 0 && R.chance(BTC, BTC.open * (1 - (z.drop - R.STEP) / 100)) < 82);
+  assert.equal(R.zone(BTC, 99), null);
+});
+
+test('effect : 0 sans changement, et somme cohérente avec la chance', () => {
+  assert.equal(R.effect(BTC, [], BTC.open), 0);
+  assert.ok(Math.abs(R.effect(BTC, ['vol24', 'vold', 'rng7', 'rng20'], BTC.open)) > 0.5);
+});
+
+test('box : les 6 dernières heures, prix en direct compris', () => {
+  const h = Array.from({ length: 10 }, (_, i) => ({ time: i * 3600, open: 100, high: 101 + i, low: 99 - i, close: 100 }));
+  assert.deepEqual(R.box(h, 120), { from: 4 * 3600, to: 9 * 3600, high: 120, low: 90 });
 });
 
 test('modelAt : seulement ce qui était connu à cette date', () => {
-  assert.equal(R.modelAt(1719792000), R.MODELS.find(m => m.from === 1719792000).w);
-  assert.equal(R.modelAt(1719791999), R.MODELS.find(m => m.from === 1704067200).w);
-  assert.equal(R.modelAt(2e9), R.MODELS[R.MODELS.length - 1].w);
+  assert.equal(R.modelAt(1719792000), R.MODELS.find(m => m.from === 1719792000));
+  assert.equal(R.modelAt(1719791999), R.MODELS.find(m => m.from === 1704067200));
+  assert.equal(R.modelAt(2e9), R.MODELS[R.MODELS.length - 1]);
 });
 
 // marché fabriqué : 900 heures, 400 jours, avec des chutes régulières
@@ -45,11 +56,13 @@ function market(n = 1000) {
 }
 
 test('levels : aucune information future (la suite du marché ne change pas les zones passées)', () => {
-  const { h, d } = market(), a = R.levels(h, d);
+  const { h, d } = market(), a = R.levels(h, d, null, 60);
   const cut = 850, t = h[cut].time;
   const h2 = h.map((k, i) => (i > cut ? Object.assign({}, k, { high: k.high * 3, low: k.low / 3, close: k.close * 2, volume: 9999 }) : k));
   const d2 = d.map(k => (k.time + 86400 > t ? Object.assign({}, k, { close: 1, high: 9999 }) : k));
-  const b = R.levels(h2, d2);
+  const b = R.levels(h2, d2, null, 60), xa = [], xb = [];
+  R.each(h, d, null, (i, f) => xa.push(f && f.x)); R.each(h2, d2, null, (i, f) => xb.push(f && f.x));
+  assert.deepEqual(xa.slice(0, cut + 1), xb.slice(0, cut + 1)); // les 56 variables aussi
   let seen = 0;
   for (let i = 0; i <= cut; i++) { assert.ok(Object.is(a[i], b[i]), 'bougie ' + i); if (a[i] > 0) seen++; }
   assert.ok(seen > 20);
@@ -59,13 +72,22 @@ test('levels : aucune information future (la suite du marché ne change pas les 
 test('now : même zone que levels pour la dernière heure, sans tenir compte de la bougie en cours', () => {
   const { h, d } = market();
   for (const n of [800, 890, 977]) {
-    const s = h.slice(0, n), dd = d.filter(k => k.time + 86400 <= s[n - 1].time), a = R.levels(s, dd)[n - 1], x = R.now(s, dd, s[n - 1].open);
+    const s = h.slice(0, n), dd = d.filter(k => k.time + 86400 <= s[n - 1].time), a = R.levels(s, dd, null)[n - 1], x = R.now(s, dd, s[n - 1].open, null);
     if (x.zone) assert.ok(Math.abs(x.zone.price - a) < 1e-9); else assert.ok(Number.isNaN(a));
     const s2 = s.slice(); s2[n - 1] = Object.assign({}, s[n - 1], { high: 1e6, low: 1, volume: 1e9 });
     assert.deepEqual(R.now(s2, dd, s[n - 1].open).profile, x.profile);
-    assert.equal(x.profile.length, 61);
+    assert.equal(x.profile.length, 41);
   }
   assert.equal(R.now(h.slice(0, 700), d, 100), null);
+});
+
+test('autre crypto : le Bitcoin compte, et seulement son passé', () => {
+  const { h, d } = market(), up = h.map((k, i) => (i > 850 ? Object.assign({}, k, { close: k.close * 3 }) : k)), alt = h.map((k, i) => Object.assign({}, k, { close: k.close * (1 + i / 5000) }));
+  const a = [], b = [], c = [];
+  R.each(h, d, { h1: h, daily: d }, (i, f) => a.push(f && f.x)); R.each(h, d, { h1: up, daily: d }, (i, f) => b.push(f && f.x)); R.each(h, d, { h1: alt, daily: d }, (i, f) => c.push(f && f.x));
+  assert.deepEqual(a.slice(0, 852), b.slice(0, 852)); // bougie 851 : dernière bougie terminée = 850
+  assert.notDeepEqual(a[853], b[853]);
+  assert.notDeepEqual(a[800], c[800]);
 });
 
 test('verdict : acheter, ordre plus bas, attendre', () => {

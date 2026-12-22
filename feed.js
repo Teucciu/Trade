@@ -7,7 +7,7 @@
   'use strict';
   const H = 3600, HOURS = Rebound.WARM + 26;
   const SIM_FROM = Date.UTC(2026, 6, 1) / 1000; // début fixe : l'historique affiché ne change pas d'un mois à l'autre
-  const data = {}, sims = {};
+  const data = {}, sims = {}, BTC = 'BTCUSDT';
   let ready = false;
   const wanted = new Set(); // simulations demandées avant que les prix soient là
   const get = sym => (data[sym] = data[sym] || { h1: null, daily: null, rb: null, phase: null, error: false });
@@ -26,6 +26,8 @@
     d.busy = (async () => {
       await null; // toujours après l'affectation de d.busy (sinon load et sim s'appellent en boucle)
       try {
+        const btc = sym === BTC ? null : await load(BTC); // les autres cryptos sont notées avec le Bitcoin sous les yeux
+        if (btc && (!btc.h1 || !btc.daily)) throw new Error('btc');
         const day = Math.floor(nowSec() / 86400);
         if (!d.daily || d.day !== day) {
           const k = await Market.fetchCandles(sym, '1d', Rebound.DAILY);
@@ -36,7 +38,7 @@
           const gap = d.h1 ? Math.ceil((nowSec() - d.h1[d.h1.length - 1].time) / H) + 2 : HOURS;
           d.h1 = merge(d.h1, await Market.fetchCandles(sym, '1h', Math.min(HOURS, Math.max(3, gap)))).slice(-HOURS);
         }
-        d.rb = Rebound.now(d.h1, d.daily, null);
+        d.rb = Rebound.now(d.h1, d.daily, null, btc);
         d.phase = Phase.now(d.h1, d.daily);
         d.error = false;
       } catch (e) { d.error = true; }
@@ -55,6 +57,13 @@
     }
   }
 
+  // bougies 1h depuis SIM_FROM, une seule demande à la fois par crypto
+  function history(sym) {
+    const s = (sims[sym] = sims[sym] || {});
+    if (!s.hist && !s.asking) s.asking = Market.fetchHistory(sym, '1h', (SIM_FROM - (Rebound.WARM + 2) * H) * 1000, null, 60000).then(r => { s.hist = r.candles; }).finally(() => { s.asking = null; });
+    return Promise.resolve(s.asking).then(() => (s.hist = merge(s.hist, get(sym).h1 || [])));
+  }
+
   /** La strategy rejouée sur les prix OKX depuis SIM_FROM. → { trades, held, stats } */
   function sim(sym) {
     if (!ready) { wanted.add(sym); return Promise.resolve(null); }
@@ -66,10 +75,10 @@
       try {
         const d = await load(sym);
         if (!d.h1 || !d.daily) throw new Error('feed');
-        if (!s.hist) s.hist = (await Market.fetchHistory(sym, '1h', (SIM_FROM - (Rebound.WARM + 2) * H) * 1000, null, 60000)).candles;
-        s.hist = merge(s.hist, d.h1);
+        await history(sym);
+        const btc = sym === BTC ? null : { h1: await history(BTC), daily: get(BTC).daily };
         const h = s.hist.filter(k => k.time + H <= nowSec()); // heures terminées seulement
-        const r = Rebound.backtest(h, Rebound.levels(h, d.daily), App.cfg(), { startIndex: Math.max(Rebound.WARM, h.findIndex(k => k.time >= SIM_FROM)) });
+        const r = Rebound.backtest(h, Rebound.levels(h, d.daily, btc), App.cfg(), { startIndex: Math.max(Rebound.WARM, h.findIndex(k => k.time >= SIM_FROM)) });
         s.res = { trades: r.trades, held: r.held, stats: r.stats };
         s.hour = Math.floor(nowSec() / H); s.error = false;
       } catch (e) { s.error = true; setTimeout(() => sim(sym), 20000); } // OKX limite les requêtes : on réessaie

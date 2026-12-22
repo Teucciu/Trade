@@ -1,6 +1,6 @@
 /*
  * Notifications quand l'app est fermée (GitHub Actions, toutes les 10 min) :
- *  - une zone de rebond (rebound.js, chance ≥ 80 %) apparaît ou se déplace : ordre à poser ou à ajuster ;
+ *  - une zone de rebond (rebound.js, chance ≥ 77 %) apparaît ou se déplace : ordre à poser ou à ajuster ;
  *  - le prix atteint la zone : achat possible maintenant.
  * Envoi par Web Push à l'iPhone (app installée sur l'écran d'accueil). Le code d'abonnement est créé dans l'app
  * (Réglages → Notifications) et rangé dans le secret GitHub PUSH_CONFIG. Sans ce secret : calcul seulement (essai à blanc).
@@ -57,12 +57,16 @@ async function main() {
   try { state = JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch (e) { /* premier passage */ }
   const now = Math.floor(Date.now() / 1000), lang = cfg && cfg.lang;
   const out = [];
+  const data = {};
   await Promise.all(SYMS.map(async sym => {
     const [h1, d1] = await Promise.all([candles(sym, '1h', Rebound.WARM + 40), candles(sym, '1d', Rebound.DAILY)]);
-    const sig = Alerts.signal({ h1, daily: d1.slice(0, -1), price: h1[h1.length - 1].close });
+    data[sym] = { h1, daily: d1.slice(0, -1) };
+  }));
+  SYMS.forEach(sym => {
+    const h1 = data[sym].h1, sig = Alerts.signal({ h1, daily: data[sym].daily, price: h1[h1.length - 1].close, btc: sym === 'BTCUSDT' ? null : data.BTCUSDT });
     console.log(`${sym} ${h1[h1.length - 1].close} : ${sig ? `${sig.type} ${fmt(sig.level)} (${Math.round(sig.chance)} %)` : 'pas de zone'}`);
     if (Alerts.shouldSend(state, sym, sig, now)) out.push(Object.assign(message(sym, sig, lang), { tag: sym }));
-  }));
+  });
   if (cfg && cfg.sub && out.length) {
     const webpush = require('web-push');
     webpush.setVapidDetails(APP_URL, cfg.pub, cfg.priv);

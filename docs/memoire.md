@@ -500,3 +500,14 @@ Indicateur TradingView donné par l'utilisateur (Pine v6, non recopié dans le d
 - **Reprise des réglages** : `migrate.js` (journal, taux, paliers, positions, couleurs de bougies) ; copie de l'ancien contenu dans `zones-prefs-v22`.
 - **Notifications** : `alerts.js`, types `zone` (apparue, ou déplacée de plus de 2 %, au plus toutes les 8 h) et `hit` (atteinte, au plus toutes les 6 h). Même code d'abonnement qu'avant.
 - **Piège** : dans `feed.js`, `load` et `sim` s'appellent par événements ; sans le `await null` au début, boucle infinie de requêtes OKX (`tests/feed.test.js`).
+
+## 20. Version 24 (22 déc. 2026) : zones plus proches, analyse sous le graphique
+
+**Demande** : zone de 40 000 beaucoup trop basse (rebond réel à 42 500 le 16/12), pas de fenêtre pour l'analyse, dessiner les 6 dernières heures avec leur chance, backtester au maximum, chercher des modèles sur internet.
+
+- **Moteur** : `model.js` (généré) + `rebound.js`. Moyenne de 3 modèles, 56 variables, P(+2 % net en 72 h si touché dans les 6 h), **seuil 77 %**. Chiffres : `recherche/2026-12-22-zones-proches.txt`.
+- **Résultat** : +1 335 € par période de 6 mois (v23 : +1 170 €), 8 % de périodes perdantes (13 %), zone BTC médiane à −6,8 % (−12 %).
+- **ETH a besoin des bougies BTC** : `Rebound.now(h1, daily, price, btc)`, `levels(h1, daily, btc)` ; `feed.js` charge BTC d'abord.
+- **Ne pas viser +0,5 % ou +1 %** : réussi plus souvent, mais perdant en moyenne. Les figures connues (RSI, Bollinger, double creux, balayage…) n'ont pas d'avantage.
+- **Réentraîner** : `t12.py` écrit `v24.json` ; en tirer `model.js` (modèles depuis 2024) et `scripts/rebond/modeles-v24.js` (tous) avec `mkmodel.js`, puis `verif-v24.js` (écart Python / JS nul) et `preuve.js`.
+- **Analyse** : `<section id="analysis">` sous le graphique ; `ChartView.box(true)` encadre les `Rebound.BOX` dernières heures et zoome sur la journée (4 h et 1 jour repassent en 1 h). Points de chance par thème : `Rebound.effect` (remplace un groupe de variables par sa valeur médiane).

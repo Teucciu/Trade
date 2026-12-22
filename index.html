@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Zones, rebonds BTC et ETH</title>
-<meta name="description" content="Repère les zones où BTC et ETH ont au moins 80 % de chance de rebondir, sur les prix OKX en direct.">
+<meta name="description" content="Repère les zones où BTC et ETH ont de bonnes chances de rebondir, sur les prix OKX en direct.">
 <meta name="theme-color" content="#0a1d28">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -57,6 +57,10 @@
           <button type="button" data-v="4h" data-i18n="iv.4h"></button>
           <button type="button" data-v="1d" data-i18n="iv.1d"></button>
         </div>
+        <section id="analysis" aria-labelledby="an-title" hidden>
+          <header><h2 id="an-title" tabindex="-1"></h2><button type="button" class="x" id="an-close" data-i18n-aria="close">×</button></header>
+          <div id="an-body"></div>
+        </section>
         <p class="fine" data-i18n="ch.help"></p>
       </div>
       <div class="act">
@@ -177,14 +181,6 @@
   </section>
 </main>
 
-<!-- Analyse -->
-<dialog id="analysis" class="sheet" aria-labelledby="an-title">
-  <div class="sheet-in">
-    <header><div tabindex="-1" autofocus><h2 id="an-title"></h2><p id="an-time" class="fine"></p></div><button type="button" class="x" data-close data-i18n-aria="close">×</button></header>
-    <div id="an-body"></div>
-  </div>
-</dialog>
-
 <!-- Achat ou vente d'un palier -->
 <dialog id="trade" class="sheet small" aria-labelledby="trade-title">
   <form id="trade-form" class="sheet-in form" novalidate>
@@ -202,6 +198,7 @@
 <script src="okx.js"></script>
 <script src="ladder.js"></script>
 <script src="phase.js"></script>
+<script src="model.js"></script>
 <script src="rebound.js"></script>
 <script src="proof.js"></script>
 <script src="journal.js"></script>

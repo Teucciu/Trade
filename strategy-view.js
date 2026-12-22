@@ -9,7 +9,7 @@
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   const PERIODS = { 6: 182, 12: 365, 30: 912 };
   const WORDS = ['zone', 'chance', 'palier', 'stage', 'mom', 'agit', 'flow', 'sweep'];
-  const GONE = ['struct', 'sr', 'profile', 'ema', 'long', 'volume', 'strats'];
+  const GONE = ['struct', 'sr', 'profile', 'ema', 'long', 'volume', 'famous', 'small', 'strats'];
   let period = '6', result = null, busy = false;
 
   /** Courbe : points = [{ x (0-1), y }], une ligne, zéro en repère. */
@@ -51,9 +51,13 @@
     busy = true; result = null; $('bt-run').disabled = true; $('bt-out').textContent = ''; bar.hidden = false; bar.value = 0;
     try {
       const from = to - days * 864e5, warm = (Rebound.WARM + 2) * 3600e3;
-      const h = (await Market.fetchHistory(sym, '1h', from - warm, x => { bar.value = x * 0.9; }, 60000)).candles;
-      const d = (await Market.fetchHistory(sym, '1d', from - 400 * 864e5, null, 60000)).candles.filter(k => (k.time + 86400) * 1000 <= to);
-      const r = Rebound.backtest(h, Rebound.levels(h, d), App.cfg(), { startIndex: Math.max(Rebound.WARM, h.findIndex(k => k.time * 1000 >= from)) });
+      const two = sym === 'BTCUSDT' ? 1 : 2; // ETH est noté avec le Bitcoin sous les yeux : deux historiques à charger
+      const get = async (s, k) => ({
+        h1: (await Market.fetchHistory(s, '1h', from - warm, x => { bar.value = ((k + x) / two) * 0.9; }, 60000)).candles,
+        daily: (await Market.fetchHistory(s, '1d', from - Rebound.DAILY * 864e5, null, 60000)).candles.filter(q => (q.time + 86400) * 1000 <= to),
+      });
+      const { h1: h, daily: d } = await get(sym, 0), btc = two === 2 ? await get('BTCUSDT', 1) : null;
+      const r = Rebound.backtest(h, Rebound.levels(h, d, btc), App.cfg(), { startIndex: Math.max(Rebound.WARM, h.findIndex(k => k.time * 1000 >= from)) });
       result = { sym, stats: r.stats, held: r.held.length, equity: r.equity };
     } catch (e) { result = { error: true }; }
     busy = false; $('bt-run').disabled = false; bar.hidden = true;

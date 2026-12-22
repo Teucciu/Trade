@@ -13,13 +13,13 @@
   function state() {
     const d = Feed.get(prefs.symbol), price = ChartView.price(), rb = d.rb, held = App.held();
     const zone = rb && rb.zone, mine = held.filter(x => !x.free);
-    if (rb && price) rb.now = Rebound.chance(rb.f, Math.min(price, rb.f.open), rb.w);
+    if (rb && price) rb.now = Rebound.chance(rb.f, price);
     const v = rb && price ? Rebound.verdict(rb, price) : null;
     // prix du 1er achat : la zone, ou le prix actuel s'il est déjà dedans
     const start = v && v.kind === 'buy' ? price : zone ? zone.price : null;
     return { price, rb, zone, held, mine, verdict: v, start, slots: Ladder.plan(App.cfg(), start, held), error: d.error, phase: d.phase };
   }
-  const chanceAt = p => { const rb = Feed.get(prefs.symbol).rb, now = ChartView.price(); return rb && p > 0 && now && p <= now * 1.0005 ? Rebound.chance(rb.f, Math.min(p, rb.f.open), rb.w) : null; };
+  const chanceAt = p => { const rb = Feed.get(prefs.symbol).rb, now = ChartView.price(); return rb && p > 0 && now && p <= now * 1.0005 ? Rebound.chance(rb.f, p) : null; };
 
   /** Lignes du graphique : zone / prochain achat, achats suivants, paliers détenus et leur vente. */
   function lines() {
@@ -132,7 +132,7 @@
     $('chg').textContent = chg == null ? '' : t('p.d24', { p: App.pct(chg) });
     $('chg').className = chg > 0 ? 'up' : chg < 0 ? 'down' : '';
     document.title = `${App.price(p)} ${App.coin()}`;
-    const s = state(), k = [prefs.symbol, I18n.getLang(), s.rb && s.rb.f.time, s.verdict && [s.verdict.kind, Math.floor(s.verdict.chance), (s.verdict.dist || 0).toFixed(1)], s.held.length, s.verdict && s.verdict.kind === 'buy' ? App.price(p) : '', s.slots.map(x => x.kind === 'held' && p >= x.sell).join(), s.held.map(x => Math.round(Ladder.pnl(App.cfg(), x, p).usdt)).join(), !!r].join('|');
+    const s = state(), k = [prefs.symbol, I18n.getLang(), s.rb && s.rb.f.time, s.rb && Math.floor(s.rb.now), s.verdict && [s.verdict.kind, Math.floor(s.verdict.chance), (s.verdict.dist || 0).toFixed(1)], s.held.length, s.verdict && s.verdict.kind === 'buy' ? App.price(p) : '', s.slots.map(x => x.kind === 'held' && p >= x.sell).join(), s.held.map(x => Math.round(Ladder.pnl(App.cfg(), x, p).usdt)).join(), !!r].join('|');
     if (k !== key) { key = k; render(); }
     alerts(s, prev, p);
     prev = p;

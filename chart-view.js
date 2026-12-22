@@ -1,15 +1,16 @@
 /*
  * Graphique en direct (prix OKX). À droite des bougies, le « profil de rebond » : pour chaque prix sous le marché, une barre
- * d'autant plus longue que la chance de rebond est forte ; elle s'allume à partir de 80 % (la zone). Toucher le graphique
- * donne la chance au prix touché. Lignes : prochains achats, vos paliers et leur prix de vente. Rien d'autre.
+ * d'autant plus longue que la chance de rebond est forte ; elle s'allume dans la zone. Toucher le graphique donne la chance
+ * au prix touché. Lignes : prochains achats, vos paliers et leur prix de vente. Pendant l'analyse : les 6 dernières heures
+ * encadrées, avec la chance de rebond si on achète maintenant.
  */
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
   const t = (k, v) => I18n.t(k, v);
   const prefs = App.prefs;
-  const LIMIT = 300, BARS = 96, PROFILE = 76; // largeur (px) du profil de rebond
-  let chart, series, canvas, ctx, live = null, gen = 0, unsubscribe = null, price = null, syncing = false, picked = null, dirty = true, sweepAt = 0, cut = null;
+  const LIMIT = 300, BARS = 96, CLOSE = { '15m': 64, '1h': 26 }, PROFILE = 76; // largeur (px) du profil de rebond
+  let chart, series, canvas, ctx, live = null, gen = 0, unsubscribe = null, price = null, syncing = false, picked = null, dirty = true, sweepAt = 0, cut = null, rows = [], boxed = false;
 
   const fmtTick = (tm, type) => {
     const d = new Date(tm * 1000), L = I18n.locale();
@@ -68,8 +69,8 @@
     const s = window.HomeView && HomeView.state(), y0 = price ? series.priceToCoordinate(price) : null;
     const plotW = w - chart.priceScale('right').width(), plotH = h - chart.timeScale().height();
     const sweep = sweepAt ? (performance.now() - sweepAt) / 1300 : 1;
-    const key = [w, h, y0, plotW, plotH, picked, s && s.rb && s.rb.f.time, s && s.zone && s.zone.price, series.coordinateToPrice(0), series.coordinateToPrice(100), lines().map(l => l.kind + l.price).join()].join('|');
-    if (key === last && !dirty && sweep >= 1) return;
+    const key = [w, h, y0, plotW, plotH, picked, s && s.rb && s.rb.f.time, s && s.zone && s.zone.price, series.coordinateToPrice(0), series.coordinateToPrice(100), lines().map(l => l.kind + l.price).join(), boxed && s && s.rb && Math.floor(s.rb.now)].join('|');
+    if (key === last && !dirty && !sweepAt) return; // après l'animation : une dernière image, sans le trait
     last = key; dirty = false;
     if (sweep >= 1) sweepAt = 0;
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
@@ -81,7 +82,8 @@
     ctx.font = '600 11px ' + getComputedStyle(document.body).fontFamily;
     ctx.textBaseline = 'middle';
     if (s && s.rb && y0 != null) profile(s, c, y0, plotW, plotH, sweep);
-    levels(s, c, plotW, plotH);
+    const area = boxed && CLOSE[prefs.interval] && s && s.rb && price && rows.length ? box(s, c, plotW, plotH, sweep) : null;
+    levels(s, c, plotW, plotH, area);
     if (picked) { const y = series.priceToCoordinate(picked); if (y != null) { ctx.setLineDash([2, 3]); line(0, plotW, y, c.ink, 1); ctx.setLineDash([]); } }
     ctx.restore();
   }
@@ -105,7 +107,28 @@
     if (sweep < 1) { line(0, W, end, c.accent, 1.5); }
   }
 
-  function levels(s, c, W, H) {
+  /** Les 6 dernières heures encadrées. Au-dessus : la chance au prix actuel ; en dessous : la chance en bas de la zone. */
+  function box(s, c, W, H, sweep) {
+    const b = Rebound.box(rows, price), ts = chart.timeScale(), half = ts.options().barSpacing / 2;
+    const xa = ts.timeToCoordinate(b.from), xb = ts.timeToCoordinate(b.to), ya = series.priceToCoordinate(b.high), yb = series.priceToCoordinate(b.low);
+    if (xa == null || xb == null || ya == null || yb == null) return null;
+    const x0 = xa - half, w = Math.max(4, (xb - xa + 2 * half) * Math.min(1, sweep * 1.6)), y0 = ya - 5, h = Math.max(12, yb - ya + 10), good = s.rb.now >= Rebound.MIN, col = good ? c.accent : c.ink;
+    ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x0, y0, w, h, 5) : ctx.rect(x0, y0, w, h);
+    ctx.globalAlpha = good ? 0.24 : 0.12; ctx.fill(); ctx.globalAlpha = 1; ctx.stroke();
+    if (sweep < 0.6) return null;
+    const font = ctx.font, fam = font.slice(font.indexOf('px') + 3), mid = x0 + w / 2, text = (str, size, y, weight) => {
+      ctx.font = `${weight} ${size}px ${fam}`; ctx.textAlign = 'center';
+      ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = c.bg; ctx.strokeText(str, mid, y); ctx.fillStyle = col; ctx.fillText(str, mid, y);
+    };
+    const over = y0 > 52, y = over ? y0 - 16 : y0 + h + 18;
+    text(Math.floor(s.rb.now) + ' %', 24, y, 700);
+    text(t('ch.box', { h: Rebound.BOX }), 11, over ? y - 21 : y + 21, 600);
+    ctx.font = font; ctx.textAlign = 'left';
+    return { x0, y0: over ? y0 - 46 : y0, y1: over ? y0 + h : y0 + h + 48 };
+  }
+
+  function levels(s, c, W, H, area) {
     const col = { buy: c.accent, next: c.text, held: c.mine, sell: c.up };
     const used = [];
     let below = null;
@@ -146,15 +169,16 @@
     if (my !== gen || syncing) return;
     if (live && k.time > live.time + Market.INTERVAL_MS[prefs.interval] / 1000) { resync(my); return; } // coupure : historique exact
     if (live && k.time < live.time) return;
+    if (rows.length && rows[rows.length - 1].time === k.time) rows[rows.length - 1] = k; else rows.push(k);
     live = k;
     series.update(bar(k));
     setPrice(k.close);
   }
-  function apply(rows) { live = rows[rows.length - 1]; series.setData(rows.map(bar)); setPrice(live.close); dirty = true; }
+  function apply(list) { rows = list.slice(); live = rows[rows.length - 1]; series.setData(rows.map(bar)); setPrice(live.close); dirty = true; }
   async function resync(my) {
     if (syncing) return;
     syncing = true;
-    try { const rows = await Market.fetchCandles(prefs.symbol, prefs.interval, LIMIT); if (my === gen) apply(rows); } catch (e) { /* prochaine reconnexion */ }
+    try { const list = await Market.fetchCandles(prefs.symbol, prefs.interval, LIMIT); if (my === gen) apply(list); } catch (e) { /* prochaine reconnexion */ }
     if (my === gen) syncing = false;
   }
   function status(code) {
@@ -169,23 +193,33 @@
   async function load() {
     const my = ++gen;
     if (unsubscribe) { unsubscribe(); unsubscribe = null; }
-    live = null; picked = null; syncing = false; price = null;
+    live = null; picked = null; syncing = false; price = null; rows = [];
     App.setSeg($('intervals'), prefs.interval);
     series.setData([]); readout(); status('loading');
-    let rows;
-    try { rows = await Market.fetchCandles(prefs.symbol, prefs.interval, LIMIT); } catch (e) {
+    let list;
+    try { list = await Market.fetchCandles(prefs.symbol, prefs.interval, LIMIT); } catch (e) {
       if (my === gen) { status('unreachable'); setTimeout(() => { if (my === gen) load(); }, 10000); }
       return;
     }
     if (my !== gen) return;
-    apply(rows);
-    // place libre à droite pour le profil de rebond
-    const w = Math.max(200, $('chart').clientWidth - 56);
-    chart.timeScale().setVisibleLogicalRange({ from: rows.length - BARS, to: rows.length + Math.ceil(BARS * (PROFILE + 8) / (w - PROFILE - 8)) });
+    apply(list);
+    view();
     unsubscribe = Market.subscribe(prefs.symbol, prefs.interval, (k, closed) => onCandle(k, closed, my), code => { if (my === gen) status(code); }, () => { if (my === gen) resync(my); });
   }
 
-  window.ChartView = { price: () => price, refresh() { dirty = true; if (series) series.applyOptions({ autoscaleInfoProvider: autoscale }); }, sweep() { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) sweepAt = performance.now(); dirty = true; } };
+  /** Bougies visibles : 4 jours, ou la dernière journée pendant l'analyse ; place libre à droite pour le profil de rebond. */
+  function view() {
+    const n = (boxed && CLOSE[prefs.interval]) || BARS, w = Math.max(200, $('chart').clientWidth - 56);
+    if (rows.length) chart.timeScale().setVisibleLogicalRange({ from: rows.length - n, to: rows.length + Math.ceil((n * (PROFILE + 8)) / (w - PROFILE - 8)) });
+  }
+  /** Encadre (ou non) les dernières heures. En 4 h et 1 jour, on repasse en 1 h : la zone ferait une bougie. */
+  function setBox(on) {
+    if (boxed === on && (!on || CLOSE[prefs.interval])) return;
+    boxed = on; dirty = true;
+    if (on && !CLOSE[prefs.interval]) { prefs.interval = '1h'; App.save(); load(); } else view();
+  }
+
+  window.ChartView = { box: setBox, price: () => price, refresh() { dirty = true; if (series) series.applyOptions({ autoscaleInfoProvider: autoscale }); }, sweep() { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) sweepAt = performance.now(); dirty = true; } };
 
   App.on('start', () => {
     create();

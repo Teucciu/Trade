@@ -2,10 +2,12 @@
 // node preuve.js   (DATA = dossier contenant data9/BTCUSDT1h.json et ETHUSDT1h.json, bougies 1h Binance depuis 2017)
 const fs = require('fs'), path = require('path'), root = path.join(__dirname, '../../../../');
 const R = require(root + 'rebound.js'), L = require(root + 'ladder.js'), D = 86400, H = 24 * 182;
-const toDays = a => { const m = new Map(); for (const k of a) { const t = Math.floor(k.time / D) * D, y = m.get(t); if (!y) m.set(t, Object.assign({}, k, { time: t })); else { y.high = Math.max(y.high, k.high); y.low = Math.min(y.low, k.low); y.close = k.close; } } return [...m.values()]; };
+R.MODELS.splice(0, R.MODELS.length, ...require('./modeles-v24.js').m); // l'app ne garde que les modèles utiles (30 mois)
+const toDays = a => { const m = new Map(); for (const k of a) { const t = Math.floor(k.time / D) * D, y = m.get(t); if (!y) m.set(t, Object.assign({}, k, { time: t })); else { y.high = Math.max(y.high, k.high); y.low = Math.min(y.low, k.low); y.close = k.close; y.volume += k.volume; } } return [...m.values()]; };
 const c = L.normalize({ totalEur: 5500 }), out = { from: '2020-07', capital: 5500, months: [], syms: {} }, eq = {}, L_ = r => { const x = r.trades.filter(t => t.pnlEur < 0); return x.reduce((a, t) => a + t.netPct, 0) / (x.length || 1); }, wins = [], winsNo = [], winsBase = [], winsHold = [];
+const load = s => JSON.parse(fs.readFileSync((process.env.DATA || './') + 'data9/' + s + '1h.json')), b0 = load('BTCUSDT'), btc = { h1: b0, daily: toDays(b0) };
 for (const s of ['BTCUSDT', 'ETHUSDT']) {
-  const h = JSON.parse(fs.readFileSync((process.env.DATA || './') + 'data9/' + s + '1h.json')), lv = R.levels(h, toDays(h));
+  const h = load(s), lv = R.levels(h, toDays(h), s === 'BTCUSDT' ? null : btc);
   const k = h.findIndex(x => x.time >= Date.UTC(2020, 6, 1) / 1000), r = R.backtest(h, lv, c, { startIndex: k });
   const m = new Map(); for (const x of r.equity) m.set(new Date(x.time * 1000).toISOString().slice(0, 7), Math.round(x.value - c.totalEur));
   eq[s] = [...m.values()]; out.months = [...m.keys()];

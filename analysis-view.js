@@ -1,25 +1,23 @@
 /*
- * « Analyser le marché » : une feuille qui lit le marché en 5 points (Stage, momentum, agitation, acheteurs, repli),
- * dit pour chacun s'il aide ou freine un rebond rapide, puis donne le verdict et compare BTC et ETH.
+ * « Analyser le marché » : encadre les 6 dernières heures sur le graphique avec la chance de rebond, et affiche sous le
+ * graphique le verdict puis 5 points (tendance, momentum, agitation, acheteurs, repli) avec ce que chacun ajoute ou retire.
+ * L'analyse reste à jour tant qu'elle est ouverte.
  */
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
   const t = (k, v) => I18n.t(k, v);
-  const REF = { vol24: 0.705, vold: 2.54, volr: 0.906, rsi: 50.5, flow: 0.02 }; // valeurs médianes BTC / ETH depuis 2023
+  // variables du modèle rangées par point
+  const GROUPS = {
+    stage: ['btc50', 'tr50', 'tr200', 'pos60', 'roc336', 'roc168'],
+    mom: ['rsid', 'rsi1h', 'rsi4h', 'macdD', 'macdDd', 'roc4', 'roc12', 'roc24', 'roc72', 'acc7', 'btc72', 'rel72', 'eff7'],
+    agit: ['vol24', 'vold', 'volr24', 'volr7', 'volratio', 'vspike6', 'rng6', 'rng7', 'rng20', 'rng60', 'tight20'],
+    flow: ['clv7', 'ibs24', 'pos7', 'pos20', 'bb20', 'bb72', 'bb168'],
+    dip: ['hi24p', 'hi6', 'lo6', 'lo72', 'lo168', 'lo720', 'dd30', 'vwap24', 'pdh', 'pwl', 'low_age'],
+  };
+  const REF = Model.ref;
   const stageColor = (s, c) => ({ 1: c.accent, 2: c.up, 3: c.warn, 4: c.down }[s] || c.text);
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-
-  /** Effet de chaque point sur la note, par rapport à un marché ordinaire (> 0 : aide le rebond). */
-  function effects(rb) {
-    const f = rb.f, w = rb.w, ln = Math.log;
-    return {
-      mom: (w[7] * (f.rsi - REF.rsi)) / 50,
-      agit: w[3] * ln(f.vol24 / REF.vol24) + w[4] * ln(f.vold / REF.vold) + w[6] * ln(Math.min(6, Math.max(0.2, f.volr)) / REF.volr),
-      flow: w[8] * (f.flow - REF.flow),
-    };
-  }
-  const side = x => (x > 0.08 ? 'good' : x < -0.08 ? 'bad' : 'flat');
 
   // le cycle en 4 Stages : base, hausse, sommet, baisse ; un point plein (50 jours), un point vide (30 semaines)
   const SEG = { 1: ['M6 74 C 24 80 34 70 48 74 S 70 78 82 72', 46, 73.6], 2: ['M82 72 C 104 62 122 34 158 22', 120, 44.5], 3: ['M158 22 C 172 16 184 26 198 19 S 224 18 236 26', 197, 19.4], 4: ['M236 26 C 254 38 274 66 314 74', 272, 57.5] };
@@ -29,89 +27,92 @@
       const on = k === p.stage;
       s += `<path d="${SEG[k][0]}" fill="none" stroke="${on ? stageColor(k, c) : c.line}" stroke-width="${on ? 4.5 : 3}" stroke-linecap="round"/><text x="${(k - 1) * 77 + 44}" y="100" text-anchor="middle" font-size="11.5" font-weight="${on ? 700 : 500}" fill="${on ? c.ink : c.text}">${k} ${t('stage.' + k)}</text>`;
     }
-    if (p.stageL && p.stageL !== p.stage) s += `<circle cx="${SEG[p.stageL][1]}" cy="${SEG[p.stageL][2]}" r="5.5" fill="${c.surface}" stroke="${c.ink}" stroke-width="2"/>`;
-    s += `<circle cx="${SEG[p.stage][1]}" cy="${SEG[p.stage][2]}" r="7" fill="${stageColor(p.stage, c)}" stroke="${c.surface}" stroke-width="2.5"/>`;
+    if (p.stageL && p.stageL !== p.stage) s += `<circle cx="${SEG[p.stageL][1]}" cy="${SEG[p.stageL][2]}" r="5.5" fill="${c.bg}" stroke="${c.ink}" stroke-width="2"/>`;
+    s += `<circle cx="${SEG[p.stage][1]}" cy="${SEG[p.stage][2]}" r="7" fill="${stageColor(p.stage, c)}" stroke="${c.bg}" stroke-width="2.5"/>`;
     return s + '</svg>';
   }
   /** Jauge : pos en % de la largeur ; mid : repère « ordinaire ». */
   const gauge = (pos, mid) => `<div class="gauge"><i class="mid" style="left:${mid}%"></i><i class="dot" style="left:${Math.min(98, Math.max(2, pos))}%"></i></div>`;
 
+  /** Les 5 points : { id, name, value, pts (points de chance ajoutés ou retirés), html, text }. */
   function points(d, price) {
-    const p = d.phase, rb = d.rb, f = rb.f, e = effects(rb), dip = Math.max(0, (1 - price / f.hi24) * 100), out = [];
+    const p = d.phase, f = d.rb.f, dip = Math.max(0, (1 - price / f.hi24) * 100), out = [];
+    const pts = k => Math.round(Rebound.effect(f, GROUPS[k], price));
+    const agit = pts('agit');
     if (p) {
       const both = !p.stageL || p.stageL === p.stage;
-      out.push({ id: 'stage', name: t('an.stage'), value: t('an.stageV', { s: p.stage, n: t('stage.' + p.stage) }), side: null, html: curve(p, App.colors().chart), text: t('an.stage' + p.stage, { d: p.days }) + ' ' + (both ? t('an.stageSame') : t('an.stageL', { s: p.stageL, n: t('stage.' + p.stageL).toLowerCase() })) });
+      out.push({ id: 'stage', name: t('an.stage'), value: t('an.stageV', { s: p.stage, n: t('stage.' + p.stage).toLowerCase() }), pts: pts('stage'), html: curve(p, App.colors().chart), text: t('an.stage' + p.stage, { d: p.days }) + ' ' + (both ? t('an.stageSame') : t('an.stageL', { s: p.stageL, n: t('stage.' + p.stageL).toLowerCase() })) });
     }
-    out.push({ id: 'mom', name: t('an.mom'), value: 'RSI ' + App.num(f.rsi, 0), side: side(e.mom), html: gauge(f.rsi, 50), text: t(f.rsi < 35 ? 'an.mom1' : f.rsi < 50 ? 'an.mom2' : f.rsi < 65 ? 'an.mom3' : 'an.mom4') });
-    out.push({ id: 'agit', name: t('an.agit'), value: t('an.agitV', { v: App.num(f.vol24, 2) }), side: side(e.agit), html: gauge(Math.sqrt(f.vol24 / 2.2) * 100, Math.sqrt(REF.vol24 / 2.2) * 100), text: t(side(e.agit) === 'good' ? 'an.agit1' : side(e.agit) === 'bad' ? 'an.agit3' : 'an.agit2') });
+    out.push({ id: 'mom', name: t('an.mom'), value: 'RSI ' + App.num(f.rsi, 0), pts: pts('mom'), html: gauge(f.rsi, 50), text: t(f.rsi < 35 ? 'an.mom1' : f.rsi < 50 ? 'an.mom2' : f.rsi < 65 ? 'an.mom3' : 'an.mom4') });
+    out.push({ id: 'agit', name: t('an.agit'), value: t('an.agitV', { v: App.num(f.vol24, 2) }), pts: agit, html: gauge(Math.sqrt(f.vol24 / 2.2) * 100, Math.sqrt(REF.vol24 / 2.2) * 100), text: t(agit > 1 ? 'an.agit1' : agit < -1 ? 'an.agit3' : 'an.agit2') });
     const w = p && p.sweep;
-    out.push({ id: 'flow', name: t('an.flow'), value: App.pct(f.flow * 100), side: side(e.flow), html: gauge(50 + f.flow * 250, 50), text: t(f.flow > 0.02 ? 'an.flow1' : f.flow < -0.02 ? 'an.flow3' : 'an.flow2') + (w ? ' ' + t(w.side === 'low' ? 'an.sweepLow' : 'an.sweepHigh', { p: App.price(w.level), h: w.ago }) : '') });
-    out.push({ id: 'dip', name: t('an.dip'), value: App.pct(-dip), side: dip >= 4 ? 'good' : dip < 1.5 ? 'bad' : 'flat', html: gauge(Math.sqrt(dip / 12) * 100, Math.sqrt(1.4 / 12) * 100), text: t(dip >= 4 ? 'an.dip1' : dip >= 1.5 ? 'an.dip2' : 'an.dip3') });
+    out.push({ id: 'flow', name: t('an.flow'), value: App.pct(f.flow * 100), pts: pts('flow'), html: gauge(50 + f.flow * 250, 50), text: t(f.flow > 0.02 ? 'an.flow1' : f.flow < -0.02 ? 'an.flow3' : 'an.flow2') + (w ? ' ' + t(w.side === 'low' ? 'an.sweepLow' : 'an.sweepHigh', { p: App.price(w.level), h: w.ago }) : '') });
+    out.push({ id: 'dip', name: t('an.dip'), value: App.pct(-dip), pts: pts('dip'), html: gauge(Math.sqrt(dip / 12) * 100, Math.sqrt(1.4 / 12) * 100), text: t(dip >= 4 ? 'an.dip1' : dip >= 1.5 ? 'an.dip2' : 'an.dip3') });
     return out;
   }
 
-  let run = 0;
-  async function open() {
-    const my = ++run, sym = App.prefs.symbol, box = $('an-body'), other = App.SYMBOLS.find(s => s !== sym);
-    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, wait = ms => new Promise(r => setTimeout(r, calm ? 0 : ms));
+  let open = false, run = 0, ready = false, box = null;
+
+  async function start() {
+    const my = ++run, sym = App.prefs.symbol, sec = $('analysis');
+    open = true; ready = false;
+    sec.hidden = false;
     $('an-title').textContent = t('an.title', { c: App.coin() });
-    $('an-time').textContent = t('an.reading');
-    box.textContent = '';
-    if (!$('analysis').open) $('analysis').showModal();
-    $('analysis').scrollTop = 0;
-    ChartView.sweep();
+    $('an-body').textContent = '';
+    $('an-body').append(el('p', 'fine', t('an.reading')));
+    ChartView.box(true);
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelector('.chart-wrap').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
     const d = await Feed.load(sym);
+    for (let i = 0; i < 100 && !ChartView.price(); i++) await new Promise(r => setTimeout(r, 100)); // 10 s au plus
     if (my !== run) return;
-    const s = HomeView.state();
-    if (!d.rb || !s.price) { $('an-time').textContent = ''; box.append(el('p', 'error', t('v.error') + '. ' + t('v.errorSub'))); return; }
-    const ul = el('ul', 'points');
-    box.append(ul);
+    if (!d.rb || !ChartView.price()) { $('an-body').textContent = ''; $('an-body').append(el('p', 'error', t('v.error') + '. ' + t('v.errorSub'))); return; }
+    ready = true;
+    ChartView.sweep();
+    render();
+    $('an-body').classList.remove('in'); void $('an-body').offsetWidth; $('an-body').classList.add('in');
+    const other = App.SYMBOLS.find(s => s !== sym);
+    Feed.load(other).then(() => { if (my === run) render(); });
+  }
+
+  function render() {
+    if (!open || !ready) return;
+    const s = HomeView.state(), d = Feed.get(App.prefs.symbol), body = $('an-body');
+    if (!s.rb || !s.price || !s.verdict) return;
+    const was = new Set([...body.querySelectorAll('details[open]')].map(x => x.dataset.id));
+    const v = s.verdict, c = Math.floor(s.rb.now), res = el('div', 'result ' + v.kind);
+    box = Rebound.box(d.h1, s.price);
+    const top = el('div', 'now'); top.append(el('p', 'big', c + ' %'), el('p', '', t('an.now', { p: App.price(s.price) })));
+    const meter = el('div', 'meter'); meter.innerHTML = `<i style="width:${c}%"></i><u style="left:${Rebound.MIN}%"></u>`;
+    res.append(top, meter);
+    res.append(el('p', 'say', v.kind === 'buy' ? t('v.buy') : v.kind === 'order' ? t('an.order', { m: Rebound.MIN, p: App.price(v.price), c: Math.floor(v.chance), d: App.pct((v.price / s.price - 1) * 100) }) : t('v.wait') + '. ' + t('v.waitSub', { c: Math.floor(s.rb.best.chance) })));
+    res.append(el('p', '', t('an.box', { h: Rebound.BOX, a: App.price(box.low), b: App.price(box.high), c: Math.floor(HomeView.chanceAt(box.low)) })));
+    const list = el('div', 'points');
     for (const x of points(d, s.price)) {
-      await wait(300);
-      if (my !== run) return;
-      const li = el('li', 'in'); li.dataset.id = x.id;
-      const head = el('div', 'pt');
-      head.append(el('h3', '', x.name), el('b', '', x.value));
-      li.append(head);
-      if (x.html) { const g = el('div'); g.innerHTML = x.html; li.append(g.firstChild); }
-      li.append(el('p', '', x.text));
-      if (x.side) li.append(el('span', 'tag ' + x.side, t('an.' + x.side)));
-      ul.append(li);
+      const li = el('details'), head = el('summary'); li.dataset.id = x.id; li.open = was.has(x.id);
+      head.append(el('span', 'k', x.name), el('b', '', x.value), el('span', 'pts ' + (x.pts > 0 ? 'up' : x.pts < 0 ? 'down' : ''), (x.pts > 0 ? '+' : x.pts < 0 ? '−' : '') + Math.abs(x.pts)));
+      const g = el('div'); g.innerHTML = x.html;
+      li.append(head, g.firstChild, el('p', '', x.text));
+      list.append(li);
     }
-    await wait(400);
-    if (my !== run) return;
-    conclusion(box, s, other, () => my === run);
-    $('an-time').textContent = t('an.time', { d: App.date(Date.now() / 1000) });
-  }
-
-  function conclusion(box, s, other, still) {
-    const v = s.verdict, sec = el('section', 'result in ' + v.kind);
-    sec.append(el('h3', '', t('an.now')));
-    const c = Math.floor(s.rb.now), meter = el('div', 'meter');
-    meter.innerHTML = `<i style="width:${c}%"></i><u style="left:${Rebound.MIN}%"></u>`;
-    sec.append(el('p', 'big', c + ' %'), meter, el('p', '', t('an.nowSub', { m: Rebound.MIN })));
-    sec.append(el('p', 'say', v.kind === 'buy' ? t('v.buy') : v.kind === 'order' ? t('an.order', { p: App.price(v.price), c: Math.floor(v.chance), d: App.pct((v.price / s.price - 1) * 100) }) : t('v.wait') + '. ' + t('v.waitSub', { c: Math.floor(s.rb.best.chance) })));
-    const go = el('button', 'primary', t(v.kind === 'wait' ? 'an.close' : 'an.see')); go.type = 'button';
-    go.addEventListener('click', () => { $('analysis').close(); if (v.kind !== 'wait') $('order').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
-    sec.append(go);
-    box.append(sec);
-    // l'autre actif : sa ligne s'ajoute dès que ses prix sont là
-    Feed.load(other).then(o => {
-      if (!o.rb || !still()) return;
-      const p = o.h1[o.h1.length - 1].close, z = Rebound.verdict(Object.assign({}, o.rb, { now: Rebound.chance(o.rb.f, Math.min(p, o.rb.f.open), o.rb.w) }), p);
-      const b = el('button', 'line'); b.type = 'button'; b.id = 'an-other';
+    body.textContent = '';
+    body.append(res, el('p', 'fine ptshead', t('an.pts')), list);
+    // l'autre crypto
+    const other = App.SYMBOLS.find(q => q !== App.prefs.symbol), o = Feed.get(other);
+    if (o.rb && o.h1) {
+      const p = o.h1[o.h1.length - 1].close, z = Rebound.verdict(Object.assign({}, o.rb, { now: Rebound.chance(o.rb.f, p) }), p), b = el('button', 'line wide');
+      b.type = 'button'; b.id = 'an-other';
       b.textContent = t(z.kind === 'buy' ? 'an.otherBuy' : z.kind === 'order' ? 'an.otherOrder' : 'an.otherWait', { c: App.coin(other), p: App.price(z.price || p), d: App.pct(((z.price || p) / p - 1) * 100) });
-      b.addEventListener('click', () => { App.setSymbol(other); waitPrice().then(open); });
-      sec.append(b);
-    });
+      b.addEventListener('click', () => App.setSymbol(other)); // l'analyse suit la crypto affichée
+      body.append(b);
+    }
   }
-  // après un changement d'actif : attendre le premier prix (10 s au plus)
-  async function waitPrice() { for (let i = 0; i < 100 && !ChartView.price(); i++) await new Promise(r => setTimeout(r, 100)); }
+  function close() { run++; open = ready = false; $('analysis').hidden = true; ChartView.box(false); }
 
-  window.AnalysisView = { open, points, effects };
-  App.on('start', () => {
-    $('analyse').addEventListener('click', open);
-    $('analysis').addEventListener('close', () => { run++; });
-  });
-  I18n.onChange(() => { if ($('analysis') && $('analysis').open) $('analysis').close(); });
+  window.AnalysisView = { open: start, close, points, GROUPS };
+  App.on('start', () => { $('analyse').addEventListener('click', start); $('an-close').addEventListener('click', close); });
+  App.on('symbol', () => { if (open) start(); });
+  App.on('home', render);
+  App.on('theme', render);
+  I18n.onChange(() => { if (open) { $('an-title').textContent = t('an.title', { c: App.coin() }); render(); } });
 })();
