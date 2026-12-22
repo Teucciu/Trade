@@ -1,8 +1,9 @@
 /*
  * Chance de rebond : pour chaque prix de 0 à 10 % sous le marché, probabilité que le prix remonte de +2 % net en 72 h au plus
- * s'il est touché dans les 6 h. La ZONE est le prix le plus haut où cette chance atteint 77 %.
- * Moyenne de trois modèles (model.js) : une régression logistique à 8 variables, une à 56 variables et 250 petits arbres,
- * appris sur 9 ans de BTC / ETH (docs/memoire.md §20) et toujours notés sur des bougies TERMINÉES.
+ * s'il est touché dans les 6 h. La ZONE est le prix le plus haut où cette chance atteint MIN.
+ * Moyenne de trois modèles (model.js) : une régression logistique à 11 variables, 250 petits arbres et 30 grands arbres tirés au hasard,
+ * appris sur 9 ans de BTC / ETH (docs/memoire.md §25) et toujours notés sur des bougies TERMINÉES.
+ * L'agitation des 72 h à venir est prévue à partir de l'agitation récente et du jour de la semaine (le week-end est plus calme).
  * Un modèle par semestre, appris seulement sur ce qui précède (backtest honnête).
  * La strategy unique : 3 paliers à partir de la zone, espacés de 2 %, chacun revendu à +2 % net,
  * ou au prix du marché au bout de 7 jours.
@@ -23,7 +24,7 @@
   const I = {}; FS.forEach((k, i) => { I[k] = i; });
   const SHIFT = ['hi24p', 'lo6', 'lo72', 'lo168', 'lo720', 'pdh', 'pwl', 'vwap24', 'hi6', 'dd30'].map(k => I[k]); // distances vues depuis le prix visé
   const LOGS = ['vol24', 'vold', 'volr24'].map(k => I[k]);
-  const LIN8 = ['lrep', 'ldd', 'vol24', 'vold', 'repv', 'volr24', 'rsid', 'clv7'].map(k => I[k]);
+  const LIN = ['lrep', 'ldd', 'vol24', 'vold', 'repv', 'volr24', 'rsid', 'clv7', 'fv', 'zt', 'dz'].map(k => I[k]);
 
   function modelAt(t) {
     let m = MODELS[0];
@@ -41,18 +42,23 @@
     const k = 1 - d / 100, v = Math.max(0.05, Z[I.vol24]);
     for (const i of SHIFT) Z[i] = ((1 + Z[i] / 100) * k - 1) * 100;
     Z[I.d] = d; Z[I.dv] = d / v; Z[I.repv] = -Z[I.hi24p] / v; Z[I.lrep] = Math.log(1 + Math.max(0.05, -Z[I.hi24p])); Z[I.ldd] = Math.log(d + 1);
+    const sg = Math.exp(Z[I.fv]) * Math.sqrt(72); Z[I.zt] = 2.2 / sg; Z[I.dz] = d / sg; // l'objectif et la baisse, mesurés en mouvements ordinaires des 72 h à venir
     Z[I.bas72v] = clip(Z[I.lo72] / v, -20, 20); Z[I.bas168v] = clip(Z[I.lo168] / v, -20, 20);
     L.set(Z);
     for (const i of LOGS) L[i] = Math.log(Math.max(0.05, Z[i]));
-    let a = m.a[0], b = m.b[0], s = 0;
-    for (let i = 0; i < 8; i++) a += m.a[i + 1] * L[LIN8[i]];
-    for (let i = 0; i < NF; i++) b += m.b[i + 1] * L[i];
-    for (const t of m.t) { // arbre à plat : [variable, seuil, taille de la branche gauche, …gauche, …droite] ; une seule valeur = feuille
+    let a = m.a[0];
+    for (let i = 0; i < LIN.length; i++) a += m.a[i + 1] * L[LIN[i]];
+    return (100 * (sig(a) + sig(trees(m.g)) + trees(m.e) / m.e.length)) / 3;
+  }
+  /** Somme des arbres sur Z ; arbre à plat : [variable, seuil, taille de la branche gauche, …gauche, …droite], une seule valeur = feuille. */
+  function trees(ts) {
+    let s = 0;
+    for (const t of ts) {
       let p = 0, n = t.length;
       while (n > 1) { const q = t[p + 2]; if (Z[t[p]] <= t[p + 1]) { p += 3; n = q; } else { p += 3 + q; n -= 3 + q; } }
       s += t[p];
     }
-    return (100 * (sig(a) + sig(b) + sig(s))) / 3;
+    return s;
   }
   const curve = f => f.curve || (f.curve = GR.map(d => at(f.x, f.m, d)));
 
@@ -134,6 +140,7 @@
     const X = {}, N = {};
     for (const w of [6, 24, 168, 480, 720]) X[w] = extreme(hi, w, 1);
     for (const w of [6, 24, 72, 168, 480, 720]) N[w] = extreme(lo, w, -1);
+    const pk = prefix(n, i => Math.log(hi[i] / lo[i]) ** 2 / (4 * Math.LN2)); // agitation de l'heure (Parkinson)
     const V6 = extreme(v, 6, 1), rng = prefix(n, i => ((hi[i] - lo[i]) / c[i]) * 100), vol = prefix(n, i => v[i]), cv = prefix(n, i => (c[i] / c0) * v[i]);
     const cp = prefix(n, i => c[i] / c0), c2 = prefix(n, i => (c[i] / c0) ** 2), step = prefix(n, i => (i ? Math.abs(c[i] - c[i - 1]) : 0));
     const clv = prefix(n, i => (hi[i] > lo[i] ? ((c[i] - lo[i] - (hi[i] - c[i])) / (hi[i] - lo[i])) * v[i] : 0));
@@ -167,7 +174,11 @@
       const b72 = bt ? pct(bt.get(h1[j].time), bt.get(h1[j].time - 72 * 3600)) : roc(72), H = Math.max(hi[X[720][j]], D.h60(d)), Lo = Math.min(lo[N[720][j]], D.l60(d));
       set('btc50', pct(B.c[b], B.c[b - 49])); set('btc72', b72); set('rel72', roc(72) - b72); set('tight20', rg(480) / D.med[d]);
       set('rng60', pct(H, Lo)); set('pos60', pos(H, Lo)); set('volr7', v168 / (D.v90(d) / 2160)); set('eth', bt ? 1 : 0);
-      fn(i, x.every(Number.isFinite) ? { time: h1[i].time, open: h1[i].open, hi24: h24, vol24, rsi: D.rsi[d], flow: x[I.clv7], low24: lo[N[24][j]], x, m: modelAt(h1[i].time) } : null);
+      // agitation des 72 h à venir : agitation passée (6 h à 30 jours) + heure de la semaine (0 = lundi 0 h UTC), réglages figés avec le modèle
+      const m = modelAt(h1[i].time), hz = m.h[bt ? 1 : 0], s72 = hz.s[(Math.floor(h1[i].time / 3600) + 72) % 168], r24 = clip(roc(24), -20, 20), rv = w => 0.5 * Math.log(mean(pk, j, w)) + Math.log(100), rv24 = rv(24);
+      const fv = [rv(6), rv24, rv(72), rv(168), rv(720), r24, Math.abs(r24), s72, 1].reduce((a, y, q) => a + y * hz.k[q], 0);
+      set('s72', s72); set('fv', fv); set('fr', fv - rv24);
+      fn(i, x.every(Number.isFinite) ? { time: h1[i].time, open: h1[i].open, hi24: h24, vol24, rsi: D.rsi[d], flow: x[I.clv7], soon: fv - rv24, low24: lo[N[24][j]], x, m } : null);
     }
   }
 
@@ -264,9 +275,9 @@
 
   /**
    * Risque (%) d'attendre plus de 30 jours les +2 % net, selon la chance de rebond au moment de l'achat : mesuré à chaque heure
-   * de juillet 2020 à novembre 2026, BTC et ETH (docs/recherche/2026-12-22-acheter-ou-attendre.txt).
+   * de juillet 2020 à novembre 2026, BTC et ETH (docs/recherche/2026-12-22-week-end-et-agitation.txt).
    */
-  const STUCK = [[49, 15], [58, 12], [67, 11], [72, 8], [77, 5], [87, 5], [93, 3]];
+  const STUCK = [[48, 15], [60, 12], [67, 10], [72, 8], [77, 5], [87, 5], [92, 3]];
   function stuck(chance) {
     let i = 1;
     while (i < STUCK.length - 1 && chance > STUCK[i][0]) i++;

@@ -1,10 +1,10 @@
 // Vérifie que rebound.js calcule les mêmes variables et les mêmes chances que la recherche en Python (parite.json).
 // DATA=dossier/ node verif-v24.js
 const fs = require('fs'), path = require('path'), R = require(path.join(__dirname, '../../../../rebound.js')), D = process.env.DATA || './', DAY = 86400;
-R.MODELS.splice(0, R.MODELS.length, ...require('./modeles-v24.js').m);
+R.MODELS.splice(0, R.MODELS.length, ...require('./modeles-v29.js').m);
 const M = require(path.join(__dirname, '../../../../model.js'));
 const toDays = a => { const m = new Map(); for (const k of a) { const t = Math.floor(k.time / DAY) * DAY, y = m.get(t); if (!y) m.set(t, Object.assign({}, k, { time: t })); else { y.high = Math.max(y.high, k.high); y.low = Math.min(y.low, k.low); y.close = k.close; y.volume += k.volume; } } return [...m.values()]; };
-const W = JSON.parse(fs.readFileSync(D + 'parite.json')), H = {};
+const W = JSON.parse(fs.readFileSync(D + (process.env.PAR || 'parite.json'))), H = {};
 for (const s of ['BTC', 'ETH']) H[s] = JSON.parse(fs.readFileSync(D + 'data9/' + s + 'USDT1h.json'));
 const btc = { h1: H.BTC, daily: toDays(H.BTC) };
 for (const s of ['BTC', 'ETH']) {

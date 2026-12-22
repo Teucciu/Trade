@@ -549,3 +549,13 @@ Indicateur TradingView donné par l'utilisateur (Pine v6, non recopié dans le d
 - **Modèle inchangé** : 16 autres cryptos (705 000 exemples) et données des futures (financement, positions ouvertes, prime, long / short, flux) n'améliorent ni l'AUC ni la calibration. Ne pas les retenter sans idée nouvelle.
 - **À savoir** : le 1er palier fait +2 % net en 3 jours 79 fois sur 100 depuis 2020, 74 depuis 2024 (82 achats seulement, donc ± 10 points).
 - **Preuve** : `preuve.js` ; chiffres : `recherche/2026-12-22-paliers-dans-la-zone.txt`, scripts `recherche/scripts/paliers/`.
+
+## 25. Version 29 (22 déc. 2026) : agitation prévue, week-end, forêt d'arbres
+
+**Demande** : continuer à améliorer la précision, tester et inventer des idées.
+
+- **Modèle** : moyenne de 3 (régression à 11 variables `a`, 250 petits arbres `g`, forêt de 30 arbres `e`), 61 variables. Nouvelles : `s72` (heure de la semaine), `fv` (agitation prévue des 72 h), `fr` (`fv` moins l'agitation des 24 h), `zt` et `dz` (objectif et baisse en mouvements ordinaires, calculées dans `at`). Réglages de l'agitation figés avec chaque modèle (`m.h[0]` BTC, `m.h[1]` ETH). Dernier modèle appris jusqu'au 18 décembre 2026.
+- **Effet** : pourcentages plus justes ; 1er palier à +2 % net en 3 jours 84 fois sur 100 depuis 2020 (79 avant), 80 depuis 2024 (70). **Gain en euros égal, pas meilleur** ; sur les seuils voisins, un peu moins. `MIN` 80 et `NEXT` 75 inchangés.
+- **Où** : analyse, point « Agitation » (`f.soon`, phrases `an.soon1` / `an.soon3`) ; mots `w.agit`, `w.chance`, `w.zone`. `Rebound.stuck` remesuré.
+- **Réentraîner** : `scripts/saison/w16.py` écrit `v29.json` et `parite29.json` ; puis `mkmodel.js`, `verif-v29.js` (écart max 0,23 point, dû aux arrondis), `w17.py` (exemples des tests), `preuve.js`. `model.js` pèse 890 Ko (330 compressé).
+- **Ne pas retenter sans idée nouvelle** : cible à 7, 14 ou 30 jours, prévoir les achats bloqués, Fed, ambiance des autres cryptos, 5 min, délais ou écarts entre paliers. Chiffres : `recherche/2026-12-22-week-end-et-agitation.txt`.

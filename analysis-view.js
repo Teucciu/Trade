@@ -12,7 +12,7 @@
   const GROUPS = {
     stage: ['btc50', 'tr50', 'tr200', 'pos60', 'roc336', 'roc168'],
     mom: ['rsid', 'rsi1h', 'rsi4h', 'macdD', 'macdDd', 'roc4', 'roc12', 'roc24', 'roc72', 'acc7', 'btc72', 'rel72', 'eff7'],
-    agit: ['vol24', 'vold', 'volr24', 'volr7', 'volratio', 'vspike6', 'rng6', 'rng7', 'rng20', 'rng60', 'tight20'],
+    agit: ['vol24', 'vold', 'volr24', 'volr7', 'volratio', 'vspike6', 'rng6', 'rng7', 'rng20', 'rng60', 'tight20', 's72', 'fv', 'fr'],
     flow: ['clv7', 'ibs24', 'pos7', 'pos20', 'bb20', 'bb72', 'bb168'],
     dip: ['hi24p', 'hi6', 'lo6', 'lo72', 'lo168', 'lo720', 'dd30', 'vwap24', 'pdh', 'pwl', 'low_age'],
   };
@@ -45,7 +45,7 @@
       out.push({ id: 'stage', name: t('an.stage'), value: t('an.stageV', { s: p.stage, n: t('stage.' + p.stage).toLowerCase() }), pts: pts('stage'), html: curve(p, App.colors().chart), text: t('an.stage' + p.stage, { d: p.days }) + ' ' + (both ? t('an.stageSame') : t('an.stageL', { s: p.stageL, n: t('stage.' + p.stageL).toLowerCase() })) });
     }
     out.push({ id: 'mom', name: t('an.mom'), value: 'RSI ' + App.num(f.rsi, 0), pts: pts('mom'), html: gauge(f.rsi, 50), text: t(f.rsi < 35 ? 'an.mom1' : f.rsi < 50 ? 'an.mom2' : f.rsi < 65 ? 'an.mom3' : 'an.mom4') });
-    out.push({ id: 'agit', name: t('an.agit'), value: t('an.agitV', { v: App.num(f.vol24, 2) }), pts: agit, html: gauge(Math.sqrt(f.vol24 / 2.2) * 100, Math.sqrt(REF.vol24 / 2.2) * 100), text: t(agit > 1 ? 'an.agit1' : agit < -1 ? 'an.agit3' : 'an.agit2') });
+    out.push({ id: 'agit', name: t('an.agit'), value: t('an.agitV', { v: App.num(f.vol24, 2) }), pts: agit, html: gauge(Math.sqrt(f.vol24 / 2.2) * 100, Math.sqrt(REF.vol24 / 2.2) * 100), text: t(agit > 1 ? 'an.agit1' : agit < -1 ? 'an.agit3' : 'an.agit2') + (Math.abs(f.soon) > 0.15 ? ' ' + t(f.soon > 0 ? 'an.soon1' : 'an.soon3') : '') });
     const w = p && p.sweep;
     out.push({ id: 'flow', name: t('an.flow'), value: App.pct(f.flow * 100), pts: pts('flow'), html: gauge(50 + f.flow * 250, 50), text: t(f.flow > 0.02 ? 'an.flow1' : f.flow < -0.02 ? 'an.flow3' : 'an.flow2') + (w ? ' ' + t(w.side === 'low' ? 'an.sweepLow' : 'an.sweepHigh', { p: App.price(w.level), h: w.ago }) : '') });
     out.push({ id: 'dip', name: t('an.dip'), value: App.pct(-dip), pts: pts('dip'), html: gauge(Math.sqrt(dip / 12) * 100, Math.sqrt(1.4 / 12) * 100), text: t(dip >= 4 ? 'an.dip1' : dip >= 1.5 ? 'an.dip2' : 'an.dip3') });

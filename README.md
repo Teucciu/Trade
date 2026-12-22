@@ -39,16 +39,16 @@ Résultats en simulation, frais compris, 5 500 € par crypto, 624 périodes de 
 
 | | Gain moyen | Périodes perdantes | Cas très défavorable (5 %) |
 |---|---|---|---|
-| **Zone de rebond, jamais à perte** | **+1 143 €** | **11 %** | **−781 €** |
-| Même zone, mais paliers 2 et 3 posés 2 % plus bas quoi qu'il arrive (v27) | +1 170 € | 12 % | −1 196 € |
-| Zone à 77 %, vente à perte après 7 jours | +1 335 € | 8 % | −106 € |
+| **Zone de rebond, jamais à perte** | **+1 148 €** | **10 %** | **−861 €** |
+| Même zone, mais paliers 2 et 3 posés 2 % plus bas quoi qu'il arrive | +1 177 € | 13 % | −1 200 € |
+| Zone à 77 %, vente à perte après 7 jours | +1 208 € | 14 % | −269 € |
 | Achat à chaque baisse de 2 % | +880 € | 36 % | −2 649 € |
 | Acheter et garder | +2 168 € | 42 % | −2 859 € |
 
 À chaque date, la chance est calculée avec un modèle appris seulement sur le passé. Limites : c'est une simulation, plusieurs variantes ont
 été essayées sur les mêmes données, ne jamais vendre à perte bloque parfois l'argent des mois (20 mois au pire), et l'ordre doit être ajusté toutes les 6 à 8 heures
 (une fois par jour : environ un quart de gain en moins).
-Détails : [`docs/memoire.md`](docs/memoire.md) §20, §23 et §24. Ce n'est pas un conseil financier.
+Détails : [`docs/memoire.md`](docs/memoire.md) §20, §23, §24 et §25. Ce n'est pas un conseil financier.
 
 ## Notifications, app fermée
 

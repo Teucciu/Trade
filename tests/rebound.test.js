@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const R = require('../rebound.js');
 const L = require('../ladder.js');
 
-// heures réelles (Binance) ; variables et chances calculées par le script de recherche en Python (t12.py)
+// heures réelles (Binance) ; variables et chances calculées par le script de recherche en Python (docs/recherche/scripts/saison/w14.py)
 const [BTC, ETH] = require('./fixtures/rebond.json').map(k => Object.assign(k, { x: Float64Array.from(k.x), m: R.modelAt(k.time) }));
 
 test('chance de rebond : mêmes valeurs que la recherche', () => {
@@ -15,8 +15,8 @@ test('chance de rebond : mêmes valeurs que la recherche', () => {
 });
 
 test('zone : le prix le plus haut au seuil demandé ; creux du 16 décembre à 42 699', () => {
-  assert.equal(R.zone(BTC, 77).drop, 0);
-  assert.deepEqual([R.MIN, R.zone(BTC).drop], [80, 1]); // au seuil de l'app, 1 % plus bas
+  assert.equal(R.zone(BTC, 76).drop, 0);
+  assert.deepEqual([R.MIN, R.zone(BTC).drop], [80, 3.25]); // au seuil de l'app, 3,25 % plus bas
   const z = R.zone(BTC, 82);
   assert.ok(z.chance >= 82 && z.drop > 0 && R.chance(BTC, BTC.open * (1 - (z.drop - R.STEP) / 100)) < 82);
   assert.equal(R.zone(BTC, 99), null);
@@ -30,6 +30,15 @@ test('effect : 0 sans changement, et somme cohérente avec la chance', () => {
 test('box : les 6 dernières heures, prix en direct compris', () => {
   const h = Array.from({ length: 10 }, (_, i) => ({ time: i * 3600, open: 100, high: 101 + i, low: 99 - i, close: 100 }));
   assert.deepEqual(R.box(h, 120), { from: 4 * 3600, to: 9 * 3600, high: 120, low: 90 });
+});
+
+test('agitation prévue : plus elle est forte, plus la chance monte ; le week-end à venir la baisse', () => {
+  const M = require('../model.js'), q = M.fs.indexOf('fv'), at = v => { const x = Float64Array.from(BTC.x); x[q] = v; return R.at(x, BTC.m, 2); };
+  assert.ok(at(BTC.x[q] + 0.4) > at(BTC.x[q] - 0.4) + 5);
+  for (const m of R.MODELS) for (const h of m.h) { // s : 168 heures depuis lundi 0 h UTC, moyenne des 72 h qui suivent
+    assert.deepEqual([h.s.length, h.k.length], [168, 9]);
+    assert.ok(h.s[4 * 24 + 12] < h.s[0], 'achat le vendredi midi : trois jours plus calmes que le lundi');
+  }
 });
 
 test('modelAt : seulement ce qui était connu à cette date', () => {

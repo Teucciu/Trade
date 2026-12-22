@@ -2,7 +2,7 @@
 // node preuve.js   (DATA = dossier contenant data9/BTCUSDT1h.json et ETHUSDT1h.json, bougies 1h Binance depuis 2017)
 const fs = require('fs'), path = require('path'), root = path.join(__dirname, '../../../../');
 const R = require(root + 'rebound.js'), L = require(root + 'ladder.js'), D = 86400, H = 24 * 182;
-R.MODELS.splice(0, R.MODELS.length, ...require('./modeles-v24.js').m); // l'app ne garde que les modèles utiles (30 mois)
+R.MODELS.splice(0, R.MODELS.length, ...require('./modeles-v29.js').m); // l'app ne garde que les modèles utiles (30 mois)
 const toDays = a => { const m = new Map(); for (const k of a) { const t = Math.floor(k.time / D) * D, y = m.get(t); if (!y) m.set(t, Object.assign({}, k, { time: t })); else { y.high = Math.max(y.high, k.high); y.low = Math.min(y.low, k.low); y.close = k.close; y.volume += k.volume; } } return [...m.values()]; };
 const c = L.normalize({ totalEur: 5500 }), out = { from: '2020-07', capital: 5500, months: [], syms: {} }, eq = {}, wins = [], winsNo = [], winsBase = [], winsHold = [], winsStep = [];
 const load = s => JSON.parse(fs.readFileSync((process.env.DATA || './') + 'data9/' + s + '1h.json')), b0 = load('BTCUSDT'), btc = { h1: b0, daily: toDays(b0) };
