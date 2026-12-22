@@ -559,3 +559,11 @@ Indicateur TradingView donné par l'utilisateur (Pine v6, non recopié dans le d
 - **Où** : analyse, point « Agitation » (`f.soon`, phrases `an.soon1` / `an.soon3`) ; mots `w.agit`, `w.chance`, `w.zone`. `Rebound.stuck` remesuré.
 - **Réentraîner** : `scripts/saison/w16.py` écrit `v29.json` et `parite29.json` ; puis `mkmodel.js`, `verif-v29.js` (écart max 0,23 point, dû aux arrondis), `w17.py` (exemples des tests), `preuve.js`. `model.js` pèse 890 Ko (330 compressé).
 - **Ne pas retenter sans idée nouvelle** : cible à 7, 14 ou 30 jours, prévoir les achats bloqués, Fed, ambiance des autres cryptos, 5 min, délais ou écarts entre paliers. Chiffres : `recherche/2026-12-22-week-end-et-agitation.txt`.
+
+## 26. Version 30 (22 déc. 2026) : chance de chaque achat dans le Journal
+
+**Demande** : enregistrer la chance de chaque achat et la comparer au résultat.
+
+- **Enregistré** : `chance` sur le palier au clic « J'ai acheté » (`home-view.js`), recopiée dans le trade à la vente. `hit` : heures pour faire +2 % net, 0 si raté après 3 jours, absent tant qu'on ne sait pas. `calc` : chance recalculée après coup. `fx` : prix en € pour 1 USDT à l'heure d'achat.
+- **Achats importés ou anciens** : `score()` (`journal-view.js`) les complète avec `Feed.past` (depuis juillet 2026). Ajout à la main : pas d'heure d'achat, donc pas de chance.
+- **Bilan honnête** : `Journal.compare` compte aussi les paliers encore détenus, et seulement les achats de plus de 3 jours (les réussites arrivent plus vite que les échecs). L'heure de l'achat est ignorée dans `Journal.outcome`.

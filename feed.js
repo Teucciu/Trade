@@ -89,7 +89,17 @@
     return s.busy;
   }
 
-  window.Feed = { get, load, sim, simState: sym => sims[sym] || {}, merge, SIM_FROM };
+  /** Bougies 1h depuis SIM_FROM, et variables de l'heure de chaque achat : at(heure) → f (voir Rebound.each). */
+  async function past(sym, times) {
+    const d = await load(sym);
+    if (!d.h1 || !d.daily) throw new Error('feed');
+    const h = await history(sym), btc = sym === BTC ? null : { h1: await history(BTC), daily: get(BTC).daily };
+    const hour = t => Math.floor(t / H) * H, want = new Set(times.map(hour)), notes = new Map(), from = h.findIndex(k => want.has(k.time));
+    if (from >= 0) Rebound.each(h, d.daily, btc, (i, f) => { if (f && want.has(f.time)) notes.set(f.time, f); }, from);
+    return { h, at: t => notes.get(hour(t)) };
+  }
+
+  window.Feed = { get, past, load, sim, simState: sym => sims[sym] || {}, merge, SIM_FROM };
 
   App.on('start', () => {
     // l'essentiel d'abord (zone des deux actifs), l'historique de la simulation ensuite

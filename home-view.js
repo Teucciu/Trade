@@ -212,11 +212,14 @@
     if (form.mode === 'buy') {
       if (!r) return fail('f.noRate');
       const tr = Ladder.buyTranche(App.cfg(), App.uid(), price, amount / r, now);
+      const rb = Feed.get(prefs.symbol).rb;
+      if (rb) tr.chance = +Rebound.chance(rb.f, price).toFixed(1); // la chance affichée à l'achat, comparée au résultat dans le Journal
       if (App.held().filter(x => !x.free).length >= App.cfg().parts) tr.free = true;
       App.held().push(tr);
     } else {
       const x = form.x;
-      JournalView.addTrade({ sym: prefs.symbol, entry: x.entry, exit: price, amount: x.amountUsdt, buyTime: x.time || now, sellTime: now });
+      JournalView.addTrade(Object.assign({ sym: prefs.symbol, entry: x.entry, exit: price, amount: x.amountUsdt, buyTime: x.time || now, sellTime: now },
+        x.chance == null ? {} : { chance: x.chance }, x.calc ? { calc: true } : {}, x.hit == null ? {} : { hit: x.hit }));
       remove(x.id);
     }
     done();

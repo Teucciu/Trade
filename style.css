@@ -193,6 +193,8 @@ progress { width: 100%; height: 6px; accent-color: var(--accent); }
 .trades li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 11px 0; border-bottom: 1px solid var(--line); position: relative; }
 .trades .px { font-weight: 600; } .trades .r { font-weight: 640; text-align: right; } .trades .d { font-size: 13px; color: var(--muted); } .trades .d:nth-child(4) { text-align: right; }
 .trades .src-me .r.pos { color: var(--mine); } .trades .more { display: block; color: var(--muted); }
+.trades .c { grid-column: 1 / -1; font-size: 13px; color: var(--text); }
+#jr-cmp { margin-top: 26px; } #jr-cmp .fine { margin-top: 6px; }
 #jr-day .trades { margin-top: 4px; }
 #jr-mine li { padding-right: 44px; } #jr-mine .more { padding-right: 0; }
 .jr-del { position: absolute; right: -8px; top: 50%; transform: translateY(-50%); width: 44px; padding: 0; font-size: 22px; color: var(--muted); }

@@ -107,3 +107,31 @@ test('import : fusion sans doublon (même id, ou même vente déjà saisie à la
   assert.deepEqual(m.list.map(x => x.id), ['m1', t2.id]);
   assert.equal(J.mergeImport(m.list, [t2]).added, 0);
 });
+
+test('chance à l\'achat : +2 % net en 3 jours, même vendu avant', () => {
+  const T = 1797000000 - (1797000000 % 3600), H = 3600, k = (i, high) => ({ time: T + i * H, high });
+  const flat = n => Array.from({ length: n }, (_, i) => k(i, 101));
+  const x = { entry: 100, exit: 100.5, buyTime: T + 600, sellTime: T + 2 * H };
+  assert.equal(J.outcome(x, flat(60)), undefined);            // moins de 3 jours : on ne sait pas encore
+  assert.equal(J.outcome(x, flat(74)), 0);                    // 3 jours passés : raté
+  const up = flat(74); up[10] = k(10, 102.3);
+  assert.equal(J.outcome(x, up), 11);                         // vendu avant, mais +2 % atteint ensuite
+  const same = flat(74); same[0] = k(0, 110);
+  assert.equal(J.outcome(x, same), 0);                        // l'heure de l'achat ne compte pas
+  const late = flat(80); late[74] = k(74, 110);
+  assert.equal(J.outcome(x, late), 0);                        // après 3 jours : trop tard
+  assert.equal(J.outcome({ entry: 100, exit: 102.3, buyTime: T, sellTime: T + 1800 }, []), 1); // vendu à +2 % net : réussi, sans bougie
+  assert.equal(J.outcome({ entry: 90, exit: 90, fx: 0.9, buyTime: T + 600, sellTime: T + H }, up), 11); // acheté en €
+  assert.equal(J.outcome({ entry: 100, time: T - H }, flat(80)), undefined); // pas de prix à l'heure d'achat
+});
+
+test('annoncé contre arrivé : achats de plus de 3 jours seulement, détenus compris', () => {
+  const now = 1797000000, old = now - 5 * 86400, b = (chance, hit, time, more) => Object.assign({ chance, hit, time }, more);
+  const r = J.compare([b(84, 5, old), b(76, 9, old, { calc: true }), b(64, 0, old), b(90, 2, now - 3600), b(70, undefined, now - 3600),
+    { buyTime: old, sellTime: old, entry: 1, exit: 1 }], now);
+  assert.deepEqual([r.n, r.wins, r.waiting, r.calc], [3, 2, 2, 1]); // la réussite d'il y a 1 h attend, comme les autres
+  assert.ok(Math.abs(r.said - (84 + 76 + 64) / 3) < 1e-9 && Math.abs(r.got - 200 / 3) < 1e-9);
+  assert.deepEqual(r.bands.map(x => [x.min, x.n, x.got]), [[80, 1, 100], [70, 1, 100], [0, 1, 0]]);
+  assert.deepEqual([J.compare([], now).n, J.compare([], now).bands.length], [0, 0]);
+  assert.equal(J.timed({ buyTime: old, sellTime: old }), false); // ajout à la main : heure d'achat inconnue
+});

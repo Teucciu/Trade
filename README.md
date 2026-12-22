@@ -18,7 +18,7 @@ Les mises à jour arrivent toutes seules, à l'ouverture de l'app avec du résea
 |---|---|
 | **Marché** | Le prix, le verdict, « acheter maintenant ou attendre » avec la chance de chaque choix, le bouton **Analyser le marché**, le graphique, l'ordre à copier dans OKX, vos 3 paliers. |
 | **Stratégie** | La règle en 4 étapes, ses résultats depuis juillet 2020, un test sur les prix OKX, les mots de l'app, ce qui a été retiré et pourquoi. |
-| **Journal** | Le P&L jour par jour : l'app en simulation (vert) et vos trades (bleu). Ajout, import, suppression. |
+| **Journal** | Le P&L jour par jour : l'app en simulation (vert) et vos trades (bleu). Ajout, import, suppression. Chance annoncée à chaque achat, comparée au résultat. |
 | **Réglages** | Capital par crypto, notifications, thème, couleurs, langue. |
 
 **Graphique** : à droite des bougies, le *profil de rebond*. Plus la barre est longue, plus un rebond à ce prix est probable ;

@@ -20,7 +20,55 @@
   const part = () => Ladder.trancheEur(App.cfg());
 
   // l'app : la strategy rejouée en continu depuis juillet 2026 (feed.js), même calcul que l'accueil
-  function refresh() { render(); for (const s of scopeSyms()) Feed.sim(s); }
+  function refresh() { render(); for (const s of scopeSyms()) { Feed.sim(s); score(s); } }
+
+  // ---------- chance annoncée à chaque achat ----------
+  const scoring = {};
+  /** Vos achats d'une crypto, vendus ou encore détenus. */
+  const buys = sym => prefs.journal.filter(x => x.sym === sym).concat(App.held(sym));
+  /** Complète la chance des achats qui n'en ont pas (importés, ou d'avant), avec les prix OKX de l'heure d'achat, puis note le résultat. */
+  async function score(sym) {
+    const need = buys(sym).filter(x => Journal.timed(x) && Journal.buyTime(x) >= Feed.SIM_FROM && (x.chance == null || x.hit == null));
+    if (!need.length || scoring[sym]) return;
+    scoring[sym] = true;
+    try {
+      const p = await Feed.past(sym, need.filter(x => x.chance == null).map(Journal.buyTime));
+      for (const x of need) {
+        const time = Journal.buyTime(x), f = p.at(time);
+        if (x.quote === 'EUR' && !x.fx) { // acheté en € : cours en € de la même heure
+          const h = Math.floor(time / 3600) * 3600, usdt = p.h.find(k => k.time === h);
+          const eur = usdt && (await Market.fetchHistory(App.coin(sym) + '-EUR', '1h', h * 1000, null, 10, (h + 3600) * 1000)).candles.find(k => k.time === h);
+          if (!eur) continue;
+          x.fx = eur.open / usdt.open;
+        }
+        if (x.chance == null && f) { x.chance = +Rebound.chance(f, x.entry / (x.fx || 1)).toFixed(1); x.calc = true; }
+        const hit = Journal.outcome(x, p.h, App.cfg().gainPct);
+        if (hit != null) x.hit = hit;
+      }
+      App.save();
+    } catch (e) { /* OKX indisponible : réessayé à la prochaine ouverture du Journal */ }
+    scoring[sym] = false;
+    render();
+  }
+  const chanceText = x => x.chance == null ? '' : t(x.hit > 0 ? 'jr.chHit' : x.hit === 0 ? 'jr.chMiss' : 'jr.chWait', { c: Math.round(x.chance), h: x.hit });
+  function withChance(li, x) {
+    const s = chanceText(x);
+    if (s) { const e = document.createElement('span'); e.className = 'c'; e.textContent = s; li.appendChild(e); }
+    return li;
+  }
+
+  function renderCompare() {
+    const r = Journal.compare(scopeSyms().flatMap(buys), Date.now() / 1000), box = $('jr-cmp'), pc = x => Math.round(x) + ' %';
+    box.hidden = !r.n && !r.waiting;
+    const body = $('jr-cmp-body'); body.textContent = '';
+    for (const b of r.bands.length > 1 ? r.bands.concat(Object.assign({ all: true }, r)) : r.bands) {
+      const tr = document.createElement('tr'); if (b.all) tr.className = 'me';
+      for (const [tag, x] of [['th', t(b.all ? 'jr.cAll' : b.min === 80 ? 'jr.c80' : b.min === 70 ? 'jr.c70' : 'jr.c0')], ['td', b.n], ['td', pc(b.said)], ['td', pc(b.got)]]) { const e = document.createElement(tag); e.textContent = x; tr.appendChild(e); }
+      body.appendChild(tr);
+    }
+    $('jr-cmp-table').hidden = !r.n;
+    $('jr-cmp-note').textContent = [r.n && r.n < 30 ? t('jr.cFew') : '', r.waiting ? t(r.waiting === 1 ? 'jr.cWait1' : 'jr.cWait', { n: r.waiting }) : '', r.calc ? t('jr.cCalc') : ''].filter(Boolean).join(' ');
+  }
 
   // ---------- rendu ----------
   function rows() {
@@ -100,6 +148,7 @@
     renderDay(days);
     renderApp(opens, all);
     renderMine();
+    renderCompare();
   }
 
   /** Premier mois consultable : début de la strategy rejouée, ou votre plus ancien trade. */
@@ -127,7 +176,7 @@
     const cur = r.quote && r.quote !== 'USDT' ? '\u00a0' + (r.quote === 'EUR' ? '€' : r.quote) : '';
     const li = li4(`${App.coin(r.sym)} ${App.price(r.entry)} → ${App.price(r.exit)}${cur}`, `${eurStr(r.pnlEur)}  ${App.pct(r.pnlPct)}`, `${App.date(r.entryTime)} → ${App.date(r.exitTime)}`, t(r.source === 'app' ? 'jr.app' : 'jr.me'), r.source);
     li.children[1].classList.add(cls(r.pnlEur) || 'x');
-    return li;
+    return withChance(li, r);
   }
 
   function renderDay(days) {
@@ -146,7 +195,9 @@
     const ol = $('jr-mine');
     ol.textContent = '';
     const mine = Journal.fromMine(prefs.journal.slice().sort((a, b) => b.sellTime - a.sellTime));
-    if (!mine.length) { const li = document.createElement('li'); li.className = 'more'; li.textContent = t('jr.mineEmpty'); ol.appendChild(li); return; }
+    const open = scopeSyms().flatMap(sym => App.held(sym).map(x => ({ sym, x })));
+    for (const { sym, x } of open) ol.appendChild(withChance(li4(`${App.coin(sym)} ${App.price(x.entry)}`, t('jr.appOpen'), x.time ? t('jr.appSince', { d: App.date(x.time) }) : '', t('st.sell', { p: App.price(Ladder.sellPrice(App.cfg(), x.entry)) }), 'me'), x));
+    if (!mine.length && !open.length) { const li = document.createElement('li'); li.className = 'more'; li.textContent = t('jr.mineEmpty'); ol.appendChild(li); return; }
     for (const r of mine) {
       const li = tradeLi(r);
       const del = document.createElement('button');
@@ -247,7 +298,7 @@
     });
   });
   App.on('tab', tab => { if (tab === 'journal') refresh(); });
-  App.on('sim', () => render());
+  App.on('sim', sym => { render(); if (!$('view-journal').hidden) score(sym); });
   App.on('capital', () => { if (!$('view-journal').hidden) refresh(); });
   App.on('journal', () => { if (!$('view-journal').hidden) render(); });
   I18n.onChange(() => render());

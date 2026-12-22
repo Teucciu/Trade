@@ -37,8 +37,43 @@
       return {
         source: 'me', id: t.id, sym: t.sym, entryTime: t.buyTime, exitTime: t.sellTime, entry: t.entry, exit: t.exit,
         amount: t.amount, quote: t.quote || 'USDT', pnlPct: r.pnlPct, pnlUsdt: r.pnlUsdt, pnlEur: r.pnlUsdt * (t.eurRate > 0 ? t.eurRate : 1), eurKnown: t.eurRate > 0,
+        chance: t.chance, hit: t.hit,
       };
     });
+  }
+
+  // ---------- chance annoncée à l'achat, et ce qui est arrivé ----------
+  const WAIT = 72 * 3600; // la chance porte sur +2 % net en 3 jours
+  const buyTime = x => x.buyTime || x.time || 0;
+  /** L'heure d'achat est connue (un ajout à la main ne donne que la date de vente). */
+  const timed = x => buyTime(x) > 0 && (x.chance != null || x.sellTime == null || x.sellTime > buyTime(x));
+
+  /**
+   * +2 % net atteint dans les 3 jours ? x : achat (détenu ou vendu) ; candles : bougies 1h en USDT ; x.fx : prix payé en € pour 1 USDT.
+   * L'heure de l'achat ne compte pas (son plus haut a pu venir avant).
+   * → nombre d'heures (au plus), 0 si raté, undefined si on ne sait pas encore.
+   */
+  function outcome(x, candles, gainPct) {
+    const t = buyTime(x), k = (1 + (gainPct || 2) / 100) / (1 - (x.feePct == null ? 0.1 : x.feePct) / 100) ** 2;
+    const hours = s => Math.max(1, Math.ceil(s / 3600));
+    let hit = x.exit >= x.entry * k && x.sellTime - t <= WAIT ? hours(x.sellTime - t) : Infinity;
+    if (candles.length && candles[0].time <= t) {
+      const c = candles.find(q => q.time > t && q.time < t + WAIT && q.high >= (x.entry / (x.fx || 1)) * k);
+      if (c) hit = Math.min(hit, hours(c.time + 3600 - t));
+      else if (hit === Infinity && candles[candles.length - 1].time >= t + WAIT) return 0;
+    }
+    return hit === Infinity ? undefined : hit;
+  }
+
+  /**
+   * Annoncé contre arrivé. Seuls les achats de plus de 3 jours comptent : les réussites arrivent plus vite que les échecs.
+   * → { n, wins, said, got, waiting, calc, bands: [{ min, max, n, wins, said, got }] } (said, got en %).
+   */
+  function compare(list, now) {
+    const all = list.filter(x => timed(x) && x.chance != null), old = all.filter(x => buyTime(x) + WAIT <= now && x.hit != null);
+    const sum = l => { const wins = l.filter(x => x.hit > 0).length; return { n: l.length, wins, said: l.reduce((a, x) => a + x.chance, 0) / l.length, got: (100 * wins) / l.length }; };
+    const bands = [[80, 101], [70, 80], [0, 70]].map(([min, max]) => Object.assign({ min, max }, sum(old.filter(x => x.chance >= min && x.chance < max)))).filter(b => b.n);
+    return Object.assign(sum(old), { waiting: all.length - old.length, calc: old.filter(x => x.calc).length, bands });
   }
 
   /** { 'AAAA-MM-JJ': { app, me, appN, meN, appWins, meWins, trades } } */
@@ -137,7 +172,7 @@
     return { list: res, added, skipped };
   }
 
-  const api = { tradeResult, dayKey, fromBacktest, fromMine, daily, monthTotals, monthGrid, parseImport, mergeImport };
+  const api = { WAIT, buyTime, timed, outcome, compare, tradeResult, dayKey, fromBacktest, fromMine, daily, monthTotals, monthGrid, parseImport, mergeImport };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Journal = api;
 })(typeof window !== 'undefined' ? window : globalThis);
