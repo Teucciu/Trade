@@ -55,8 +55,7 @@
       const done = s.slots.find(x => x.kind === 'held' && x.tranche && !x.free && s.price >= x.sell);
       if (done) return ['buy', t('v.sold', { p: App.price(done.sell) }), t('v.soldSub')];
       const nx = s.slots.find(x => x.next), first = s.slots.filter(x => x.kind === 'held' && (prefs.allIn || !x.tranche.free)).reduce((a, x) => (x.sell < a.sell ? x : a));
-      const half = s.live && Direct.far(s.live, 50, 24, 1);
-      return ['hold', t('v.hold', { p: App.price(first.sell) }), [first.live && first.live.sell ? t('v.live', { c: Math.floor(first.live.sell) }) : '', half ? t('v.half', { p: App.price(half) }) : '', nextText(s, nx)].filter(Boolean).join(' ')];
+return ['hold', t('v.hold', { p: App.price(first.sell) }), nextText(s, nx)];
     }
     if (s.away) return ['hold', t('v.away', { c: App.coin(s.away) }), t('v.awaySub', { c: App.coin(s.away) })];
     const c = Math.floor(v.chance);
@@ -65,11 +64,27 @@
     return ['wait', t('v.wait'), t('v.waitSub', { c: Math.floor(s.rb.best.chance) })];
   }
 
+  /** Position en cours : la chance de vendre, celle de repasser d'abord par l'achat, et jusqu'où ça peut bouger des deux côtés. */
+  function renderHold(box, s) {
+    const x = s.slots.filter(q => q.kind === 'held' && s.mine.includes(q.tranche)).reduce((a, q) => (q.sell < a.sell ? q : a));
+    if (!x.live || !x.live.sell) { box.hidden = true; return; }
+    const row = (id, title, c, cls) => {
+      const d = el('div', 'way' + cls), h = el('p', 'duo'), m = el('div', 'meter'); d.id = id;
+      h.append(el('span', '', title), el('b', '', Math.floor(c) + ' %')); m.innerHTML = `<i style="width:${Math.floor(c)}%"></i>`;
+      d.append(h, m); box.append(d);
+    };
+    row('ho-sell', t('ho.sell'), x.live.sell, ' ok');
+    if (x.live.back != null) row('ho-back', t('ho.back'), x.live.back, '');
+    const u = Direct.far(s.live, 50, 24, 1), d = Direct.far(s.live, 50, 24, -1);
+    if (u && d) { const p = el('p', 'fine', t('ho.range', { u: App.price(u), d: App.price(d) })); p.id = 'ho-range'; box.append(p); }
+  }
+
   /** « J'achète maintenant ou j'attends ? » : la chance de chaque choix, le risque d'être bloqué, et celui de louper la hausse. */
   function renderChoice(s) {
     const box = $('choice'), v = s.verdict;
-    box.textContent = ''; box.hidden = !v || !s.live || s.mine.length > 0;
+    box.textContent = ''; box.hidden = !v || !s.live;
     if (box.hidden) return;
+    if (s.mine.length) return renderHold(box, s);
     const row = (title, chance, sub, id) => {
       const d = el('div', 'way' + (chance >= Rebound.MIN ? ' ok' : '')), h = el('p', 'duo'), m = el('div', 'meter'); d.id = id;
       h.append(el('span', '', title), el('b', '', Math.floor(chance) + ' %'));

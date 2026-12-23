@@ -1,0 +1,53 @@
+RISQUE DE REPASSER PAR SON PRIX D'ACHAT (23 décembre 2026)
+Question : le risque affiché sur une position (Direct.first) est-il juste, et peut-on faire mieux ?
+Scripts : scripts/retour/ (back.js BTC|ETH partie parties ; bilan.py ; mieux.py ; autres.js). Bougies 5 min, BTC et ETH, juillet 2020 à décembre 2026, une heure sur trois.
+=> Juste à 1 point près dans les deux périodes. 18 mesures (agitation, élan, volume, place dans le mois, heure) n'ajoutent rien sur 2024-26 : à distance égale, classement 0,51 (0,50 = hasard).
+
+2020-23 n 102370
+ achat 0.3 % sous le prix, vente 1.90 % au-dessus | annoncé 72h 86.3  arrivé 72h 86.8 | annoncé sans limite (normalisé) 86.5  arrivé avant la vente 86.8 ±0.9 | simple distance 86.3
+ achat 0.6 % sous le prix, vente 1.59 % au-dessus | annoncé 72h 72.9  arrivé 72h 72.6 | annoncé sans limite (normalisé) 73.2  arrivé avant la vente 72.8 ±1.4 | simple distance 72.6
+ achat 1.0 % sous le prix, vente 1.18 % au-dessus | annoncé 72h 54.0  arrivé 72h 54.3 | annoncé sans limite (normalisé) 54.4  arrivé avant la vente 54.6 ±1.8 | simple distance 54.2
+ achat 1.4 % sous le prix, vente 0.77 % au-dessus | annoncé 72h 34.8  arrivé 72h 35.3 | annoncé sans limite (normalisé) 35.0  arrivé avant la vente 35.5 ±1.6 | simple distance 35.6
+ achat 1.8 % sous le prix, vente 0.36 % au-dessus | annoncé 72h 16.5  arrivé 72h 16.4 | annoncé sans limite (normalisé) 16.6  arrivé avant la vente 16.5 ±1.0 | simple distance 16.8
+  annoncé 30-40: 34.9 → 72h 35.2, avant la vente 35.5 (n 20382)
+  annoncé 50-60: 54.0 → 72h 54.2, avant la vente 54.6 (n 20414)
+  annoncé 70-80: 72.9 → 72h 72.6, avant la vente 72.7 (n 20292)
+  annoncé 80-90: 86.3 → 72h 86.8, avant la vente 86.8 (n 20437)
+  Brier avant la vente : app 0.1852 normalisé 0.1852 distance 0.1852
+2024-26 n 86872
+ achat 0.3 % sous le prix, vente 1.90 % au-dessus | annoncé 72h 86.0  arrivé 72h 85.5 | annoncé sans limite (normalisé) 86.2  arrivé avant la vente 85.6 ±1.0 | simple distance 86.3
+ achat 0.6 % sous le prix, vente 1.59 % au-dessus | annoncé 72h 72.7  arrivé 72h 71.9 | annoncé sans limite (normalisé) 73.1  arrivé avant la vente 72.0 ±1.6 | simple distance 72.6
+ achat 1.0 % sous le prix, vente 1.18 % au-dessus | annoncé 72h 53.9  arrivé 72h 53.9 | annoncé sans limite (normalisé) 54.3  arrivé avant la vente 54.0 ±2.0 | simple distance 54.2
+ achat 1.4 % sous le prix, vente 0.77 % au-dessus | annoncé 72h 34.9  arrivé 72h 35.4 | annoncé sans limite (normalisé) 35.1  arrivé avant la vente 35.5 ±1.8 | simple distance 35.6
+ achat 1.8 % sous le prix, vente 0.36 % au-dessus | annoncé 72h 16.7  arrivé 72h 17.9 | annoncé sans limite (normalisé) 16.8  arrivé avant la vente 18.0 ±1.3 | simple distance 16.8
+  annoncé 30-40: 34.9 → 72h 35.5, avant la vente 35.5 (n 17309)
+  annoncé 50-60: 53.9 → 72h 53.9, avant la vente 54.0 (n 17367)
+  annoncé 70-80: 72.7 → 72h 72.0, avant la vente 72.0 (n 17308)
+  annoncé 80-90: 86.0 → 72h 85.5, avant la vente 85.5 (n 17361)
+  Brier avant la vente : app 0.19 normalisé 0.1901 distance 0.19
+
+Autres chances du suivi (annoncé, arrivé)
+BTC 2020-23 1 chance sur 2 en bas annoncé 50.0 arrivé 52.2 n 7678
+BTC 2020-23 1 chance sur 2 en haut annoncé 50.0 arrivé 52.2 n 7678
+BTC 2020-23 vente sous 7 j, prix 0 % au-dessus de l'achat annoncé 74.0 arrivé 76.9 n 7678
+BTC 2020-23 vente sous 7 j, prix 1 % au-dessus de l'achat annoncé 85.5 arrivé 87.6 n 7678
+BTC 2020-23 vente sous 7 j, prix 1 % sous l'achat annoncé 63.8 arrivé 64.7 n 7678
+BTC 2020-23 vente sous 7 j, prix 1.4 % au-dessus de l'achat annoncé 90.3 arrivé 91.8 n 7678
+BTC 2024-26 1 chance sur 2 en bas annoncé 50.0 arrivé 53.2 n 6474
+BTC 2024-26 1 chance sur 2 en haut annoncé 50.0 arrivé 51.9 n 6474
+BTC 2024-26 vente sous 7 j, prix 0 % au-dessus de l'achat annoncé 68.1 arrivé 67.6 n 6474
+BTC 2024-26 vente sous 7 j, prix 1 % au-dessus de l'achat annoncé 81.9 arrivé 82.8 n 6474
+BTC 2024-26 vente sous 7 j, prix 1 % sous l'achat annoncé 56.4 arrivé 55.8 n 6474
+BTC 2024-26 vente sous 7 j, prix 1.4 % au-dessus de l'achat annoncé 87.8 arrivé 88.3 n 6474
+ETH 2020-23 1 chance sur 2 en bas annoncé 50.0 arrivé 52.6 n 7678
+ETH 2020-23 1 chance sur 2 en haut annoncé 50.0 arrivé 52.4 n 7678
+ETH 2020-23 vente sous 7 j, prix 0 % au-dessus de l'achat annoncé 79.6 arrivé 79.9 n 7678
+ETH 2020-23 vente sous 7 j, prix 1 % au-dessus de l'achat annoncé 89.0 arrivé 89.2 n 7678
+ETH 2020-23 vente sous 7 j, prix 1 % sous l'achat annoncé 70.8 arrivé 71.0 n 7678
+ETH 2020-23 vente sous 7 j, prix 1.4 % au-dessus de l'achat annoncé 92.8 arrivé 93.4 n 7678
+ETH 2024-26 1 chance sur 2 en bas annoncé 50.0 arrivé 51.4 n 6474
+ETH 2024-26 1 chance sur 2 en haut annoncé 50.0 arrivé 50.7 n 6474
+ETH 2024-26 vente sous 7 j, prix 0 % au-dessus de l'achat annoncé 77.5 arrivé 76.5 n 6474
+ETH 2024-26 vente sous 7 j, prix 1 % au-dessus de l'achat annoncé 88.0 arrivé 86.1 n 6474
+ETH 2024-26 vente sous 7 j, prix 1 % sous l'achat annoncé 67.7 arrivé 67.1 n 6474
+ETH 2024-26 vente sous 7 j, prix 1.4 % au-dessus de l'achat annoncé 92.1 arrivé 90.7 n 6474

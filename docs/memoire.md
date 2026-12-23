@@ -638,3 +638,9 @@ Indicateur TradingView donné par l'utilisateur (Pine v6, non recopié dans le d
 
 - **Interrupteur « ALL IN »** en haut de l'accueil (`prefs.allIn`, gardé par `migrate.js`) : un seul achat avec tout le capital (`Ladder.buyEur`), puis plus rien tant qu'il n'est pas vendu, y compris sur l'autre crypto (`state().away`). Le Journal « l'app » et le test de l'onglet Stratégie restent en 3 paliers.
 - **« + Ma position »** : prix, montant (USDC ou €), date et heure ; la vente à poser s'affiche dès que le prix est tapé. Une position déjà enregistrée est refusée (prix à 0,2 % près, montant à 2 % près). « J'ai acheté » utilise le même formulaire, prérempli.
+
+## 39. Version 42 (23 déc. 2026) : la position montrée des deux côtés
+
+- **Demande** : « très petite chance de repasser par mon prix d'achat, mais on y est repassé ». L'app annonçait 35 à 41 % ; c'est arrivé.
+- **Contrôle** : 189 000 cas, 35 % annoncés, 35,5 % arrivés, et juste à 1 point près à toutes les distances. Rien ne prévoit mieux (logistique, arbres, 18 mesures). Ne pas retenter sans idée neuve. Chiffres : `recherche/2026-12-23-retour-au-prix-d-achat.txt`.
+- **Le vrai défaut était l'affichage** : le haut de l'accueil donnait seulement la hausse possible (« une chance sur deux de toucher… »), le risque de retour était en bas. `renderHold` (home-view.js) montre maintenant ensemble : vente sous 7 jours, retour par l'achat, et le prix à une chance sur deux en haut **et** en bas.
