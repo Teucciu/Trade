@@ -21,7 +21,10 @@
   // OKX : 20 requêtes / 2 s sur l'historique → au moins 105 ms entre deux requêtes ; retryMs : attente avant de réessayer
   const config = { pauseMs: 105, retryMs: 1000, retries: 3 };
 
-  const instId = symbol => symbol.replace(/USDT$/, '-USDT');
+  /** Marché OKX d'une crypto de l'app ('BTCUSDT', nom interne) : celui où l'utilisateur trade, en USDC. Un nom complet ('BTC-EUR') passe tel quel. */
+  const instId = symbol => (symbol.includes('-') ? symbol : symbol.replace(/USDT$/, '-USDC'));
+  /** Marché lu par le calcul des chances (pair.js) : USDT. */
+  const model = symbol => symbol.replace(/USDT$/, '-USDT');
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   // File unique pour toutes les requêtes (chart + backtest en même temps) : chacune attend son tour,
   // seulement le reste du délai minimum depuis la précédente.
@@ -70,7 +73,7 @@
     }
   }
 
-  /** Dernier prix d'un marché OKX, ex. 'USDT-EUR' (taux de conversion). */
+  /** Dernier prix d'un marché OKX, ex. 'USDC-EUR' (taux de conversion). */
   async function fetchTicker(id) {
     const data = await getJson(`/ticker?instId=${id}`);
     const last = data && data[0] ? +data[0].last : NaN;
@@ -79,9 +82,9 @@
   }
 
   // pas de prix et de quantité OKX (spot) ; quantité affichée arrondie vers le bas
-  const LOTS = { BTCUSDT: { pdec: 1, qdec: 5, min: 0.00001 }, ETHUSDT: { pdec: 2, qdec: 4, min: 0.0001 } };
+  const LOTS = { BTCUSDT: { pdec: 1, qdec: 5, min: 0.00001 }, ETHUSDT: { pdec: 2, qdec: 4, min: 0.001 } };
   /**
-   * Ordre limite prêt à saisir sur OKX. Achat : `amount` = budget en USDT, prix arrondi vers le bas.
+   * Ordre limite prêt à saisir sur OKX. Achat : `amount` = budget en USDC, prix arrondi vers le bas.
    * Vente : `amount` = quantité détenue, prix arrondi vers le haut (jamais sous l'objectif).
    */
   function limitOrder(symbol, side, price, amount) {
@@ -212,7 +215,7 @@
     };
   }
 
-  const api = { BAR, INTERVAL_MS, countdown, config, instId, parseRow, parseWs, parseTrade, fetchCandles, fetchHistory, fetchTicker, limitOrder, subscribe, subscribeTrades };
+  const api = { BAR, INTERVAL_MS, countdown, config, instId, model, parseRow, parseWs, parseTrade, fetchCandles, fetchHistory, fetchTicker, limitOrder, subscribe, subscribeTrades };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Market = api;
 })(typeof window !== 'undefined' ? window : globalThis);

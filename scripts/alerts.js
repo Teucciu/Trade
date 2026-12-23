@@ -13,16 +13,17 @@ const Market = require('../okx.js');
 const Alerts = require('../alerts.js');
 const Ladder = require('../ladder.js');
 const Rebound = require('../rebound.js');
+const Pair = require('../pair.js');
 
 const SYMS = ['BTCUSDT', 'ETHUSDT'];
 const APP_URL = 'https://teucciu.github.io/Trade/';
 const STATE = process.env.ALERTS_STATE || path.join(process.cwd(), '.alerts-state.json');
 
 // OKX d'abord (mêmes prix que l'app) ; si OKX refuse ce serveur, les bougies publiques de Binance (presque identiques)
-async function candles(sym, interval, limit) {
-  try { return await Market.fetchCandles(sym, interval, limit); } catch (e) {
-    const res = await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${sym}&interval=${interval}&limit=${Math.min(1000, limit)}`);
-    if (!res.ok) throw new Error(`bougies ${sym} ${interval} : OKX et Binance indisponibles (${res.status})`);
+async function candles(id, interval, limit) {
+  try { return await Market.fetchCandles(id, interval, limit); } catch (e) {
+    const res = await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${id.replace('-', '')}&interval=${interval}&limit=${Math.min(1000, limit)}`);
+    if (!res.ok) throw new Error(`bougies ${id} ${interval} : OKX et Binance indisponibles (${res.status})`);
     return (await res.json()).map(r => ({ time: Math.floor(r[0] / 1000), open: +r[1], high: +r[2], low: +r[3], close: +r[4], volume: +r[5] }));
   }
 }
@@ -59,12 +60,13 @@ async function main() {
   const out = [];
   const data = {};
   await Promise.all(SYMS.map(async sym => {
-    const [h1, d1] = await Promise.all([candles(sym, '1h', Rebound.WARM + 40), candles(sym, '1d', Rebound.DAILY)]);
-    data[sym] = { h1, daily: d1.slice(0, -1) };
+    const m = Market.model(sym), [h1, d1, usdc] = await Promise.all([candles(m, '1h', Rebound.WARM + 40), candles(m, '1d', Rebound.DAILY), candles(Market.instId(sym), '1h', 3)]);
+    const k = Pair.ratio(h1, usdc) || 1; // calcul sur USDT, prix annoncés en USDC, comme dans l'app
+    data[sym] = { h1: Pair.scale(h1, k), daily: Pair.scale(d1.slice(0, -1), k), price: usdc[usdc.length - 1].close };
   }));
   SYMS.forEach(sym => {
-    const h1 = data[sym].h1, sig = Alerts.signal({ h1, daily: data[sym].daily, price: h1[h1.length - 1].close, btc: sym === 'BTCUSDT' ? null : data.BTCUSDT });
-    console.log(`${sym} ${h1[h1.length - 1].close} : ${sig ? `${sig.type} ${fmt(sig.level)} (${Math.round(sig.chance)} %)` : 'pas de zone'}`);
+    const h1 = data[sym].h1, sig = Alerts.signal({ h1, daily: data[sym].daily, price: data[sym].price, btc: sym === 'BTCUSDT' ? null : data.BTCUSDT });
+    console.log(`${sym} ${data[sym].price} : ${sig ? `${sig.type} ${fmt(sig.level)} (${Math.round(sig.chance)} %)` : 'pas de zone'}`);
     if (Alerts.shouldSend(state, sym, sig, now)) out.push(Object.assign(message(sym, sig, lang), { tag: sym }));
   });
   if (cfg && cfg.sub && out.length) {

@@ -49,7 +49,7 @@
     return slots;
   }
 
-  /** Part achetée : montant en USDT, quantité nette des frais d'achat. */
+  /** Part achetée : montant en USDC (champ amountUsdt, nom d'origine), quantité nette des frais d'achat. */
   function buyTranche(c, id, price, amountUsdt, time) {
     return { id, entry: price, amountUsdt, qty: (amountUsdt * (1 - c.feePct / 100)) / price, time };
   }
@@ -60,7 +60,7 @@
     return { usdt, pct: (usdt / tr.amountUsdt) * 100 };
   }
 
-  /** Positions détenues au format lu par le widget iPhone « Ma position » (data.json) : prix et montants en USDT, heures en ms. */
+  /** Positions détenues au format lu par le widget iPhone « Ma position » (data.json) : prix et montants en USDC, heures en ms. */
   function widget(held, now) {
     const positions = Object.keys(held || {}).flatMap(sym => (held[sym] || []).map(x => ({ coin: sym.replace('USDT', ''), entry: +(+x.entry).toFixed(2), amount: +(+x.amountUsdt).toFixed(2), time: x.time ? x.time * 1000 : null })));
     return { at: new Date(now).toISOString().slice(0, 19) + 'Z', positions };

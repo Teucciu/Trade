@@ -10,8 +10,8 @@ function boot() {
   const ctx = {
     console, Date, Math, Promise, setTimeout, setInterval: () => 0, document: { addEventListener() {}, hidden: false },
     App: { prefs: { symbol: 'BTCUSDT' }, SYMBOLS: ['BTCUSDT', 'ETHUSDT'], cfg: () => require('../ladder.js').normalize({}), on: (e, f) => { (handlers[e] = handlers[e] || []).push(f); }, emit: (e, v) => (handlers[e] || []).forEach(f => f(v)) },
-    Market: { fetchCandles: async (s, iv, n) => { calls.candles++; return mk(n, iv === '1d' ? 86400 : H); }, fetchHistory: async () => { calls.history++; return { candles: mk(1600, H) }; } },
-    Rebound: require('../rebound.js'), Phase: require('../phase.js'),
+    Market: { model: s => s.replace('USDT', '-USDT'), fetchCandles: async (s, iv, n) => { calls.candles++; return mk(n, iv === '1d' ? 86400 : H); }, fetchHistory: async () => { calls.history++; return { candles: mk(1600, H) }; } },
+    Rebound: require('../rebound.js'), Phase: require('../phase.js'), Pair: require('../pair.js'),
   };
   ctx.window = ctx;
   vm.runInNewContext(fs.readFileSync(__dirname + '/../feed.js', 'utf8'), ctx);
@@ -25,11 +25,11 @@ test('feed : pas de boucle entre load et sim, une seule requête d\'historique',
   ctx.App.emit('start');
   await new Promise(r => setTimeout(r, 400));
   assert.ok(ctx.Feed.simState('BTCUSDT').res, 'simulation prête');
-  assert.equal(calls.history, 1);
-  assert.equal(calls.candles, 4); // 1h et jour, pour BTC et ETH
+  assert.equal(calls.history, 2); // USDT et USDC
+  assert.equal(calls.candles, 6); // 1h, jour et heure USDC, pour BTC et ETH
   await Promise.all([ctx.Feed.load('BTCUSDT'), ctx.Feed.load('BTCUSDT'), ctx.Feed.sim('BTCUSDT')]);
-  assert.equal(calls.history, 1);
-  assert.equal(calls.candles, 4); // déjà à jour : rien à redemander
+  assert.equal(calls.history, 2); // USDT et USDC
+  assert.equal(calls.candles, 6); // déjà à jour : rien à redemander
   assert.ok(ctx.Feed.get('ETHUSDT').rb);
 });
 
@@ -48,7 +48,7 @@ test('feed : une bougie 1h périmée est rechargée', async () => {
   const d = ctx.Feed.get('BTCUSDT');
   d.h1 = d.h1.slice(0, -2);
   await ctx.Feed.load('BTCUSDT');
-  assert.equal(calls.candles, 5);
+  assert.equal(calls.candles, 8);
   assert.equal(Math.floor(d.h1[d.h1.length - 1].time / 3600), Math.floor(Date.now() / 3600e3));
 });
 
@@ -69,4 +69,18 @@ test('feed : une grosse bougie en cours change la note tout de suite, à l\'appu
   ctx.Market.fetchCandles = async () => { throw new Error('coupure'); };
   await F.refresh('BTCUSDT', true); // coupure : la dernière note reste
   assert.equal(d.rb.f.open, open * 1.06);
+});
+
+test('feed : calcul sur USDT, prix affichés et rejoués en USDC', async () => {
+  const { ctx } = boot(), M = ctx.Market, c0 = M.fetchCandles, h0 = M.fetchHistory, K = 0.998;
+  const conv = (s, rows) => (s.includes('-') ? rows : require('../pair.js').scale(rows, K));
+  M.fetchCandles = async (s, iv, n) => conv(s, (await c0(s, iv, 1600)).slice(-n));
+  M.fetchHistory = async s => ({ candles: conv(s, (await h0()).candles) });
+  ctx.App.emit('start');
+  await new Promise(r => setTimeout(r, 500));
+  const d = ctx.Feed.get('BTCUSDT'), n = d.raw.length - 1;
+  assert.ok(Math.abs(d.k - K) < 1e-9 && Math.abs(d.h1[n].close / d.raw[n].close - K) < 1e-9);
+  assert.ok(Math.abs(d.rb.f.open / d.raw[n].close - K) < 1e-9);
+  const t = d.raw[n - 30].time, p = await ctx.Feed.past('BTCUSDT', [t]), row = p.h.find(x => x.time === t);
+  assert.ok(Math.abs(p.at(t).open / row.open - 1) < 1e-9);
 });

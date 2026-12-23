@@ -36,7 +36,7 @@
       const r = tradeResult(t);
       return {
         source: 'me', id: t.id, sym: t.sym, entryTime: t.buyTime, exitTime: t.sellTime, entry: t.entry, exit: t.exit,
-        amount: t.amount, quote: t.quote || 'USDT', pnlPct: r.pnlPct, pnlUsdt: r.pnlUsdt, pnlEur: r.pnlUsdt * (t.eurRate > 0 ? t.eurRate : 1), eurKnown: t.eurRate > 0,
+        amount: t.amount, quote: t.quote || 'USDC', pnlPct: r.pnlPct, pnlUsdt: r.pnlUsdt, pnlEur: r.pnlUsdt * (t.eurRate > 0 ? t.eurRate : 1), eurKnown: t.eurRate > 0,
         chance: t.chance, hit: t.hit,
       };
     });

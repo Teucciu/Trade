@@ -7,7 +7,7 @@
   const $ = id => document.getElementById(id);
   const t = (k, v) => I18n.t(k, v);
   const prefs = App.prefs;
-  const part = () => { const r = App.rate(); return r ? Ladder.trancheEur(App.cfg()) / r : null; }; // une part, en USDT
+  const part = () => { const r = App.rate(); return r ? Ladder.trancheEur(App.cfg()) / r : null; }; // une part, en USDC
   const MAYBE = 70; // % : à partir de là, acheter sans attendre la zone se défend (docs/memoire.md §23)
   let shown = null, prev = null;
 
@@ -97,7 +97,7 @@
     if (box.hidden) return;
     const c = App.cfg(), o = u ? Market.limitOrder(prefs.symbol, 'buy', nx.buy, u) : null;
     box.textContent = '';
-    box.append(el('h2', '', t(nx.buy >= s.price ? 'or.now' : nx.start ? 'or.title' : 'or.next', { n: nx.n })));
+    box.append(el('h2', '', t(nx.buy >= s.price ? 'or.now' : nx.start ? 'or.title' : 'or.next', { n: nx.n, c: App.coin() })));
     const row = el('div', 'copies');
     row.append(copyBtn(t('or.price'), App.exact(o ? o.price : nx.buy), String(o ? o.price : nx.buy)));
     if (o) row.append(copyBtn(t('or.qty', { c: App.coin() }), App.num(o.qty, prefs.symbol === 'BTCUSDT' ? 5 : 4), String(o.qty)));
@@ -237,7 +237,7 @@
   window.HomeView = { state, lines, chanceAt, render, part };
 
   async function eur() {
-    try { prefs.eur = { rate: await Market.fetchTicker('USDT-EUR'), time: Date.now() }; App.save(); key = ''; onPrice(ChartView.price()); App.emit('eur'); } catch (e) { /* dernier taux connu gardé */ }
+    try { prefs.eur = { rate: await Market.fetchTicker('USDC-EUR'), time: Date.now() }; App.save(); key = ''; onPrice(ChartView.price()); App.emit('eur'); } catch (e) { /* dernier taux connu gardé */ }
   }
   const all = () => { if (!$('price')) return; key = ''; onPrice(ChartView.price()); render(); renderApp(); };
 

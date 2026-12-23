@@ -625,3 +625,11 @@ Indicateur TradingView donné par l'utilisateur (Pine v6, non recopié dans le d
 
 - L'utilisateur met souvent tout en un seul achat. L'app le comptait pour 1 palier sur 3 (ou « hors stratégie » s'il était importé) et proposait encore d'acheter. Chaque achat note maintenant ses parts (`Ladder.partsOf`) ; à 3, l'accueil affiche seulement « Prochaine vente à … ».
 - Une position ouverte importée compte comme un achat fait dans l'app, et peut l'être en même temps que la vente de la précédente. OKX BTC/USDC peut s'écarter un moment de BTC/USDT (23 déc. 3 h 35 : 46 477 contre 46 700 au plus bas) : l'app suit USDT, l'utilisateur trade en USDC.
+
+## 37. Version 40 (23 déc. 2026) : prix BTC/USDC et ETH/USDC
+
+- L'utilisateur trade uniquement en USDC. L'app suivait USDT : écart médian −0,09 % (−0,19 % à 0,01 %, soit ≈ 40 $ sur BTC), mais jusqu'à −0,48 % dans une mèche. Le 23 déc. à 3 h 35, son ordre USDC est passé alors que BTC/USDT n'était pas descendu jusque-là.
+- Affichage, ordres, ventes, positions, taux € et alertes : USDC. Calcul des chances : toujours sur les bougies USDT, puis prix ramenés en USDC (`pair.js`, médiane des 3 dernières bougies).
+- Pourquoi ne pas calculer sur USDC : marché ouvert le 21 août 2025, peu échangé au début (amplitude 1h ≈ 0,7 fois celle d'USDT), chances sous-estimées de 6 à 8 points jusqu'en février 2026, encore 1 à 3 points jusqu'en juillet ; depuis août 2026, moins de 1 point en moyenne.
+- Journal « l'app » : zones USDT ramenées en USDC heure par heure, achats et ventes sur les vraies bougies USDC. Test longue durée de l'onglet Stratégie et preuve depuis 2020 : toujours USDT (USDC n'a pas l'historique).
+- Scripts : `docs/recherche/scripts/usdc/` (`bougies.js BTC-USDC`, etc., puis `ecart.js BTC`).

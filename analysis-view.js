@@ -58,7 +58,7 @@
   function listen(sym) {
     quiet();
     trades = [];
-    stopTrades = Market.subscribeTrades(sym, k => { const old = Date.now() - WINDOW * 60e3; trades = trades.concat(k).filter(x => x.time > old); });
+    stopTrades = Market.subscribeTrades(Market.model(sym), k => { const old = Date.now() - WINDOW * 60e3; trades = trades.concat(k).filter(x => x.time > old); });
     timer = setInterval(renderLive, 2000);
   }
   function quiet() { if (stopTrades) stopTrades(); stopTrades = null; clearInterval(timer); }

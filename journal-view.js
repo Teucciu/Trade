@@ -173,7 +173,7 @@
   }
 
   function tradeLi(r) {
-    const cur = r.quote && r.quote !== 'USDT' ? '\u00a0' + (r.quote === 'EUR' ? '€' : r.quote) : '';
+    const cur = r.quote === 'EUR' ? '\u00a0€' : '';
     const li = li4(`${App.coin(r.sym)} ${App.price(r.entry)} → ${App.price(r.exit)}${cur}`, `${eurStr(r.pnlEur)}  ${App.pct(r.pnlPct)}`, `${App.date(r.entryTime)} → ${App.date(r.exitTime)}`, t(r.source === 'app' ? 'jr.app' : 'jr.me'), r.source);
     li.children[1].classList.add(cls(r.pnlEur) || 'x');
     return withChance(li, r);

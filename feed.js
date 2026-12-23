@@ -1,5 +1,5 @@
 /*
- * Données communes à tous les écrans, par actif : bougies 1h et jour (OKX), zone de rebond, phase du marché,
+ * Données communes à tous les écrans, par actif : bougies 1h et jour (OKX, USDT ramenées en USDC : pair.js), zone de rebond, phase du marché,
  * et la strategy rejouée depuis juillet 2026 (« l'app »).
  * Événement : 'feed' (actif) à chaque mise à jour ; 'sim' (actif) quand la strategy rejouée est prête.
  */
@@ -10,13 +10,18 @@
   const data = {}, sims = {}, BTC = 'BTCUSDT';
   let ready = false;
   const wanted = new Set(); // simulations demandées avant que les prix soient là
-  const get = sym => (data[sym] = data[sym] || { h1: null, daily: null, rb: null, phase: null, error: false });
+  const get = sym => (data[sym] = data[sym] || { h1: null, daily: null, raw: null, rawDaily: null, usdc: [], k: 1, rb: null, phase: null, error: false });
   const nowSec = () => Date.now() / 1000;
 
   function merge(old, fresh) {
     const by = new Map((old || []).map(k => [k.time, k]));
     for (const k of fresh) by.set(k.time, k);
     return [...by.values()].sort((a, b) => a.time - b.time);
+  }
+  /** d.raw, d.rawDaily : bougies USDT lues par le calcul ; d.h1, d.daily : les mêmes en prix USDC, pour tous les écrans. */
+  function convert(d, usdc) {
+    if (usdc) { d.usdc = merge(d.usdc, usdc).slice(-HOURS); d.k = Pair.ratio(d.raw, d.usdc) || d.k; }
+    d.h1 = Pair.scale(d.raw, d.k); d.daily = Pair.scale(d.rawDaily, d.k);
   }
   const fresh = d => !!d.h1 && Math.floor(d.h1[d.h1.length - 1].time / H) === Math.floor(nowSec() / H);
 
@@ -45,9 +50,9 @@
     if (!d.rb) return d;
     d.read = nowSec();
     try {
-      const rows = await Promise.all(all.map(s => Market.fetchCandles(s, '1h', 2)));
-      all.forEach((s, i) => { const x = get(s); x.h1 = merge(x.h1, rows[i]).slice(-HOURS); });
-      const p = d.h1[d.h1.length - 1].close;
+      const rows = await Promise.all(all.flatMap(s => [Market.fetchCandles(Market.model(s), '1h', 3), Market.fetchCandles(s, '1h', 3)]));
+      all.forEach((s, i) => { const x = get(s); x.raw = merge(x.raw, rows[2 * i]).slice(-HOURS); convert(x, rows[2 * i + 1]); });
+      const p = d.usdc[d.usdc.length - 1].close;
       if (force || moved(d, p) || nowSec() - d.noted > OLD) { note(sym, p); App.emit('feed', sym); }
     } catch (e) { /* la dernière note reste, on réessaie au prochain passage */ }
     return d;
@@ -61,17 +66,19 @@
       try {
         const btc = sym === BTC ? null : await load(BTC); // les autres cryptos sont notées avec le Bitcoin sous les yeux
         if (btc && (!btc.h1 || !btc.daily)) throw new Error('btc');
-        const day = Math.floor(nowSec() / 86400), old = [d.daily, d.h1];
-        if (!d.daily || d.day !== day) {
-          const k = await Market.fetchCandles(sym, '1d', Rebound.DAILY);
-          d.daily = k.filter(x => x.time + 86400 <= nowSec());
-          if (Math.floor(d.daily[d.daily.length - 1].time / 86400) === day - 1) d.day = day;
+        const day = Math.floor(nowSec() / 86400), old = [d.rawDaily, d.raw];
+        if (!d.rawDaily || d.day !== day) {
+          const k = await Market.fetchCandles(Market.model(sym), '1d', Rebound.DAILY);
+          d.rawDaily = k.filter(x => x.time + 86400 <= nowSec());
+          if (Math.floor(d.rawDaily[d.rawDaily.length - 1].time / 86400) === day - 1) d.day = day;
         }
         if (!fresh(d)) {
           const gap = d.h1 ? Math.ceil((nowSec() - d.h1[d.h1.length - 1].time) / H) + 2 : HOURS;
-          d.h1 = merge(d.h1, await Market.fetchCandles(sym, '1h', Math.min(HOURS, Math.max(3, gap)))).slice(-HOURS);
-        }
-        if (!d.rb || old[0] !== d.daily || old[1] !== d.h1) { d.start = null; note(sym); d.phase = Phase.now(d.h1, d.daily); }
+          const [raw, usdc] = await Promise.all([Market.fetchCandles(Market.model(sym), '1h', Math.min(HOURS, Math.max(3, gap))), Market.fetchCandles(sym, '1h', d.h1 ? Math.min(HOURS, Math.max(3, gap)) : 3)]);
+          d.raw = merge(d.raw, raw).slice(-HOURS);
+          convert(d, usdc);
+        } else if (old[0] !== d.rawDaily) convert(d);
+        if (!d.rb || old[0] !== d.rawDaily || old[1] !== d.raw) { d.start = null; note(sym); d.phase = Phase.now(d.h1, d.daily); }
         d.error = false;
       } catch (e) { d.error = true; }
       d.busy = null;
@@ -91,11 +98,11 @@
     if (!document.hidden && d.rb && fresh(d) && nowSec() - (d.read || 0) > 20) refresh(App.prefs.symbol);
   }
 
-  // bougies 1h depuis SIM_FROM, une seule demande à la fois par crypto
+  // bougies 1h depuis SIM_FROM (USDT pour le calcul, USDC pour les achats et les ventes), une seule demande à la fois par crypto
   function history(sym) {
     const s = (sims[sym] = sims[sym] || {});
-    if (!s.hist && !s.asking) s.asking = Market.fetchHistory(sym, '1h', (SIM_FROM - (Rebound.WARM + 2) * H) * 1000, null, 60000).then(r => { s.hist = r.candles; }).finally(() => { s.asking = null; });
-    return Promise.resolve(s.asking).then(() => (s.hist = merge(s.hist, get(sym).h1 || [])));
+    if (!s.hist && !s.asking) s.asking = Promise.all([Market.fetchHistory(Market.model(sym), '1h', (SIM_FROM - (Rebound.WARM + 2) * H) * 1000, null, 60000), Market.fetchHistory(sym, '1h', SIM_FROM * 1000, null, 60000)]).then(r => { s.hist = r[0].candles; s.usdc = r[1].candles; }).finally(() => { s.asking = null; });
+    return Promise.resolve(s.asking).then(() => { s.usdc = merge(s.usdc, get(sym).usdc); return (s.hist = merge(s.hist, get(sym).raw || [])); });
   }
 
   /** La strategy rejouée sur les prix OKX depuis SIM_FROM. → { trades, held, stats } */
@@ -110,9 +117,10 @@
         const d = await load(sym);
         if (!d.h1 || !d.daily) throw new Error('feed');
         await history(sym);
-        const btc = sym === BTC ? null : { h1: await history(BTC), daily: get(BTC).daily };
+        const btc = sym === BTC ? null : { h1: await history(BTC), daily: get(BTC).rawDaily };
         const h = s.hist.filter(k => k.time + H <= nowSec()); // heures terminées seulement
-        const r = Rebound.backtest(h, Rebound.levels(h, d.daily, btc), App.cfg(), { startIndex: Math.max(Rebound.WARM, h.findIndex(k => k.time >= SIM_FROM)) });
+        const u = Pair.align(h, s.usdc, d.k);
+        const r = Rebound.backtest(u.h, Pair.levels(Rebound.levels(h, d.rawDaily, btc), u.k), App.cfg(), { startIndex: Math.max(Rebound.WARM, h.findIndex(k => k.time >= SIM_FROM)) });
         s.res = { trades: r.trades, held: r.held, stats: r.stats };
         s.hour = Math.floor(nowSec() / H); s.error = false;
       } catch (e) { s.error = true; setTimeout(() => sim(sym), 20000); } // OKX limite les requêtes : on réessaie
@@ -127,10 +135,10 @@
   async function past(sym, times) {
     const d = await load(sym);
     if (!d.h1 || !d.daily) throw new Error('feed');
-    const h = await history(sym), btc = sym === BTC ? null : { h1: await history(BTC), daily: get(BTC).daily };
+    const h = await history(sym), btc = sym === BTC ? null : { h1: await history(BTC), daily: get(BTC).rawDaily }, u = Pair.align(h, sims[sym].usdc, d.k);
     const hour = t => Math.floor(t / H) * H, want = new Set(times.map(hour)), notes = new Map(), from = h.findIndex(k => want.has(k.time));
-    if (from >= 0) Rebound.each(h, d.daily, btc, (i, f) => { if (f && want.has(f.time)) notes.set(f.time, f); }, from);
-    return { h, at: t => notes.get(hour(t)) };
+    if (from >= 0) Rebound.each(h, d.rawDaily, btc, (i, f) => { if (f && want.has(f.time)) notes.set(f.time, Pair.priced(f, u.k[i])); }, from);
+    return { h: u.h, at: t => notes.get(hour(t)) };
   }
 
   window.Feed = { get, past, load, refresh, follow, sim, simState: sym => sims[sym] || {}, merge, SIM_FROM };

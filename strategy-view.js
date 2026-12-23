@@ -52,8 +52,8 @@
     try {
       const from = to - days * 864e5, warm = (Rebound.WARM + 2) * 3600e3;
       const get = async (s, k) => ({
-        h1: (await Market.fetchHistory(s, '1h', from - warm, x => { bar.value = ((k + x) / 2) * 0.9; }, 60000)).candles,
-        daily: (await Market.fetchHistory(s, '1d', from - Rebound.DAILY * 864e5, null, 60000)).candles.filter(q => (q.time + 86400) * 1000 <= to),
+        h1: (await Market.fetchHistory(Market.model(s), '1h', from - warm, x => { bar.value = ((k + x) / 2) * 0.9; }, 60000)).candles,
+        daily: (await Market.fetchHistory(Market.model(s), '1d', from - Rebound.DAILY * 864e5, null, 60000)).candles.filter(q => (q.time + 86400) * 1000 <= to),
       });
       const btc = await get('BTCUSDT', 0), eth = await get('ETHUSDT', 1); // ETH est noté avec le Bitcoin sous les yeux
       const r = Rebound.account([{ sym: 'BTCUSDT', h1: btc.h1, lv: Rebound.levels(btc.h1, btc.daily, null) }, { sym: 'ETHUSDT', h1: eth.h1, lv: Rebound.levels(eth.h1, eth.daily, btc) }], App.cfg(), from / 1000);

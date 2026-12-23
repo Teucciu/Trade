@@ -1,0 +1,4 @@
+const fs=require('fs');const inst=process.argv[2];const D=__dirname;
+const j=async u=>{for(let i=0;i<6;i++){try{const r=await (await fetch('https://www.okx.com/api/v5/market/'+u)).json();if(r.code==='0')return r.data;}catch(e){}await new Promise(r=>setTimeout(r,500*(i+1)));}throw Error(u)};
+(async()=>{for(const[bar,from]of[['1H',Date.UTC(2025,7,21,8)],['1Dutc',Date.UTC(2024,7,1)]]){let a=Date.now(),o=[];for(;;){const d=await j(`history-candles?instId=${inst}&bar=${bar}&limit=300&after=${a}`);const k=d.filter(x=>+x[0]>=from&&x[8]==='1');o.push(...k);if(!d.length||+d[d.length-1][0]<=from)break;a=d[d.length-1][0];await new Promise(r=>setTimeout(r,450));}
+o=o.map(x=>({time:x[0]/1e3,open:+x[1],high:+x[2],low:+x[3],close:+x[4],volume:+x[5]})).sort((x,y)=>x.time-y.time);fs.writeFileSync(`${D}/k-${inst}-${bar}.json`,JSON.stringify(o));console.log(inst,bar,o.length);}})()

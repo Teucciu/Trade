@@ -7,8 +7,8 @@ M.config.retryMs = 0;
 const H = 3600e3;
 
 test('symboles et timeframes au format OKX', () => {
-  assert.equal(M.instId('BTCUSDT'), 'BTC-USDT');
-  assert.equal(M.instId('ETHUSDT'), 'ETH-USDT');
+  assert.equal(M.instId('BTCUSDT'), 'BTC-USDC');
+  assert.equal(M.instId('ETHUSDT'), 'ETH-USDC');
   assert.deepEqual(M.BAR, { '5m': '5m', '15m': '15m', '1h': '1H', '4h': '4H', '1d': '1Dutc' });
 });
 
@@ -69,7 +69,7 @@ test('fetchCandles : pages enchaînées, ordre croissant, sans doublon, la derni
   assert.ok(times.every((x, i) => i === 0 || x - times[i - 1] === 3600));
   assert.equal(times.at(-1), now / 1000);
   assert.equal(calls.length, 3);
-  assert.ok(calls[0].includes('/api/v5/market/candles?instId=BTC-USDT&bar=1H'));
+  assert.ok(calls[0].includes('/api/v5/market/candles?instId=BTC-USDC&bar=1H'));
   assert.ok(calls[1].includes('/history-candles') && calls[1].includes('after='));
 });
 
@@ -129,7 +129,7 @@ test('flux : abonnement envoyé à l\'ouverture, bougies transmises, ping régul
   const ws = FakeWS.all[0];
   assert.equal(ws.url, 'wss://ws.okx.com:8443/ws/v5/business');
   ws.onopen();
-  assert.deepEqual(JSON.parse(ws.sent[0]), { op: 'subscribe', args: [{ channel: 'candle1H', instId: 'BTC-USDT' }] });
+  assert.deepEqual(JSON.parse(ws.sent[0]), { op: 'subscribe', args: [{ channel: 'candle1H', instId: 'BTC-USDC' }] });
   ws.onmessage(cmsg(3600, '0'));
   ws.onmessage(cmsg(3600, '1'));
   assert.deepEqual(got, [[3600, false], [3600, true]]);
@@ -182,13 +182,13 @@ test('deux chargements en même temps respectent ensemble le rythme OKX (file un
   for (let i = 1; i < stamps.length; i++) assert.ok(stamps[i] - stamps[i - 1] >= 35, 'écart ' + (stamps[i] - stamps[i - 1]) + ' ms');
 });
 
-test('fetchTicker : dernier prix (taux USDT → EUR) ; erreur OKX → exception', async t => {
+test('fetchTicker : dernier prix (taux USDC → EUR) ; erreur OKX → exception', async t => {
   const prev = globalThis.fetch;
   t.after(() => { globalThis.fetch = prev; });
   let url;
-  globalThis.fetch = async u => { url = u; return { ok: true, status: 200, json: async () => ({ code: '0', data: [{ instId: 'USDT-EUR', last: '0.928' }] }) }; };
-  assert.equal(await M.fetchTicker('USDT-EUR'), 0.928);
-  assert.match(url, /\/ticker\?instId=USDT-EUR$/);
+  globalThis.fetch = async u => { url = u; return { ok: true, status: 200, json: async () => ({ code: '0', data: [{ instId: 'USDC-EUR', last: '0.928' }] }) }; };
+  assert.equal(await M.fetchTicker('USDC-EUR'), 0.928);
+  assert.match(url, /\/ticker\?instId=USDC-EUR$/);
   globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => ({ code: '51001', msg: 'x', data: [] }) });
   await assert.rejects(M.fetchTicker('XXX-EUR'));
 });
