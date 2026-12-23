@@ -79,11 +79,21 @@ main { padding-bottom: calc(var(--bar) + var(--sab) + 24px); }
 @keyframes flash { 50% { opacity: .35; } }
 .chart-col { margin-top: 18px; }
 .chart-wrap { position: relative; height: min(46dvh, 420px); min-height: 280px; }
-#chart, #overlay { position: absolute; inset: 0; width: 100%; height: 100%; }
-#overlay { z-index: 2; pointer-events: none; }
+#chart, #overlay, #draw { position: absolute; inset: 0; width: 100%; height: 100%; }
+#overlay, #draw { z-index: 2; pointer-events: none; }
 #readout { position: absolute; pointer-events: none; z-index: 3; top: 6px; left: 8px; padding: 6px 10px; border-radius: 8px; background: var(--surface2); font-size: 14px; font-weight: 560; }
 #countdown { position: absolute; pointer-events: none; z-index: 3; height: 18px; line-height: 18px; font-size: 11px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; border-radius: 0 0 3px 3px; }
-#intervals { display: flex; margin: 10px var(--pad) 0; }
+.chart-bar { display: flex; align-items: center; gap: 10px; margin: 10px var(--pad) 0; }
+#dw-open { flex: none; width: 48px; padding: 0; } #dw-open[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+#dw-open svg, #draw-bar svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+#draw-bar { display: grid; gap: 10px; margin: 10px var(--pad) 0; max-width: 460px; } #draw-bar[hidden] { display: none; }
+#draw-bar .tools { display: grid; grid-template-columns: repeat(7, 1fr); background: var(--surface); border-radius: 11px; padding: 3px; }
+#draw-bar button { display: inline-flex; align-items: center; justify-content: center; padding: 0; min-width: 40px; } #draw-bar button:disabled { opacity: .35; }
+#draw-bar .tools button { color: var(--muted); border-radius: 8px; min-width: 0; } #draw-bar .tools button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+#dw-hint { min-height: 42px; }
+.dw-row { display: flex; align-items: center; } .dw-row span { flex: 1; } .dw-row .dot { min-width: 31px; } .dw-row .dot i { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--line); }
+.dw-row .dot[aria-pressed="true"] i { outline: 2px solid var(--ink); outline-offset: 2px; } #dw-clear { margin-left: 4px; white-space: nowrap; }
+#intervals { display: flex; flex: 1; }
 #intervals button { flex: 1; padding: 4px; }
 .chart-col > .fine { margin: 12px var(--pad) 0; max-width: 68ch; }
 .act { display: grid; gap: 28px; margin-top: 28px; }
@@ -127,7 +137,7 @@ main { padding-bottom: calc(var(--bar) + var(--sab) + 24px); }
   .market { display: grid; grid-template-columns: minmax(340px, 420px) 1fr; grid-template-rows: auto 1fr; padding: 12px 10px; }
   .chart-col { grid-column: 2; grid-row: 1 / 3; margin: 0; } .chart-wrap { height: calc(100dvh - 210px); max-height: 720px; }
   .act { align-content: start; }
-  #intervals { display: inline-flex; } #intervals button { padding: 4px 18px; white-space: nowrap; }
+  #intervals { display: inline-flex; flex: none; } #intervals button { padding: 4px 18px; white-space: nowrap; }
 }
 
 /* ---------- analyse, sous le graphique ---------- */

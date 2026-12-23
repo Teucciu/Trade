@@ -51,15 +51,20 @@
         <div class="chart-wrap">
           <div id="chart"></div>
           <canvas id="overlay"></canvas>
+          <canvas id="draw"></canvas>
           <p id="readout" hidden></p>
           <p id="countdown" role="timer" data-i18n-aria="ch.countdown" hidden></p>
         </div>
-        <div class="seg" id="intervals" role="group" data-i18n-aria="ch.interval">
-          <button type="button" data-v="15m" data-i18n="iv.15m"></button>
-          <button type="button" data-v="1h" data-i18n="iv.1h"></button>
-          <button type="button" data-v="4h" data-i18n="iv.4h"></button>
-          <button type="button" data-v="1d" data-i18n="iv.1d"></button>
+        <div class="chart-bar">
+          <div class="seg" id="intervals" role="group" data-i18n-aria="ch.interval">
+            <button type="button" data-v="15m" data-i18n="iv.15m"></button>
+            <button type="button" data-v="1h" data-i18n="iv.1h"></button>
+            <button type="button" data-v="4h" data-i18n="iv.4h"></button>
+            <button type="button" data-v="1d" data-i18n="iv.1d"></button>
+          </div>
+          <button type="button" id="dw-open" class="line"></button>
         </div>
+        <div id="draw-bar" hidden></div>
         <section id="analysis" aria-labelledby="an-title" hidden>
           <header><h2 id="an-title" tabindex="-1"></h2><button type="button" class="x" id="an-close" data-i18n-aria="close">×</button></header>
           <div id="an-body"></div>
@@ -211,6 +216,7 @@
 <script src="phase.js"></script>
 <script src="model.js"></script>
 <script src="direct.js"></script>
+<script src="drawings.js"></script>
 <script src="rebound.js"></script>
 <script src="proof.js"></script>
 <script src="patience.js"></script>
@@ -220,6 +226,7 @@
 <script src="app.js"></script>
 <script src="feed.js"></script>
 <script src="chart-view.js"></script>
+<script src="draw-view.js"></script>
 <script src="home-view.js"></script>
 <script src="analysis-view.js"></script>
 <script src="strategy-view.js"></script>

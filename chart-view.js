@@ -240,7 +240,16 @@
     if (on && !CLOSE[prefs.interval]) { prefs.interval = '1h'; App.save(); load(); } else view();
   }
 
-  window.ChartView = { box: setBox, price: () => price, refresh() { dirty = true; if (series) series.applyOptions({ autoscaleInfoProvider: autoscale }); }, sweep() { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) sweepAt = performance.now(); dirty = true; } };
+  /** Repères pour les dessins : bougie n° i ↔ x, prix ↔ y (null tant que le graphique est vide). */
+  function map() {
+    if (!chart || !rows.length || series.priceToCoordinate(rows[0].close) == null) return null;
+    const ts = chart.timeScale(), x0 = ts.logicalToCoordinate(0), gap = ts.options().barSpacing, sec = Market.INTERVAL_MS[prefs.interval] / 1000;
+    if (x0 == null) return null;
+    return { rows, sec, w: canvas.clientWidth - chart.priceScale('right').width(), h: canvas.clientHeight - ts.height(), x: i => x0 + i * gap, index: x => (x - x0) / gap, y: p => series.priceToCoordinate(p), price: y => series.coordinateToPrice(y) };
+  }
+  const at = q => { const m = map(); return m ? { x: m.x(Drawings.toIndex(m.rows, m.sec, q.t)), y: m.y(q.p) } : { x: null, y: null }; };
+
+  window.ChartView = { box: setBox, map, at, price: () => price, refresh() { dirty = true; if (series) series.applyOptions({ autoscaleInfoProvider: autoscale }); }, sweep() { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) sweepAt = performance.now(); dirty = true; } };
 
   App.on('start', () => {
     create();

@@ -21,13 +21,13 @@ test('t() : interpolation, langue, clé inconnue', () => {
 });
 
 test('chaque clé utilisée dans la page et les scripts existe', () => {
-  const used = [...html.matchAll(/data-i18n(?:-[a-z]+)?="([^"]+)"/g), ...src.matchAll(/\bt\('([\w.]+)'/g), ...src.matchAll(/'((?:v|st|an|ln|or|f|pf|pt|ap|al|jr|ch|bt)\.[\w.]+)'/g)].map(m => m[1]).filter(k => !k.endsWith('.'));
+  const used = [...html.matchAll(/data-i18n(?:-[a-z]+)?="([^"]+)"/g), ...src.matchAll(/\bt\('([\w.]+)'/g), ...src.matchAll(/'((?:v|st|an|ln|or|f|pf|pt|dw|ap|al|jr|ch|bt)\.[\w.]+)'/g)].map(m => m[1]).filter(k => !k.endsWith('.'));
   assert.ok(used.length > 150);
   for (const k of new Set(used)) assert.ok(k in I.DICT.fr, `clé manquante : ${k}`);
 });
 
 test('aucune clé inutilisée', () => {
-  const dyn = /^(w|x|pf|an|stage|status|th|cd|iv|set)\./; // clés composées (t('w.' + k)…)
+  const dyn = /^(w|x|pf|dw|an|stage|status|th|cd|iv|set)\./; // clés composées (t('w.' + k)…)
   const unused = Object.keys(I.DICT.fr).filter(k => !dyn.test(k) && !src.includes(`'${k}'`) && !html.includes(`"${k}"`));
   assert.deepEqual(unused, []);
 });

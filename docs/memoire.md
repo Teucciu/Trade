@@ -613,3 +613,10 @@ Indicateur TradingView donné par l'utilisateur (Pine v6, non recopié dans le d
 
 - **Demande** : un rappel court quand le prix part sans l'utilisateur, avec un petit graphique (3-4 mois, puis « sur 12 mois »). `patience-view.js` : accueil, si on attend la zone, sans palier détenu, et +2 % ou plus en 24 h ; « Compris » le masque 3 jours (`prefs.patience`). Même graphique dans Stratégie.
 - Données : `patience.js`, écrit par `docs/recherche/scripts/profondeur/attente.js`. Moyenne de seuils voisins, car 80 seul est un pic. Sur 4 mois, 75 % fait mieux 6 fois sur 10 : c'est dit dans l'app.
+
+## 35. Version 38 (23 déc. 2026) : dessiner sur le graphique
+
+- **Demande** : Fibonacci, flèches et dessins « comme TradingView ». Bouton crayon à côté des durées : Fibonacci, ligne, flèche, ligne horizontale, rectangle, trait libre, texte ; 5 couleurs du thème, annuler, supprimer, tout effacer. Glisser, ou appuyer deux fois. Aimant sur le haut et le bas des bougies (12 px).
+- `drawings.js` (calculs, testé), `draw-view.js` (gestes et affichage), `ChartView.map()` / `at()`. Points en heure et en prix : le dessin suit quand la durée change. Enregistré à part (`zones-drawings`), par crypto, 100 au plus, sur l'appareil seulement.
+- Outils fermés, les dessins ne se touchent pas : toucher un prix donne toujours sa chance. Les gestes sont pris sur `.chart-wrap` en capture, avant le graphique.
+- Rappel : le retracement de Fibonacci n'a montré aucun avantage (§31). C'est un outil de lecture, l'app ne s'en sert pas.
