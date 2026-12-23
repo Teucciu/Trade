@@ -602,3 +602,9 @@ Indicateur TradingView donné par l'utilisateur (Pine v6, non recopié dans le d
 ## 32. Version 35 (23 déc. 2026) : la chance de baisse à côté de la chance de rebond
 
 - **Demande** : « pourquoi il y a la chance de monter mais pas de descendre ? ». Accueil : sous « Acheter maintenant », la chance que le prix baisse de 2 % dans les mêmes 3 jours (`Direct.reach`), avec « les deux peuvent arriver ». Graphique : toucher un prix plus bas donne la chance d'y descendre en 24 h, puis la chance de rebond.
+
+## 33. Version 36 (23 déc. 2026) : chance corrigée pour les prix loin sous le marché
+
+- Au-delà de 3 % sous le prix, la chance annoncée était trop basse (à 6 % : 83 → 88 réel en 2020-23, 78 → 85 en 2024-26). `Rebound.deep` la corrige (0,12 par % au-delà de 3 %). Effet : la zone à 80 % est un peu plus haute quand elle est loin, et existe beaucoup plus souvent. Gain d'argent non démontré.
+- Essayé sans gain : accord des 3 modèles, confirmation après le toucher, zone fraîche ou déjà touchée, fériés, heure, chiffre rond, recalage général. Détail : `docs/recherche/2026-12-23-zones-profondes.txt`.
+- Les lignes 2020-23 des recherches du 22 décembre (bougie en cours, Fibonacci) n'étaient pas un vrai test : note ajoutée.

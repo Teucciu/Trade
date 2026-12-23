@@ -48,8 +48,14 @@
     for (const i of LOGS) L[i] = Math.log(Math.max(0.05, Z[i]));
     let a = m.a[0];
     for (let i = 0; i < LIN.length; i++) a += m.a[i + 1] * L[LIN[i]];
-    return (100 * (sig(a) + sig(trees(m.g)) + trees(m.e) / m.e.length)) / 3;
+    return deep((100 * (sig(a) + sig(trees(m.g)) + trees(m.e) / m.e.length)) / 3, d);
   }
+  /**
+   * Prix loin sous le marché (plus de 3 %) : les modèles, qui ont vu peu de ces chutes, y annoncent trop peu. Le besoin
+   * se retrouve en 2020-23 et en 2024-26 ; 0,12 est une valeur prudente, sous les deux mesures (docs/recherche/2026-12-23-zones-profondes.txt).
+   */
+  const DEEP = 0.12;
+  const deep = (p, d) => (d > 3 && p > 0 && p < 100 ? 100 * sig(Math.log(p / (100 - p)) + DEEP * (d - 3)) : p);
   /** Somme des arbres sur Z ; arbre à plat : [variable, seuil, taille de la branche gauche, …gauche, …droite], une seule valeur = feuille. */
   function trees(ts) {
     let s = 0;
@@ -350,5 +356,5 @@
     return { trades, equity, held: mk.flatMap(m => m.held), stats };
   }
 
-  return { MIN, NEXT, STEP, MAX, WARM, DAILY, BOX, MODELS, modelAt, at, chance, effect, zone, each, levels, box, live, now, verdict, stuck, backtest, account };
+  return { MIN, NEXT, STEP, MAX, WARM, DAILY, BOX, MODELS, modelAt, at, deep, chance, effect, zone, each, levels, box, live, now, verdict, stuck, backtest, account };
 });

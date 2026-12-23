@@ -8,10 +8,17 @@ const [BTC, ETH] = require('./fixtures/rebond.json').map(k => Object.assign(k, {
 
 test('chance de rebond : mêmes valeurs que la recherche', () => {
   const GR = require('../model.js').gr;
-  for (const k of [BTC, ETH]) GR.forEach((d, i) => assert.ok(Math.abs(R.chance(k, k.open * (1 - d / 100)) - k.p[i]) < 0.02, `${k.s} ${d} %`));
-  assert.ok(Math.abs(R.chance(BTC, BTC.open * 0.965) - (BTC.p[6] + BTC.p[7]) / 2) < 0.02); // entre deux profondeurs : ligne droite
+  for (const k of [BTC, ETH]) GR.forEach((d, i) => assert.ok(Math.abs(R.chance(k, k.open * (1 - d / 100)) - R.deep(k.p[i], d)) < 0.02, `${k.s} ${d} %`)); // k.p : avant la correction des zones profondes
+  assert.ok(Math.abs(R.chance(BTC, BTC.open * 0.965) - (R.deep(BTC.p[6], GR[6]) + R.deep(BTC.p[7], GR[7])) / 2) < 0.02); // entre deux profondeurs : ligne droite
   assert.equal(R.chance(BTC, BTC.open * 1.05), R.chance(BTC, BTC.open));       // au-dessus de l'ouverture : comme à l'ouverture
   assert.equal(R.chance(BTC, BTC.open * 0.5), R.chance(BTC, BTC.open * 0.9));
+});
+
+test('zones profondes : rien jusqu\'à 3 %, un peu plus de chance ensuite, sans dépasser 100', () => {
+  for (const d of [0, 1, 3]) assert.equal(R.deep(76, d), 76);
+  assert.ok(Math.abs(R.deep(76, 5) - 80.1) < 0.1);
+  assert.ok(R.deep(76, 10) > R.deep(76, 5) && R.deep(99, 10) < 100);
+  assert.deepEqual([R.deep(0, 5), R.deep(100, 5)], [0, 100]);
 });
 
 test('live : la bougie en cours compte, au prix en direct ; les bougies d\'avant ne changent pas', () => {

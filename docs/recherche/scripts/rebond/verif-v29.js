@@ -14,7 +14,7 @@ for (const s of ['BTC', 'ETH']) {
     if (!f || !at.has(i)) return;
     const k = at.get(i); n++;
     w.k.forEach((name, q) => { const e = Math.abs(f.x[M.fs.indexOf(name)] - w.x[k][q]) / (1 + Math.abs(w.x[k][q])); if (!(e <= (worst[name] || 0))) worst[name] = e; });
-    M.gr.forEach((d, q) => { dp = Math.max(dp, Math.abs(R.at(f.x, f.m, d) - w.p[k][q])); });
+    M.gr.forEach((d, q) => { dp = Math.max(dp, Math.abs(R.at(f.x, f.m, d) - R.deep(w.p[k][q], d))); });
   }, w.i[0]);
   console.log(s, n, 'heures ; écart max de la chance :', dp.toFixed(4), 'point ; variables les plus éloignées :', Object.entries(worst).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => k + ' ' + v.toExponential(1)).join(', '), Date.now() - t0, 'ms');
 }

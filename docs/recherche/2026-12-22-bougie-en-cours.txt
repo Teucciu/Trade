@@ -15,3 +15,5 @@ La chance bouge peu : 0,6 point en moyenne, -0,2 après une hausse de plus de 0,
 Après +1 % depuis le début de l'heure (une fois par 6 h au plus), 2020-23 puis 2024-26 :
 BTC  +2 % net en 72 h : 72 puis 64 % (moment ordinaire 63 puis 52)   baisse d'au moins 1 % en 24 h : 75 puis 69 % (65 puis 59)
 ETH  +2 % net en 72 h : 78 puis 68 % (68 puis 65)                    baisse d'au moins 1 % en 24 h : 78 puis 78 % (72 puis 70)
+
+Note du 23 décembre : les lignes 2020-23 utilisent les modèles de l'app, qui ont appris sur ces années ; ce n'est pas un vrai test. Seul 2024-26 l'est (voir 2026-12-23-zones-profondes.txt).

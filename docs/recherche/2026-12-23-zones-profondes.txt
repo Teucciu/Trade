@@ -1,0 +1,31 @@
+CHERCHER PLUS DE PRÉCISION : TOUCHER, ACCORD DES MODÈLES, JOURS FÉRIÉS, CONFIRMATION, PROFONDEUR (23 décembre 2026)
+Scripts : scripts/profondeur/ (chances.js en premier, 2 parties par crypto ; puis toucher, cas, contexte, recalage, profondeur, choix, zones .py et strategie.js).
+BTC et ETH, bougies 5 min, juillet 2020 au 17 décembre 2026, modèles appris seulement sur le passé. 320 066 cas (heure x profondeur touchée sous 6 h). Erreurs calculées par semaine.
+
+GARDÉ : la chance était trop basse loin sous le prix (plus de 3 %).
+  Profondeur      2020-23 annoncé -> réel      2024-26 annoncé -> réel   (une fois par 6 h au plus)
+  4 %             79,9 -> 82,8                 73,7 -> 76,7
+  6 %             82,8 -> 88,1                 77,7 -> 84,9
+  8 %             86,0 -> 93,9                 81,6 -> 92,9   (24 semaines seulement en 2024-26)
+  Correction : +0,12 par % au-delà de 3 %, sur le logit de la chance (Rebound.deep). Mesuré séparément : 0,238 en 2020-23, 0,151 en 2024-26 ; 0,12 est prudent.
+  Au-delà de 3 % : log-vraisemblance x1e4 +64 (t 2,3) en 2020-23, +135 (t 3,0) en 2024-26 ; annoncé 82,9 -> 85,7 pour 86,0 réel, puis 76,0 -> 79,6 pour 82,1 réel.
+  Réserve : 0,12 a été choisi en voyant les deux périodes ; de 0,08 à 0,20 le gain est positif partout.
+  Zones à 80 % remontées : 84,3 % (198 cas) et 81,0 % (168) de réussite ; zones nouvelles : 80,1 % (136) et 82,8 % (58). Rarement touchées : 5 à 8 % et 0,4 à 1,3 % des heures.
+  Argent (compte commun, seuil 80) : 21 480 -> 21 920 € ; 2024-26 7 950 -> 8 244 €. Selon le seuil (78 à 83), entre -1 170 et +1 470 € : pas un gain démontré.
+  Une zone existe désormais 73 % du temps sur BTC (17 % avant) et 82 % sur ETH (35 %), souvent loin sous le prix.
+
+REJETÉ
+  Refaire la note au moment où la zone est touchée : la note dit vrai (83-101 : 87,3 et 88,9 % ; 77-79 : 82,1 et 76,5 %), mais l'app la refait déjà en direct depuis la v32.
+  Accord des 3 modèles : 88,9 contre 86,3 % (2020-23), 87,9 contre 84,5 % (2024-26), dans l'erreur ; ajouté à la chance, aucun gain.
+  Attendre un petit rebond après le toucher (0,3 à 1,5 %) : 86,9 -> 85,2 % et 86,7 -> 83,1 % pour 1,5 %. Pas mieux.
+  Zone déjà touchée ou fraîche, heure du jour, chiffre rond : signes opposés ou nuls d'une période à l'autre.
+  Fériés américains : rien. Noël au nouvel an, chance >= 75 : +16 et +6 points, mais quelques semaines seulement ; pas utilisé.
+  Recalage général de la chance (pente, crypto, heure) : le gain disparaît quand chaque profondeur pèse autant.
+
+CORRECTION D'UN CHIFFRE DU 22 DÉCEMBRE
+  Le tableau de 2026-12-22-bougie-en-cours.txt utilisait les modèles de l'app, qui commencent en 2024 : ses lignes 2020-23 ne sont pas un vrai test (le modèle avait appris sur ces années). Celles de 2024-26 le sont.
+  Même réserve pour les lignes 2020-23 « en plus de la chance de l'app » de 2026-12-22-fibonacci.txt. Les conclusions ne changent pas.
+
+POURQUOI 80 PLUTÔT QUE 75 (scripts seuils.js et seuils.py)
+  Achat au prix du marché, 2020-23 puis 2024-26. Chance 73-77 : +2 % en 3 jours 76,6 et 75,6 %, bloqué plus de 30 jours 5,6 et 7,2 %. Chance 78-82 : 81,8 et 78,3 %, bloqué 4,0 et 4,9 %.
+  Même argent (5 500 €, 3 paliers, BTC et ETH), périodes de 6 mois : seuil 75, 1 120 € en moyenne et 33 % de périodes perdantes ; seuil 80, 1 550 € et 13 % ; seuil 85, 1 086 € et 11 %.
