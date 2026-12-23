@@ -27,7 +27,7 @@
     emit(evt, v) { (handlers[evt] || []).forEach(fn => fn(v)); },
 
     coin(sym) { return (sym || prefs.symbol).replace(/USDT$/, ''); },
-    cfg() { return Ladder.normalize({ totalEur: prefs.capital }); },
+    cfg() { return Ladder.normalize({ totalEur: prefs.capital, allIn: prefs.allIn }); },
     held(sym) { const s = sym || prefs.symbol; return (prefs.held[s] = prefs.held[s] || []); },
     rate() { return prefs.eur && prefs.eur.rate > 0 ? prefs.eur.rate : null; },
 

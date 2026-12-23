@@ -66,3 +66,12 @@ test('tout le capital en un achat : il occupe les 3 parts, plus rien à acheter'
   assert.deepEqual([p.length, p[1].buy, p[1].next], [2, 95, true]);
   assert.equal(L.used([two, Object.assign({}, all, { free: true }), { entry: 1 }]), 3);
 });
+
+test('ALL IN : un seul achat avec tout le capital, puis plus rien tant qu\'il n\'est pas vendu', () => {
+  const c = L.normalize({ totalEur: 5500, allIn: true });
+  assert.deepEqual([L.buyEur(c), Math.round(L.buyEur(L.normalize({ totalEur: 5500 }))), L.partsOf(c, 900)], [5500, 1833, 3]);
+  const p = L.plan(c, 95, []);
+  assert.deepEqual([p.length, p[0].buy, p[0].next, p[0].start], [1, 95, true, true]);
+  assert.deepEqual(L.plan(c, 80, [L.buyTranche(c, 'a', 100, 1800, 1)]).map(s => s.kind), ['held']);
+  assert.equal('allIn' in L.normalize({ totalEur: 1 }), false);
+});

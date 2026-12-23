@@ -66,6 +66,16 @@ main { padding-bottom: calc(var(--bar) + var(--sab) + 24px); }
 .price { font-size: clamp(42px, 13vw, 58px); line-height: 1; font-weight: 620; font-stretch: 122%; letter-spacing: -.035em; transition: color .5s; }
 .price.up { color: var(--up); } .price.down { color: var(--down); }
 .under { display: flex; align-items: center; gap: 12px; margin-top: 8px; font-size: 15px; color: var(--muted); min-height: 22px; }
+.mode { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
+.mode + .fine { margin-top: 6px; }
+#allin { display: inline-flex; align-items: center; gap: 10px; padding: 4px 6px 4px 0; font-size: 15px; font-weight: 640; color: var(--muted); }
+#allin i { width: 46px; height: 28px; border-radius: 14px; background: var(--surface2); position: relative; transition: background .15s; }
+#allin i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--muted); transition: transform .15s; }
+#allin[aria-checked="true"] { color: var(--ink); }
+#allin[aria-checked="true"] i { background: var(--accent); }
+#allin[aria-checked="true"] i::after { background: var(--bg); transform: translateX(18px); }
+.with-unit { display: flex; align-items: flex-end; gap: 10px; } .with-unit[hidden] { display: none; } .with-unit label { flex: 1; min-width: 0; }
+.f-sell { font-weight: 560; }
 .under .up { color: var(--up); } .under .down { color: var(--down); }
 .status { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); margin-left: auto; }
 .status.live { background: var(--up); } .status.err { background: var(--down); }

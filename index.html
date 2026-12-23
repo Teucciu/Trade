@@ -40,6 +40,11 @@
           <p id="price" class="price">—</p>
           <p class="under"><span id="price-sub"></span><span id="chg"></span><i id="status" class="status" role="img"></i></p>
         </div>
+        <div class="mode">
+          <button type="button" id="allin" role="switch" aria-checked="false" aria-describedby="allin-note"><i aria-hidden="true"></i>ALL IN</button>
+          <button type="button" id="add-pos" class="mini" data-i18n="pos.add"></button>
+        </div>
+        <p id="allin-note" class="fine" hidden></p>
         <div id="verdict" class="verdict" aria-live="polite"><h1 id="v-title"></h1><p id="v-sub"></p></div>
         <section id="choice" data-i18n-aria="ci.lead" hidden></section>
         <section id="patience" hidden></section>
@@ -201,8 +206,13 @@
 <dialog id="trade" class="sheet small" aria-labelledby="trade-title">
   <form id="trade-form" class="sheet-in form" novalidate>
     <header><h2 id="trade-title"></h2><button type="button" class="x" data-close data-i18n-aria="close">×</button></header>
-    <label><span data-i18n="f.price"></span><input name="price" type="text" inputmode="decimal" autocomplete="off"></label>
-    <label id="f-amount"><span data-i18n="f.amount"></span><input name="amount" type="text" inputmode="decimal" autocomplete="off"></label>
+    <label><span id="f-price"></span><input name="price" type="text" inputmode="decimal" autocomplete="off"></label>
+    <div id="f-amount" class="with-unit">
+      <label><span data-i18n="f.amount"></span><input name="amount" type="text" inputmode="decimal" autocomplete="off"></label>
+      <div class="seg" id="f-unit" role="group" data-i18n-aria="f.unit"><button type="button" data-v="USDC">USDC</button><button type="button" data-v="EUR">€</button></div>
+    </div>
+    <label id="f-time"><span data-i18n="f.time"></span><input name="time" type="datetime-local"></label>
+    <p id="f-sell" class="f-sell" aria-live="polite" hidden></p>
     <p id="f-error" class="error" hidden></p>
     <button type="submit" class="primary wide" data-i18n="sp.save"></button>
     <button type="button" id="f-delete" class="text" data-i18n="f.delete" hidden></button>

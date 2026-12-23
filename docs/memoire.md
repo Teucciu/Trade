@@ -633,3 +633,8 @@ Indicateur TradingView donné par l'utilisateur (Pine v6, non recopié dans le d
 - Pourquoi ne pas calculer sur USDC : marché ouvert le 21 août 2025, peu échangé au début (amplitude 1h ≈ 0,7 fois celle d'USDT), chances sous-estimées de 6 à 8 points jusqu'en février 2026, encore 1 à 3 points jusqu'en juillet ; depuis août 2026, moins de 1 point en moyenne.
 - Journal « l'app » : zones USDT ramenées en USDC heure par heure, achats et ventes sur les vraies bougies USDC. Test longue durée de l'onglet Stratégie et preuve depuis 2020 : toujours USDT (USDC n'a pas l'historique).
 - Scripts : `docs/recherche/scripts/usdc/` (`bougies.js BTC-USDC`, etc., puis `ecart.js BTC`).
+
+## 38. Version 41 (23 déc. 2026) : mode ALL IN et position saisie à la main
+
+- **Interrupteur « ALL IN »** en haut de l'accueil (`prefs.allIn`, gardé par `migrate.js`) : un seul achat avec tout le capital (`Ladder.buyEur`), puis plus rien tant qu'il n'est pas vendu, y compris sur l'autre crypto (`state().away`). Le Journal « l'app » et le test de l'onglet Stratégie restent en 3 paliers.
+- **« + Ma position »** : prix, montant (USDC ou €), date et heure ; la vente à poser s'affiche dès que le prix est tapé. Une position déjà enregistrée est refusée (prix à 0,2 % près, montant à 2 % près). « J'ai acheté » utilise le même formulaire, prérempli.

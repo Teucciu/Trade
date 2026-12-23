@@ -9,17 +9,19 @@
   const DEFAULTS = { totalEur: 5500, parts: 3, stepPct: 2, gainPct: 2, feePct: 0.1 };
   const num = v => (typeof v === 'number' ? v : Number(String(v == null ? '' : v).replace(/[\s  ]/g, '').replace(',', '.')));
 
-  /** Une seule strategy : seul le capital se règle. */
+  /** Une seule strategy : seul le capital se règle. allIn : mode « ALL IN » de l'accueil, tout le capital en un seul achat. */
   function normalize(c) {
     const t = num((c || {}).totalEur);
-    return Object.assign({}, DEFAULTS, { totalEur: Number.isFinite(t) && t > 0 ? Math.min(1e9, Math.max(1, t)) : DEFAULTS.totalEur });
+    return Object.assign({}, DEFAULTS, { totalEur: Number.isFinite(t) && t > 0 ? Math.min(1e9, Math.max(1, t)) : DEFAULTS.totalEur }, (c || {}).allIn ? { allIn: true } : null);
   }
 
   const trancheEur = c => c.totalEur / c.parts;
+  /** Montant (€) du prochain achat. */
+  const buyEur = c => (c.allIn ? c.totalEur : trancheEur(c));
   const sellPrice = (c, entry) => (entry * (1 + c.gainPct / 100)) / (1 - c.feePct / 100) ** 2;
 
   /** Combien de parts un achat occupe : tout le capital en un achat = 3 (parts : noté à l'achat, 1 pour les anciens). */
-  const partsOf = (c, eur) => Math.min(c.parts, Math.max(1, Math.round(eur / trancheEur(c))));
+  const partsOf = (c, eur) => c.allIn ? c.parts : Math.min(c.parts, Math.max(1, Math.round(eur / trancheEur(c))));
   const used = held => held.reduce((n, x) => n + (x.free ? 0 : x.parts || 1), 0);
 
   const lowest = held => Math.min(...held.map(x => x.entry));
@@ -42,7 +44,8 @@
     const slots = held.map(tr => ({ kind: 'held', tranche: tr, entry: tr.entry, sell: sellPrice(c, tr.entry) }));
     let p = nextBuy(c, mine, start), wait = false;
     if (mine.length && !p) { wait = true; p = lowest(mine) * k; }
-    for (let i = taken; i < c.parts && p > 0; i++, p *= k) slots.push({ kind: 'buy', buy: p, sell: sellPrice(c, p), start: !mine.length && i === 0, next: i === taken, wait });
+    const max = c.allIn ? (held.length ? 0 : 1) : c.parts; // ALL IN : une seule position à la fois
+    for (let i = taken; i < max && p > 0; i++, p *= k) slots.push({ kind: 'buy', buy: p, sell: sellPrice(c, p), start: !mine.length && i === 0, next: i === taken, wait });
     slots.sort((x, y) => (y.entry || y.buy) - (x.entry || x.buy));
     let n = 0;
     slots.forEach(s => { s.n = s.kind === 'held' && s.tranche.free ? 0 : ++n; });
@@ -66,7 +69,7 @@
     return { at: new Date(now).toISOString().slice(0, 19) + 'Z', positions };
   }
 
-  const api = { DEFAULTS, normalize, trancheEur, partsOf, used, sellPrice, nextBuy, plan, buyTranche, pnl, widget };
+  const api = { DEFAULTS, normalize, trancheEur, buyEur, partsOf, used, sellPrice, nextBuy, plan, buyTranche, pnl, widget };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Ladder = api;
 })(typeof window !== 'undefined' ? window : globalThis);

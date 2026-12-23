@@ -35,5 +35,7 @@ test('préférences vides ou abîmées : valeurs par défaut', () => {
 
 test('rappel « Compris » : gardé d\'une ouverture à l\'autre', () => {
   assert.equal(M.v23({ v: 23, patience: 5 }).patience, 5);
+  assert.equal(M.v23({ v: 23, allIn: true }).allIn, true);
+  assert.ok(!('allIn' in M.v23({ v: 23 })));
   assert.ok(!('patience' in M.v23({ v: 23, patience: 'x' })));
 });

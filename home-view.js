@@ -7,20 +7,21 @@
   const $ = id => document.getElementById(id);
   const t = (k, v) => I18n.t(k, v);
   const prefs = App.prefs;
-  const part = () => { const r = App.rate(); return r ? Ladder.trancheEur(App.cfg()) / r : null; }; // une part, en USDC
+  const part = () => { const r = App.rate(); return r ? Ladder.buyEur(App.cfg()) / r : null; }; // le prochain achat, en USDC
   const MAYBE = 70; // % : à partir de là, acheter sans attendre la zone se défend (docs/memoire.md §23)
   let shown = null, prev = null;
 
   function state() {
     const d = Feed.get(prefs.symbol), price = ChartView.price(), rb = d.rb, held = App.held();
-    const zone = rb && rb.zone, mine = held.filter(x => !x.free);
+    const zone = rb && rb.zone, mine = held.filter(x => prefs.allIn || !x.free);
     if (rb && price) rb.now = Rebound.chance(rb.f, price);
     const v = rb && price ? Rebound.verdict(rb, price) : null;
     // prix de l'achat : la zone (celle des paliers suivants si le 1er est détenu), ou le prix actuel s'il est déjà dedans
     const z = mine.length ? rb && rb.next : zone, start = z && price ? Math.min(z.price, price) : null;
-    const live = Direct.state(d.h1, price, prefs.symbol === 'ETHUSDT'), slots = Ladder.plan(App.cfg(), start, held);
+    const live = Direct.state(d.h1, price, prefs.symbol === 'ETHUSDT'), away = prefs.allIn && !held.length ? App.SYMBOLS.find(q => q !== prefs.symbol && App.held(q).length) : null; // ALL IN : le capital est déjà sur l'autre crypto
+    const slots = away ? [] : Ladder.plan(App.cfg(), start, held);
     if (live) for (const s of slots) if (s.kind === 'held') s.live = Direct.track(live, App.cfg(), s.tranche); // chance d'atteindre la vente, au prix du moment
-    return { price, rb, zone, held, mine, verdict: v, start, slots, live, error: d.error, phase: d.phase };
+    return { away, price, rb, zone, held, mine, verdict: v, start, slots, live, error: d.error, phase: d.phase };
   }
   const chanceAt = p => { const rb = Feed.get(prefs.symbol).rb, now = ChartView.price(); return rb && p > 0 && now && p <= now * 1.0005 ? Rebound.chance(rb.f, p) : null; };
 
@@ -40,6 +41,7 @@
 
   /** Palier suivant : dans la zone du moment et au moins 2 % sous le précédent, sinon on attend. */
   function nextText(s, nx) {
+    if (prefs.allIn) return t('v.holdOne');
     if (!nx) return t(s.mine.length > 1 ? 'v.holdFull' : 'v.holdAll');
     const n = Ladder.used(s.mine), p = App.price(nx.buy);
     return nx.wait ? t('v.holdWait', { n, p }) : t(nx.buy >= s.price ? 'v.holdNow' : 'v.holdNext', { n, p, c: Math.floor(Rebound.chance(s.rb.f, nx.buy)) });
@@ -52,10 +54,11 @@
     if (s.mine.length) {
       const done = s.slots.find(x => x.kind === 'held' && x.tranche && !x.free && s.price >= x.sell);
       if (done) return ['buy', t('v.sold', { p: App.price(done.sell) }), t('v.soldSub')];
-      const nx = s.slots.find(x => x.next), first = s.slots.filter(x => x.kind === 'held' && !x.free && !x.tranche.free).reduce((a, x) => (x.sell < a.sell ? x : a));
+      const nx = s.slots.find(x => x.next), first = s.slots.filter(x => x.kind === 'held' && (prefs.allIn || !x.tranche.free)).reduce((a, x) => (x.sell < a.sell ? x : a));
       const half = s.live && Direct.far(s.live, 50, 24, 1);
       return ['hold', t('v.hold', { p: App.price(first.sell) }), [first.live && first.live.sell ? t('v.live', { c: Math.floor(first.live.sell) }) : '', half ? t('v.half', { p: App.price(half) }) : '', nextText(s, nx)].filter(Boolean).join(' ')];
     }
+    if (s.away) return ['hold', t('v.away', { c: App.coin(s.away) }), t('v.awaySub', { c: App.coin(s.away) })];
     const c = Math.floor(v.chance);
     if (v.kind === 'buy') return ['buy', t('v.buy'), t('v.buySub', { c })];
     if (v.kind === 'order') return ['order', t(s.rb.now >= MAYBE ? 'v.maybe' : v.near ? 'v.near' : 'v.order', { p: App.price(v.price) }), t('v.orderSub', { d: App.num(v.dist / (1 + v.dist / 100), 1) })];
@@ -102,7 +105,7 @@
     row.append(copyBtn(t('or.price'), App.exact(o ? o.price : nx.buy), String(o ? o.price : nx.buy)));
     if (o) row.append(copyBtn(t('or.qty', { c: App.coin() }), App.num(o.qty, prefs.symbol === 'BTCUSDT' ? 5 : 4), String(o.qty)));
     box.append(row);
-    box.append(el('p', 'then', t('or.then', { p: App.exact(Ladder.sellPrice(c, o ? o.price : nx.buy)), e: App.eur(Ladder.trancheEur(c) * c.gainPct / 100), a: App.eur(Ladder.trancheEur(c), false) })));
+    box.append(el('p', 'then', t('or.then', { p: App.exact(Ladder.sellPrice(c, o ? o.price : nx.buy)), e: App.eur(Ladder.buyEur(c) * c.gainPct / 100), a: App.eur(Ladder.buyEur(c), false) })));
     const b = el('button', 'line', t('or.bought')); b.type = 'button'; b.dataset.buy = nx.buy;
     box.append(b);
   }
@@ -153,6 +156,8 @@
     const [cls, title, sub] = verdictText(s);
     $('verdict').className = 'verdict ' + cls;
     $('v-title').textContent = title; $('v-sub').textContent = sub; $('v-sub').hidden = !sub;
+    $('allin').setAttribute('aria-checked', String(!!prefs.allIn));
+    $('allin-note').hidden = !prefs.allIn || !!s.held.length || !!s.away; $('allin-note').textContent = t('ai.note', { a: App.eur(App.cfg().totalEur, false) });
     renderChoice(s); renderOrder(s); renderSteps(s);
     App.emit('home', s);
   }
@@ -198,29 +203,50 @@
   }
 
   // ---------- achat / vente d'un palier ----------
-  let form = null;
+  let form = null, unit = 'USDC';
+  const localTime = d => new Date(d - d.getTimezoneOffset() * 60e3).toISOString().slice(0, 16);
+  /** Montant saisi, en USDC ; null si le taux € manque. */
+  const usdc = () => { const a = App.readNumber($('trade-form').elements.amount.value), r = App.rate(); return unit === 'USDC' ? a : r ? a / r : null; };
+  /** Prix de vente à poser, dès que le prix d'achat est tapé. */
+  function preview() {
+    const f = $('trade-form'), p = App.readNumber(f.elements.price.value), a = usdc(), r = App.rate(), c = App.cfg(), box = $('f-sell');
+    box.hidden = form.mode === 'sell' || !(p > 0);
+    if (!box.hidden) box.textContent = t(a > 0 && r ? 'f.sellAt' : 'f.sellOnly', { p: App.exact(Ladder.sellPrice(c, p)), e: a > 0 && r ? App.eur(a * r * c.gainPct / 100) : '' });
+  }
+  function setUnit(u) {
+    const f = $('trade-form'), a = App.readNumber(f.elements.amount.value), r = App.rate();
+    if (u !== unit && a > 0 && r) f.elements.amount.value = String(+(u === 'EUR' ? a * r : a / r).toFixed(2));
+    unit = u; App.setSeg($('f-unit'), unit); preview();
+  }
   function open(mode, x) {
     form = { mode, x };
-    const f = $('trade-form'), buy = mode === 'buy';
-    $('trade-title').textContent = t(buy ? 'f.buy' : 'f.sell', { c: App.coin() });
-    f.elements.price.value = String(+(buy ? x : Ladder.sellPrice(App.cfg(), x.entry)).toFixed(2));
+    const f = $('trade-form'), buy = mode !== 'sell', add = mode === 'add', r = App.rate(); // buy : l'ordre proposé est passé ; add : position saisie à la main
+    $('trade-title').textContent = t(add ? 'pos.title' : buy ? 'f.buy' : 'f.sell', { c: App.coin() });
+    f.elements.price.value = add ? '' : String(+(buy ? x : Ladder.sellPrice(App.cfg(), x.entry)).toFixed(2));
+    f.elements.time.value = f.elements.time.max = localTime(new Date());
+    $('f-time').hidden = !add; $('f-price').textContent = t(buy ? 'sp.buyPrice' : 'sell.price');
     $('f-amount').hidden = !buy;
-    f.elements.amount.value = String(Math.round(Ladder.trancheEur(App.cfg())));
+    unit = r ? 'USDC' : 'EUR'; App.setSeg($('f-unit'), unit);
+    f.elements.amount.value = add ? '' : String(Math.round(Ladder.buyEur(App.cfg()) / (r || 1)));
+    preview();
     $('f-delete').hidden = buy;
     $('f-error').hidden = true;
     $('trade').showModal();
   }
   function submit(e) {
     e.preventDefault();
-    const f = $('trade-form'), price = App.readNumber(f.elements.price.value), amount = App.readNumber(f.elements.amount.value), r = App.rate(), now = Math.floor(Date.now() / 1000);
+    const f = $('trade-form'), price = App.readNumber(f.elements.price.value), sell = form.mode === 'sell', now = Math.floor(Date.now() / 1000);
     const fail = k => { $('f-error').textContent = t(k); $('f-error').hidden = false; };
-    if (!(price > 0) || (form.mode === 'buy' && !(amount > 0))) return fail('f.invalid');
-    if (form.mode === 'buy') {
-      if (!r) return fail('f.noRate');
-      const tr = Ladder.buyTranche(App.cfg(), App.uid(), price, amount / r, now);
+    if (!(price > 0) || (!sell && !(App.readNumber(f.elements.amount.value) > 0))) return fail('f.invalid');
+    if (!sell) {
+      const amount = usdc(), at = form.mode === 'add' ? Math.floor(new Date(f.elements.time.value).getTime() / 1000) : now;
+      if (!amount) return fail('f.noRate');
+      if (!(at > 0) || at > now + 60) return fail('f.badTime');
+      if (form.mode === 'add' && App.held().some(x => Math.abs(x.entry / price - 1) < 0.002 && Math.abs(x.amountUsdt / amount - 1) < 0.02)) return fail('f.dup');
+      const tr = Ladder.buyTranche(App.cfg(), App.uid(), price, amount, Math.min(at, now));
       const rb = Feed.get(prefs.symbol).rb;
-      if (rb) tr.chance = +Rebound.chance(rb.f, price).toFixed(1); // la chance affichée à l'achat, comparée au résultat dans le Journal
-      tr.parts = Ladder.partsOf(App.cfg(), amount);
+      if (rb && now - at < 3600) tr.chance = +Rebound.chance(rb.f, price).toFixed(1); // la chance affichée à l'achat, comparée au résultat dans le Journal (achat plus ancien : journal-view.js la calcule)
+      tr.parts = Ladder.partsOf(App.cfg(), amount * (App.rate() || 1));
       if (Ladder.used(App.held()) >= App.cfg().parts) tr.free = true;
       App.held().push(tr);
     } else {
@@ -248,6 +274,10 @@
     $('order').addEventListener('click', e => { const b = e.target.closest('[data-buy]'); if (b) open('buy', +b.dataset.buy); });
     $('steps').addEventListener('click', e => { const b = e.target.closest('[data-sell]'); if (b) open('sell', App.held().find(x => x.id === b.dataset.sell)); });
     $('trade-form').addEventListener('submit', submit);
+    $('trade-form').addEventListener('input', () => { $('f-error').hidden = true; preview(); });
+    $('f-unit').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setUnit(b.dataset.v); });
+    $('add-pos').addEventListener('click', () => open('add'));
+    $('allin').addEventListener('click', () => { prefs.allIn = !prefs.allIn; App.save(); all(); });
     $('f-delete').addEventListener('click', () => { if (!window.confirm(t('f.confirmDelete'))) return; remove(form.x.id); done(); });
     $('app-now').addEventListener('click', () => App.showTab('journal'));
     render(); renderApp();
