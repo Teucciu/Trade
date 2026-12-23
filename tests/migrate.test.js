@@ -32,3 +32,8 @@ test('préférences vides ou abîmées : valeurs par défaut', () => {
     assert.deepEqual(p.journal, []);
   }
 });
+
+test('rappel « Compris » : gardé d\'une ouverture à l\'autre', () => {
+  assert.equal(M.v23({ v: 23, patience: 5 }).patience, 5);
+  assert.ok(!('patience' in M.v23({ v: 23, patience: 'x' })));
+});

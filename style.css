@@ -111,6 +111,11 @@ main { padding-bottom: calc(var(--bar) + var(--sab) + 24px); }
 #steps .end { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 15px; }
 #steps .held { flex-wrap: wrap; }
 #steps .live { flex: 1 0 100%; display: grid; gap: 7px; margin-top: -4px; padding-bottom: 6px; } #steps .live .meter { height: 6px; } #steps .live .meter i { background: var(--mine); } #steps .live p { font-size: 14px; color: var(--muted); }
+#patience { display: grid; gap: 12px; padding: 16px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); } #patience[hidden] { display: none; }
+#patience > p { color: var(--muted); } #patience summary { min-height: 44px; display: flex; align-items: center; color: var(--accent-text); font-weight: 600; cursor: pointer; }
+.versus { display: grid; gap: 12px; } .versus svg { touch-action: pan-y; } .versus .keys { display: grid; gap: 6px; }
+.versus .keys p { display: flex; align-items: center; gap: 10px; } .versus .keys b { margin-left: auto; font-size: 18px; font-weight: 680; } .versus .keys i { width: 22px; height: 0; border-top: 3px solid var(--accent); } .versus .keys .now i { border-top: 3px dashed var(--muted); }
+#st-patience { display: grid; gap: 14px; }
 #app-now { display: grid; gap: 4px; text-align: left; padding: 16px 0 0; border-radius: 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }
 #app-now b { color: var(--ink); font-weight: 640; font-stretch: 104%; }
 @media (min-width: 900px) {

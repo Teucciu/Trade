@@ -23,6 +23,7 @@
       out.capital = Ladder.normalize({ totalEur: p.capital }).totalEur;
       for (const s of SYMS) out.held[s] = isObj(p.held) && Array.isArray(p.held[s]) ? p.held[s] : [];
       if (p.jrScope) out.jrScope = p.jrScope;
+      if (p.patience > 0) out.patience = p.patience; // dernier « Compris » du rappel (patience-view.js)
       return out;
     }
     out.capital = Ladder.normalize(old.cfg).totalEur;

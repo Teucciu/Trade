@@ -608,3 +608,8 @@ Indicateur TradingView donné par l'utilisateur (Pine v6, non recopié dans le d
 - Au-delà de 3 % sous le prix, la chance annoncée était trop basse (à 6 % : 83 → 88 réel en 2020-23, 78 → 85 en 2024-26). `Rebound.deep` la corrige (0,12 par % au-delà de 3 %). Effet : la zone à 80 % est un peu plus haute quand elle est loin, et existe beaucoup plus souvent. Gain d'argent non démontré.
 - Essayé sans gain : accord des 3 modèles, confirmation après le toucher, zone fraîche ou déjà touchée, fériés, heure, chiffre rond, recalage général. Détail : `docs/recherche/2026-12-23-zones-profondes.txt`.
 - Les lignes 2020-23 des recherches du 22 décembre (bougie en cours, Fibonacci) n'étaient pas un vrai test : note ajoutée.
+
+## 34. Version 37 (23 déc. 2026) : rappel « Le prix monte sans vous ? »
+
+- **Demande** : un rappel court quand le prix part sans l'utilisateur, avec un petit graphique (3-4 mois, puis « sur 12 mois »). `patience-view.js` : accueil, si on attend la zone, sans palier détenu, et +2 % ou plus en 24 h ; « Compris » le masque 3 jours (`prefs.patience`). Même graphique dans Stratégie.
+- Données : `patience.js`, écrit par `docs/recherche/scripts/profondeur/attente.js`. Moyenne de seuils voisins, car 80 seul est un pic. Sur 4 mois, 75 % fait mieux 6 fois sur 10 : c'est dit dans l'app.

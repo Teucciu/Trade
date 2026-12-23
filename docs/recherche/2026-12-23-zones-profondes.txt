@@ -29,3 +29,9 @@ CORRECTION D'UN CHIFFRE DU 22 DÉCEMBRE
 POURQUOI 80 PLUTÔT QUE 75 (scripts seuils.js et seuils.py)
   Achat au prix du marché, 2020-23 puis 2024-26. Chance 73-77 : +2 % en 3 jours 76,6 et 75,6 %, bloqué plus de 30 jours 5,6 et 7,2 %. Chance 78-82 : 81,8 et 78,3 %, bloqué 4,0 et 4,9 %.
   Même argent (5 500 €, 3 paliers, BTC et ETH), périodes de 6 mois : seuil 75, 1 120 € en moyenne et 33 % de périodes perdantes ; seuil 80, 1 550 € et 13 % ; seuil 85, 1 086 € et 11 %.
+
+ATTENDRE VERS 80 % OU ACHETER VERS 75 %, SUR LA DURÉE (scripts louper.py et attente.js, qui écrit patience.js)
+  Moment à 73-78 %, zone à 80 % plus bas, dans les 3 jours : +2 % net sans toucher la zone 58 % (2020-23) et 62 % (2024-26) ; zone touchée d'abord 40 et 37 %.
+  4 mois (321 périodes) : seuil 75, 878 € en moyenne, 27 % de périodes perdantes ; seuil 80, 1 040 € et 12 %. Mais 75 fait mieux 59 % du temps (de 509 €), 80 fait mieux 41 % (de 1 135 €). Seuils voisins : +111 €, intervalle -154 à 440, non démontré.
+  12 mois (286 périodes) : seuils 74-76, 1 691 € et 28 % d'années perdantes ; seuils 79-81, 2 556 € et 11 %. Attendre fait mieux 73 % du temps. Écart +864 €, intervalle à 95 % -66 à 1 584 : probable, pas certain.
+  Le seuil 80 seul donne 2 899 € : c'est un pic, d'où la moyenne des voisins dans l'app.

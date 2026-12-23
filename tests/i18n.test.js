@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const I = require('../i18n.js');
 const root = path.join(__dirname, '..');
-const views = fs.readdirSync(root).filter(f => /\.js$/.test(f) && !['i18n.js', 'sw.js', 'proof.js', 'model.js'].includes(f));
+const views = fs.readdirSync(root).filter(f => /\.js$/.test(f) && !['i18n.js', 'sw.js', 'proof.js', 'patience.js', 'model.js'].includes(f));
 const src = views.map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 
@@ -21,7 +21,7 @@ test('t() : interpolation, langue, clé inconnue', () => {
 });
 
 test('chaque clé utilisée dans la page et les scripts existe', () => {
-  const used = [...html.matchAll(/data-i18n(?:-[a-z]+)?="([^"]+)"/g), ...src.matchAll(/\bt\('([\w.]+)'/g), ...src.matchAll(/'((?:v|st|an|ln|or|f|pf|ap|al|jr|ch|bt)\.[\w.]+)'/g)].map(m => m[1]).filter(k => !k.endsWith('.'));
+  const used = [...html.matchAll(/data-i18n(?:-[a-z]+)?="([^"]+)"/g), ...src.matchAll(/\bt\('([\w.]+)'/g), ...src.matchAll(/'((?:v|st|an|ln|or|f|pf|pt|ap|al|jr|ch|bt)\.[\w.]+)'/g)].map(m => m[1]).filter(k => !k.endsWith('.'));
   assert.ok(used.length > 150);
   for (const k of new Set(used)) assert.ok(k in I.DICT.fr, `clé manquante : ${k}`);
 });
