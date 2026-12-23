@@ -620,3 +620,8 @@ Indicateur TradingView donné par l'utilisateur (Pine v6, non recopié dans le d
 - `drawings.js` (calculs, testé), `draw-view.js` (gestes et affichage), `ChartView.map()` / `at()`. Points en heure et en prix : le dessin suit quand la durée change. Enregistré à part (`zones-drawings`), par crypto, 100 au plus, sur l'appareil seulement.
 - Outils fermés, les dessins ne se touchent pas : toucher un prix donne toujours sa chance. Les gestes sont pris sur `.chart-wrap` en capture, avant le graphique.
 - Rappel : le retracement de Fibonacci n'a montré aucun avantage (§31). C'est un outil de lecture, l'app ne s'en sert pas.
+
+## 36. Version 39 (23 déc. 2026) : tout le capital en un achat
+
+- L'utilisateur met souvent tout en un seul achat. L'app le comptait pour 1 palier sur 3 (ou « hors stratégie » s'il était importé) et proposait encore d'acheter. Chaque achat note maintenant ses parts (`Ladder.partsOf`) ; à 3, l'accueil affiche seulement « Prochaine vente à … ».
+- Une position ouverte importée compte comme un achat fait dans l'app, et peut l'être en même temps que la vente de la précédente. OKX BTC/USDC peut s'écarter un moment de BTC/USDT (23 déc. 3 h 35 : 46 477 contre 46 700 au plus bas) : l'app suit USDT, l'utilisateur trade en USDC.

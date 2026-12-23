@@ -56,3 +56,13 @@ test('widget iPhone : toutes les positions, en USDT, heures en millisecondes', (
   assert.deepEqual(L.widget({ BTCUSDT: [tr], ETHUSDT: [{ entry: 1310.123, amountUsdt: 2000 }] }, 0), { at: '1970-01-01T00:00:00Z', positions: [{ coin: 'BTC', entry: 60000.5, amount: 5512, time: 1e6 }, { coin: 'ETH', entry: 1310.12, amount: 2000, time: null }] });
   assert.deepEqual(L.widget({}, 0).positions, []);
 });
+
+test('tout le capital en un achat : il occupe les 3 parts, plus rien à acheter', () => {
+  const c = L.normalize({ totalEur: 5500 });
+  assert.deepEqual([1833, 3700, 5000, 9000, 10].map(e => L.partsOf(c, e)), [1, 2, 3, 3, 1]);
+  const all = Object.assign(L.buyTranche(c, 'a', 100, 5350, 1), { parts: 3 }), two = Object.assign({}, all, { parts: 2 });
+  assert.deepEqual(L.plan(c, 95, [all]).map(s => s.kind), ['held']);
+  const p = L.plan(c, 95, [two]);
+  assert.deepEqual([p.length, p[1].buy, p[1].next], [2, 95, true]);
+  assert.equal(L.used([two, Object.assign({}, all, { free: true }), { entry: 1 }]), 3);
+});

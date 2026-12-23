@@ -40,8 +40,8 @@
 
   /** Palier suivant : dans la zone du moment et au moins 2 % sous le précédent, sinon on attend. */
   function nextText(s, nx) {
-    if (!nx) return t('v.holdFull');
-    const n = s.mine.length, p = App.price(nx.buy);
+    if (!nx) return t(s.mine.length > 1 ? 'v.holdFull' : 'v.holdAll');
+    const n = Ladder.used(s.mine), p = App.price(nx.buy);
     return nx.wait ? t('v.holdWait', { n, p }) : t(nx.buy >= s.price ? 'v.holdNow' : 'v.holdNext', { n, p, c: Math.floor(Rebound.chance(s.rb.f, nx.buy)) });
   }
 
@@ -220,7 +220,8 @@
       const tr = Ladder.buyTranche(App.cfg(), App.uid(), price, amount / r, now);
       const rb = Feed.get(prefs.symbol).rb;
       if (rb) tr.chance = +Rebound.chance(rb.f, price).toFixed(1); // la chance affichée à l'achat, comparée au résultat dans le Journal
-      if (App.held().filter(x => !x.free).length >= App.cfg().parts) tr.free = true;
+      tr.parts = Ladder.partsOf(App.cfg(), amount);
+      if (Ladder.used(App.held()) >= App.cfg().parts) tr.free = true;
       App.held().push(tr);
     } else {
       const x = form.x;
