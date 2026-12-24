@@ -55,12 +55,15 @@
       const done = s.slots.find(x => x.kind === 'held' && x.tranche && !x.free && s.price >= x.sell);
       if (done) return ['buy', t('v.sold', { p: App.price(done.sell) }), t('v.soldSub')];
       const nx = s.slots.find(x => x.next), first = s.slots.filter(x => x.kind === 'held' && (prefs.allIn || !x.tranche.free)).reduce((a, x) => (x.sell < a.sell ? x : a));
-return ['hold', t('v.hold', { p: App.price(first.sell) }), nextText(s, nx)];
+      return ['hold', t('v.hold', { p: App.price(first.sell) }), nextText(s, nx)];
     }
     if (s.away) return ['hold', t('v.away', { c: App.coin(s.away) }), t('v.awaySub', { c: App.coin(s.away) })];
     const c = Math.floor(v.chance);
     if (v.kind === 'buy') return ['buy', t('v.buy'), t('v.buySub', { c })];
-    if (v.kind === 'order') return ['order', t(s.rb.now >= MAYBE ? 'v.maybe' : v.near ? 'v.near' : 'v.order', { p: App.price(v.price) }), t('v.orderSub', { d: App.num(v.dist / (1 + v.dist / 100), 1) })];
+    if (v.kind === 'order') {
+      const maybe = s.rb.now >= MAYBE, d = App.num(v.dist / (1 + v.dist / 100), 1); // ALL IN : jamais d'achat sous 80 %, le capital resterait bloqué (docs/memoire.md §42)
+      return ['order', t(maybe && !prefs.allIn ? 'v.maybe' : v.near ? 'v.near' : 'v.order', { p: App.price(v.price) }), t('v.orderSub', { d }) + (maybe && prefs.allIn ? ' ' + t('v.allInWait') : '')];
+    }
     return ['wait', t('v.wait'), t('v.waitSub', { c: Math.floor(s.rb.best.chance) })];
   }
 

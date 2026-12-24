@@ -657,3 +657,12 @@ Indicateur TradingView donné par l'utilisateur (Pine v6, non recopié dans le d
 - **Le plafond est la direction**, imprévisible. Même l'agitation future connue parfaitement ne donnerait que +0,014 d'AUC.
 - **Les zones valent mieux que l'agitation seule** : +3 à +4 points à 80 %, +3 à +8 points à 83 %.
 - **Rejeté** : agitation mieux prévue, tri par rendement, départ de la formule du hasard, étiquettes douces, poids d'originalité, objectif selon l'agitation, choix BTC / ETH. Ne pas retenter sans donnée nouvelle (prix et volumes seuls ne suffisent plus).
+
+## 42. Version 44 (24 déc. 2026) : en ALL IN, jamais d'achat sous 80 %
+
+- **Trouvé** : un seul achat à la fois, BTC et ETH, exécution 5 min, jamais à perte, achats ratés 1 fois sur 4 au hasard. 66 périodes d'un an (départ chaque mois, juillet 2020 à décembre 2025) : dès 70 % +733 €/an, 75 % +1 164, 78 % +1 270, **80 % +2 131**, 82 % +2 009, 84 % +1 999, 85 % +1 731. 80 % fait mieux que 70 % dans 79 % des périodes ; pire année −1 586 € contre −3 548 €. De 80 à 84, pas de différence sûre : `MIN` reste à 80.
+- **Pourquoi** : un achat moyen bloque tout le capital et rate les bonnes zones. En 3 paliers, « Achat possible » dès 70 % (`MAYBE`) reste.
+- **App** : en ALL IN, le titre dit « Attendez » et `v.allInWait` l'explique quand la chance est de 70 à 79 %.
+- **Rejeté** : baisser l'objectif quand la position traîne (+0,2 à +1,5 % après 2 à 21 jours). Beau sur des périodes de 180 jours en bougies 1 h, nul ou perdant en continu à 5 min. +1,5 % : perdant dans les 14 cas.
+- **Carnet d'ordres** (profondeur des futures Binance, 2023-2026, `scripts/allin/book.py`) : rejeté, les signes s'inversent entre 2023-24 et 2025-26. Chiffres : `recherche/2026-12-24-all-in-seuil.txt`.
+- **À dire honnêtement** : en ALL IN, les pires blocages du test sont tous sur ETH : −63 % et 611 jours (mai 2022), −61 % et 170 jours (mai 2021), −59 % et 178 jours (janvier 2025). Jamais vendu à perte ne veut pas dire sans risque.
