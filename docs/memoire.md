@@ -644,3 +644,9 @@ Indicateur TradingView donné par l'utilisateur (Pine v6, non recopié dans le d
 - **Demande** : « très petite chance de repasser par mon prix d'achat, mais on y est repassé ». L'app annonçait 35 à 41 % ; c'est arrivé.
 - **Contrôle** : 189 000 cas, 35 % annoncés, 35,5 % arrivés, et juste à 1 point près à toutes les distances. Rien ne prévoit mieux (logistique, arbres, 18 mesures). Ne pas retenter sans idée neuve. Chiffres : `recherche/2026-12-23-retour-au-prix-d-achat.txt`.
 - **Le vrai défaut était l'affichage** : le haut de l'accueil donnait seulement la hausse possible (« une chance sur deux de toucher… »), le risque de retour était en bas. `renderHold` (home-view.js) montre maintenant ensemble : vente sous 7 jours, retour par l'achat, et le prix à une chance sur deux en haut **et** en bas.
+
+## 40. Version 43 (24 déc. 2026) : élargir la zone dans le temps
+
+- **Demande** : la zone des 6 dernières heures (`Rebound.BOX`) serait-elle plus précise sur une durée plus longue ? Testé de 1 h à 30 jours, puis avec des modèles réappris sur 14 fenêtres (3 h à 1 an) : **non**. BOX reste à 6, `model.js` ne change pas. Ne pas retenter sans idée neuve. Chiffres : `recherche/2026-12-24-elargir-le-temps.txt`.
+- **Trouvé en chemin** : un ordre à 80 % laissé en place vaut ce que l'app donne à son prix AU MOMENT du contact : 78 % ou plus → 84,5 % de réussite ; moins de 74 % → 70,8 % (dans les deux périodes). L'âge seul ne compte pas.
+- **Corrigé** : `v.orderSub` disait « laissez venir ». Il dit maintenant de revenir toutes les 6 à 8 h et de descendre l'ordre si la zone a baissé. `how.order` donne les chiffres.

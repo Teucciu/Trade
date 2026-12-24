@@ -1,0 +1,162 @@
+ÉLARGIR LA ZONE DANS LE TEMPS (24 décembre 2026)
+Question : une zone dessinée sur plus que 6 h donne-t-elle un résultat plus précis ? Et les autres façons d'élargir le temps ?
+Scripts : scripts/fenetres/ (dump2.js BTC|ETH partie parties, feat.py BTC|ETH, puis t1 à t8 .py). BTC et ETH, juillet 2020 à décembre 2026, modèles appris seulement sur le passé, erreurs par semaine.
+
+GARDÉ : un ordre reste bon tant que l'app donne encore une bonne chance à son prix. L'âge seul ne compte pas (t8).
+REJETÉ
+  1. Zone de 1 h à 30 jours : son plus bas ne rebondit pas mieux qu'annoncé (t1) ; à 30 jours, moins bien depuis 2024.
+  2. Modèle réappris avec 14 fenêtres (3 h à 1 an) et la forme du cours (t2) : AUC 2020-23 0,6782 -> 0,6745 en mélange ; 2024-26 0,6454 -> 0,6521 ; les 15 % meilleurs achats ne réussissent pas plus souvent.
+     Fenêtres longues seules ajoutées : +31,9e-4 (t 2,5) en 2024-26 mais -15,1e-4 (t -0,8) en 2020-23.
+  3. Chance moyennée sur 3 à 168 h, correction par les résultats récents (7 à 240 jours) : nul ou pire (t4).
+  4. Apprendre sur 1, 2 ou 4 ans au lieu de tout : pire (t5). Autres durées et objectifs (24 h à 14 j, +1 à +5 %) : rien de net dans les deux périodes.
+  5. Modèle « rebond rapide » (12 à 48 h, +1,5 à +3 %) ajouté à l'app : l'avantage disparaît après recalage honnête (t7, contre l'app t au plus 0,7).
+
+=== t1
+
+ordre au plus bas des N dernieres heures, touche dans les 6 h : largeur | annoncé → arrivé (écart, t)  2020-23 || 2024-26
+   1 h  n 44821 larg  1.0 % sous 0.4 : 64.8 → 66.6 (+1.8, t +1.3) || n 37445 larg  0.7 % sous 0.3 : 59.6 → 58.6 (-1.0, t -0.6)
+   3 h  n 34267 larg  1.7 % sous 0.7 : 65.0 → 66.7 (+1.8, t +1.3) || n 28991 larg  1.3 % sous 0.5 : 59.7 → 58.3 (-1.4, t -0.9)
+   6 h  n 26521 larg  2.4 % sous 0.9 : 65.1 → 66.5 (+1.4, t +1.0) || n 22781 larg  1.9 % sous 0.6 : 59.8 → 58.4 (-1.4, t -0.8)
+  12 h  n 19055 larg  3.5 % sous 1.1 : 65.2 → 67.0 (+1.8, t +1.2) || n 16882 larg  2.8 % sous 0.8 : 60.1 → 58.3 (-1.8, t -1.1)
+  24 h  n 12725 larg  5.3 % sous 1.3 : 65.8 → 68.4 (+2.6, t +1.5) || n 11532 larg  4.2 % sous 1.0 : 60.6 → 58.8 (-1.8, t -1.0)
+  48 h  n  8455 larg  7.7 % sous 1.5 : 66.4 → 68.5 (+2.0, t +1.0) || n  7984 larg  6.2 % sous 1.2 : 61.4 → 60.8 (-0.6, t -0.3)
+  72 h  n  6509 larg  9.9 % sous 1.7 : 67.3 → 68.3 (+1.0, t +0.4) || n  6163 larg  7.8 % sous 1.3 : 62.0 → 61.5 (-0.4, t -0.2)
+ 120 h  n  4607 larg 13.4 % sous 1.8 : 67.7 → 69.1 (+1.4, t +0.5) || n  4444 larg 10.4 % sous 1.4 : 62.6 → 61.7 (-0.9, t -0.3)
+ 168 h  n  3463 larg 16.6 % sous 1.9 : 68.0 → 66.7 (-1.3, t -0.4) || n  3588 larg 12.7 % sous 1.5 : 63.0 → 61.6 (-1.4, t -0.4)
+ 336 h  n  2147 larg 23.8 % sous 2.1 : 70.3 → 67.9 (-2.4, t -0.6) || n  2409 larg 18.3 % sous 1.7 : 64.6 → 61.5 (-3.0, t -0.8)
+ 720 h  n  1236 larg 34.6 % sous 2.3 : 71.8 → 69.6 (-2.2, t -0.4) || n  1467 larg 29.8 % sous 1.8 : 67.2 → 60.1 (-7.1, t -1.6)
+
+ordre au plus bas des N dernieres heures, touche dans les 24 h : largeur | annoncé → arrivé (écart, t)  2020-23 || 2024-26
+   1 h  n 52878 larg  1.0 % sous 0.5 : 64.8 → 66.6 (+1.8, t +1.3) || n 44456 larg  0.8 % sous 0.4 : 59.7 → 58.6 (-1.1, t -0.7)
+   3 h  n 46566 larg  1.7 % sous 0.8 : 65.0 → 66.6 (+1.6, t +1.2) || n 39359 larg  1.3 % sous 0.6 : 59.9 → 58.2 (-1.7, t -1.1)
+   6 h  n 40704 larg  2.5 % sous 1.1 : 65.1 → 66.5 (+1.3, t +1.0) || n 34667 larg  1.9 % sous 0.8 : 60.1 → 57.9 (-2.2, t -1.3)
+  12 h  n 33436 larg  3.5 % sous 1.4 : 65.3 → 66.7 (+1.4, t +1.0) || n 28994 larg  2.8 % sous 1.1 : 60.5 → 57.9 (-2.5, t -1.5)
+  24 h  n 25584 larg  5.0 % sous 1.8 : 65.5 → 67.4 (+1.9, t +1.1) || n 22816 larg  4.1 % sous 1.4 : 60.9 → 58.7 (-2.2, t -1.2)
+  48 h  n 18536 larg  7.3 % sous 2.1 : 65.9 → 67.2 (+1.3, t +0.6) || n 16983 larg  5.9 % sous 1.7 : 61.6 → 59.9 (-1.6, t -0.7)
+  72 h  n 14737 larg  9.2 % sous 2.3 : 66.4 → 66.9 (+0.5, t +0.2) || n 13653 larg  7.4 % sous 1.9 : 62.0 → 61.2 (-0.8, t -0.3)
+ 120 h  n 10764 larg 12.3 % sous 2.5 : 66.4 → 67.2 (+0.8, t +0.3) || n 10343 larg  9.8 % sous 2.1 : 62.4 → 60.4 (-1.9, t -0.6)
+ 168 h  n  8251 larg 15.2 % sous 2.7 : 66.6 → 65.2 (-1.4, t -0.5) || n  8410 larg 12.0 % sous 2.3 : 62.8 → 60.7 (-2.1, t -0.7)
+ 336 h  n  5088 larg 22.2 % sous 3.0 : 69.1 → 66.5 (-2.6, t -0.6) || n  5746 larg 17.1 % sous 2.5 : 64.1 → 59.4 (-4.7, t -1.2)
+ 720 h  n  2907 larg 32.5 % sous 3.2 : 70.7 → 68.8 (-1.9, t -0.3) || n  3463 larg 27.8 % sous 2.8 : 66.8 → 57.0 (-9.8, t -2.3)
+
+=== t3 (attente avant contact)
+
+zone 75 % 2020-23 : ordre touché après… | remonté de +2 % net en 3 j / 7 j / 14 j / 30 j | baisse médiane avant la vente
+    0-  6 h n 17243 (35 %) zone à -0.3 % | 81.7 / 88.8 / 91.8 / 95.0 (± 2.8) | 2.2 %
+    6- 12 h n  1588 (3 %) zone à -3.3 % | 77.3 / 85.8 / 90.2 / 92.4 (± 5.4) | 1.9 %
+   12- 24 h n  2229 (5 %) zone à -4.0 % | 73.3 / 81.8 / 85.7 / 88.3 (± 6.6) | 2.4 %
+   24- 48 h n  2935 (6 %) zone à -4.9 % | 72.7 / 81.3 / 84.7 / 88.2 (± 7.0) | 2.0 %
+   48- 72 h n  1965 (4 %) zone à -5.2 % | 72.4 / 80.1 / 84.0 / 89.2 (± 7.9) | 2.1 %
+   72-168 h n  5091 (10 %) zone à -5.8 % | 69.2 / 77.6 / 82.2 / 85.5 (± 8.6) | 2.2 %
+
+zone 75 % 2024-26 : ordre touché après… | remonté de +2 % net en 3 j / 7 j / 14 j / 30 j | baisse médiane avant la vente
+    0-  6 h n  6649 (14 %) zone à -0.6 % | 78.3 / 86.4 / 90.7 / 94.3 (± 3.8) | 2.1 %
+    6- 12 h n  1156 (2 %) zone à -3.5 % | 74.0 / 79.9 / 83.2 / 89.0 (± 6.5) | 2.5 %
+   12- 24 h n  2183 (5 %) zone à -4.4 % | 72.9 / 79.5 / 81.8 / 85.7 (± 6.4) | 2.1 %
+   24- 48 h n  3144 (6 %) zone à -5.3 % | 66.6 / 78.0 / 80.5 / 85.1 (± 6.8) | 2.7 %
+   48- 72 h n  2400 (5 %) zone à -5.6 % | 64.0 / 76.5 / 81.2 / 85.4 (± 7.2) | 2.4 %
+   72-168 h n  6552 (14 %) zone à -6.0 % | 66.0 / 75.4 / 79.5 / 82.0 (± 6.7) | 2.7 %
+
+zone 80 % 2020-23 : ordre touché après… | remonté de +2 % net en 3 j / 7 j / 14 j / 30 j | baisse médiane avant la vente
+    0-  6 h n 10591 (26 %) zone à -0.6 % | 85.0 / 90.7 / 93.1 / 95.3 (± 3.0) | 2.2 %
+    6- 12 h n  1544 (4 %) zone à -3.7 % | 82.1 / 88.5 / 91.0 / 95.5 (± 4.8) | 1.9 %
+   12- 24 h n  2293 (6 %) zone à -4.5 % | 79.3 / 86.4 / 89.9 / 92.8 (± 5.4) | 1.9 %
+   24- 48 h n  2904 (7 %) zone à -5.0 % | 76.1 / 82.3 / 86.0 / 88.5 (± 6.5) | 1.8 %
+   48- 72 h n  2024 (5 %) zone à -5.8 % | 72.7 / 81.4 / 85.3 / 88.1 (± 7.4) | 2.1 %
+   72-168 h n  4776 (12 %) zone à -6.2 % | 74.0 / 82.0 / 86.8 / 89.8 (± 6.9) | 2.1 %
+
+zone 80 % 2024-26 : ordre touché après… | remonté de +2 % net en 3 j / 7 j / 14 j / 30 j | baisse médiane avant la vente
+    0-  6 h n  3209 (7 %) zone à -1.1 % | 82.0 / 89.8 / 93.3 / 94.9 (± 4.1) | 2.0 %
+    6- 12 h n   999 (2 %) zone à -4.2 % | 78.5 / 86.1 / 89.7 / 94.4 (± 6.1) | 2.1 %
+   12- 24 h n  1789 (4 %) zone à -4.9 % | 77.8 / 83.5 / 86.6 / 91.2 (± 5.5) | 2.0 %
+   24- 48 h n  2983 (7 %) zone à -5.8 % | 75.5 / 82.3 / 84.2 / 89.0 (± 6.0) | 2.3 %
+   48- 72 h n  2036 (5 %) zone à -6.4 % | 69.1 / 81.5 / 84.4 / 88.3 (± 6.9) | 2.7 %
+   72-168 h n  5915 (13 %) zone à -7.0 % | 68.2 / 76.2 / 79.2 / 83.8 (± 7.2) | 2.5 %
+
+real	0m1.985s
+user	0m3.149s
+sys	0m0.488s
+=== t4
+moyenne des 3 dernieres heures     AUC 0.6751 (0.6752) gain   +0.8e-4 (t +0.6) || AUC 0.6388 (0.6394) gain   -2.3e-4 (t -1.7)
+moyenne des 6 dernieres heures     AUC 0.6750 (0.6752) gain   +0.8e-4 (t +0.3) || AUC 0.6380 (0.6394) gain   -5.6e-4 (t -1.7)
+moyenne des 12 dernieres heures    AUC 0.6747 (0.6752) gain   +0.6e-4 (t +0.1) || AUC 0.6358 (0.6394) gain  -14.2e-4 (t -2.1)
+moyenne des 24 dernieres heures    AUC 0.6738 (0.6752) gain   -3.3e-4 (t -0.3) || AUC 0.6321 (0.6394) gain  -31.9e-4 (t -2.4)
+moyenne des 48 dernieres heures    AUC 0.6721 (0.6752) gain  -13.0e-4 (t -0.7) || AUC 0.6292 (0.6394) gain  -51.6e-4 (t -2.6)
+moyenne des 72 dernieres heures    AUC 0.6714 (0.6752) gain  -14.7e-4 (t -0.6) || AUC 0.6276 (0.6394) gain  -67.9e-4 (t -2.6)
+moyenne des 168 dernieres heures   AUC 0.6768 (0.6752) gain  +12.6e-4 (t +0.4) || AUC 0.6317 (0.6394) gain  -98.9e-4 (t -2.3)
+corrigé par le récent, 7 j, force 0.5 AUC 0.6702 (0.6752) gain  -18.0e-4 (t -2.1) || AUC 0.6355 (0.6394) gain  -13.9e-4 (t -1.2)
+corrigé par le récent, 7 j, force 1 AUC 0.6629 (0.6752) gain  -49.4e-4 (t -2.9) || AUC 0.6277 (0.6394) gain  -44.8e-4 (t -1.9)
+corrigé par le récent, 14 j, force 0.5 AUC 0.6709 (0.6752) gain  -14.7e-4 (t -1.6) || AUC 0.6344 (0.6394) gain  -17.9e-4 (t -1.6)
+corrigé par le récent, 14 j, force 1 AUC 0.6643 (0.6752) gain  -44.1e-4 (t -2.4) || AUC 0.6252 (0.6394) gain  -53.0e-4 (t -2.4)
+corrigé par le récent, 30 j, force 0.5 AUC 0.6725 (0.6752) gain   -7.5e-4 (t -0.8) || AUC 0.6343 (0.6394) gain  -18.8e-4 (t -2.2)
+corrigé par le récent, 30 j, force 1 AUC 0.6681 (0.6752) gain  -28.6e-4 (t -1.5) || AUC 0.6263 (0.6394) gain  -49.1e-4 (t -2.9)
+corrigé par le récent, 60 j, force 0.5 AUC 0.6738 (0.6752) gain   -0.7e-4 (t -0.1) || AUC 0.6357 (0.6394) gain  -13.8e-4 (t -2.3)
+corrigé par le récent, 60 j, force 1 AUC 0.6712 (0.6752) gain  -13.4e-4 (t -0.7) || AUC 0.6306 (0.6394) gain  -33.6e-4 (t -2.8)
+corrigé par le récent, 120 j, force 0.5 AUC 0.6747 (0.6752) gain   +5.4e-4 (t +0.5) || AUC 0.6373 (0.6394) gain   -8.0e-4 (t -2.0)
+corrigé par le récent, 120 j, force 1 AUC 0.6733 (0.6752) gain   -1.8e-4 (t -0.1) || AUC 0.6346 (0.6394) gain  -18.5e-4 (t -2.3)
+corrigé par le récent, 240 j, force 0.5 AUC 0.6752 (0.6752) gain   +9.1e-4 (t +0.8) || AUC 0.6384 (0.6394) gain   -4.1e-4 (t -1.6)
+corrigé par le récent, 240 j, force 1 AUC 0.6745 (0.6752) gain   +3.4e-4 (t +0.2) || AUC 0.6372 (0.6394) gain   -9.2e-4 (t -1.8)
+
+real	0m9.031s
+user	0m8.955s
+sys	0m0.308s
+=== t7
+app recalée            AUC 0.6627 (0.6638) vs recalé  +0.0 (t +nan) vs app -35.3 (t -1.0) top 84.4/84.4 || AUC 0.6458 (0.6454) vs recalé  +0.0 (t +nan) vs app  -9.1 (t -0.8) top 82.7/82.8
+app + S1.5@24          AUC 0.6637 (0.6638) vs recalé  +4.6 (t +0.5) vs app -30.7 (t -0.8) top 84.0/84.4 || AUC 0.6466 (0.6454) vs recalé  +4.5 (t +0.5) vs app  -4.6 (t -0.3) top 82.6/82.8
+app + S2@6             AUC 0.6592 (0.6638) vs recalé  -4.3 (t -0.6) vs app -39.7 (t -1.1) top 85.0/84.4 || AUC 0.6456 (0.6454) vs recalé  +1.2 (t +0.2) vs app  -7.9 (t -0.8) top 81.6/82.8
+app + S2@12            AUC 0.6616 (0.6638) vs recalé  +8.3 (t +0.9) vs app -27.0 (t -0.7) top 84.6/84.4 || AUC 0.6458 (0.6454) vs recalé  +1.3 (t +0.1) vs app  -7.9 (t -0.7) top 81.7/82.8
+app + S2@24            AUC 0.6648 (0.6638) vs recalé +12.1 (t +1.3) vs app -23.2 (t -0.6) top 84.5/84.4 || AUC 0.6486 (0.6454) vs recalé +12.5 (t +1.3) vs app  +3.3 (t +0.2) top 82.4/82.8
+app + S2@36            AUC 0.6650 (0.6638) vs recalé +11.2 (t +2.2) vs app -24.1 (t -0.6) top 84.1/84.4 || AUC 0.6495 (0.6454) vs recalé +14.9 (t +1.5) vs app  +5.8 (t +0.4) top 82.5/82.8
+app + S2@48            AUC 0.6654 (0.6638) vs recalé  +9.0 (t +2.0) vs app -26.3 (t -0.7) top 84.1/84.4 || AUC 0.6514 (0.6454) vs recalé +20.9 (t +2.1) vs app +11.8 (t +0.7) top 82.8/82.8
+app + S2@72            AUC 0.6612 (0.6638) vs recalé  -6.7 (t -2.0) vs app -42.0 (t -1.2) top 84.1/84.4 || AUC 0.6486 (0.6454) vs recalé +10.1 (t +2.1) vs app  +0.9 (t +0.1) top 82.7/82.8
+app + S3@24            AUC 0.6660 (0.6638) vs recalé +23.6 (t +2.5) vs app -11.7 (t -0.3) top 85.0/84.4 || AUC 0.6480 (0.6454) vs recalé +13.9 (t +1.1) vs app  +4.8 (t +0.3) top 81.7/82.8
+app + 24h + 72h        AUC 0.6602 (0.6638) vs recalé  +3.1 (t +0.2) vs app -32.3 (t -0.8) top 83.9/84.4 || AUC 0.6476 (0.6454) vs recalé  +8.2 (t +0.8) vs app  -0.9 (t -0.1) top 82.5/82.8
+app + 12,24,36,48      AUC 0.6656 (0.6638) vs recalé +14.6 (t +1.8) vs app -20.7 (t -0.5) top 84.6/84.4 || AUC 0.6496 (0.6454) vs recalé +15.8 (t +1.5) vs app  +6.6 (t +0.4) top 82.5/82.8
+mélange simple 24h     AUC 0.6662 (0.6638) vs recalé +22.7 (t +0.4) vs app -12.7 (t -0.5) top 84.5/84.4 || AUC 0.6476 (0.6454) vs recalé  -8.5 (t -0.3) vs app -17.7 (t -0.6) top 82.7/82.8
+
+=== t8
+2020-23
+  ordre de 0-8 h : 83.2 % (±4.1, n 2506, 107 sem., app au contact 79)
+     zone à 1-4 % 84.1 % (±4.6, n 1971, 100 sem., app au contact 79) | 4-7 % 79.2 % (±7.1, n 466, 79 sem., app au contact 77)
+     l app lui donne encore ≥78 au contact : 83.3 % (±4.5, n 1695, 99 sem., app au contact 80) | 74-78 82.9 % (±5.5, n 735, 95 sem., app au contact 77) | <74 84.2 % (±14.5, n 76, 31 sem., app au contact 72)
+  ordre de 8-24 h : 80.0 % (±4.6, n 3180, 115 sem., app au contact 77)
+     zone à 1-4 % 84.4 % (±4.2, n 1489, 101 sem., app au contact 78) | 4-7 % 77.5 % (±7.1, n 1327, 96 sem., app au contact 76)
+     l app lui donne encore ≥78 au contact : 82.5 % (±5.6, n 1157, 87 sem., app au contact 81) | 74-78 77.9 % (±6.5, n 1237, 93 sem., app au contact 76) | <74 79.6 % (±7.7, n 786, 86 sem., app au contact 71)
+  ordre de 24-48 h : 76.0 % (±6.9, n 2870, 111 sem., app au contact 74)
+     zone à 1-4 % 82.1 % (±7.5, n 1021, 85 sem., app au contact 75) | 4-7 % 74.1 % (±9.3, n 1330, 94 sem., app au contact 74)
+     l app lui donne encore ≥78 au contact : 83.7 % (±10.3, n 570, 62 sem., app au contact 82) | 74-78 72.6 % (±11.3, n 748, 71 sem., app au contact 76) | <74 74.8 % (±8.3, n 1552, 90 sem., app au contact 69)
+  ordre de 48-96 h : 74.5 % (±6.8, n 3495, 109 sem., app au contact 71)
+     zone à 1-4 % 74.6 % (±11.5, n 717, 67 sem., app au contact 75) | 4-7 % 74.9 % (±8.9, n 1706, 92 sem., app au contact 70)
+     l app lui donne encore ≥78 au contact : 86.0 % (±11.4, n 621, 47 sem., app au contact 83) | 74-78 75.7 % (±11.2, n 523, 54 sem., app au contact 76) | <74 71.2 % (±8.5, n 2351, 88 sem., app au contact 67)
+  frais (<8 h) moins vieux (≥24 h) : 8.0 pts, t 2.4
+2024-26
+  ordre de 0-8 h : 80.5 % (±4.6, n 1463, 78 sem., app au contact 78)
+     zone à 1-4 % 80.4 % (±4.8, n 1016, 61 sem., app au contact 79) | 4-7 % 79.3 % (±8.9, n 376, 55 sem., app au contact 75)
+     l app lui donne encore ≥78 au contact : 82.8 % (±5.3, n 857, 58 sem., app au contact 80) | 74-78 79.0 % (±6.9, n 415, 59 sem., app au contact 76) | <74 72.8 % (±12.2, n 191, 36 sem., app au contact 71)
+  ordre de 8-24 h : 78.8 % (±5.6, n 2601, 97 sem., app au contact 74)
+     zone à 1-4 % 80.8 % (±5.7, n 983, 62 sem., app au contact 77) | 4-7 % 75.9 % (±8.1, n 1259, 77 sem., app au contact 72)
+     l app lui donne encore ≥78 au contact : 85.4 % (±7.2, n 444, 46 sem., app au contact 80) | 74-78 83.1 % (±6.5, n 907, 59 sem., app au contact 76) | <74 73.3 % (±8.4, n 1250, 83 sem., app au contact 69)
+  ordre de 24-48 h : 75.8 % (±6.3, n 3113, 106 sem., app au contact 69)
+     zone à 1-4 % 82.0 % (±8.0, n 640, 52 sem., app au contact 75) | 4-7 % 73.1 % (±9.1, n 1512, 91 sem., app au contact 69)
+     l app lui donne encore ≥78 au contact : 94.6 % (±5.0, n 295, 32 sem., app au contact 82) | 74-78 91.3 % (±6.6, n 495, 49 sem., app au contact 76) | <74 70.1 % (±7.4, n 2323, 97 sem., app au contact 66)
+  ordre de 48-96 h : 68.8 % (±6.9, n 3990, 106 sem., app au contact 66)
+     zone à 1-4 % 79.7 % (±8.8, n 360, 43 sem., app au contact 73) | 4-7 % 71.5 % (±7.9, n 1890, 86 sem., app au contact 67)
+     l app lui donne encore ≥78 au contact : 95.5 % (±7.0, n 157, 14 sem., app au contact 86) | 74-78 87.2 % (±11.2, n 327, 30 sem., app au contact 76) | <74 65.9 % (±7.2, n 3506, 97 sem., app au contact 64)
+  frais (<8 h) moins vieux (≥24 h) : 8.6 pts, t 2.7
+tout
+  ordre de 0-8 h : 82.2 % (±3.1, n 3969, 185 sem., app au contact 78)
+     zone à 1-4 % 82.8 % (±3.5, n 2987, 161 sem., app au contact 79) | 4-7 % 79.2 % (±5.6, n 842, 134 sem., app au contact 76)
+     l app lui donne encore ≥78 au contact : 83.2 % (±3.5, n 2552, 157 sem., app au contact 80) | 74-78 81.5 % (±4.3, n 1150, 154 sem., app au contact 77) | <74 76.0 % (±9.7, n 267, 67 sem., app au contact 71)
+  ordre de 8-24 h : 79.4 % (±3.6, n 5781, 212 sem., app au contact 75)
+     zone à 1-4 % 82.9 % (±3.4, n 2472, 163 sem., app au contact 78) | 4-7 % 76.8 % (±5.4, n 2586, 173 sem., app au contact 74)
+     l app lui donne encore ≥78 au contact : 83.3 % (±4.6, n 1601, 133 sem., app au contact 81) | 74-78 80.1 % (±4.7, n 2144, 152 sem., app au contact 76) | <74 75.7 % (±6.1, n 2036, 169 sem., app au contact 70)
+  ordre de 24-48 h : 75.9 % (±4.7, n 5983, 216 sem., app au contact 71)
+     zone à 1-4 % 82.1 % (±5.5, n 1661, 137 sem., app au contact 75) | 4-7 % 73.6 % (±6.5, n 2842, 184 sem., app au contact 71)
+     l app lui donne encore ≥78 au contact : 87.4 % (±7.4, n 865, 94 sem., app au contact 82) | 74-78 80.0 % (±7.8, n 1243, 120 sem., app au contact 76) | <74 72.0 % (±5.6, n 3875, 186 sem., app au contact 68)
+  ordre de 48-96 h : 71.5 % (±4.9, n 7485, 215 sem., app au contact 68)
+     zone à 1-4 % 76.3 % (±8.2, n 1077, 110 sem., app au contact 74) | 4-7 % 73.1 % (±5.9, n 3596, 178 sem., app au contact 68)
+     l app lui donne encore ≥78 au contact : 87.9 % (±9.5, n 778, 61 sem., app au contact 83) | 74-78 80.1 % (±8.3, n 850, 84 sem., app au contact 76) | <74 68.0 % (±5.5, n 5857, 185 sem., app au contact 65)
+  frais (<8 h) moins vieux (≥24 h) : 8.8 pts, t 3.8
+tous âges : app ≥78 au contact 84.5 % (±4.0, n 5796, 158 sem., app au contact 81) | 74-78 80.4 % (±4.7, n 5387, 171 sem., app au contact 76) | <74 70.8 % (±4.7, n 12035, 228 sem., app au contact 67)
+   2020-23 ≥78 83.5 % (±5.2, n 4043, 100 sem., app au contact 81) | <74 74.0 % (±7.1, n 4765, 115 sem., app au contact 68)
+   2024-26 ≥78 86.6 % (±4.9, n 1753, 59 sem., app au contact 81) | <74 68.7 % (±6.1, n 7270, 114 sem., app au contact 66)
