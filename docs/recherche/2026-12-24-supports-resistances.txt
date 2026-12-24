@@ -1,0 +1,131 @@
+# Supports / résistances et autres idées nouvelles pour les zones à 80 % (24 déc. 2026)
+
+## familles nouvelles
+2021-23 43905 app AUC 0.6851, 15 % meilleurs 88.5
+  + taille des échanges        AUC 0.6823 gain  -16.7e-4 (t -0.6) | 15 % meilleurs 88.2
+  + BTC contre ETH             AUC 0.6811 gain  -22.3e-4 (t -0.8) | 15 % meilleurs 88.3
+  + forme des chutes 5 min     AUC 0.6833 gain  -18.9e-4 (t -0.6) | 15 % meilleurs 89.1
+  + trous du CME               AUC 0.6820 gain  -25.5e-4 (t -0.8) | 15 % meilleurs 88.3
+  + échéances d options        AUC 0.6900 gain  +22.5e-4 (t +0.5) | 15 % meilleurs 89.2
+  + témoin au hasard           AUC 0.6826 gain  -15.4e-4 (t -0.7) | 15 % meilleurs 88.0
+  + tout ensemble              AUC 0.6920 gain  +22.1e-4 (t +0.5) | 15 % meilleurs 88.3
+2024-26 38290 app AUC 0.6454, 15 % meilleurs 82.8
+  + taille des échanges        AUC 0.6549 gain  +31.7e-4 (t +2.2) | 15 % meilleurs 82.6
+  + BTC contre ETH             AUC 0.6429 gain  -21.6e-4 (t -1.5) | 15 % meilleurs 81.9
+  + forme des chutes 5 min     AUC 0.6517 gain   +5.1e-4 (t +0.2) | 15 % meilleurs 82.9
+  + trous du CME               AUC 0.6562 gain  +33.3e-4 (t +1.6) | 15 % meilleurs 83.0
+  + échéances d options        AUC 0.6448 gain  -16.6e-4 (t -0.5) | 15 % meilleurs 82.2
+  + témoin au hasard           AUC 0.6471 gain   +1.8e-4 (t +0.2) | 15 % meilleurs 82.6
+  + tout ensemble              AUC 0.6541 gain  +17.1e-4 (t +0.5) | 15 % meilleurs 82.6
+
+## supports et résistances dans le modèle
+lignes 124954
+2021-23 43905 app AUC 0.6851, 15 % meilleurs 88.5
+  + S/R ±0,5 %         AUC 0.6795 gain  -33.6e-4 (t -1.2) | 15 % meilleurs 88.4
+  + S/R ±1 %           AUC 0.6800 gain  -32.0e-4 (t -1.1) | 15 % meilleurs 88.7
+  + témoin décalé      AUC 0.6795 gain  -33.3e-4 (t -1.4) | 15 % meilleurs 88.3
+2024-26 38290 app AUC 0.6454, 15 % meilleurs 82.8
+  + S/R ±0,5 %         AUC 0.6467 gain   -4.6e-4 (t -0.3) | 15 % meilleurs 81.8
+  + S/R ±1 %           AUC 0.6476 gain   -1.1e-4 (t -0.1) | 15 % meilleurs 81.9
+  + témoin décalé      AUC 0.6481 gain   +2.8e-4 (t +0.3) | 15 % meilleurs 82.0
+zones de l app à 78 % et plus, réussite selon le support (±0,5 %)
+   30 j creux passé au même prix                 20-23 84.6 contre 86.2 (n 3914, ±3.3) [témoin 84.3 contre 86.3 (n 3970, ±3.2)] || 24-26 84.2 contre 84.7 (n 753, ±4.7) [témoin 82.1 contre 85.2 (n 753, ±4.8)]
+   30 j ancien sommet devenu support             20-23 84.8 contre 86.1 (n 3155, ±3.8) [témoin 84.2 contre 86.3 (n 3441, ±3.5)] || 24-26 79.5 contre 85.3 (n 498, ±7.3) [témoin 82.8 contre 84.8 (n 453, ±5.2)]
+   30 j 3 visites et plus, tenues 2 fois sur 3   20-23 86.9 contre 85.5 (n 7097, ±2.5) [témoin 87.9 contre 85.1 (n 6488, ±2.3)] || 24-26 83.6 contre 85.0 (n 1233, ±5.9) [témoin 86.1 contre 84.0 (n 1129, ±4.6)]
+   30 j jamais visité                            20-23 83.0 contre 86.1 (n 1035, ±5.6) [témoin 82.7 contre 86.1 (n 1344, ±4.7)] || 24-26 86.6 contre 84.4 (n 357, ±7.7) [témoin 86.0 contre 84.4 (n 401, ±5.2)]
+   30 j gros volume à ce prix                    20-23 84.8 contre 86.3 (n 4942, ±3.8) [témoin 84.2 contre 86.4 (n 4930, ±3.4)] || 24-26 83.8 contre 84.9 (n 985, ±5.6) [témoin 79.1 contre 86.5 (n 997, ±5.5)]
+   30 j aucun sommet jusqu à +2,2 %              20-23 86.0 contre 85.7 (n 14953, ±2.1) [témoin 86.4 contre 85.1 (n 14718, ±2.0)] || 24-26 85.0 contre 83.2 (n 3037, ±4.3) [témoin 85.5 contre 80.6 (n 3105, ±3.8)]
+   90 j creux passé au même prix                 20-23 84.3 contre 86.5 (n 5501, ±3.0) [témoin 84.6 contre 86.4 (n 5464, ±2.8)] || 24-26 82.9 contre 85.1 (n 906, ±5.5) [témoin 83.1 contre 85.1 (n 944, ±4.4)]
+   90 j ancien sommet devenu support             20-23 86.2 contre 85.9 (n 4821, ±2.8) [témoin 85.4 contre 86.1 (n 5155, ±2.8)] || 24-26 85.7 contre 84.3 (n 804, ±4.6) [témoin 84.3 contre 84.7 (n 782, ±4.6)]
+   90 j 3 visites et plus, tenues 2 fois sur 3   20-23 85.7 contre 86.1 (n 6809, ±2.7) [témoin 86.9 contre 85.6 (n 6258, ±2.6)] || 24-26 81.9 contre 85.8 (n 1174, ±6.0) [témoin 85.6 contre 84.2 (n 1090, ±4.6)]
+   90 j jamais visité                            20-23 83.3 contre 86.0 (n 790, ±5.9) [témoin 83.6 contre 86.1 (n 1017, ±5.3)] || 24-26 85.8 contre 84.5 (n 309, ±8.7) [témoin 85.8 contre 84.5 (n 360, ±5.6)]
+   90 j gros volume à ce prix                    20-23 86.3 contre 85.8 (n 5039, ±3.5) [témoin 85.4 contre 86.1 (n 4956, ±3.1)] || 24-26 87.3 contre 83.8 (n 888, ±5.4) [témoin 83.9 contre 84.8 (n 971, ±5.9)]
+   90 j aucun sommet jusqu à +2,2 %              20-23 85.5 contre 86.6 (n 13006, ±2.3) [témoin 86.1 contre 85.8 (n 12721, ±2.2)] || 24-26 84.2 contre 85.4 (n 2640, ±4.7) [témoin 84.7 contre 84.3 (n 2690, ±4.3)]
+  365 j creux passé au même prix                 20-23 85.5 contre 86.2 (n 8509, ±2.4) [témoin 85.6 contre 86.1 (n 8451, ±2.4)] || 24-26 83.9 contre 85.4 (n 2034, ±5.6) [témoin 83.2 contre 86.3 (n 2136, ±5.2)]
+  365 j ancien sommet devenu support             20-23 86.9 contre 85.4 (n 8136, ±2.3) [témoin 86.0 contre 85.9 (n 8295, ±2.2)] || 24-26 84.6 contre 84.5 (n 2048, ±4.7) [témoin 84.4 contre 84.8 (n 1977, ±4.6)]
+  365 j 3 visites et plus, tenues 2 fois sur 3   20-23 85.0 contre 86.3 (n 5760, ±2.6) [témoin 86.8 contre 85.7 (n 5220, ±2.5)] || 24-26 85.4 contre 84.3 (n 1049, ±4.3) [témoin 85.3 contre 84.3 (n 1126, ±5.1)]
+  365 j jamais visité                            20-23 84.2 contre 86.0 (n 482, ±6.9) [témoin 84.4 contre 86.0 (n 646, ±7.1)] || 24-26 83.3 contre 84.6 (n 168, ±11.9) [témoin 84.1 contre 84.6 (n 170, ±8.2)]
+  365 j gros volume à ce prix                    20-23 86.1 contre 85.9 (n 4509, ±3.3) [témoin 85.2 contre 86.1 (n 4438, ±3.3)] || 24-26 84.1 contre 84.9 (n 1418, ±6.7) [témoin 85.8 contre 83.8 (n 1489, ±5.5)]
+  365 j aucun sommet jusqu à +2,2 %              20-23 85.2 contre 86.5 (n 9642, ±2.7) [témoin 85.7 contre 86.1 (n 9318, ±2.6)] || 24-26 85.8 contre 83.9 (n 1410, ±4.6) [témoin 86.0 contre 83.6 (n 1503, ±4.1)]
+
+## ordre déplacé sur le support voisin, 5 min
+supports = creux ou sommets sur 1 j autour, 90 derniers jours
+  support juste dessous    zone seule               touché 24.8 % | +2 % en 3 j 85.0 ±3.7 | bloqué >14 j  7.0 % >30 j  4.5 % || touché  7.1 % | +2 % en 3 j 80.9 ±5.7 | bloqué >14 j  5.1 % >30 j  3.3 %
+  support juste dessous    support juste dessous    touché 20.6 % | +2 % en 3 j 85.2 ±4.2 | bloqué >14 j  7.4 % >30 j  4.8 % || touché  5.6 % | +2 % en 3 j 85.3 ±4.6 | bloqué >14 j  4.0 % >30 j  2.8 %
+  support juste dessous    même décalage au hasard  touché 21.3 % | +2 % en 3 j 86.0 ±3.7 | bloqué >14 j  6.8 % >30 j  4.4 % || touché  5.8 % | +2 % en 3 j 83.9 ±4.7 | bloqué >14 j  4.4 % >30 j  3.2 %
+  support juste dessous    support +0,1 %           touché 21.6 % | +2 % en 3 j 85.2 ±4.1 | bloqué >14 j  7.2 % >30 j  4.7 % || touché  5.9 % | +2 % en 3 j 85.6 ±4.6 | bloqué >14 j  4.1 % >30 j  2.8 %
+  support juste dessus     zone seule               touché  9.6 % | +2 % en 3 j 82.8 ±4.5 | bloqué >14 j  7.7 % >30 j  3.5 % || touché  3.0 % | +2 % en 3 j 83.5 ±5.1 | bloqué >14 j  6.1 % >30 j  3.5 %
+  support juste dessus     support juste dessus     touché 12.1 % | +2 % en 3 j 82.6 ±4.1 | bloqué >14 j  7.7 % >30 j  3.5 % || touché  3.9 % | +2 % en 3 j 79.5 ±5.8 | bloqué >14 j 10.2 % >30 j  4.8 %
+  support juste dessus     même décalage au hasard  touché 11.8 % | +2 % en 3 j 81.7 ±4.0 | bloqué >14 j  8.4 % >30 j  3.9 % || touché  3.7 % | +2 % en 3 j 81.4 ±5.1 | bloqué >14 j  8.0 % >30 j  4.1 %
+  support juste dessus     support +0,1 %           touché 12.9 % | +2 % en 3 j 82.8 ±3.9 | bloqué >14 j  7.4 % >30 j  3.3 % || touché  4.1 % | +2 % en 3 j 78.9 ±5.8 | bloqué >14 j 10.7 % >30 j  5.5 %
+  aucun support à ±1,2 %   zone seule               touché 64.3 % | +2 % en 3 j 85.0 ±3.6 | bloqué >14 j  7.0 % >30 j  5.1 % || touché 21.5 % | +2 % en 3 j 83.2 ±6.6 | bloqué >14 j  7.7 % >30 j  6.3 %
+supports = creux ou sommets sur 4 j autour, 90 derniers jours
+  support juste dessous    zone seule               touché 19.9 % | +2 % en 3 j 83.3 ±5.1 | bloqué >14 j  9.3 % >30 j  5.9 % || touché  4.7 % | +2 % en 3 j 83.8 ±7.5 | bloqué >14 j  6.5 % >30 j  5.0 %
+  support juste dessous    support juste dessous    touché 15.6 % | +2 % en 3 j 82.7 ±6.0 | bloqué >14 j 10.2 % >30 j  6.6 % || touché  3.6 % | +2 % en 3 j 88.0 ±7.3 | bloqué >14 j  2.8 % >30 j  2.3 %
+  support juste dessous    même décalage au hasard  touché 15.9 % | +2 % en 3 j 83.7 ±5.0 | bloqué >14 j  8.8 % >30 j  5.8 % || touché  3.8 % | +2 % en 3 j 86.8 ±6.1 | bloqué >14 j  4.0 % >30 j  3.5 %
+  support juste dessous    support +0,1 %           touché 16.3 % | +2 % en 3 j 83.1 ±5.8 | bloqué >14 j 10.2 % >30 j  6.4 % || touché  3.8 % | +2 % en 3 j 86.0 ±8.8 | bloqué >14 j  5.3 % >30 j  3.9 %
+  support juste dessus     zone seule               touché  7.8 % | +2 % en 3 j 78.6 ±7.2 | bloqué >14 j 10.3 % >30 j  4.7 % || touché  2.0 % | +2 % en 3 j 79.7 ±9.0 | bloqué >14 j 11.0 % >30 j  5.9 %
+  support juste dessus     support juste dessus     touché 10.8 % | +2 % en 3 j 76.9 ±6.3 | bloqué >14 j 12.5 % >30 j  5.1 % || touché  2.6 % | +2 % en 3 j 72.0 ±9.8 | bloqué >14 j 15.3 % >30 j  6.4 %
+  support juste dessus     même décalage au hasard  touché 10.2 % | +2 % en 3 j 77.6 ±6.7 | bloqué >14 j 12.3 % >30 j  4.7 % || touché  2.6 % | +2 % en 3 j 74.7 ±8.5 | bloqué >14 j 13.3 % >30 j  7.0 %
+  support juste dessus     support +0,1 %           touché 11.4 % | +2 % en 3 j 76.9 ±6.2 | bloqué >14 j 12.0 % >30 j  4.8 % || touché  2.9 % | +2 % en 3 j 74.7 ±9.2 | bloqué >14 j 13.8 % >30 j  5.7 %
+  aucun support à ±1,2 %   zone seule               touché 45.4 % | +2 % en 3 j 85.6 ±3.1 | bloqué >14 j  6.3 % >30 j  4.5 % || touché 17.5 % | +2 % en 3 j 81.8 ±5.0 | bloqué >14 j  6.5 % >30 j  4.9 %
+
+## zone près d'un niveau fort, contre 100 tirages de niveaux déplacés
+zone 80 % : 13826 achats, bloqués >14 j 6.8 %
+  force  2 j niveau 0 à 1,2 % au-dessus       n  4567 | bloqué  +1.2 pts (hasard +1.2 ±2.2) ||  -1.9 pts (hasard +0.1 ±3.2) | +2 % 3 j  -1.7 pts (hasard -1.8 ±2.7) ||  +3.4 pts (hasard -0.3 ±5.4)
+  force  2 j niveau 0 à 2 % au-dessus         n  6232 | bloqué  +0.3 pts (hasard +0.7 ±2.3) ||  -1.3 pts (hasard +0.4 ±3.2) | +2 % 3 j  +0.7 pts (hasard -1.5 ±2.8) ||  +4.0 pts (hasard -0.8 ±4.9)
+  force  2 j au-dessus ET rien dessous (3 %)  n  1218 | bloqué  -2.8 pts (hasard -0.3 ±3.3) ||  +4.6 pts (hasard +1.2 ±4.9) | +2 % 3 j  +2.4 pts (hasard -0.3 ±4.2) ||  +1.4 pts (hasard -1.8 ±9.2)
+  force  2 j niveau 0 à 1,2 % au-dessous      n  4437 | bloqué  +1.2 pts (hasard +1.0 ±2.1) ||  -0.1 pts (hasard +0.4 ±3.1) | +2 % 3 j  -0.9 pts (hasard -1.3 ±2.8) ||  -1.5 pts (hasard +0.0 ±5.3)
+  force  2 j rien dessous (5 %)               n  4792 | bloqué  +1.0 pts (hasard +1.3 ±2.8) ||  -0.7 pts (hasard -0.6 ±3.6) | +2 % 3 j  -0.1 pts (hasard -1.2 ±3.5) ||  +3.9 pts (hasard -0.2 ±5.8)
+  force  4 j niveau 0 à 1,2 % au-dessus       n  2655 | bloqué  +2.3 pts (hasard +1.6 ±2.5) ||  -0.8 pts (hasard +0.1 ±3.8) | +2 % 3 j  -4.4 pts (hasard -2.1 ±3.4) ||  +1.6 pts (hasard +1.3 ±6.5)
+  force  4 j niveau 0 à 2 % au-dessus         n  3870 | bloqué  +2.1 pts (hasard +1.4 ±2.3) ||  -0.6 pts (hasard -0.1 ±3.8) | +2 % 3 j  -2.7 pts (hasard -1.9 ±3.3) ||  +2.7 pts (hasard +2.0 ±6.6)
+  force  4 j au-dessus ET rien dessous (3 %)  n  1305 | bloqué  -2.4 pts (hasard -0.7 ±3.5) ||  -0.3 pts (hasard -0.8 ±5.3) | +2 % 3 j  +1.8 pts (hasard +0.6 ±4.9) ||  -0.2 pts (hasard +1.9 ±9.0)
+  force  4 j niveau 0 à 1,2 % au-dessous      n  2621 | bloqué  +3.3 pts (hasard +1.5 ±2.6) ||  +0.7 pts (hasard +0.6 ±4.6) | +2 % 3 j  -2.9 pts (hasard -1.4 ±3.7) ||  +1.8 pts (hasard +1.2 ±7.6)
+  force  4 j rien dessous (5 %)               n  7009 | bloqué  +0.2 pts (hasard +0.4 ±2.3) ||  +0.9 pts (hasard +0.7 ±3.7) | +2 % 3 j  +0.2 pts (hasard +0.0 ±3.4) ||  -5.0 pts (hasard -2.9 ±5.3)
+  force  8 j niveau 0 à 1,2 % au-dessus       n  1443 | bloqué  +3.7 pts (hasard +1.5 ±2.9) ||  -0.2 pts (hasard +1.0 ±5.9) | +2 % 3 j  -5.3 pts (hasard -1.5 ±4.5) ||  +3.5 pts (hasard +0.1 ±10.2)
+  force  8 j niveau 0 à 2 % au-dessus         n  2224 | bloqué  +3.7 pts (hasard +1.6 ±2.8) ||  +1.2 pts (hasard +1.0 ±5.1) | +2 % 3 j  -4.4 pts (hasard -1.7 ±4.2) ||  +3.1 pts (hasard +0.1 ±9.5)
+  force  8 j au-dessus ET rien dessous (3 %)  n  1063 | bloqué  +3.9 pts (hasard +0.6 ±3.8) ||  +0.3 pts (hasard -0.6 ±5.1) | +2 % 3 j  -3.2 pts (hasard -0.7 ±4.7) ||  +3.5 pts (hasard -0.7 ±11.5)
+  force  8 j niveau 0 à 1,2 % au-dessous      n  1394 | bloqué  +3.6 pts (hasard +1.9 ±3.0) ||  -1.3 pts (hasard +2.2 ±6.3) | +2 % 3 j  -4.8 pts (hasard -1.5 ±4.8) ||  +5.6 pts (hasard -0.2 ±8.8)
+  force  8 j rien dessous (5 %)               n  9558 | bloqué  -2.2 pts (hasard -1.1 ±2.1) ||  +1.7 pts (hasard -1.1 ±3.8) | +2 % 3 j  +5.3 pts (hasard +0.4 ±3.1) ||  -3.4 pts (hasard +0.2 ±6.3)
+zone 75 % : 23972 achats, bloqués >14 j 8.5 %
+  force  2 j niveau 0 à 1,2 % au-dessus       n  9087 | bloqué  +0.3 pts ||  -1.4 pts | +2 % 3 j  -1.1 pts ||  +2.1 pts
+  force  2 j niveau 0 à 2 % au-dessus         n 12148 | bloqué  -0.6 pts ||  -0.7 pts | +2 % 3 j  +0.7 pts ||  +1.0 pts
+  force  2 j au-dessus ET rien dessous (3 %)  n  1956 | bloqué  -4.0 pts ||  +6.1 pts | +2 % 3 j  +5.2 pts ||  +0.5 pts
+  force  2 j niveau 0 à 1,2 % au-dessous      n  8999 | bloqué  +1.0 pts ||  +1.0 pts | +2 % 3 j  -2.1 pts ||  -2.2 pts
+  force  2 j rien dessous (5 %)               n  6474 | bloqué  -0.1 pts ||  -2.5 pts | +2 % 3 j  +3.0 pts ||  +5.2 pts
+  force  4 j niveau 0 à 1,2 % au-dessus       n  5391 | bloqué  +0.5 pts ||  +1.6 pts | +2 % 3 j  -2.8 pts ||  -2.6 pts
+  force  4 j niveau 0 à 2 % au-dessus         n  7864 | bloqué  +0.2 pts ||  +0.8 pts | +2 % 3 j  -1.4 pts ||  -2.4 pts
+  force  4 j au-dessus ET rien dessous (3 %)  n  2514 | bloqué  -3.3 pts ||  +1.8 pts | +2 % 3 j  +2.3 pts ||  -4.0 pts
+  force  4 j niveau 0 à 1,2 % au-dessous      n  5268 | bloqué  +2.7 pts ||  +4.0 pts | +2 % 3 j  -5.5 pts ||  -4.3 pts
+  force  4 j rien dessous (5 %)               n 10335 | bloqué  -1.3 pts ||  -2.4 pts | +2 % 3 j  +4.6 pts ||  -0.5 pts
+  force  8 j niveau 0 à 1,2 % au-dessus       n  2904 | bloqué  +1.8 pts ||  +3.6 pts | +2 % 3 j  -3.4 pts ||  +0.2 pts
+  force  8 j niveau 0 à 2 % au-dessus         n  4537 | bloqué  +1.6 pts ||  +3.0 pts | +2 % 3 j  -3.4 pts ||  +0.5 pts
+  force  8 j au-dessus ET rien dessous (3 %)  n  2111 | bloqué  +1.6 pts ||  +5.2 pts | +2 % 3 j  -3.0 pts ||  -2.0 pts
+  force  8 j niveau 0 à 1,2 % au-dessous      n  2838 | bloqué  +3.0 pts ||  +1.8 pts | +2 % 3 j  -6.3 pts ||  -0.7 pts
+  force  8 j rien dessous (5 %)               n 14992 | bloqué  -3.6 pts ||  -0.5 pts | +2 % 3 j  +7.3 pts ||  -1.7 pts
+
+## CME et taille des échanges, par année
+gain sur le témoin (e-4), par année ; puis 2021-23 et 2024-26 (t)
+  témoin                       2021   +0.0 2022   +0.0 2023   +0.0 2024   +0.0 2025   +0.0 2026   +0.0 | +0.0 (t +0.0) 15 % meilleurs 88.2 +0.0 (t +0.0) 15 % meilleurs 82.6
+  trous du CME                 2021  -18.4 2022  +31.5 2023  -12.3 2024  +34.7 2025  +35.5 2026  +28.8 | +0.2 (t +0.0) 15 % meilleurs 88.8 +33.2 (t +2.3) 15 % meilleurs 83.0
+    distance fermeture seule   2021  -11.3 2022  +29.3 2023   +6.1 2024   +6.5 2025  +17.8 2026  +49.5 | +7.0 (t +0.8) 15 % meilleurs 88.7 +23.7 (t +2.5) 15 % meilleurs 82.5
+    trou proche seul           2021  -28.5 2022   -0.4 2023  -23.5 2024   +5.4 2025   +4.4 2026  -17.4 | -17.6 (t -1.8) 15 % meilleurs 88.1 -2.0 (t -0.3) 15 % meilleurs 82.9
+  taille des échanges          2021  -10.0 2022  +21.5 2023   -3.3 2024   +6.5 2025  +27.8 2026  +49.7 | +2.5 (t +0.3) 15 % meilleurs 88.6 +27.2 (t +2.7) 15 % meilleurs 82.8
+    taille seule               2021   -3.2 2022  +17.2 2023  -15.2 2024   +6.9 2025  +24.2 2026  -17.6 | +0.7 (t +0.1) 15 % meilleurs 88.5 +5.3 (t +0.5) 15 % meilleurs 82.2
+  CME + taille                 2021   -7.5 2022  +63.0 2023   +0.6 2024  +36.7 2025  +42.4 2026  +71.2 | +18.7 (t +1.4) 15 % meilleurs 88.8 +49.3 (t +3.4) 15 % meilleurs 83.6
+
+## contrôle : fausses fermetures, achats à 80 %
+gain sur L APP (e-4) avec 100 % puis 50 % de la correction | mêmes nombres d achats que l app à 80 % : réussite app → corrigée, écart et marge
+  témoin A              -10.2 (t -0.5)   +0.7 (t +0.1) | 87.0→86.9 -0.1 ±0.2 ||   -0.8 (t -0.1)   +0.8 (t +0.2) | 86.1→85.8 -0.3 ±0.3
+  témoin B               -5.4 (t -0.3)   +2.9 (t +0.3) | 87.0→86.8 -0.2 ±0.3 ||   -2.0 (t -0.3)   +0.3 (t +0.1) | 86.1→85.9 -0.2 ±0.3
+  CME ven. + taille     +13.8 (t +0.6)  +15.7 (t +1.4) | 87.0→87.0 +0.0 ±0.5 ||  +48.7 (t +3.6)  +29.1 (t +4.3) | 86.1→86.5 +0.4 ±0.5
+  faux mar. + taille     +6.9 (t +0.3)  +12.1 (t +1.1) | 87.0→87.2 +0.2 ±0.6 ||  +38.6 (t +2.6)  +24.3 (t +3.3) | 86.1→86.5 +0.4 ±0.7
+  faux jeu. + taille     +3.0 (t +0.1)   +9.4 (t +0.9) | 87.0→87.0 -0.1 ±0.5 ||  +27.3 (t +2.4)  +17.3 (t +3.1) | 86.1→86.4 +0.3 ±0.8
+  faux dim. + taille     +5.9 (t +0.3)  +11.1 (t +1.0) | 87.0→87.1 +0.1 ±0.5 ||  +23.3 (t +1.7)  +15.9 (t +2.3) | 86.1→86.1 +0.0 ±0.6
+  CME ven. seul          +0.1 (t +0.0)   +7.5 (t +0.7) | 87.0→87.0 -0.1 ±0.3 ||  +25.0 (t +2.1)  +15.5 (t +2.6) | 86.1→86.1 -0.0 ±0.7
+  faux mar. seul         +0.6 (t +0.0)   +7.5 (t +0.7) | 87.0→87.0 +0.0 ±0.3 ||  +23.3 (t +2.0)  +14.7 (t +2.5) | 86.1→86.5 +0.4 ±0.6
+  faux jeu. seul         -7.6 (t -0.4)   +2.7 (t +0.3) | 87.0→86.7 -0.3 ±0.3 ||   +1.5 (t +0.2)   +2.6 (t +0.6) | 86.1→85.8 -0.3 ±0.6
+
+## réussite réelle des zones à 80 %
+2020-23 achats 10591 +2 % en 3 j 85.0 ±3.0 14 j 93.1 30 j 95.3
+2024-26 achats 3258 +2 % en 3 j 82.3 ±4.1 14 j 93.4 30 j 94.9

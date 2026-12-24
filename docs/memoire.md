@@ -682,3 +682,16 @@ Indicateur TradingView donné par l'utilisateur (Pine v6, non recopié dans le d
 - **`sync.js`** (pur, testé) : un trade absent de la note n'est jamais supprimé ; seules les suppressions notées dans `marks` comptent (la plus récente gagne). Même trade noté à la main des deux côtés : gardé une fois. Position ouverte d'un côté et déjà vendue dans le Journal de l'autre : fermée. Sur un même trade, la note gagne et l'appareil complète, sinon les chances calculées de chaque côté feraient des allers-retours.
 - **`sync-view.js`** : lecture à l'ouverture, au retour sur l'app et toutes les 45 s ; écriture 1,5 s après un changement (événement `saved` de `App.save`). Attend si une fenêtre de saisie est ouverte.
 - Testé avec un faux GitHub (deux navigateurs), pas avec un vrai compte.
+
+## 45. Supports / résistances et 5 idées nouvelles pour les zones à 80 % (24 déc. 2026)
+
+Aucun changement dans l'app. Détail : `docs/recherche/2026-12-24-supports-resistances.txt`, scripts `docs/recherche/scripts/supports/`.
+
+- **Supports / résistances dans le modèle** (44 mesures sur 7, 30, 90 et 365 j : visites, rebonds tenus, creux et sommets au même prix, volume à ce prix, sommets et volume jusqu'à +2,2 %) : −34 et −5 e-4. Le témoin (mêmes mesures à un niveau décalé de 1,5 à 4 %) fait pareil : −33 et +3.
+- **Filtre sur les zones à 78 % et plus** (18 filtres) : tous dans la marge, ou de sens opposé entre 2020-23 et 2024-26.
+- **Ordre déplacé sur le support voisin (±1,2 %), exécution 5 min** : pas mieux que le même décalage pris au hasard. Remonter l'ordre sur un support juste au-dessus : plutôt pire.
+- **Zone juste sous un support fort (cassure)** : bloquée plus souvent en 2020-23 seulement, et dans la marge de 100 tirages de niveaux déplacés.
+- **Trous du CME** : gain en 2024-26, mais une fausse fermeture le mardi donne autant. Ce n'est pas le CME.
+- **Taille moyenne des échanges (volume / nombre d'échanges, 5 min)** : léger mieux sur l'ensemble des pourcentages avec la distance au vendredi (+16 et +29 e-4 à moitié dose), rien sur les achats à 80 % (0,0 ±0,5 et +0,4 ±0,5 point).
+- **Échéances d'options, BTC contre ETH, forme des chutes en 5 min** : rien de stable.
+- **Fiabilité des zones à 80 %** (modèle réappris sur le passé, touchées dans les 6 h, 5 min) : +2 % net en 3 jours dans 85,0 % des cas (2020-23, ±3,0) et 82,3 % (2024-26, ±4,1) ; en 14 jours 93 % ; en 30 jours 95 %.
