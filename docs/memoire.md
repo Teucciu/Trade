@@ -695,3 +695,12 @@ Aucun changement dans l'app. Détail : `docs/recherche/2026-12-24-supports-resis
 - **Taille moyenne des échanges (volume / nombre d'échanges, 5 min)** : léger mieux sur l'ensemble des pourcentages avec la distance au vendredi (+16 et +29 e-4 à moitié dose), rien sur les achats à 80 % (0,0 ±0,5 et +0,4 ±0,5 point).
 - **Échéances d'options, BTC contre ETH, forme des chutes en 5 min** : rien de stable.
 - **Fiabilité des zones à 80 %** (modèle réappris sur le passé, touchées dans les 6 h, 5 min) : +2 % net en 3 jours dans 85,0 % des cas (2020-23, ±3,0) et 82,3 % (2024-26, ±4,1) ; en 14 jours 93 % ; en 30 jours 95 %.
+
+## 46. Bougies découpées autrement, acheteurs d'autres pays (24 déc. 2026)
+
+Aucun changement dans l'app. Détail : `docs/recherche/2026-12-24-decoupages-et-acheteurs.txt`, scripts `docs/recherche/scripts/decoupages/`.
+
+- **Bougies de 60 min coupées à :15, :30, :45** : la chance ne change que d'environ 1 point (écart type), elle est donc stable. La moyenne des 4 n'apporte rien (−3 et −0,6 e-4 ; +0,05 et −0,08 point à 80 %).
+- **Réapprendre avec les 4 découpages** (4 fois plus d'exemples) : pas mieux, ce sont les mêmes marchés.
+- **BTC/EUR, ETH/EUR, BTC/TRY, ETH/TRY, ETH/BTC sur Binance** (écart de prix, part des acheteurs, part du volume, taille des échanges) : comme les témoins au hasard.
+- **Données** : `BTCUSDT5m.bin` et `ETHUSDT5m.bin` contiennent 466 bougies en double (0,06 %) ; les retirer avec `np.unique`.

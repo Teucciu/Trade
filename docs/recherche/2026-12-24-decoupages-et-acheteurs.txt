@@ -1,0 +1,62 @@
+# Bougies découpées autrement et acheteurs d'autres pays (24 déc. 2026)
+
+## moyenne de 4 découpages des bougies
+BTC 55968 prix égaux 0.0019010038425706366 corrélation des chances au prix actuel [np.float64(0.9963), np.float64(0.9955), np.float64(0.9967)] écart type des écarts (pts) [np.float64(1.04), np.float64(1.14), np.float64(0.97)]
+ETH 55945 prix égaux 0.003427676321798412 corrélation des chances au prix actuel [np.float64(0.9964), np.float64(0.9954), np.float64(0.9968)] écart type des écarts (pts) [np.float64(1.02), np.float64(1.15), np.float64(0.96)]
+2020-23 113437
+  app (heure pile)       AUC 0.6850 gain  +0.0e-4 (t +0.0) | autant d achats qu à 80 % : 87.52 (+0.00 ±0.00)
+  découpage 15 seul      AUC 0.6848 gain  -7.8e-4 (t -1.5) | autant d achats qu à 80 % : 87.54 (+0.02 ±0.27)
+  découpage 30 seul      AUC 0.6845 gain  -6.4e-4 (t -1.4) | autant d achats qu à 80 % : 87.55 (+0.03 ±0.39)
+  moyenne de 2 (0, 30)   AUC 0.6850 gain  -2.3e-4 (t -1.0) | autant d achats qu à 80 % : 87.61 (+0.08 ±0.26)
+  moyenne de 4           AUC 0.6850 gain  -3.0e-4 (t -1.0) | autant d achats qu à 80 % : 87.57 (+0.05 ±0.24)
+2024-26 81869
+  app (heure pile)       AUC 0.6440 gain  +0.0e-4 (t +0.0) | autant d achats qu à 80 % : 86.55 (+0.00 ±0.00)
+  découpage 15 seul      AUC 0.6420 gain  -8.1e-4 (t -1.8) | autant d achats qu à 80 % : 86.33 (-0.22 ±0.88)
+  découpage 30 seul      AUC 0.6437 gain  +1.4e-4 (t +0.3) | autant d achats qu à 80 % : 86.95 (+0.40 ±0.45)
+  moyenne de 2 (0, 30)   AUC 0.6440 gain  +1.3e-4 (t +0.6) | autant d achats qu à 80 % : 86.65 (+0.10 ±0.24)
+  moyenne de 4           AUC 0.6435 gain  -0.6e-4 (t -0.2) | autant d achats qu à 80 % : 86.47 (-0.08 ±0.27)
+zones posées, ordre 6 h, exécution 5 min : achats ; +2 % en 3 j ; bloqués > 14 j ; > 30 j
+  78 app (heure pile)       12851 ; 84.1 ; 7.3 ; 4.5 (-0.5 %) ||  4440 ; 80.6 ; 8.1 ; 5.2 (-0.8 %)
+  78 découpage 15 seul      12069 ; 84.2 ; 7.2 ; 4.6 (-0.5 %) ||  4162 ; 81.2 ; 8.1 ; 5.3 (-0.9 %)
+  78 découpage 30 seul      12343 ; 84.3 ; 7.1 ; 4.6 (-0.5 %) ||  4248 ; 81.0 ; 7.9 ; 5.4 (-0.9 %)
+  78 moyenne de 2 (0, 30)   12593 ; 84.3 ; 7.2 ; 4.5 (-0.5 %) ||  4317 ; 80.7 ; 8.0 ; 5.4 (-0.9 %)
+  78 moyenne de 4           12447 ; 84.3 ; 7.2 ; 4.6 (-0.5 %) ||  4248 ; 81.0 ; 8.1 ; 5.3 (-0.9 %)
+  80 app (heure pile)       10564 ; 85.1 ; 6.8 ; 4.6 (-0.6 %) ||  3258 ; 82.3 ; 6.6 ; 5.1 (-1.1 %)
+  80 découpage 15 seul       9906 ; 85.4 ; 6.6 ; 4.7 (-0.6 %) ||  3077 ; 82.7 ; 7.0 ; 5.0 (-1.1 %)
+  80 découpage 30 seul      10086 ; 85.4 ; 6.6 ; 4.8 (-0.6 %) ||  3148 ; 83.1 ; 6.4 ; 4.8 (-1.1 %)
+  80 moyenne de 2 (0, 30)   10314 ; 85.3 ; 6.6 ; 4.7 (-0.6 %) ||  3188 ; 82.6 ; 6.6 ; 5.1 (-1.1 %)
+  80 moyenne de 4           10199 ; 85.2 ; 6.6 ; 4.7 (-0.6 %) ||  3147 ; 82.6 ; 6.8 ; 5.1 (-1.1 %)
+  82 app (heure pile)        8398 ; 86.0 ; 6.6 ; 4.9 (-0.7 %) ||  2339 ; 85.7 ; 5.4 ; 4.4 (-1.4 %)
+  82 découpage 15 seul       7863 ; 86.1 ; 6.5 ; 5.1 (-0.8 %) ||  2195 ; 85.7 ; 5.5 ; 4.5 (-1.4 %)
+  82 découpage 30 seul       8058 ; 86.3 ; 6.6 ; 5.1 (-0.7 %) ||  2259 ; 85.7 ; 5.3 ; 4.2 (-1.4 %)
+  82 moyenne de 2 (0, 30)    8179 ; 86.2 ; 6.5 ; 5.0 (-0.7 %) ||  2295 ; 85.8 ; 5.2 ; 4.3 (-1.4 %)
+  82 moyenne de 4            8082 ; 86.2 ; 6.5 ; 5.0 (-0.7 %) ||  2260 ; 85.8 ; 5.2 ; 4.2 (-1.4 %)
+
+## réapprentissage avec 4 découpages
+2021-23 48996
+  app                                AUC 0.6929 gain   +0.0e-4 (t +0.0) | autant d achats qu à 80 % : 87.73
+  app lue avec 4 découpages          AUC 0.6928 gain   -2.1e-4 (t -0.7) | autant d achats qu à 80 % : 87.79
+  arbres appris sur 1, lus sur 1     AUC 0.6729 gain -140.5e-4 (t -2.2) | autant d achats qu à 80 % : 85.21
+  arbres appris sur 1, lus sur 4     AUC 0.6740 gain -130.3e-4 (t -2.1) | autant d achats qu à 80 % : 85.50
+  arbres appris sur 4, lus sur 1     AUC 0.6707 gain -156.6e-4 (t -2.3) | autant d achats qu à 80 % : 85.34
+  arbres appris sur 4, lus sur 4     AUC 0.6711 gain -150.3e-4 (t -2.3) | autant d achats qu à 80 % : 85.47
+  (app + arbres 1/1) / 2             AUC 0.6928 gain   +2.7e-4 (t +0.1) | autant d achats qu à 80 % : 87.37
+  (app4 + arbres 4/4) / 2            AUC 0.6924 gain   +1.2e-4 (t +0.0) | autant d achats qu à 80 % : 87.53
+2024-26 40920
+  app                                AUC 0.6449 gain   +0.0e-4 (t +0.0) | autant d achats qu à 80 % : 86.69
+  app lue avec 4 découpages          AUC 0.6446 gain   -0.2e-4 (t -0.1) | autant d achats qu à 80 % : 86.69
+  arbres appris sur 1, lus sur 1     AUC 0.6445 gain  -36.4e-4 (t -0.9) | autant d achats qu à 80 % : 86.57
+  arbres appris sur 1, lus sur 4     AUC 0.6432 gain  -42.9e-4 (t -1.1) | autant d achats qu à 80 % : 86.60
+  arbres appris sur 4, lus sur 1     AUC 0.6411 gain  -57.6e-4 (t -1.4) | autant d achats qu à 80 % : 86.28
+  arbres appris sur 4, lus sur 4     AUC 0.6408 gain  -56.4e-4 (t -1.3) | autant d achats qu à 80 % : 86.31
+  (app + arbres 1/1) / 2             AUC 0.6496 gain  +13.0e-4 (t +0.7) | autant d achats qu à 80 % : 87.80
+  (app4 + arbres 4/4) / 2            AUC 0.6473 gain   +3.6e-4 (t +0.2) | autant d achats qu à 80 % : 87.67
+
+## BTC/EUR, BTC/TRY, ETH/BTC (Binance 1 h)
+gain sur L APP (e-4), 50 % de la correction | mêmes nombres d achats qu à 80 % : écart de réussite   (2021-23 || 2024-26) | par année
+  témoin A                 +1.7 (t +0.2) | -0.25 ±0.25 ||   +1.7 (t +0.5) | +0.00 ±0.34 |   +17   -15    -0    -1    +4    +1
+  témoin B                 +2.8 (t +0.3) | -0.19 ±0.21 ||   +1.0 (t +0.3) | -0.29 ±0.37 |   +16   -11    -0    -0    +3    +0
+  acheteurs européens      -1.3 (t -0.1) | -0.04 ±0.47 ||   -3.4 (t -0.6) | -0.15 ±0.47 |   +10   -25   +12    -5    -8    +3
+  acheteurs turcs          +3.7 (t +0.3) | +0.05 ±0.45 ||   +4.7 (t +1.1) | -0.07 ±0.46 |   +14    -5    -1    +3    +5    +7
+  paire ETH/BTC            +7.0 (t +0.6) | -0.23 ±0.54 ||   +7.8 (t +0.9) | -0.26 ±1.14 |   +39   -27    +1    +8    +4   +11
+  les trois                +3.4 (t +0.2) | -0.06 ±0.66 ||   +6.0 (t +0.8) | -0.15 ±1.07 |   +34   -35    +6    -1    +2   +18
