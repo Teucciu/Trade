@@ -717,3 +717,15 @@ Aucun changement dans l'app. Détail : `docs/recherche/2026-12-24-decoupages-et-
 - **Peur et Avidité** (`api.alternative.me`) : même réussite à 80 % en peur extrême (85,6 et 85,3 %) et en avidité (86,5 et 83,6 %).
 - **Presse mondiale** (GDELT, fichiers bruts sur `storage.googleapis.com/data.gdeltproject.org`, 194 770 articles crypto, comptés par le titre dans l'adresse) : nombre, ton, mots de peur, de hausse et de rumeur : rien. La même presse décalée de 60 jours fait aussi bien.
 - **Pas testé** : lectures Wikipédia (l'API refuse, 429), API de recherche GDELT (connexion coupée), réseaux sociaux.
+
+## 48. ALL IN avec une partie du capital de côté (24 déc. 2026)
+
+**Demande** : tester une réserve pour les achats qui restent bloqués. Aucun changement dans l'app pour l'instant. Détail : `docs/recherche/2026-12-24-capital-de-cote.txt`, scripts `docs/recherche/scripts/reserve/`.
+
+- **Meilleure forme** : 70 % dans la zone à 80 %, 30 % par ordre fixe 5 % sous l'achat, même crypto, puis tout revendu à +2 % net du **prix moyen**.
+- **Sur 1 an (66 départs, 5 000 €, 1 achat sur 4 raté au hasard)** : moyenne +2 045 → +2 314 € ; 7 pires départs −671 → +513 € ; pire départ −1 691 → +15 €. Les 28 réglages voisins (20 à 50 % de côté, rachat de −3 à −10 %) battent le ALL IN dans les deux périodes.
+- **Mais le gain moyen n'est pas prouvé** : sur un compte continu, écart +404 et +84 €/an (t 0,9 et 0,1) ; mieux que le ALL IN dans 47 % des départs seulement ; sans achat raté, moyenne identique. C'est une assurance contre les mauvaises années, pas un gain.
+- **Achat par achat** (660) : réserve utilisée 29 et 23 % du temps ; plus de 30 jours bloqué : 4,3 → 3,1 % et 4,5 → 2,3 % ; une vente rapporte 77 à 79 € en moyenne au lieu de 100.
+- **Ne protège pas des grands krachs** : achat ETH du 11 mai 2022, 573 → 571 jours ; pire baisse inchangée (−60 %). Seulement 16 blocages de plus de 14 jours en 6 ans.
+- **Moins bien** : réserve sur l'autre crypto, réserve qui attend 3 à 30 jours, revente séparée des deux achats, réserve posée à −15 % et plus bas.
+- **3 paliers** : revendus ensemble au prix moyen, ils font mieux que revendus un par un quand des achats sont ratés (18 réglages sur 18, +2 845 et +2 242 contre +2 398 et +1 950), mais pas sans achat raté. Même effet d'assurance ; contredit en partie l'ancienne note sur la sortie « panier ».

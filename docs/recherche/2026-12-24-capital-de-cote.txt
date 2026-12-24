@@ -1,0 +1,232 @@
+# ALL IN avec une partie du capital de côté (24 déc. 2026)
+Exécution en bougies 5 min, BTC et ETH, zones à 80 %, +2 % net, jamais à perte, frais 0,1 % par ordre, 5 000 €.
+
+## réglages voisins (c2.py)
+gain 1 an : départs 2020-22 / 2024-25 / moyenne des 7 pires départs ;  ALL IN +2361/+1994/ -671
+rachat dans une zone 80 %, au moins x % plus bas
+de côté               -2 %              -3 %              -4 %              -5 %              -6 %              -7 %              -8 %             -10 %             -12 %             -15 %
+ 20 %    +2507/+1997/  +79 +2800/+2052/ +422 +2720/+2350/ +368 +2828/+2161/ +304 +2476/+1918/ +107 +2605/+1954/ +340 +2686/+2038/ +418 +2516/+2078/ +319 +2421/+2049/ +343 +2490/+2006/ +148
+ 30 %    +2752/+2087/ +368 +2653/+2318/ +407 +2441/+2274/ +188 +2916/+2067/ +506 +2783/+1940/ +470 +2642/+1959/ +367 +2611/+1870/ +350 +2591/+1944/ +500 +2329/+1880/ +140 +2372/+1807/ +151
+ 40 %    +2839/+2403/ +613 +2661/+2273/ +459 +3055/+2197/ +530 +3031/+2160/ +609 +2438/+1872/ +296 +2473/+1776/ +349 +2631/+1759/ +431 +2484/+1778/ +388 +2314/+1699/ +293 +2349/+1616/ +248
+ 50 %    +2744/+2415/ +588 +2983/+2189/ +613 +2987/+2202/ +545 +2425/+2273/ +430 +2458/+1694/ +340 +2428/+1699/ +380 +2504/+1577/ +348 +2314/+1583/ +264 +2207/+1545/ +262 +2043/+1361/  -13
+ 60 %    +2604/+2368/ +385 +3036/+2194/ +624 +2343/+2372/ +367 +2459/+2155/ +447 +2329/+1632/ +317 +2299/+1564/ +241 +2294/+1489/ +228 +2178/+1402/ +238 +1921/+1356/ +121 +1963/+1127/  -10
+ 50 % en 2 -3 %: +2566/+2335/ +560 -5 %: +2761/+2199/ +479 -8 %: +2292/+1491/ +169 -10 %: +2293/+1513/ +302
+ 67 % en 2 -3 %: +2431/+2099/ +428 -5 %: +2208/+1823/ +341 -8 %: +2097/+1183/ +208 -10 %: +2099/+1243/ +231
+ 75 % en 3 -3 %: +2249/+1792/ +370 -5 %: +1991/+1540/ +274 -8 %: +1976/+1065/ +249 -10 %: +1633/+1035/ +137
+rachat par ordre fixe à -x %, sans zone
+de côté               -2 %              -3 %              -4 %              -5 %              -6 %              -7 %              -8 %             -10 %             -12 %             -15 %
+ 20 %    +2470/+1980/  +19 +2874/+2044/ +390 +2751/+2387/ +377 +2862/+2165/ +300 +2576/+2270/ +236 +2651/+2261/ +363 +2685/+2335/ +419 +2677/+2390/ +369 +2521/+2054/ +290 +2520/+2003/ +257
+ 30 %    +2756/+1978/ +342 +2743/+2357/ +388 +2498/+2296/ +167 +2913/+2114/ +513 +2875/+2341/ +526 +2695/+2494/ +370 +2668/+2203/ +364 +2799/+2433/ +605 +2482/+1882/ +315 +2383/+1804/ +180
+ 40 %    +2724/+2386/ +371 +2424/+2270/ +135 +2848/+2248/ +499 +2961/+2185/ +501 +2474/+2449/ +298 +2564/+2384/ +425 +2683/+2328/ +397 +2613/+2265/ +523 +2394/+1687/ +202 +2328/+1615/ +245
+ 50 %    +2775/+2465/ +560 +2804/+2219/ +554 +2917/+2195/ +526 +2430/+2248/ +333 +2368/+2296/ +411 +2495/+2292/ +323 +2486/+2156/ +395 +2450/+2034/ +470 +2238/+1528/ +211 +2143/+1359/ +148
+ 60 %    +2519/+2379/ +282 +2960/+2229/ +587 +2331/+2365/ +348 +2540/+2189/ +467 +2375/+2150/ +378 +2336/+2099/ +304 +2221/+1941/ +325 +2276/+1827/ +389 +2053/+1308/ +149 +2016/+1123/  +74
+ 50 % en 2 -3 %: +2676/+2416/ +520 -5 %: +2718/+2276/ +486 -8 %: +2290/+1970/ +268 -10 %: +2391/+1890/ +463
+ 67 % en 2 -3 %: +2532/+2139/ +452 -5 %: +2313/+1919/ +397 -8 %: +2195/+1596/ +341 -10 %: +2169/+1613/ +330
+ 75 % en 3 -3 %: +2312/+1834/ +386 -5 %: +2023/+1604/ +325 -8 %: +2048/+1237/ +271 -10 %: +1729/+1233/ +264
+
+gain moyen par année de départ
+ALL IN (app)                                       2020: +6381 2021: +2252 2022:  +590 2023: +1225 2024: +2094 2025: +1894 | pire départ 2022-01 -1691 | latent moy -2142
+20 % de côté, à -5 %, même crypto, prix moyen      2020: +5702 2021: +2907 2022: +1491 2023: +1056 2024: +2490 2025: +1832 | pire départ 2021-12 -409 | latent moy -1938
+30 % de côté, à -5 %, même crypto, prix moyen      2020: +5468 2021: +3100 2022: +1650 2023:  +928 2024: +2377 2025: +1756 | pire départ 2023-05 -13 | latent moy -1909
+50 % de côté, à -5 %, même crypto, prix moyen      2020: +4919 2021: +2823 2022:  +945 2023: +1304 2024: +2705 2025: +1841 | pire départ 2022-04 315 | latent moy -1769
+30 % de côté, à -10 %, même crypto, prix moyen     2020: +5266 2021: +2815 2022: +1199 2023: +1326 2024: +1926 2025: +1961 | pire départ 2024-05 170 | latent moy -1835
+30 % de côté, ordre fixe -5 %, même crypto, prix moyen 2020: +5507 2021: +3088 2022: +1634 2023: +1024 2024: +2442 2025: +1787 | pire départ 2023-05 15 | latent moy -1913
+50 % de côté, ordre fixe -5 %, même crypto, prix moyen 2020: +5038 2021: +2758 2022:  +963 2023:  +853 2024: +2597 2025: +1898 | pire départ 2023-05 23 | latent moy -1850
+fin 125 56
+
+## achat par achat (c4.py)
+achats 660
+20 % à -5 %
+    réserve utilisée  29 % | gain par vente  86 € (contre 100) | jours bloqués, moyenne  5.8 →  5.1 | si réserve utilisée   19 →   17 | plus de 30 j  4.3 →  3.7 % | pire baisse -60 → -60 %
+    réserve utilisée  23 % | gain par vente  85 € (contre 100) | jours bloqués, moyenne  4.7 →  3.0 | si réserve utilisée   19 →   11 | plus de 30 j  4.5 →  2.3 % | pire baisse -52 → -51 %
+30 % à -5 %
+    réserve utilisée  29 % | gain par vente  79 € (contre 100) | jours bloqués, moyenne  5.8 →  4.7 | si réserve utilisée   19 →   15 | plus de 30 j  4.3 →  3.1 % | pire baisse -60 → -60 %
+    réserve utilisée  23 % | gain par vente  77 € (contre 100) | jours bloqués, moyenne  4.7 →  2.9 | si réserve utilisée   19 →   11 | plus de 30 j  4.5 →  2.3 % | pire baisse -52 → -51 %
+50 % à -5 %
+    réserve utilisée  29 % | gain par vente  64 € (contre 100) | jours bloqués, moyenne  5.8 →  4.2 | si réserve utilisée   19 →   14 | plus de 30 j  4.3 →  2.5 % | pire baisse -60 → -59 %
+    réserve utilisée  23 % | gain par vente  61 € (contre 100) | jours bloqués, moyenne  4.7 →  1.7 | si réserve utilisée   19 →    6 | plus de 30 j  4.5 →  1.1 % | pire baisse -52 → -24 %
+30 % à -8 %
+    réserve utilisée  19 % | gain par vente  76 € (contre 100) | jours bloqués, moyenne  5.8 →  4.7 | si réserve utilisée   28 →   22 | plus de 30 j  4.3 →  3.3 % | pire baisse -60 → -59 %
+    réserve utilisée  14 % | gain par vente  74 € (contre 100) | jours bloqués, moyenne  4.7 →  2.6 | si réserve utilisée   29 →   14 | plus de 30 j  4.5 →  1.7 % | pire baisse -52 → -50 %
+30 % à -10 %
+    réserve utilisée  15 % | gain par vente  74 € (contre 100) | jours bloqués, moyenne  5.8 →  4.7 | si réserve utilisée   35 →   28 | plus de 30 j  4.3 →  2.7 % | pire baisse -60 → -59 %
+    réserve utilisée  11 % | gain par vente  73 € (contre 100) | jours bloqués, moyenne  4.7 →  1.5 | si réserve utilisée   36 →    7 | plus de 30 j  4.5 →  0.0 % | pire baisse -52 → -16 %
+50 % à -10 %
+    réserve utilisée  15 % | gain par vente  57 € (contre 100) | jours bloqués, moyenne  5.8 →  2.5 | si réserve utilisée   35 →   13 | plus de 30 j  4.3 →  2.1 % | pire baisse -60 → -56 %
+    réserve utilisée  11 % | gain par vente  56 € (contre 100) | jours bloqués, moyenne  4.7 →  1.2 | si réserve utilisée   36 →    5 | plus de 30 j  4.5 →  0.0 % | pire baisse -52 → -14 %
+
+## solidité : seuils, achats ratés, une seule crypto (c3.py)
+départs 2020-22 / 2024-25 / 7 pires             ALL IN        30 % à -5 %        30 % à -8 %        50 % à -5 %        50 % à -8 %
+zone 80 %, ratés 25 %, BTC+ETH      +2366/+2005/ -683  +2879/+2083/ +530  +2668/+2189/ +352  +2473/+2242/ +413  +2541/+2167/ +456
+zone 78 %, ratés 25 %, BTC+ETH      +1676/ +834/-2240  +1810/+2185/-1866  +1552/+2068/-1911  +1384/+2499/-1897  +1416/+2423/-1979
+zone 82 %, ratés 25 %, BTC+ETH      +2203/+1987/ -545  +2412/+1747/ +166  +2392/+1885/ +413  +2413/+1902/ +390  +2308/+1748/ +327
+zone 84 %, ratés 25 %, BTC+ETH      +2221/+1527/ -456  +2733/+1340/ +327  +2308/+1529/ +439  +2190/+1416/ +331  +2001/+1459/ +341
+zone 80 %, ratés 0 %, BTC+ETH       +2316/+2259/-1157  +2368/+2161/ -704  +2372/+2321/ -817  +2336/+2876/ -757  +2170/+2366/ -693
+zone 80 %, ratés 50 %, BTC+ETH      +2462/+1648/ +269  +2619/+1971/ +319  +2553/+1944/ +400  +2360/+1775/ +274  +2396/+1807/ +381
+zone 80 %, ratés 25 %, BTC          +1777/ +718/ -400  +1836/ +619/ +198  +1765/ +602/ +179  +1781/ +513/ +224  +1732/ +473/ +212
+zone 80 %, ratés 25 %, ETH          +2168/+1940/-1247  +2203/+2073/ -831  +2188/+2189/ -878  +2175/+2264/ -482  +2367/+2131/  -61
+fin 14
+
+## épisodes de blocage, revente, témoins, 3 paliers (c5.py)
+1) blocages de plus de 14 jours, regroupés en épisodes : achat | tout d un coup → 70/30 à -5 % → 50/50 à -5 % → 70/30 à -10 % (jours)
+   BTC 2021-01-08   41303 :   31 →   31 →    1 →   29 | au plus bas -30 %
+   BTC 2021-02-22   55859 :   16 →   16 →   16 →   16 | au plus bas -23 %
+   BTC 2021-05-12   50977 :  116 →    0 →    0 →  102 | au plus bas -43 %
+   BTC 2021-10-21   64560 :   18 →   18 →   18 →   12 | au plus bas -10 %
+   BTC 2022-05-10   31663 :   21 →    1 →    1 →    5 | au plus bas -16 %
+   BTC 2022-06-13   25712 :  274 →  274 →  274 →  274 | au plus bas -40 %
+   BTC 2024-01-11   46921 :   29 →   29 →   29 →   29 | au plus bas -18 %
+   BTC 2025-03-03   91292 :   50 →    2 →    2 →    2 | au plus bas -18 %
+   ETH 2020-09-01     471 :   77 →   71 →   71 →   66 | au plus bas -35 %
+   ETH 2021-02-20    1964 :   40 →    1 →    0 →   21 | au plus bas -34 %
+   ETH 2021-05-14    4046 :  159 →  159 →  158 →  112 | au plus bas -58 %
+   ETH 2022-03-02    2972 :   20 →   20 →   16 →   16 | au plus bas -18 %
+   ETH 2022-05-11    2230 :  573 →  571 →  571 →  571 | au plus bas -60 %
+   ETH 2024-03-15    3751 :   67 →   67 →   67 →   25 | au plus bas -25 %
+   ETH 2025-02-03    2870 :  157 →  157 →    1 →   14 | au plus bas -52 %
+   ETH 2026-02-02    2359 :   71 →   42 →   42 →    1 | au plus bas -26 %
+
+2) compte continu : juil. 2020-juin 2023 || juil. 2023-déc. 2026
+ALL IN                                       +3188 €/an, écart    +0 (t +nan), pire creux  -2765 || +1690 €/an, écart    +0 (t +nan), pire creux  -2564
+témoin : réserve jamais utilisée             +2232 €/an, écart  -956 (t -1.6), pire creux  -1935 || +1183 €/an, écart  -507 (t -1.5), pire creux  -1795
+30 % à -5 %, puis +1.0 % du prix moyen       +3425 €/an, écart  +237 (t +0.6), pire creux  -2815 || +1836 €/an, écart  +145 (t +0.2), pire creux  -1854
+30 % à -5 %, puis +1.5 % du prix moyen       +3827 €/an, écart  +639 (t +1.1), pire creux  -2805 || +1789 €/an, écart   +99 (t +0.1), pire creux  -2078
+30 % à -5 %, puis +2.0 % du prix moyen       +3592 €/an, écart  +404 (t +0.9), pire creux  -2821 || +1774 €/an, écart   +84 (t +0.1), pire creux  -2126
+30 % à -5 %, puis +3.0 % du prix moyen       +3805 €/an, écart  +617 (t +1.4), pire creux  -2795 || +1644 €/an, écart   -46 (t -0.2), pire creux  -2453
+30 % à -5 %, puis +4.0 % du prix moyen       +3136 €/an, écart   -52 (t -0.6), pire creux  -2741 || +1633 €/an, écart   -58 (t -0.6), pire creux  -2550
+30 % à -8 %, puis +2.0 % du prix moyen       +2886 €/an, écart  -302 (t -0.6), pire creux  -2800 || +1655 €/an, écart   -35 (t -0.0), pire creux  -1990
+30 % à -10 %, puis +2.0 % du prix moyen      +3511 €/an, écart  +323 (t +0.6), pire creux  -2791 || +1813 €/an, écart  +123 (t +0.1), pire creux  -1854
+20 % à -5 %, puis +2.0 % du prix moyen       +3577 €/an, écart  +389 (t +1.1), pire creux  -2818 || +1806 €/an, écart  +115 (t +0.2), pire creux  -2264
+40 % à -5 %, puis +2.0 % du prix moyen       +3907 €/an, écart  +719 (t +1.1), pire creux  -2817 || +1696 €/an, écart    +6 (t +0.0), pire creux  -2098
+50 % à -5 %, puis +1.0 % du prix moyen       +3072 €/an, écart  -116 (t -0.1), pire creux  -2834 || +1654 €/an, écart   -36 (t -0.0), pire creux  -1718
+50 % à -5 %, puis +2.0 % du prix moyen       +3387 €/an, écart  +199 (t +0.4), pire creux  -2831 || +1706 €/an, écart   +16 (t +0.0), pire creux  -1901
+50 % à -5 %, puis +3.0 % du prix moyen       +3543 €/an, écart  +356 (t +0.8), pire creux  -2822 || +1693 €/an, écart    +2 (t +0.0), pire creux  -2074
+50 % à -10 %, puis +2.0 % du prix moyen      +2968 €/an, écart  -220 (t -0.2), pire creux  -2790 || +1623 €/an, écart   -68 (t -0.1), pire creux  -1460
+
+3) sur 1 an, comme les tests précédents
+ALL IN                                        +2361 ||  +1994 | moy +2045 | pire an  -1691 | 10 % pires   -671 | latent max  -3011 (moy -2142) | sans vente 160 j, max 342 | ventes  28 | tout investi 55 % | mieux   0 %
+3 paliers de l app (75 %, -2 %, séparés)      +2398 ||  +1950 | moy +2043 | pire an   -886 | 10 % pires    -53 | latent max  -2961 (moy -1887) | sans vente 126 j, max 268 | ventes  77 | tout investi 37 % | mieux  50 %
+3 paliers, vendus au prix moyen               +2845 ||  +2242 | moy +2365 | pire an   +131 | 10 % pires   +465 | latent max  -2948 (moy -1764) | sans vente 114 j, max 217 | ventes  46 | tout investi 33 % | mieux  59 %
+70/30, ordre fixe -5 %                        +2913 ||  +2114 | moy +2314 | pire an    +15 | 10 % pires   +513 | latent max  -2973 (moy -1913) | sans vente 132 j, max 219 | ventes  36 | tout investi 42 % | mieux  47 %
+témoin : 70 % investis, 30 % jamais           +1653 ||  +1396 | moy +1431 | pire an  -1184 | 10 % pires   -470 | latent max  -2108 (moy -1499) | sans vente 160 j, max 342 | ventes  28 | tout investi  0 % | mieux  12 %
+fin 12
+
+## paliers revendus un par un ou ensemble (c6.py)
+départs 2020-22 / 2024-25 / 7 pires    revendus un par un → ensemble au prix moyen (+2 % net) | départs où ensemble fait mieux
+ratés 25 %, 2 paliers, zone 75    -2 % : +2546/+2134/ -273 → +2721/+2457/ +549 |  53 %
+ratés 25 %, 2 paliers, zone 75    -3 % : +2479/+2055/ -182 → +2794/+2218/ +546 |  48 %
+ratés 25 %, 2 paliers, zone 75    -5 % : +2201/+1847/ -211 → +2393/+2208/ +322 |  48 %
+ratés 25 %, 2 paliers, zone 80    -2 % : +2291/+1996/ -468 → +2744/+2415/ +588 |  67 %
+ratés 25 %, 2 paliers, zone 80    -3 % : +2345/+1956/ -129 → +2983/+2189/ +613 |  70 %
+ratés 25 %, 2 paliers, zone 80    -5 % : +2067/+1626/ -387 → +2425/+2273/ +430 |  74 %
+ratés 25 %, 2 paliers, ordre fixe -2 % : +2498/+2060/ -474 → +2775/+2465/ +560 |  56 %
+ratés 25 %, 2 paliers, ordre fixe -3 % : +2496/+1977/ -227 → +2804/+2219/ +554 |  44 %
+ratés 25 %, 2 paliers, ordre fixe -5 % : +2296/+1875/ -326 → +2430/+2248/ +333 |  50 %
+ratés 25 %, 3 paliers, zone 75    -2 % : +2398/+1950/  -53 → +2845/+2242/ +465 |  55 %
+ratés 25 %, 3 paliers, zone 75    -3 % : +2332/+1825/  +94 → +2542/+2122/ +412 |  42 %
+ratés 25 %, 3 paliers, zone 75    -5 % : +2067/+1565/  -91 → +2301/+1910/ +386 |  56 %
+ratés 25 %, 3 paliers, zone 80    -2 % : +2190/+1766/  -27 → +2789/+2182/ +557 |  67 %
+ratés 25 %, 3 paliers, zone 80    -3 % : +2324/+1714/ +391 → +2428/+2110/ +426 |  58 %
+ratés 25 %, 3 paliers, zone 80    -5 % : +2009/+1369/  +34 → +2229/+1824/ +347 |  77 %
+ratés 25 %, 3 paliers, ordre fixe -2 % : +2463/+1842/ -110 → +2871/+2251/ +509 |  58 %
+ratés 25 %, 3 paliers, ordre fixe -3 % : +2337/+1746/ -132 → +2536/+2148/ +455 |  48 %
+ratés 25 %, 3 paliers, ordre fixe -5 % : +2104/+1480/ -197 → +2384/+1930/ +409 |  56 %
+ratés  0 %, 2 paliers, zone 75    -2 % : +2705/+2589/ -774 → +3255/+2620/ +680 |  42 %
+ratés  0 %, 2 paliers, zone 75    -3 % : +2746/+2599/ -643 → +2284/+2351/ -770 |  18 %
+ratés  0 %, 2 paliers, zone 75    -5 % : +2273/+2218/ -930 → +2331/+2876/ -757 |  48 %
+ratés  0 %, 2 paliers, zone 80    -2 % : +2402/+2473/ -867 → +3366/+2518/ +685 |  47 %
+ratés  0 %, 2 paliers, zone 80    -3 % : +2482/+2446/ -708 → +2480/+2334/ -538 |  42 %
+ratés  0 %, 2 paliers, zone 80    -5 % : +2181/+1915/ -966 → +2318/+2906/ -757 |  71 %
+ratés  0 %, 2 paliers, ordre fixe -2 % : +2640/+2598/ -867 → +3279/+2622/ +709 |  39 %
+ratés  0 %, 2 paliers, ordre fixe -3 % : +2717/+2613/ -614 → +2291/+2359/ -770 |   9 %
+ratés  0 %, 2 paliers, ordre fixe -5 % : +2350/+2356/ -880 → +2336/+2876/ -757 |  42 %
+ratés  0 %, 3 paliers, zone 75    -2 % : +2531/+2453/ -710 → +2304/+2565/ -513 |  44 %
+ratés  0 %, 3 paliers, zone 75    -3 % : +2460/+2211/ -691 → +2221/+2604/ -530 |  35 %
+ratés  0 %, 3 paliers, zone 75    -5 % : +1967/+1820/ -887 → +1901/+2313/ -572 |  58 %
+ratés  0 %, 3 paliers, zone 80    -2 % : +2280/+2218/ -763 → +2240/+2487/ -551 |  55 %
+ratés  0 %, 3 paliers, zone 80    -3 % : +2250/+2155/ -700 → +2174/+2606/ -530 |  52 %
+ratés  0 %, 3 paliers, zone 80    -5 % : +1843/+1648/ -882 → +1879/+2279/ -595 |  76 %
+ratés  0 %, 3 paliers, ordre fixe -2 % : +2573/+2447/ -691 → +2311/+2572/ -513 |  38 %
+ratés  0 %, 3 paliers, ordre fixe -3 % : +2515/+2335/ -649 → +2225/+2640/ -530 |  36 %
+ratés  0 %, 3 paliers, ordre fixe -5 % : +2053/+1854/ -825 → +1880/+2313/ -610 |  52 %
+fin 38
+
+## première grille (76 réglages) (c1.py)
+gain sur 1 an pour 5 000 € : départs 2020-22 || 2024-25 | …
+ALL IN (app)                                    +2361 ||  +1994 | moy +2045 | pire an  -1691 | 10 % pires   -671 | latent max  -3011 (moy -2142) | sans vente 160 j, max 342 | ventes  28 | tout investi 55 % | mieux   0 %
+20 % de côté, à -5 %, même crypto, prix moyen   +2828 ||  +2161 | moy +2296 | pire an   -409 | 10 % pires   +304 | latent max  -2986 (moy -1938) | sans vente 139 j, max 219 | ventes  33 | tout investi 43 % | mieux  47 %
+30 % de côté, à -5 %, même crypto, prix moyen   +2916 ||  +2067 | moy +2281 | pire an    -13 | 10 % pires   +506 | latent max  -2974 (moy -1909) | sans vente 133 j, max 219 | ventes  35 | tout investi 41 % | mieux  41 %
+50 % de côté, à -5 %, même crypto, prix moyen   +2425 ||  +2273 | moy +2196 | pire an   +315 | 10 % pires   +430 | latent max  -2950 (moy -1769) | sans vente 124 j, max 281 | ventes  42 | tout investi 32 % | mieux  59 %
+30 % de côté, à -10 %, même crypto, prix moyen  +2591 ||  +1944 | moy +2156 | pire an   +170 | 10 % pires   +500 | latent max  -2941 (moy -1835) | sans vente 127 j, max 219 | ventes  35 | tout investi 32 % | mieux  42 %
+20 % de côté, à -10 %, même crypto, prix moyen  +2516 ||  +2078 | moy +2149 | pire an   -470 | 10 % pires   +319 | latent max  -2963 (moy -1939) | sans vente 132 j, max 219 | ventes  32 | tout investi 36 % | mieux  47 %
+10 % de côté, tout de suite, 1re zone           +2402 ||  +2039 | moy +2119 | pire an  -1752 | 10 % pires   -503 | latent max  -3009 (moy -2107) | sans vente 148 j, max 251 | ventes  54 | tout investi 50 % | mieux  59 %
+10 % de côté, tout de suite, même crypto        +2369 ||  +2044 | moy +2105 | pire an  -1622 | 10 % pires   -579 | latent max  -3010 (moy -2107) | sans vente 152 j, max 307 | ventes  53 | tout investi 50 % | mieux  59 %
+20 % de côté, tout de suite, 1re zone           +2422 ||  +2000 | moy +2092 | pire an  -1659 | 10 % pires   -385 | latent max  -3009 (moy -2094) | sans vente 148 j, max 251 | ventes  54 | tout investi 50 % | mieux  48 %
+30 % de côté, tout de suite, 1re zone           +2442 ||  +1961 | moy +2065 | pire an  -1566 | 10 % pires   -266 | latent max  -3009 (moy -2081) | sans vente 148 j, max 251 | ventes  54 | tout investi 50 % | mieux  45 %
+20 % de côté, tout de suite, même crypto        +2355 ||  +1996 | moy +2059 | pire an  -1591 | 10 % pires   -567 | latent max  -3009 (moy -2104) | sans vente 152 j, max 307 | ventes  53 | tout investi 50 % | mieux  44 %
+40 % de côté, tout de suite, 1re zone           +2462 ||  +1922 | moy +2038 | pire an  -1473 | 10 % pires   -178 | latent max  -3009 (moy -2071) | sans vente 148 j, max 251 | ventes  54 | tout investi 50 % | mieux  33 %
+10 % de côté, tout de suite, autre crypto       +2274 ||  +1924 | moy +2034 | pire an  -1827 | 10 % pires   -662 | latent max  -2925 (moy -2010) | sans vente 135 j, max 310 | ventes  44 | tout investi 25 % | mieux  41 %
+30 % de côté, tout de suite, même crypto        +2340 ||  +1949 | moy +2013 | pire an  -1560 | 10 % pires   -556 | latent max  -3009 (moy -2100) | sans vente 152 j, max 307 | ventes  53 | tout investi 50 % | mieux  36 %
+50 % de côté, tout de suite, 1re zone           +2483 ||  +1883 | moy +2011 | pire an  -1380 | 10 % pires   -123 | latent max  -3009 (moy -2065) | sans vente 148 j, max 251 | ventes  54 | tout investi 50 % | mieux  33 %
+20 % de côté, à -20 %, même crypto, prix moyen  +2194 ||  +2012 | moy +2001 | pire an  -1168 | 10 % pires   -562 | latent max  -2910 (moy -1893) | sans vente 138 j, max 340 | ventes  31 | tout investi 31 % | mieux  39 %
+40 % de côté, tout de suite, même crypto        +2325 ||  +1902 | moy +1968 | pire an  -1528 | 10 % pires   -544 | latent max  -3009 (moy -2100) | sans vente 152 j, max 307 | ventes  53 | tout investi 50 % | mieux  29 %
+20 % de côté, à -5 %, 1re zone                  +2299 ||  +1862 | moy +1962 | pire an  -1206 | 10 % pires   -282 | latent max  -2971 (moy -2018) | sans vente 123 j, max 229 | ventes  48 | tout investi 32 % | mieux  36 %
+20 % de côté, à -20 %, même crypto              +2371 ||  +1791 | moy +1951 | pire an  -1242 | 10 % pires   -216 | latent max  -2901 (moy -1947) | sans vente 110 j, max 219 | ventes  44 | tout investi 17 % | mieux  29 %
+20 % de côté, tout de suite, autre crypto       +2209 ||  +1788 | moy +1948 | pire an  -1752 | 10 % pires   -645 | latent max  -2838 (moy -1899) | sans vente 135 j, max 310 | ventes  44 | tout investi 25 % | mieux  33 %
+20 % de côté, à -20 %, 1re zone                 +2357 ||  +1788 | moy +1943 | pire an  -1064 | 10 % pires   -187 | latent max  -2813 (moy -1931) | sans vente 109 j, max 219 | ventes  44 | tout investi 17 % | mieux  30 %
+20 % de côté, après 7 j, 1re zone               +2370 ||  +1724 | moy +1930 | pire an  -1168 | 10 % pires   -139 | latent max  -2776 (moy -1925) | sans vente 107 j, max 219 | ventes  44 | tout investi 23 % | mieux  21 %
+50 % de côté, tout de suite, même crypto        +2311 ||  +1854 | moy +1922 | pire an  -1497 | 10 % pires   -532 | latent max  -3009 (moy -2103) | sans vente 152 j, max 307 | ventes  53 | tout investi 50 % | mieux  27 %
+20 % de côté, après 3 j, 1re zone               +2253 ||  +1777 | moy +1922 | pire an  -1183 | 10 % pires   -141 | latent max  -2973 (moy -1981) | sans vente 112 j, max 219 | ventes  43 | tout investi 28 % | mieux  27 %
+30 % de côté, à -5 %, 1re zone                  +2290 ||  +1786 | moy +1922 | pire an   -961 | 10 % pires    -89 | latent max  -2953 (moy -1963) | sans vente 123 j, max 229 | ventes  48 | tout investi 32 % | mieux  35 %
+20 % de côté, à -5 %, même crypto               +2204 ||  +1857 | moy +1915 | pire an  -1669 | 10 % pires   -616 | latent max  -2988 (moy -2025) | sans vente 132 j, max 314 | ventes  46 | tout investi 33 % | mieux  35 %
+20 % de côté, à -10 %, 1re zone                 +2218 ||  +1785 | moy +1914 | pire an  -1241 | 10 % pires   -356 | latent max  -2959 (moy -1986) | sans vente 117 j, max 219 | ventes  43 | tout investi 28 % | mieux  29 %
+30 % de côté, à -20 %, même crypto              +2360 ||  +1682 | moy +1895 | pire an   -902 | 10 % pires     +3 | latent max  -2847 (moy -1853) | sans vente 110 j, max 219 | ventes  44 | tout investi 17 % | mieux  29 %
+30 % de côté, à -20 %, même crypto, prix moyen  +2125 ||  +1847 | moy +1893 | pire an  -1535 | 10 % pires   -517 | latent max  -2862 (moy -1836) | sans vente 137 j, max 332 | ventes  33 | tout investi 29 % | mieux  33 %
+30 % de côté, à -20 %, 1re zone                 +2344 ||  +1678 | moy +1885 | pire an   -797 | 10 % pires    +25 | latent max  -2717 (moy -1829) | sans vente 109 j, max 219 | ventes  44 | tout investi 17 % | mieux  29 %
+20 % de côté, à -10 %, même crypto              +2139 ||  +1789 | moy +1879 | pire an  -1475 | 10 % pires   -576 | latent max  -2963 (moy -1990) | sans vente 125 j, max 316 | ventes  41 | tout investi 28 % | mieux  27 %
+50 % de côté, à -10 %, même crypto, prix moyen  +2314 ||  +1583 | moy +1878 | pire an   -220 | 10 % pires   +264 | latent max  -2874 (moy -1686) | sans vente 119 j, max 219 | ventes  40 | tout investi 26 % | mieux  33 %
+20 % de côté, après 7 j, même crypto            +2252 ||  +1723 | moy +1874 | pire an  -1485 | 10 % pires   -320 | latent max  -2821 (moy -1943) | sans vente 114 j, max 219 | ventes  42 | tout investi 23 % | mieux  20 %
+20 % de côté, à -30 %, même crypto, prix moyen  +2254 ||  +1764 | moy +1869 | pire an  -1614 | 10 % pires   -396 | latent max  -2835 (moy -1914) | sans vente 152 j, max 332 | ventes  30 | tout investi 24 % | mieux  23 %
+30 % de côté, après 7 j, 1re zone               +2379 ||  +1571 | moy +1869 | pire an   -832 | 10 % pires    +62 | latent max  -2738 (moy -1825) | sans vente 107 j, max 219 | ventes  44 | tout investi 23 % | mieux  18 %
+30 % de côté, tout de suite, autre crypto       +2144 ||  +1651 | moy +1862 | pire an  -1678 | 10 % pires   -627 | latent max  -2750 (moy -1791) | sans vente 135 j, max 310 | ventes  44 | tout investi 25 % | mieux  32 %
+30 % de côté, à -5 %, même crypto               +2158 ||  +1780 | moy +1858 | pire an  -1548 | 10 % pires   -536 | latent max  -2977 (moy -1972) | sans vente 132 j, max 314 | ventes  46 | tout investi 33 % | mieux  30 %
+20 % de côté, après 14 j, 1re zone              +2260 ||  +1666 | moy +1856 | pire an  -1270 | 10 % pires   -198 | latent max  -2770 (moy -1919) | sans vente 107 j, max 219 | ventes  41 | tout investi 22 % | mieux  17 %
+20 % de côté, après 30 j, 1re zone              +2198 ||  +1743 | moy +1851 | pire an  -1473 | 10 % pires   -272 | latent max  -2789 (moy -1887) | sans vente 103 j, max 219 | ventes  40 | tout investi 17 % | mieux  18 %
+30 % de côté, après 3 j, 1re zone               +2225 ||  +1634 | moy +1843 | pire an   -817 | 10 % pires    +74 | latent max  -2954 (moy -1914) | sans vente 112 j, max 219 | ventes  43 | tout investi 28 % | mieux  26 %
+50 % de côté, à -5 %, 1re zone                  +2270 ||  +1634 | moy +1841 | pire an   -471 | 10 % pires   +159 | latent max  -2915 (moy -1873) | sans vente 123 j, max 229 | ventes  48 | tout investi 32 % | mieux  32 %
+20 % de côté, après 3 j, même crypto            +2141 ||  +1756 | moy +1830 | pire an  -1566 | 10 % pires   -459 | latent max  -2970 (moy -2001) | sans vente 123 j, max 255 | ventes  40 | tout investi 29 % | mieux  15 %
+20 % de côté, à -30 %, 1re zone                 +2197 ||  +1715 | moy +1827 | pire an  -1036 | 10 % pires   -173 | latent max  -2821 (moy -1895) | sans vente 107 j, max 219 | ventes  38 | tout investi 11 % | mieux  18 %
+30 % de côté, à -10 %, 1re zone                 +2165 ||  +1649 | moy +1826 | pire an   -912 | 10 % pires   -165 | latent max  -2932 (moy -1922) | sans vente 117 j, max 219 | ventes  43 | tout investi 28 % | mieux  24 %
+20 % de côté, à -30 %, même crypto              +2185 ||  +1715 | moy +1821 | pire an  -1024 | 10 % pires   -214 | latent max  -2837 (moy -1897) | sans vente 108 j, max 219 | ventes  38 | tout investi 10 % | mieux  18 %
+20 % de côté, après 30 j, même crypto           +2123 ||  +1742 | moy +1815 | pire an  -1351 | 10 % pires   -368 | latent max  -2700 (moy -1881) | sans vente 109 j, max 219 | ventes  38 | tout investi 16 % | mieux  14 %
+20 % de côté, après 14 j, même crypto           +2150 ||  +1665 | moy +1804 | pire an  -1483 | 10 % pires   -365 | latent max  -2806 (moy -1933) | sans vente 117 j, max 219 | ventes  39 | tout investi 22 % | mieux  17 %
+30 % de côté, après 7 j, même crypto            +2220 ||  +1569 | moy +1794 | pire an  -1268 | 10 % pires   -150 | latent max  -2738 (moy -1851) | sans vente 114 j, max 219 | ventes  42 | tout investi 23 % | mieux  18 %
+50 % de côté, à -20 %, même crypto              +2339 ||  +1465 | moy +1782 | pire an   -224 | 10 % pires   +236 | latent max  -2738 (moy -1670) | sans vente 110 j, max 219 | ventes  44 | tout investi 17 % | mieux  26 %
+40 % de côté, tout de suite, autre crypto       +2079 ||  +1515 | moy +1776 | pire an  -1603 | 10 % pires   -613 | latent max  -2697 (moy -1691) | sans vente 135 j, max 310 | ventes  44 | tout investi 25 % | mieux  30 %
+30 % de côté, après 14 j, 1re zone              +2234 ||  +1500 | moy +1773 | pire an   -947 | 10 % pires    +23 | latent max  -2728 (moy -1818) | sans vente 107 j, max 219 | ventes  41 | tout investi 22 % | mieux  18 %
+30 % de côté, à -10 %, même crypto              +2045 ||  +1651 | moy +1771 | pire an  -1327 | 10 % pires   -509 | latent max  -2941 (moy -1930) | sans vente 125 j, max 316 | ventes  41 | tout investi 28 % | mieux  21 %
+50 % de côté, à -20 %, 1re zone                 +2317 ||  +1458 | moy +1769 | pire an   -264 | 10 % pires   +239 | latent max  -2523 (moy -1629) | sans vente 109 j, max 219 | ventes  44 | tout investi 17 % | mieux  26 %
+30 % de côté, après 30 j, 1re zone              +2120 ||  +1618 | moy +1757 | pire an  -1170 | 10 % pires    -74 | latent max  -2693 (moy -1770) | sans vente 103 j, max 219 | ventes  40 | tout investi 17 % | mieux  18 %
+50 % de côté, après 7 j, 1re zone               +2397 ||  +1265 | moy +1748 | pire an   -335 | 10 % pires    +97 | latent max  -2661 (moy -1635) | sans vente 107 j, max 219 | ventes  44 | tout investi 23 % | mieux  20 %
+50 % de côté, à -5 %, même crypto               +2067 ||  +1626 | moy +1743 | pire an  -1307 | 10 % pires   -387 | latent max  -2955 (moy -1886) | sans vente 132 j, max 314 | ventes  46 | tout investi 33 % | mieux  30 %
+30 % de côté, après 3 j, même crypto            +2040 ||  +1614 | moy +1720 | pire an  -1415 | 10 % pires   -327 | latent max  -2950 (moy -1939) | sans vente 123 j, max 255 | ventes  40 | tout investi 29 % | mieux  15 %
+30 % de côté, à -30 %, 1re zone                 +2112 ||  +1574 | moy +1717 | pire an   -677 | 10 % pires    +57 | latent max  -2726 (moy -1774) | sans vente 107 j, max 219 | ventes  38 | tout investi 11 % | mieux  18 %
+30 % de côté, à -30 %, même crypto              +2096 ||  +1574 | moy +1709 | pire an   -651 | 10 % pires     +6 | latent max  -2750 (moy -1775) | sans vente 108 j, max 219 | ventes  38 | tout investi 10 % | mieux  18 %
+30 % de côté, après 30 j, même crypto           +2004 ||  +1616 | moy +1702 | pire an  -1203 | 10 % pires   -233 | latent max  -2623 (moy -1762) | sans vente 109 j, max 219 | ventes  38 | tout investi 16 % | mieux  15 %
+30 % de côté, à -30 %, même crypto, prix moyen  +2086 ||  +1578 | moy +1702 | pire an  -1557 | 10 % pires   -310 | latent max  -2749 (moy -1805) | sans vente 148 j, max 321 | ventes  31 | tout investi 23 % | mieux  18 %
+50 % de côté, tout de suite, autre crypto       +2014 ||  +1378 | moy +1691 | pire an  -1529 | 10 % pires   -606 | latent max  -2671 (moy -1597) | sans vente 135 j, max 310 | ventes  44 | tout investi 25 % | mieux  27 %
+30 % de côté, après 14 j, même crypto           +2056 ||  +1499 | moy +1688 | pire an  -1266 | 10 % pires   -201 | latent max  -2728 (moy -1840) | sans vente 117 j, max 219 | ventes  39 | tout investi 22 % | mieux  17 %
+50 % de côté, après 3 j, 1re zone               +2169 ||  +1347 | moy +1684 | pire an   -250 | 10 % pires   +131 | latent max  -2917 (moy -1797) | sans vente 112 j, max 219 | ventes  43 | tout investi 28 % | mieux  20 %
+50 % de côté, à -10 %, 1re zone                 +2058 ||  +1376 | moy +1650 | pire an   -281 | 10 % pires     -7 | latent max  -2880 (moy -1800) | sans vente 117 j, max 219 | ventes  43 | tout investi 28 % | mieux  23 %
+50 % de côté, après 7 j, même crypto            +2156 ||  +1262 | moy +1634 | pire an   -835 | 10 % pires    -62 | latent max  -2661 (moy -1678) | sans vente 114 j, max 219 | ventes  42 | tout investi 23 % | mieux  20 %
+50 % de côté, après 14 j, 1re zone              +2182 ||  +1167 | moy +1606 | pire an   -320 | 10 % pires    +85 | latent max  -2646 (moy -1623) | sans vente 107 j, max 219 | ventes  41 | tout investi 22 % | mieux  18 %
+50 % de côté, après 30 j, 1re zone              +1963 ||  +1368 | moy +1569 | pire an   -566 | 10 % pires    +50 | latent max  -2505 (moy -1548) | sans vente 103 j, max 219 | ventes  40 | tout investi 17 % | mieux  17 %
+50 % de côté, à -20 %, même crypto, prix moyen  +1858 ||  +1385 | moy +1558 | pire an   -795 | 10 % pires   -322 | latent max  -2761 (moy -1642) | sans vente 130 j, max 329 | ventes  37 | tout investi 25 % | mieux  20 %
+50 % de côté, à -10 %, même crypto              +1856 ||  +1377 | moy +1555 | pire an  -1032 | 10 % pires   -404 | latent max  -2896 (moy -1814) | sans vente 125 j, max 316 | ventes  41 | tout investi 28 % | mieux  15 %
+50 % de côté, après 3 j, même crypto            +1839 ||  +1330 | moy +1498 | pire an  -1113 | 10 % pires   -230 | latent max  -2913 (moy -1826) | sans vente 123 j, max 255 | ventes  40 | tout investi 29 % | mieux  15 %
+50 % de côté, à -30 %, 1re zone                 +1942 ||  +1292 | moy +1495 | pire an    +42 | 10 % pires   +295 | latent max  -2536 (moy -1532) | sans vente 107 j, max 219 | ventes  38 | tout investi 11 % | mieux  18 %
+50 % de côté, à -30 %, même crypto              +1918 ||  +1292 | moy +1484 | pire an    +95 | 10 % pires   +302 | latent max  -2576 (moy -1532) | sans vente 108 j, max 219 | ventes  38 | tout investi 10 % | mieux  18 %
+50 % de côté, après 30 j, même crypto           +1767 ||  +1366 | moy +1476 | pire an   -906 | 10 % pires   -115 | latent max  -2469 (moy -1535) | sans vente 109 j, max 219 | ventes  38 | tout investi 16 % | mieux  17 %
+50 % de côté, à -30 %, même crypto, prix moyen  +1787 ||  +1344 | moy +1458 | pire an   -434 | 10 % pires   +158 | latent max  -2580 (moy -1520) | sans vente 129 j, max 227 | ventes  33 | tout investi 17 % | mieux  20 %
+50 % de côté, après 14 j, même crypto           +1868 ||  +1166 | moy +1457 | pire an   -831 | 10 % pires    -78 | latent max  -2646 (moy -1659) | sans vente 117 j, max 219 | ventes  39 | tout investi 22 % | mieux  17 %
+fin 76 42 s
