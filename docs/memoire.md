@@ -704,4 +704,4 @@ Aucun changement dans l'app. Détail : `docs/recherche/2026-12-24-decoupages-et-
 - **Réapprendre avec les 4 découpages** (4 fois plus d'exemples) : pas mieux, ce sont les mêmes marchés.
 - **BTC/EUR, ETH/EUR, BTC/TRY, ETH/TRY, ETH/BTC sur Binance** (écart de prix, part des acheteurs, part du volume, taille des échanges) : comme les témoins au hasard.
 - **Données** : `BTCUSDT5m.bin` et `ETHUSDT5m.bin` contiennent 466 bougies en double (0,06 %) ; les retirer avec `np.unique`.
-- **Coinbase contre Binance** (écart de prix, écart corrigé du cours USDT-USD, part du volume ; 1 h, 2020-2026) : rejeté, négatif ou nul dans le modèle et rien sur les achats à 80 %. L'API publique `api.exchange.coinbase.com` accepte pourtant les pages web : la donnée est facile à lire, elle n'aide simplement pas.
+- **Coinbase contre Binance** (écart de prix, écart corrigé du cours USDT-USD, part du volume ; 1 h, 2020-2026) : rejeté, rien de stable dans le modèle (−27 et +8 e-4) ni sur les achats à 80 % (−0,1 et +0,1 point). L'API publique `api.exchange.coinbase.com` accepte pourtant les pages web : la donnée est facile à lire, elle n'aide simplement pas.

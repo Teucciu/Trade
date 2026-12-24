@@ -5,10 +5,10 @@ def put(g,m,F,q):
     X=F.shift(1).reindex(q.astype(np.int64)).values;GR2.setdefault(g,np.full((len(t),X.shape[1]),np.nan))[m]=X
 CB={c:pd.DataFrame(np.load(f'../r24/c-{c}-USD.npy')[:,1:],index=np.load(f'../r24/c-{c}-USD.npy')[:,0].astype(np.int64),columns=list('lhocv')) for c in('BTC','ETH','USDT')}
 def prem(c):
-    u=K[c+'USDT'];k=CB[c].reindex(u.index);return (np.log(k.c/u.c)*1e4).clip(-200,200),k,u
+    u=K[c+'USDT'];k=CB[c].reindex(u.index).ffill();return (np.log(k.c/u.c)*1e4).clip(-200,200),k,u
 PB=prem('BTC')[0]
 for c,m in(('BTC',~eth),('ETH',eth)):
-    p,k,u=prem(c);q=t[m];us=(np.log(CB['USDT'].c.reindex(u.index))*1e4).clip(-200,200);F={};G_={};H_={}
+    p,k,u=prem(c);q=t[m];us=(np.log(CB['USDT'].c.reindex(u.index).ffill())*1e4).clip(-200,200);F={};G_={};H_={}
     for h in(1,6,24,72):
         F[f'e{h}']=p.rolling(h).mean();F[f'd{h}']=p.rolling(h).mean()-p.rolling(168).mean();F[f'z{h}']=(p.rolling(h).mean()-p.rolling(720).mean())/p.rolling(720).std()
         r=k.v.rolling(h).sum()/(u.v/u.c).rolling(h).sum();G_[f'part{h}']=np.log(r/(k.v.rolling(720).sum()/(u.v/u.c).rolling(720).sum()))

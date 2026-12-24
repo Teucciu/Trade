@@ -65,15 +65,15 @@ gain sur L APP (e-4), 50 % de la correction | mêmes nombres d achats qu à 80 %
 gain sur L APP (e-4), 50 % de la correction | mêmes nombres d achats qu à 80 % : écart de réussite   (2021-23 || 2024-26) | par année
   témoin A                 +1.7 (t +0.2) | -0.25 ±0.25 ||   +1.7 (t +0.5) | +0.00 ±0.34 |   +17   -15    -0    -1    +4    +1
   témoin B                 +2.8 (t +0.3) | -0.19 ±0.21 ||   +1.0 (t +0.3) | -0.29 ±0.37 |   +16   -11    -0    -0    +3    +0
-  écart Coinbase           -9.4 (t -0.8) | -0.08 ±0.50 ||   -7.7 (t -0.7) | +0.00 ±0.96 |    +3   -15   -21   +10   -42   +10
-  part du volume Coinbase   +6.5 (t +0.7) | +0.48 ±0.44 ||   -6.9 (t -0.9) | -0.04 ±0.49 |   +18    -1    -3    +2   -14    -9
-  écart net du dollar USDT  -30.6 (t -2.4) | -0.22 ±0.96 ||   +2.3 (t +0.3) | -0.18 ±1.46 |   -47   -16   -24   +11    -9    +6
-  tout Coinbase           -31.4 (t -2.5) | -0.33 ±0.88 ||   +1.9 (t +0.2) | +0.04 ±1.11 |   -52    -6   -32   +15   -24   +16
+  écart Coinbase           -8.6 (t -0.7) | +0.12 ±0.45 ||   +9.6 (t +0.9) | -0.63 ±1.35 |   +14   -22   -27   +13    -9   +27
+  part du volume Coinbase   +2.6 (t +0.2) | +0.35 ±0.41 ||   +3.4 (t +0.7) | -0.26 ±0.50 |   +17    -6    -9    +1    +9    +0
+  écart net du dollar USDT  -28.1 (t -2.2) | -0.20 ±0.93 ||   +2.0 (t +0.3) | -0.22 ±1.46 |   -45   -17   -17   +13   -12    +6
+  tout Coinbase           -27.3 (t -2.1) | -0.10 ±0.94 ||   +7.9 (t +0.8) | +0.11 ±1.08 |   -41    -9   -31   +16    -7   +16
 
 ## Coinbase, réussite par tranche
-écart Coinbase 6 h contre 7 j    2020-23 zones à 78 % et plus, du plus vendeur au plus acheteur : 86.6 83.4 87.7 85.5 88.1 (marge ±4.1)
+écart Coinbase 6 h contre 7 j    2020-23 zones à 78 % et plus, du plus vendeur au plus acheteur : 86.6 83.4 87.6 85.7 87.9 (marge ±4.1)
 écart Coinbase 6 h contre 7 j    2024-26 zones à 78 % et plus, du plus vendeur au plus acheteur : 82.7 87.9 82.6 84.2 85.5 (marge ±6.9)
-écart Coinbase 24 h contre 7 j   2020-23 zones à 78 % et plus, du plus vendeur au plus acheteur : 88.6 83.1 87.8 85.1 86.7 (marge ±4.8)
+écart Coinbase 24 h contre 7 j   2020-23 zones à 78 % et plus, du plus vendeur au plus acheteur : 88.8 83.1 88.0 85.1 86.1 (marge ±4.9)
 écart Coinbase 24 h contre 7 j   2024-26 zones à 78 % et plus, du plus vendeur au plus acheteur : 81.5 91.3 83.6 84.3 82.3 (marge ±7.2)
-part du volume Coinbase 24 h     2020-23 zones à 78 % et plus, du plus vendeur au plus acheteur : 89.1 nan nan nan 86.1 (marge ±nan)
-part du volume Coinbase 24 h     2024-26 zones à 78 % et plus, du plus vendeur au plus acheteur : 93.0 nan nan nan 84.1 (marge ±nan)
+part du volume Coinbase 24 h     2020-23 zones à 78 % et plus, du plus vendeur au plus acheteur : 86.2 84.2 85.0 88.1 87.4 (marge ±4.3)
+part du volume Coinbase 24 h     2024-26 zones à 78 % et plus, du plus vendeur au plus acheteur : 85.8 81.9 89.3 83.0 82.9 (marge ±7.1)

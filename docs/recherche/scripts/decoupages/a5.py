@@ -5,10 +5,10 @@ def put(g,m,F,q):
     X=F.shift(1).reindex(q.astype(np.int64)).values;GR2.setdefault(g,np.full((len(t),X.shape[1]),np.nan))[m]=X
 CB={c:pd.DataFrame(np.load(f'../r24/c-{c}-USD.npy')[:,1:],index=np.load(f'../r24/c-{c}-USD.npy')[:,0].astype(np.int64),columns=list('lhocv')) for c in('BTC','ETH','USDT')}
 def prem(c):
-    u=K[c+'USDT'];k=CB[c].reindex(u.index);return (np.log(k.c/u.c)*1e4).clip(-200,200),k,u
+    u=K[c+'USDT'];k=CB[c].reindex(u.index).ffill();return (np.log(k.c/u.c)*1e4).clip(-200,200),k,u
 PB=prem('BTC')[0]
 for c,m in(('BTC',~eth),('ETH',eth)):
-    p,k,u=prem(c);q=t[m];us=(np.log(CB['USDT'].c.reindex(u.index))*1e4).clip(-200,200);F={};G_={};H_={}
+    p,k,u=prem(c);q=t[m];us=(np.log(CB['USDT'].c.reindex(u.index).ffill())*1e4).clip(-200,200);F={};G_={};H_={}
     for h in(1,6,24,72):
         F[f'e{h}']=p.rolling(h).mean();F[f'd{h}']=p.rolling(h).mean()-p.rolling(168).mean();F[f'z{h}']=(p.rolling(h).mean()-p.rolling(720).mean())/p.rolling(720).std()
         r=k.v.rolling(h).sum()/(u.v/u.c).rolling(h).sum();G_[f'part{h}']=np.log(r/(k.v.rolling(720).sum()/(u.v/u.c).rolling(720).sum()))
@@ -36,5 +36,5 @@ def report(R):
 z=(app>=.78)&np.isfinite(GR2['écart Coinbase'][:,7]);X=GR2['écart Coinbase'];V=GR2['part du volume Coinbase']
 for nm,v in(('écart Coinbase 6 h contre 7 j',X[:,4]),('écart Coinbase 24 h contre 7 j',X[:,7]),('part du volume Coinbase 24 h',V[:,2])):
     for lb,p in(('2020-23',t<1704067200),('2024-26',t>=1704067200)):
-        m=z&p;c=np.quantile(v[m],[.2,.4,.6,.8]);k=np.digitize(v[m],c);r=100*y[m]/1
+        m=z&p&np.isfinite(v);c=np.quantile(v[m],[.2,.4,.6,.8]);k=np.digitize(v[m],c);r=100*y[m]/1
         print(f'{nm:32s} {lb} zones à 78 % et plus, du plus vendeur au plus acheteur :',' '.join(f'{r[k==i].mean():.1f}' for i in range(5)),f'(marge ±{np.mean([196*se(y[m][k==i]*1.,t[m][k==i]) for i in range(5)]):.1f})')
