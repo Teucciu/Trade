@@ -705,3 +705,15 @@ Aucun changement dans l'app. Détail : `docs/recherche/2026-12-24-decoupages-et-
 - **BTC/EUR, ETH/EUR, BTC/TRY, ETH/TRY, ETH/BTC sur Binance** (écart de prix, part des acheteurs, part du volume, taille des échanges) : comme les témoins au hasard.
 - **Données** : `BTCUSDT5m.bin` et `ETHUSDT5m.bin` contiennent 466 bougies en double (0,06 %) ; les retirer avec `np.unique`.
 - **Coinbase contre Binance** (écart de prix, écart corrigé du cours USDT-USD, part du volume ; 1 h, 2020-2026) : rejeté, rien de stable dans le modèle (−27 et +8 e-4) ni sur les achats à 80 % (−0,1 et +0,1 point). L'API publique `api.exchange.coinbase.com` accepte pourtant les pages web : la donnée est facile à lire, elle n'aide simplement pas.
+
+## 47. Hors du cadre : mathématiques, croyances, blockchain, presse (24 déc. 2026)
+
+**Demande** : « essaye tout ce que tu n'as pas essayé, des formules mathématiques, des rumeurs ». Aucun changement dans l'app. Règle : choisir sur 2021-23, juger sur 2024-26, et compter les achats à 80 %. Détail : `docs/recherche/2026-12-24-hors-du-cadre.txt`, scripts `docs/recherche/scripts/hors-cadre/` (`ev.py` : banc commun, réutilisable pour toute nouvelle famille).
+
+- **Le seul signe confirmé : la signature de chemin** (aires et intégrales du trajet temps / prix / volume sur 1, 3 et 7 jours) : +9,9 et +14,7 e-4, positive 6 années sur 6. Mais rien sur les achats à 80 % (+0,04 et +0,22 point, marge ±0,5 et ±1,1). Une correction linéaire faite avec les 61 mesures actuelles gagne autant (+19,6 et +9,0) : c'est du réglage, pas une information nouvelle.
+- **Autres formules** : Hurst et fractales, entropie, Fourier, Ornstein-Uhlenbeck, Hawkes, Kalman, loi de puissance et halving, 300 moments passés les plus ressemblants (24 h, 3 j, 7 j) : petits ou instables, rien à 80 %. La moyenne de toutes les familles non plus.
+- **Croyances** : lune, Mercure et saisons (−19,8 e-4 en 2024-26), TD Sequential, Ichimoku, vagues, chandeliers japonais, séances Asie / Europe / États-Unis : rien à 80 %.
+- **Blockchain** (registre public AWS `aws-public-blockchain`, blocs BTC et ETH) : frais, saturation, transactions, minage : rien.
+- **Peur et Avidité** (`api.alternative.me`) : même réussite à 80 % en peur extrême (85,6 et 85,3 %) et en avidité (86,5 et 83,6 %).
+- **Presse mondiale** (GDELT, fichiers bruts sur `storage.googleapis.com/data.gdeltproject.org`, 194 770 articles crypto, comptés par le titre dans l'adresse) : nombre, ton, mots de peur, de hausse et de rumeur : rien. La même presse décalée de 60 jours fait aussi bien.
+- **Pas testé** : lectures Wikipédia (l'API refuse, 429), API de recherche GDELT (connexion coupée), réseaux sociaux.
