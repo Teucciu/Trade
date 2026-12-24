@@ -22,7 +22,7 @@
 
   const App = {
     prefs, SYMBOLS,
-    save() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) { /* ignore */ } },
+    save() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) { /* ignore */ } App.emit('saved'); },
     on(evt, fn) { (handlers[evt] = handlers[evt] || []).push(fn); },
     emit(evt, v) { (handlers[evt] || []).forEach(fn => fn(v)); },
 

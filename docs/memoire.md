@@ -673,3 +673,12 @@ Indicateur TradingView donné par l'utilisateur (Pine v6, non recopié dans le d
 - **`trades-view.js`** : bandeau `#trades` au-dessus du graphique, une ligne par vente (la toucher cadre ce trade, et change de crypto si besoin), bouton « Masquer ». « Analyser », ou une crypto sans trade ce jour-là, masque aussi.
 - **`ChartView.trades(list, only)`** : `past` choisit la durée des bougies (`Journal.candleFor`, 100 bougies au plus sur le trade) et charge l'historique jusqu'au trade (3 000 bougies au plus) sans toucher à `prefs.interval`. Zones, chances et paliers sont cachés pendant ce temps : ils concernent le prix d'aujourd'hui.
 - Prix payés en € : convertis avec le taux USDC-EUR du quart d'heure de l'achat et de celui de la vente (au taux du jour, 17 points sur 18 tombaient hors de leur bougie), l'étiquette garde le prix en €. Trade ajouté à la main : heure inconnue, toute la journée est encadrée.
+
+## 44. Version 46 (24 déc. 2026) : relier l'iPhone et le PC
+
+- **OKX directement : impossible depuis l'app pour un compte européen.** Les clés européennes passent par `eea.okx.com`, qui refuse les appels d'une page web (demande préalable : 405, aucun en-tête CORS). `www.okx.com` les accepte, mais ne connaît pas ces clés (erreur 50119, d'après la FAQ d'OKX). Par le robot GitHub : il ne passe que toutes les 5 à 7 h malgré `*/10`, trop lent.
+- **Choix** : une note secrète (gist) du compte GitHub de la personne, `zones-trading.json`. Un code « gist » par appareil, gardé dans `localStorage` (`zones-sync`), jamais dans les réglages ni dans la note. Rien ne part tant que la personne n'a pas relié l'appareil.
+- **Partagé** : Journal, positions, capital, ALL IN. Pas les thèmes, ni les dessins.
+- **`sync.js`** (pur, testé) : un trade absent de la note n'est jamais supprimé ; seules les suppressions notées dans `marks` comptent (la plus récente gagne). Même trade noté à la main des deux côtés : gardé une fois. Position ouverte d'un côté et déjà vendue dans le Journal de l'autre : fermée. Sur un même trade, la note gagne et l'appareil complète, sinon les chances calculées de chaque côté feraient des allers-retours.
+- **`sync-view.js`** : lecture à l'ouverture, au retour sur l'app et toutes les 45 s ; écriture 1,5 s après un changement (événement `saved` de `App.save`). Attend si une fenêtre de saisie est ouverte.
+- Testé avec un faux GitHub (deux navigateurs), pas avec un vrai compte.

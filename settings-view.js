@@ -94,6 +94,7 @@
     $('capital').addEventListener('change', capital);
     $('capital').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
   });
+  App.on('capital', () => { $('capital').value = App.num(prefs.capital, 0); split(); }); // changé sur un autre appareil
   App.on('theme', sync);
   I18n.onChange(() => { if ($('accent-custom')) $('accent-custom').parentNode.title = t('set.custom'); if ($('capital')) { $('capital').value = App.num(prefs.capital, 0); split(); } });
 })();

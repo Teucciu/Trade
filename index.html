@@ -174,6 +174,19 @@
     <div class="pane settings">
       <h1 data-i18n="tab.settings"></h1>
       <section class="group"><label><h2 data-i18n="set.capital"></h2><input id="capital" type="text" inputmode="numeric" autocomplete="off"></label><p id="capital-split" class="fine"></p></section>
+      <section class="group" id="sync">
+        <h2 data-i18n="sy.title"></h2>
+        <p class="fine" data-i18n="sy.intro"></p>
+        <div id="sync-off"><form id="sync-form" novalidate>
+          <ol class="fine push-steps"><li data-i18n="sy.step1"></li><li data-i18n="sy.step2"></li><li data-i18n="sy.step3"></li></ol>
+          <a id="sync-link" class="line" target="_blank" rel="noopener" href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Zones" data-i18n="push.open"></a>
+          <input id="sync-code" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ghp_…" data-i18n-aria="sy.code">
+          <button type="submit" id="sync-go" class="primary" data-i18n="sy.go"></button>
+          <p class="fine" data-i18n="sy.privacy"></p>
+        </form></div>
+        <p id="sync-status" class="fine push-status" role="status"></p>
+        <div id="sync-on" hidden><button type="button" id="sync-stop" class="mini" data-i18n="sy.stop"></button></div>
+      </section>
       <section class="group" id="push">
         <h2 data-i18n="push.title"></h2>
         <p class="fine" data-i18n="push.intro"></p>
@@ -232,6 +245,7 @@
 <script src="proof.js"></script>
 <script src="patience.js"></script>
 <script src="journal.js"></script>
+<script src="sync.js"></script>
 <script src="theme.js"></script>
 <script src="migrate.js"></script>
 <script src="app.js"></script>
@@ -247,6 +261,7 @@
 <script src="journal-view.js"></script>
 <script src="settings-view.js"></script>
 <script src="push-view.js"></script>
+<script src="sync-view.js"></script>
 <script>App.start();</script>
 </body>
 </html>
