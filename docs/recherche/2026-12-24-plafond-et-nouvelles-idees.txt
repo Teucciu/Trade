@@ -1,0 +1,228 @@
+JUSQU'OÙ PEUT-ON ALLER ? (24 décembre 2026)
+Scripts : scripts/plafond/ (à lancer après scripts/fenetres/dump2.js et feat.py ; f1 à f3 dans le dossier des scripts « saison »).
+Règle fixée avant : garder une idée seulement si elle améliore 2020-23 ET 2024-26. Erreurs par semaine (par mois dans q2).
+
+APPRIS
+  - Une formule du hasard qui ne connaît que l'agitation prévue classe presque aussi bien que l'app (AUC 0,680 / 0,644 contre 0,678 / 0,645).
+  - Agitation future connue parfaitement : AUC 0,692 / 0,659 seulement. Sens des 3 jours connu : 0,869 / 0,859. Le plafond, c'est la direction.
+  - Les zones ont une vraie valeur : à agitation égale, zone 80 % : 85,0 contre 81,7 (2020-23), 82,2 contre 77,8 (2024-26) ; zone 83 % : 86,4 / 83,0 puis 87,1 / 79,0.
+    Depuis 2024 l'avantage est dans les 24 à 72 premières heures ; il a disparu à 14 jours.
+REJETÉ
+  - Agitation mieux prévue (5 min, demi-variance, sauts, arbres) : corrélation 0,773 -> 0,788 et 0,718 -> 0,733, chance pas meilleure (-9,5e-4 et -4,1e-4).
+  - Trier les zones par rendement appris (q1, q2) : beau à 72 h, mais s'inverse en 2020-23 pour 5 à 14 jours, et selon l'année et la crypto.
+  - Départ de la formule + écarts appris (m1, f1 à f3) : bon hors chaîne, presque nul en 2020-23 dans la vraie chaîne ; réussite à nombre égal : -0,1 à +0,1 point puis -0,5 à +0,8.
+  - Étiquettes douces, poids d'originalité : pas dans les deux périodes.
+  - Objectif de vente selon l'agitation (x 0,25 à 0,7) ou inverse : pas mieux que +2 % fixe depuis 2024. +1,5 % : mieux avant 2024, deux fois moins bien après.
+  - BTC ou ETH quand les deux touchent (chance, calme, agité) : pas de règle gagnante dans les deux périodes.
+  - Volatilité des options (BVOL Binance) : seulement juin 2023 à novembre 2024, trop court pour juger.
+
+=== oracle
+2020-23 hasard pur (agitation prévue seule) AUC 0.68 corr prévue/réelle agitation 0.812
+  app                                        AUC 0.6782 Brier 0.1922, 15 % meilleurs 88.1 %
+  app + agitation future connue              AUC 0.6924 Brier 0.1899, 15 % meilleurs 92.3 %
+  app + tendance future connue (sens seul)   AUC 0.8693 Brier 0.1328, 15 % meilleurs 99.3 %
+2024-26 hasard pur (agitation prévue seule) AUC 0.6437 corr prévue/réelle agitation 0.718
+  app                                        AUC 0.6454 Brier 0.2221, 15 % meilleurs 82.8 %
+  app + agitation future connue              AUC 0.6586 Brier 0.2199, 15 % meilleurs 81.8 %
+  app + tendance future connue (sens seul)   AUC 0.8593 Brier 0.1459, 15 % meilleurs 97.7 %
+
+=== v
+
+ 2020-23 | réussite 3 j, hasard à agitation égale | rendement moyen à 24 h / 3 j / 7 j / 14 j (t par semaine)
+hasard (achat au prix, chaque heure)   n  61329 66.1 % contre 68.2 | +0.15 (t +1.5) +0.46 (t +1.5) +1.05 (t +1.7) +2.10 (t +2.2)
+zone 70                                n  25085 79.1 % contre 78.0 | +0.33 (t +1.9) +0.82 (t +1.7) +1.68 (t +1.8) +3.35 (t +2.3)
+zone 75                                n  17243 81.7 % contre 79.8 | +0.35 (t +1.7) +0.88 (t +1.4) +2.12 (t +2.0) +4.21 (t +2.5)
+zone 80                                n  10591 85.0 % contre 81.7 | +0.39 (t +1.3) +1.01 (t +1.3) +2.45 (t +1.8) +4.51 (t +2.3)
+zone 83                                n   7454 86.4 % contre 83.0 | +0.39 (t +1.1) +0.87 (t +0.9) +2.32 (t +1.5) +4.67 (t +2.0)
+baisse fixe 1 %                        n  27163 73.5 % contre 73.2 | +0.21 (t +1.4) +0.49 (t +1.2) +1.14 (t +1.5) +2.35 (t +2.1)
+baisse fixe 2 %                        n  12972 77.4 % contre 75.7 | +0.25 (t +1.3) +0.55 (t +1.0) +1.37 (t +1.4) +2.86 (t +2.1)
+baisse fixe 4 %                        n   3793 83.0 % contre 78.6 | +0.56 (t +1.9) +0.86 (t +1.0) +1.64 (t +1.2) +3.79 (t +2.0)
+
+ 2024-26 | réussite 3 j, hasard à agitation égale | rendement moyen à 24 h / 3 j / 7 j / 14 j (t par semaine)
+hasard (achat au prix, chaque heure)   n  51412 59.0 % contre 62.4 | -0.02 (t -0.2) -0.06 (t -0.2) -0.12 (t -0.2) -0.28 (t -0.3)
+zone 70                                n  11903 75.0 % contre 74.2 | +0.18 (t +1.1) +0.29 (t +0.7) +0.28 (t +0.4) -0.11 (t -0.1)
+zone 75                                n   7061 78.4 % contre 75.9 | +0.33 (t +1.8) +0.49 (t +1.2) +0.70 (t +0.9) +0.01 (t +0.0)
+zone 80                                n   3459 82.2 % contre 77.8 | +0.66 (t +2.6) +0.88 (t +1.6) +0.81 (t +0.9) +0.05 (t +0.0)
+zone 83                                n   2086 87.1 % contre 79.0 | +1.19 (t +3.5) +1.57 (t +2.3) +1.49 (t +1.3) +0.61 (t +0.5)
+baisse fixe 1 %                        n  18907 63.2 % contre 66.4 | -0.03 (t -0.2) -0.13 (t -0.5) -0.25 (t -0.5) -0.64 (t -0.8)
+baisse fixe 2 %                        n   7515 66.9 % contre 68.5 | +0.11 (t +0.7) -0.01 (t -0.0) -0.32 (t -0.5) -1.06 (t -1.2)
+baisse fixe 4 %                        n   1743 77.7 % contre 70.7 | +0.93 (t +3.4) +0.68 (t +1.2) -0.15 (t -0.2) -1.25 (t -1.1)
+
+=== a
+mi-2021 à 2023 | corrélation avec l agitation réelle : app 0.773, nouveau 0.773, moyenne 0.788 | erreur² 0.0862 0.0891 0.0826
+   formule seule AUC : app 0.6683, nouveau 0.6621, moyenne 0.6684 | chance de l app 0.6638
+   chance de l app avec la meilleure agitation : AUC 0.6619 gain -9.5e-4 (t -0.8)
+2024-26 | corrélation avec l agitation réelle : app 0.718, nouveau 0.724, moyenne 0.733 | erreur² 0.0831 0.0824 0.0789
+   formule seule AUC : app 0.6437, nouveau 0.6470, moyenne 0.6481 | chance de l app 0.6454
+   chance de l app avec la meilleure agitation : AUC 0.6449 gain -4.1e-4 (t -0.4)
+
+=== q2
+
+r48
+  2020-23 moitié haute : chance 84, vendu en 3 j 85 %, 7 j 92, 30 j 97, baisse moy 5.4 %
+          moitié basse : chance 85, vendu en 3 j 87 %, 7 j 91, 30 j 95, baisse moy 5.5 %
+          écart rendement 24 h -0.06 (t -0.2) 3 j +0.11 (t +0.2) 7 j +1.25 (t +1.0) | vendu 30 j +1.91 (t +1.5) | baisse -0.07 (t -0.1)
+  2024-26 moitié haute : chance 82, vendu en 3 j 84 %, 7 j 91, 30 j 96, baisse moy 4.1 %
+          moitié basse : chance 82, vendu en 3 j 85 %, 7 j 90, 30 j 95, baisse moy 5.3 %
+          écart rendement 24 h +0.20 (t +0.4) 3 j +0.90 (t +1.0) 7 j +3.24 (t +2.7) | vendu 30 j +1.61 (t +0.5) | baisse -1.20 (t -1.1)
+
+r72
+  2020-23 moitié haute : chance 84, vendu en 3 j 85 %, 7 j 93, 30 j 97, baisse moy 5.2 %
+          moitié basse : chance 85, vendu en 3 j 86 %, 7 j 90, 30 j 94, baisse moy 5.8 %
+          écart rendement 24 h +0.30 (t +0.8) 3 j +0.93 (t +1.2) 7 j +2.45 (t +1.5) | vendu 30 j +3.08 (t +1.9) | baisse -0.55 (t -1.0)
+  2024-26 moitié haute : chance 82, vendu en 3 j 83 %, 7 j 90, 30 j 96, baisse moy 4.2 %
+          moitié basse : chance 82, vendu en 3 j 85 %, 7 j 91, 30 j 95, baisse moy 5.1 %
+          écart rendement 24 h +0.31 (t +0.7) 3 j +0.77 (t +0.9) 7 j +2.65 (t +2.2) | vendu 30 j +1.44 (t +0.5) | baisse -0.87 (t -0.9)
+
+r120
+  2020-23 moitié haute : chance 84, vendu en 3 j 86 %, 7 j 92, 30 j 97, baisse moy 5.4 %
+          moitié basse : chance 85, vendu en 3 j 86 %, 7 j 91, 30 j 95, baisse moy 5.6 %
+          écart rendement 24 h +0.08 (t +0.3) 3 j -0.05 (t -0.1) 7 j -0.07 (t -0.1) | vendu 30 j +2.52 (t +1.6) | baisse -0.26 (t -0.5)
+  2024-26 moitié haute : chance 82, vendu en 3 j 84 %, 7 j 90, 30 j 96, baisse moy 4.2 %
+          moitié basse : chance 82, vendu en 3 j 84 %, 7 j 91, 30 j 94, baisse moy 5.1 %
+          écart rendement 24 h +0.42 (t +1.0) 3 j +1.05 (t +1.4) 7 j +3.30 (t +3.3) | vendu 30 j +1.72 (t +0.6) | baisse -0.93 (t -1.0)
+
+r168
+  2020-23 moitié haute : chance 84, vendu en 3 j 86 %, 7 j 92, 30 j 97, baisse moy 5.5 %
+          moitié basse : chance 84, vendu en 3 j 86 %, 7 j 91, 30 j 95, baisse moy 5.5 %
+          écart rendement 24 h -0.19 (t -0.5) 3 j -0.63 (t -0.7) 7 j -0.76 (t -0.5) | vendu 30 j +2.33 (t +1.5) | baisse +0.01 (t +0.0)
+  2024-26 moitié haute : chance 82, vendu en 3 j 84 %, 7 j 91, 30 j 97, baisse moy 4.0 %
+          moitié basse : chance 82, vendu en 3 j 84 %, 7 j 90, 30 j 94, baisse moy 5.4 %
+          écart rendement 24 h +0.53 (t +1.0) 3 j +0.35 (t +0.4) 7 j +2.94 (t +2.4) | vendu 30 j +2.60 (t +0.9) | baisse -1.41 (t -1.5)
+
+r336
+  2020-23 moitié haute : chance 84, vendu en 3 j 84 %, 7 j 91, 30 j 97, baisse moy 5.6 %
+          moitié basse : chance 85, vendu en 3 j 87 %, 7 j 92, 30 j 95, baisse moy 5.4 %
+          écart rendement 24 h -0.08 (t -0.2) 3 j -0.32 (t -0.3) 7 j -1.02 (t -0.6) | vendu 30 j +1.40 (t +0.9) | baisse +0.17 (t +0.2)
+  2024-26 moitié haute : chance 82, vendu en 3 j 83 %, 7 j 91, 30 j 96, baisse moy 4.2 %
+          moitié basse : chance 83, vendu en 3 j 85 %, 7 j 90, 30 j 94, baisse moy 5.1 %
+          écart rendement 24 h +0.22 (t +0.5) 3 j -0.46 (t -0.6) 7 j +1.44 (t +1.2) | vendu 30 j +1.79 (t +0.6) | baisse -0.92 (t -1.0)
+
+r72 petits arbres
+  2020-23 moitié haute : chance 84, vendu en 3 j 85 %, 7 j 92, 30 j 97, baisse moy 5.5 %
+          moitié basse : chance 85, vendu en 3 j 87 %, 7 j 91, 30 j 95, baisse moy 5.5 %
+          écart rendement 24 h -0.07 (t -0.2) 3 j +0.41 (t +0.6) 7 j +2.14 (t +1.2) | vendu 30 j +1.57 (t +1.1) | baisse +0.01 (t +0.0)
+  2024-26 moitié haute : chance 82, vendu en 3 j 84 %, 7 j 91, 30 j 97, baisse moy 4.0 %
+          moitié basse : chance 82, vendu en 3 j 85 %, 7 j 90, 30 j 94, baisse moy 5.3 %
+          écart rendement 24 h +0.58 (t +1.1) 3 j +0.95 (t +1.1) 7 j +2.72 (t +2.0) | vendu 30 j +2.41 (t +0.9) | baisse -1.32 (t -1.5)
+
+r72 gros arbres
+  2020-23 moitié haute : chance 84, vendu en 3 j 85 %, 7 j 93, 30 j 97, baisse moy 5.2 %
+          moitié basse : chance 85, vendu en 3 j 86 %, 7 j 90, 30 j 94, baisse moy 5.7 %
+          écart rendement 24 h +0.28 (t +0.8) 3 j +0.90 (t +1.1) 7 j +2.42 (t +1.5) | vendu 30 j +3.08 (t +2.1) | baisse -0.54 (t -1.0)
+  2024-26 moitié haute : chance 82, vendu en 3 j 85 %, 7 j 92, 30 j 96, baisse moy 4.1 %
+          moitié basse : chance 82, vendu en 3 j 83 %, 7 j 90, 30 j 95, baisse moy 5.2 %
+          écart rendement 24 h +0.70 (t +1.5) 3 j +0.97 (t +1.1) 7 j +2.87 (t +2.9) | vendu 30 j +1.52 (t +0.6) | baisse -1.14 (t -1.3)
+
+r72 par année et par crypto (haut − bas, 7 j | vendu en 7 j)
+  2020 BTC n 644 -3.0 | +3 || ETH n 1321 +5.5 | +10
+  2021 BTC n 3774 +2.5 | +2 || ETH n 6199 +1.5 | +1
+  2022 BTC n 1150 -1.1 | +1 || ETH n 3550 +0.8 | -0
+  2023 BTC n 262 -2.4 | -7 || ETH n 224 +1.4 | -4
+  2024 BTC n 622 +0.8 | +5 || ETH n 1557 -2.8 | -2
+  2025 BTC n 211 -1.7 | +0 || ETH n 2280 +1.1 | -1
+  2026 BTC n 372 +3.4 | +8 || ETH n 915 +0.6 | -3
+
+=== m1
+formule seule
+formule                            AUC 0.6800 (0.6782) gain   +0.9e-4 (t +0.0) || AUC 0.6437 (0.6454) gain  -42.4e-4 (t -1.4)
+app + 0.15 formule                 AUC 0.6801 (0.6782) gain  +14.0e-4 (t +2.6) || AUC 0.6473 (0.6454) gain   +3.5e-4 (t +0.8)
+app + 0.3 formule                  AUC 0.6816 (0.6782) gain  +23.0e-4 (t +2.2) || AUC 0.6486 (0.6454) gain   +3.5e-4 (t +0.4)
+app + 0.5 formule                  AUC 0.6828 (0.6782) gain  +27.5e-4 (t +1.6) || AUC 0.6492 (0.6454) gain   -1.9e-4 (t -0.1)
+classique / classique              AUC 0.6721 (0.6721) gain   +0.0e-4 (t +1.0) || AUC 0.6487 (0.6487) gain   -0.0e-4 (t -0.1)
+   mélangé à l app                 AUC 0.6830 (0.6851) gain   -8.0e-4 (t -0.5) || AUC 0.6505 (0.6454) gain  +19.9e-4 (t +1.7)
+depart formule / classique         AUC 0.6772 (0.6721) gain  +27.1e-4 (t +1.7) || AUC 0.6533 (0.6487) gain  +19.6e-4 (t +1.3)
+   mélangé à l app                 AUC 0.6858 (0.6851) gain   +5.6e-4 (t +0.4) || AUC 0.6528 (0.6454) gain  +27.5e-4 (t +2.5)
+douce 0.3 / classique              AUC 0.6720 (0.6721) gain   -4.1e-4 (t -0.7) || AUC 0.6498 (0.6487) gain   +7.3e-4 (t +1.4)
+   mélangé à l app                 AUC 0.6831 (0.6851) gain   -9.5e-4 (t -0.6) || AUC 0.6510 (0.6454) gain  +22.5e-4 (t +2.0)
+douce 0.8 / classique              AUC 0.6715 (0.6721) gain   -8.4e-4 (t -0.8) || AUC 0.6465 (0.6487) gain   -1.3e-4 (t -0.1)
+   mélangé à l app                 AUC 0.6830 (0.6851) gain  -11.3e-4 (t -0.7) || AUC 0.6492 (0.6454) gain  +16.3e-4 (t +1.6)
+douce 1.5 / classique              AUC 0.6680 (0.6721) gain  -26.1e-4 (t -1.4) || AUC 0.6472 (0.6487) gain   +1.9e-4 (t +0.1)
+   mélangé à l app                 AUC 0.6816 (0.6851) gain  -18.7e-4 (t -1.2) || AUC 0.6497 (0.6454) gain  +16.7e-4 (t +1.6)
+originalite / classique            AUC 0.6792 (0.6721) gain  +23.6e-4 (t +1.1) || AUC 0.6449 (0.6487) gain  -27.0e-4 (t -1.4)
+   mélangé à l app                 AUC 0.6854 (0.6851) gain   +0.7e-4 (t +0.1) || AUC 0.6476 (0.6454) gain   +6.9e-4 (t +0.5)
+formule + douce 0.8 / classique    AUC 0.6805 (0.6721) gain  +36.0e-4 (t +1.9) || AUC 0.6515 (0.6487) gain  +16.1e-4 (t +0.9)
+   mélangé à l app                 AUC 0.6871 (0.6851) gain  +10.2e-4 (t +0.7) || AUC 0.6519 (0.6454) gain  +24.7e-4 (t +2.4)
+
+=== cible
+par période de 180 j, 5 000 €, ALL IN 2020-23 || 2024-26
++2 % fixe                         +1320 € (20.9 ventes,  4.0 j, perd. 14 %, pire  -324) ||  +1044 € (15.2 ventes,  2.8 j, perd. 23 %, pire  -916)
++1,5 %                            +1589 € (29.4 ventes,  3.5 j, perd.  3 %, pire  +300) ||   +543 € (15.3 ventes,  2.3 j, perd. 33 %, pire -1158)
++3 %                              +1394 € (15.2 ventes,  4.6 j, perd. 22 %, pire  -700) ||   +794 € ( 9.2 ventes,  4.2 j, perd. 30 %, pire -1164)
++4 %                              +1299 € (11.2 ventes,  5.4 j, perd. 19 %, pire -1047) ||   +416 € ( 6.8 ventes,  5.0 j, perd. 40 %, pire -1368)
+agitation x 0,25                  +1362 € (19.2 ventes,  4.4 j, perd. 14 %, pire  -458) ||   +680 € (13.9 ventes,  2.5 j, perd. 33 %, pire -1136)
+agitation x 0,35                  +1258 € (14.0 ventes,  4.8 j, perd. 22 %, pire  -798) ||   +297 € ( 8.8 ventes,  3.5 j, perd. 43 %, pire -1486)
+agitation x 0,5                   +1436 € (10.6 ventes,  6.5 j, perd. 22 %, pire  -880) ||   +485 € ( 7.4 ventes,  4.7 j, perd. 40 %, pire -1334)
+agitation x 0,7                   +1363 € ( 7.5 ventes,  9.8 j, perd. 22 %, pire -1222) ||   +137 € ( 4.6 ventes,  6.2 j, perd. 53 %, pire -1477)
+inverse (calme = plus haut)       +1136 € (24.4 ventes,  3.6 j, perd. 14 %, pire  -520) ||   +969 € (15.2 ventes,  3.0 j, perd. 27 %, pire  -984)
+choix quand les deux touchent, +2 %
+premier                           +1320 € (20.9 ventes,  4.0 j, perd. 14 %, pire  -324) ||  +1044 € (15.2 ventes,  2.8 j, perd. 23 %, pire  -916)
+chance                            +1449 € (21.9 ventes,  4.1 j, perd. 14 %, pire  -364) ||   +934 € (14.1 ventes,  3.2 j, perd. 23 %, pire -1096)
+calme                             +1261 € (20.3 ventes,  4.1 j, perd. 14 %, pire  -324) ||  +1044 € (15.2 ventes,  2.8 j, perd. 23 %, pire  -916)
+agité                             +1406 € (22.2 ventes,  4.1 j, perd. 16 %, pire  -454) ||   +934 € (14.1 ventes,  3.2 j, perd. 23 %, pire -1096)
+BTC seulement                      +905 € (14.2 ventes,  4.9 j, perd. 14 %, pire  -678) ||   +389 € ( 4.0 ventes,  5.3 j, perd.  0 %, pire    +0)
+ETH seulement                     +1332 € (21.4 ventes,  4.6 j, perd. 16 %, pire  -494) ||   +934 € (14.1 ventes,  3.1 j, perd. 23 %, pire -1118)
+
+=== f2
+                                   | 2020-23 tout | 2020-23 zone ≥70 % | 2024-26 tout | 2024-26 zone
+l seul                             | 0.6765→0.6706 -72.1 t-3.8 | 0.6066→0.6059 -14.0 t-0.8 | 0.6475→0.6310 -83.4 t-3.7 | 0.6193→0.5629 -99.5 t-3.5
+g seul                             | 0.6765→0.6728 -18.0 t-1.7 | 0.6095→0.5977 -29.2 t-2.3 | 0.6475→0.6478  +7.2 t+0.6 | 0.6079→0.6193 +23.8 t+1.1
+e seul                             | 0.6765→0.6754  +6.9 t+0.6 | 0.6128→0.6058  -7.7 t-0.7 | 0.6475→0.6493  -5.3 t-0.4 | 0.5904→0.5965  +7.8 t+0.4
+rw seul                            | 0.6765→0.6783 +13.0 t+0.4 | 0.6227→0.6190  +9.9 t+0.3 | 0.6475→0.6451 -45.0 t-1.5 | 0.6166→0.5700 -116.9 t-3.0
+rwc seul                           | 0.6765→0.6750 -57.6 t-1.6 | 0.6134→0.6038 -10.0 t-0.3 | 0.6475→0.6432 -55.0 t-1.7 | 0.6201→0.5718 -134.2 t-2.9
+f_brut seul                        | 0.6765→0.6747 -23.1 t-1.3 | 0.6127→0.6037 -30.4 t-2.2 | 0.6475→0.6529 +25.6 t+1.4 | 0.5998→0.6274 +48.9 t+2.3
+f_cal seul                         | 0.6765→0.6746 -54.8 t-2.2 | 0.6091→0.5998 -34.2 t-2.1 | 0.6475→0.6533 +16.8 t+0.7 | 0.5955→0.6158 +34.8 t+1.4
+f_cal2 seul                        | 0.6765→0.6782 -34.4 t-1.3 | 0.6084→0.6064 -14.9 t-0.9 | 0.6475→0.6516 +12.2 t+0.5 | 0.6113→0.6244 +19.4 t+0.7
+f_court seul                       | 0.6765→0.6777 -49.6 t-1.8 | 0.6060→0.6066  -9.8 t-0.6 | 0.6475→0.6497  -6.3 t-0.2 | 0.5987→0.5982  -5.1 t-0.2
+f_long seul                        | 0.6765→0.6712 -65.9 t-2.5 | 0.6115→0.5953 -48.8 t-2.4 | 0.6475→0.6552 +31.6 t+1.3 | 0.6004→0.6214 +47.9 t+1.6
+f_petit seul                       | 0.6765→0.6779 -52.7 t-1.9 | 0.6037→0.6051  -8.4 t-0.5 | 0.6475→0.6428 -26.7 t-1.1 | 0.6147→0.6049 -14.8 t-0.6
+f_plein seul                       | 0.6765→0.6581 -152.0 t-3.7 | 0.6210→0.5781 -153.6 t-3.0 | 0.6475→0.6526 +15.4 t+0.5 | 0.6038→0.6039  -1.0 t-0.0
+--- mélanges, contre l app
+l+g+e+g2                           | 0.6765→0.6761  -1.7 t-0.5 | 0.6077→0.6064  -3.2 t-0.8 | 0.6475→0.6491  +8.0 t+2.3 | 0.5940→0.6033 +15.9 t+3.1
+  g remplacé par g2                | 0.6765→0.6763  -1.4 t-0.5 | 0.6053→0.6064  +2.3 t+0.7 | 0.6475→0.6483  +2.8 t+1.0 | 0.5955→0.5993  +4.0 t+0.9
+l+g+e+rwc                          | 0.6765→0.6792 +12.4 t+1.5 | 0.6042→0.6083 +10.4 t+1.3 | 0.6475→0.6501  +7.2 t+0.9 | 0.6030→0.5931 -16.5 t-1.6
+  g remplacé par rwc               | 0.6765→0.6791  +7.9 t+0.6 | 0.6040→0.6090 +14.7 t+1.2 | 0.6475→0.6479  -6.3 t-0.5 | 0.6087→0.5834 -45.8 t-2.6
+l+g+e+f_brut                       | 0.6765→0.6772  +1.2 t+0.3 | 0.6063→0.6057  -3.9 t-1.1 | 0.6475→0.6502 +13.3 t+2.8 | 0.5965→0.6086 +17.7 t+3.1
+  g remplacé par f_brut            | 0.6765→0.6776  +0.8 t+0.1 | 0.6041→0.6061  +0.6 t+0.1 | 0.6475→0.6497  +8.0 t+1.2 | 0.5991→0.6050  +4.6 t+0.6
+l+g+e+f_cal                        | 0.6765→0.6774  -0.7 t-0.1 | 0.6043→0.6036  -4.0 t-1.1 | 0.6475→0.6508 +15.0 t+2.4 | 0.5981→0.6097 +14.2 t+2.1
+  g remplacé par f_cal             | 0.6765→0.6777  -3.3 t-0.4 | 0.6031→0.6044  -0.5 t-0.1 | 0.6475→0.6504  +9.4 t+1.1 | 0.5990→0.6040  -0.0 t-0.0
+l+g+e+f_cal2                       | 0.6765→0.6785  +5.0 t+0.8 | 0.6037→0.6057  +0.9 t+0.2 | 0.6475→0.6503 +13.5 t+2.2 | 0.5976→0.6095 +15.7 t+2.3
+  g remplacé par f_cal2            | 0.6765→0.6792  +4.2 t+0.5 | 0.6012→0.6062  +6.9 t+1.2 | 0.6475→0.6497  +7.6 t+0.9 | 0.6017→0.6071  +1.6 t+0.2
+l+g+e+f_court                      | 0.6765→0.6781  +2.4 t+0.4 | 0.6033→0.6049  +1.3 t+0.4 | 0.6475→0.6496  +9.7 t+1.5 | 0.6018→0.6042  +2.4 t+0.3
+  g remplacé par f_court           | 0.6765→0.6784  -1.4 t-0.1 | 0.6019→0.6058  +5.7 t+0.8 | 0.6475→0.6483  +0.4 t+0.0 | 0.6042→0.5959 -16.9 t-1.5
+l+g+e+f_long                       | 0.6765→0.6770  -1.6 t-0.3 | 0.6048→0.6031  -5.5 t-1.2 | 0.6475→0.6520 +20.5 t+3.1 | 0.5968→0.6140 +22.9 t+2.9
+  g remplacé par f_long            | 0.6765→0.6774  -3.2 t-0.4 | 0.6038→0.6041  -1.7 t-0.3 | 0.6475→0.6521 +17.7 t+2.1 | 0.5968→0.6104 +12.6 t+1.2
+l+g+e+f_petit                      | 0.6765→0.6781  +1.8 t+0.3 | 0.6033→0.6050  +1.8 t+0.5 | 0.6475→0.6476  +3.1 t+0.5 | 0.6014→0.6027  +3.5 t+0.6
+  g remplacé par f_petit           | 0.6765→0.6784  -1.7 t-0.2 | 0.6034→0.6078  +6.7 t+1.0 | 0.6475→0.6458  -7.3 t-0.8 | 0.6056→0.5960 -15.7 t-1.6
+l+g+e+f_plein                      | 0.6765→0.6753  -7.3 t-0.8 | 0.6054→0.5984 -12.7 t-1.1 | 0.6475→0.6523 +21.5 t+2.8 | 0.5951→0.6074 +21.1 t+2.0
+  g remplacé par f_plein           | 0.6765→0.6751 -11.1 t-1.0 | 0.6046→0.5979 -10.7 t-0.8 | 0.6475→0.6523 +18.9 t+2.0 | 0.5951→0.6018 +10.3 t+0.9
+l+g+e+f_cal+f_cal2                 | 0.6765→0.6783  -0.0 t-0.0 | 0.6031→0.6038  -3.1 t-0.5 | 0.6475→0.6518 +19.9 t+2.1 | 0.5970→0.6141 +23.1 t+2.2
+l+f_cal+f_cal2+e                   | 0.6765→0.6788  -3.0 t-0.3 | 0.6027→0.6053  +0.1 t+0.0 | 0.6475→0.6518 +16.5 t+1.4 | 0.5995→0.6134 +14.3 t+1.2
+f_cal+e                            | 0.6765→0.6772  +2.9 t+0.3 | 0.6078→0.6028 -10.2 t-1.0 | 0.6475→0.6542 +26.6 t+2.2 | 0.5903→0.6152 +32.2 t+2.4
+l+f_cal                            | 0.6765→0.6764 -36.3 t-2.2 | 0.6032→0.6045 -10.0 t-1.0 | 0.6475→0.6477  -5.9 t-0.3 | 0.6010→0.5986 -11.7 t-0.6
+l+g+e+rwc+f_cal                    | 0.6765→0.6792  +7.3 t+0.7 | 0.6018→0.6051  +6.4 t+0.9 | 0.6475→0.6519 +16.0 t+1.6 | 0.5995→0.6007  -1.2 t-0.1
+
+=== f3
+réussite des x % meilleurs prix (à nombre égal), points contre l app ; rendement moyen du trade (sortie 72 h)
+2020-23 n 69258
+  app                3 % : 93.9 (+0.0, t +0.0) r +1.09 | 5 % : 91.4 (+0.0, t +0.0) r +0.71 | 10 % : 90.2 (+0.0, t +0.0) r +0.53 | 15 % : 88.9 (+0.0, t +0.0) r +0.47 | 25 % : 87.1 (+0.0, t +0.0) r +0.43
+  + g2               3 % : 93.9 (-0.0, t -0.0) r +1.12 | 5 % : 91.3 (-0.1, t -0.5) r +0.70 | 10 % : 90.2 (+0.0, t +0.1) r +0.55 | 15 % : 89.0 (+0.1, t +0.7) r +0.51 | 25 % : 86.9 (-0.2, t -1.7) r +0.43
+  + f_brut           3 % : 93.8 (-0.1, t -0.4) r +1.07 | 5 % : 91.4 (-0.1, t -0.3) r +0.72 | 10 % : 90.0 (-0.2, t -1.1) r +0.53 | 15 % : 89.0 (+0.1, t +0.8) r +0.49 | 25 % : 87.0 (-0.0, t -0.2) r +0.44
+  + f_cal2           3 % : 93.9 (-0.0, t -0.1) r +1.06 | 5 % : 91.5 (+0.0, t +0.1) r +0.73 | 10 % : 90.0 (-0.2, t -0.8) r +0.53 | 15 % : 89.0 (+0.0, t +0.1) r +0.48 | 25 % : 87.1 (+0.0, t +0.1) r +0.44
+  + moyenne des f    3 % : 93.8 (-0.1, t -0.4) r +1.07 | 5 % : 91.6 (+0.1, t +0.6) r +0.74 | 10 % : 90.1 (-0.1, t -0.9) r +0.53 | 15 % : 89.0 (+0.1, t +0.6) r +0.49 | 25 % : 87.0 (-0.0, t -0.3) r +0.44
+  + f et formule     3 % : 93.8 (-0.1, t -0.2) r +1.06 | 5 % : 91.5 (+0.0, t +0.1) r +0.77 | 10 % : 90.0 (-0.2, t -0.7) r +0.51 | 15 % : 89.1 (+0.1, t +0.7) r +0.49 | 25 % : 87.4 (+0.4, t +1.6) r +0.47
+  + tout             3 % : 93.9 (-0.0, t -0.0) r +1.10 | 5 % : 91.4 (-0.0, t -0.0) r +0.75 | 10 % : 90.1 (-0.1, t -0.5) r +0.54 | 15 % : 89.1 (+0.2, t +0.8) r +0.51 | 25 % : 87.2 (+0.2, t +0.9) r +0.46
+2024-26 n 44195
+  app                3 % : 90.4 (+0.0, t +0.0) r +1.34 | 5 % : 89.5 (+0.0, t +0.0) r +1.27 | 10 % : 85.6 (+0.0, t +0.0) r +1.02 | 15 % : 83.2 (+0.0, t +0.0) r +0.86 | 25 % : 79.6 (+0.0, t +0.0) r +0.61
+  + g2               3 % : 89.8 (-0.6, t -1.8) r +1.29 | 5 % : 89.5 (+0.1, t +0.5) r +1.28 | 10 % : 86.1 (+0.5, t +1.4) r +1.06 | 15 % : 83.6 (+0.4, t +2.0) r +0.90 | 25 % : 79.9 (+0.3, t +1.3) r +0.64
+  + f_brut           3 % : 90.3 (-0.1, t -0.7) r +1.33 | 5 % : 89.2 (-0.3, t -0.8) r +1.27 | 10 % : 86.4 (+0.7, t +1.9) r +1.08 | 15 % : 84.0 (+0.7, t +2.5) r +0.92 | 25 % : 79.9 (+0.3, t +1.9) r +0.64
+  + f_cal2           3 % : 90.0 (-0.5, t -1.6) r +1.28 | 5 % : 89.1 (-0.3, t -0.9) r +1.24 | 10 % : 86.5 (+0.8, t +2.3) r +1.08 | 15 % : 84.0 (+0.7, t +2.1) r +0.92 | 25 % : 80.0 (+0.4, t +1.7) r +0.65
+  + moyenne des f    3 % : 89.9 (-0.5, t -2.3) r +1.28 | 5 % : 89.1 (-0.3, t -0.8) r +1.25 | 10 % : 86.4 (+0.8, t +2.0) r +1.08 | 15 % : 84.0 (+0.7, t +2.4) r +0.92 | 25 % : 80.0 (+0.4, t +2.0) r +0.65
+  + f et formule     3 % : 90.2 (-0.2, t -0.6) r +1.29 | 5 % : 88.9 (-0.6, t -0.6) r +1.19 | 10 % : 86.0 (+0.3, t +0.6) r +1.02 | 15 % : 84.0 (+0.8, t +1.3) r +0.92 | 25 % : 79.9 (+0.3, t +0.9) r +0.65
+  + tout             3 % : 90.0 (-0.5, t -1.8) r +1.27 | 5 % : 89.0 (-0.5, t -0.6) r +1.22 | 10 % : 86.5 (+0.9, t +1.7) r +1.06 | 15 % : 84.0 (+0.8, t +1.2) r +0.92 | 25 % : 80.2 (+0.6, t +1.4) r +0.67
+justesse : annoncé → arrivé
+   app 56→58 65→68 73→76 77→81 82→85 87→88 92→90
+   + moyenne des f 56→59 65→68 72→76 77→81 82→85 87→88 92→90
+   app 55→55 65→62 72→73 77→78 82→85 87→88 92→98
+   + moyenne des f 55→55 65→62 72→72 77→79 82→86 87→88 92→98
+

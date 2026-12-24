@@ -650,3 +650,10 @@ Indicateur TradingView donné par l'utilisateur (Pine v6, non recopié dans le d
 - **Demande** : la zone des 6 dernières heures (`Rebound.BOX`) serait-elle plus précise sur une durée plus longue ? Testé de 1 h à 30 jours, puis avec des modèles réappris sur 14 fenêtres (3 h à 1 an) : **non**. BOX reste à 6, `model.js` ne change pas. Ne pas retenter sans idée neuve. Chiffres : `recherche/2026-12-24-elargir-le-temps.txt`.
 - **Trouvé en chemin** : un ordre à 80 % laissé en place vaut ce que l'app donne à son prix AU MOMENT du contact : 78 % ou plus → 84,5 % de réussite ; moins de 74 % → 70,8 % (dans les deux périodes). L'âge seul ne compte pas.
 - **Corrigé** : `v.orderSub` disait « laissez venir ». Il dit maintenant de revenir toutes les 6 à 8 h et de descendre l'ordre si la zone a baissé. `how.order` donne les chiffres.
+
+## 41. Recherche du 24 déc. 2026 : le plafond (aucun changement dans l'app)
+
+- **Demande** : « pousse ta recherche au maximum ». Onze scripts, `docs/recherche/scripts/plafond/`. Chiffres : `recherche/2026-12-24-plafond-et-nouvelles-idees.txt`.
+- **Le plafond est la direction**, imprévisible. Même l'agitation future connue parfaitement ne donnerait que +0,014 d'AUC.
+- **Les zones valent mieux que l'agitation seule** : +3 à +4 points à 80 %, +3 à +8 points à 83 %.
+- **Rejeté** : agitation mieux prévue, tri par rendement, départ de la formule du hasard, étiquettes douces, poids d'originalité, objectif selon l'agitation, choix BTC / ETH. Ne pas retenter sans donnée nouvelle (prix et volumes seuls ne suffisent plus).
