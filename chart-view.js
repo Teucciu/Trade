@@ -10,7 +10,11 @@
   const t = (k, v) => I18n.t(k, v);
   const prefs = App.prefs;
   const LIMIT = 300, BARS = 96, CLOSE = { '15m': 64, '1h': 26 }, PROFILE = 76, DAY = 24; // largeur (px) du profil de rebond ; heures pour « y monter »
-  let chart, series, canvas, ctx, live = null, gen = 0, unsubscribe = null, price = null, syncing = false, picked = null, dirty = true, sweepAt = 0, cut = null, rows = [], boxed = false;
+  let chart, series, canvas, ctx, live = null, gen = 0, unsubscribe = null, price = null, syncing = false, picked = null, dirty = true, sweepAt = 0, cut = null, rows = [], boxed = false, past = null; // past : trades du Journal affichés { list, only, iv, from, to }
+
+  /** Durée des bougies affichées (choisie à part pendant qu'on revoit des trades : votre réglage ne change pas). */
+  const iv = () => (past ? past.iv : prefs.interval);
+  const count = () => (past ? Math.max(LIMIT, Journal.candlesTo(past.iv, past.from, Date.now() / 1000)) : LIMIT);
 
   const fmtTick = (tm, type) => {
     const d = new Date(tm * 1000), L = I18n.locale();
@@ -52,6 +56,10 @@
     if (!r || !r.priceRange) return r;
     let { minValue: lo, maxValue: hi } = r.priceRange;
     const span = hi - lo;
+    if (past) { // le trade regardé, avec la place de ses étiquettes
+      for (const x of framed()) { lo = Math.min(lo, x.entry, x.exit); hi = Math.max(hi, x.entry, x.exit); }
+      const m = (hi - lo) * 0.1; return { priceRange: { minValue: lo - m, maxValue: hi + m }, margins: r.margins };
+    }
     for (const l of lines()) if (l.main && l.price < lo && lo - l.price < span * 1.2) lo = l.price - span * 0.06;
     for (const l of lines()) if (l.kind === 'sell' && l.price > hi && l.price - hi < span * 0.8) hi = l.price;
     return { priceRange: { minValue: lo, maxValue: hi }, margins: r.margins };
@@ -82,9 +90,10 @@
     const c = App.colors().chart;
     ctx.font = '600 11px ' + getComputedStyle(document.body).fontFamily;
     ctx.textBaseline = 'middle';
-    if (s && s.rb && y0 != null) profile(s, c, y0, plotW, plotH, sweep);
-    const area = boxed && CLOSE[prefs.interval] && s && s.rb && price && rows.length ? box(s, c, plotW, plotH, sweep) : null;
-    levels(s, c, plotW, plotH, area);
+    if (past) trades(c, plotW, plotH);
+    if (!past && s && s.rb && y0 != null) profile(s, c, y0, plotW, plotH, sweep);
+    const area = !past && boxed && CLOSE[iv()] && s && s.rb && price && rows.length ? box(s, c, plotW, plotH, sweep) : null;
+    if (!past) levels(s, c, plotW, plotH, area);
     if (picked) { const y = series.priceToCoordinate(picked); if (y != null) { ctx.setLineDash([2, 3]); line(0, plotW, y, c.ink, 1); ctx.setLineDash([]); } }
     ctx.restore();
   }
@@ -92,8 +101,8 @@
   let shown = '';
   function countdown(y0, plotW, plotH, w) {
     const el = $('countdown');
-    if (y0 == null || !live) { if (!el.hidden) { el.hidden = true; shown = ''; } return; }
-    const text = Market.countdown(prefs.interval, Date.now()), c = App.colors().chart, bg = live.close >= live.open ? c.up : c.down;
+    if (y0 == null || !live || (past && (y0 < 0 || y0 > plotH || chart.timeScale().logicalToCoordinate(rows.length - 1) > plotW))) { if (!el.hidden) { el.hidden = true; shown = ''; } return; }
+    const text = Market.countdown(iv(), Date.now()), c = App.colors().chart, bg = live.close >= live.open ? c.up : c.down;
     const y = Math.max(0, Math.min(plotH, y0)), top = Math.round(y + 8 + 18 > plotH ? y - 26 : y + 8), k = [text, bg, top, plotW, w].join('|');
     if (k === shown) return;
     shown = k; el.hidden = false; el.textContent = text;
@@ -174,6 +183,39 @@
     ctx.fillStyle = ink; ctx.fillText(text, x + 7, y + 0.5);
   }
 
+  /** Vos trades : l'achat, la vente, et le chemin entre les deux. Le reste du graphique (zones, chances) concerne le prix d'aujourd'hui : il est masqué. */
+  const framed = () => past.list.filter(x => !past.only || x.id === past.only);
+  function trades(c, W, H) {
+    const m = map(), used = [];
+    if (!m || rows[0].time > past.from) return;
+    // étiquette près du point ; elle s'écarte si une autre est déjà là
+    const tag = (str, x, y, dir, bg) => {
+      const w = ctx.measureText(str).width + 14, x0 = Math.max(4, Math.min(W - w - 4, x - w / 2));
+      let yy = y + dir * 24;
+      for (let i = 0; i < 6 && used.some(q => x0 < q.x + q.w + 4 && q.x < x0 + w + 4 && Math.abs(q.y - yy) < 20); i++) yy += dir * 20;
+      yy = Math.max(10, Math.min(H - 10, yy));
+      used.push({ x: x0, w, y: yy });
+      chip(x0, yy, str, bg, Theme.contrast('#0a1d28', bg) > 4.5 ? '#0a1d28' : '#ffffff');
+    };
+    const mark = (x, y, dir, col) => { ctx.fillStyle = col; ctx.strokeStyle = c.bg; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 7, y + dir * 12); ctx.lineTo(x + 7, y + dir * 12); ctx.closePath(); ctx.stroke(); ctx.fill(); };
+    const pts = framed().map(x => {
+      const bar = q => Math.floor(Drawings.toIndex(rows, m.sec, q)); // milieu de la bougie où ça s'est passé
+      return { x, xa: m.x(bar(x.from)), xb: m.x(bar(x.to)), ya: m.y(x.entry), yb: m.y(x.exit), col: x.pnl > 0 ? c.up : c.down };
+    });
+    for (const { x, xa, xb, ya, yb, col } of pts) {
+      const w = Math.max(3, xb - xa);
+      ctx.globalAlpha = 0.16; ctx.fillStyle = col; ctx.fillRect(xa, Math.min(ya, yb), w, Math.abs(yb - ya)); ctx.globalAlpha = 1;
+      if (!x.timed) { line(xa, xa + w, ya, c.mine, 2); line(xa, xa + w, yb, col, 2); continue; }
+      ctx.setLineDash([5, 4]); ctx.strokeStyle = c.mine; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(xa, ya); ctx.lineTo(xb, yb); ctx.stroke(); ctx.setLineDash([]);
+      mark(xa, ya, 1, c.mine); mark(xb, yb, -1, col);
+    }
+    for (const { x, xa, xb, ya, yb, col } of pts) {
+      const n = past.many ? x.n + '. ' : '';
+      tag(n + t('tr.buy', { p: x.buy }), x.timed ? xa : (xa + xb) / 2, ya, x.timed || yb <= ya ? 1 : -1, c.mine);
+      tag(n + t('tr.sell', { p: x.sell }), x.timed ? xb : (xa + xb) / 2, yb, x.timed || yb <= ya ? -1 : 1, col);
+    }
+  }
+
   /** Prix touché : la chance de rebond à cet endroit. */
   function readout() {
     const el = $('readout'), v = picked ? HomeView.chanceAt(picked) : null;
@@ -188,7 +230,7 @@
   function setPrice(p) { price = p; App.emit('price', p); }
   function onCandle(k, closed, my) {
     if (my !== gen || syncing) return;
-    if (live && k.time > live.time + Market.INTERVAL_MS[prefs.interval] / 1000) { resync(my); return; } // coupure : historique exact
+    if (live && k.time > live.time + Market.INTERVAL_MS[iv()] / 1000) { resync(my); return; } // coupure : historique exact
     if (live && k.time < live.time) return;
     if (rows.length && rows[rows.length - 1].time === k.time) rows[rows.length - 1] = k; else rows.push(k);
     live = k;
@@ -199,7 +241,7 @@
   async function resync(my) {
     if (syncing) return;
     syncing = true;
-    try { const list = await Market.fetchCandles(prefs.symbol, prefs.interval, LIMIT); if (my === gen) apply(list); } catch (e) { /* prochaine reconnexion */ }
+    try { const list = await Market.fetchCandles(prefs.symbol, iv(), count()); if (my === gen) apply(list); } catch (e) { /* prochaine reconnexion */ }
     if (my === gen) syncing = false;
   }
   function status(code) {
@@ -215,45 +257,66 @@
     const my = ++gen;
     if (unsubscribe) { unsubscribe(); unsubscribe = null; }
     live = null; picked = null; syncing = false; price = null; rows = [];
-    App.setSeg($('intervals'), prefs.interval);
+    App.setSeg($('intervals'), iv());
+    for (const b of $('intervals').children) b.disabled = !!past && !Journal.reachable(b.dataset.v, past.from, Date.now() / 1000); // bougies trop fines pour remonter si loin
     series.setData([]); readout(); status('loading');
     let list;
-    try { list = await Market.fetchCandles(prefs.symbol, prefs.interval, LIMIT); } catch (e) {
+    try { list = await Market.fetchCandles(prefs.symbol, iv(), count()); } catch (e) {
       if (my === gen) { status('unreachable'); setTimeout(() => { if (my === gen) load(); }, 10000); }
       return;
     }
     if (my !== gen) return;
     apply(list);
     view();
-    unsubscribe = Market.subscribe(prefs.symbol, prefs.interval, (k, closed) => onCandle(k, closed, my), code => { if (my === gen) status(code); }, () => { if (my === gen) resync(my); });
+    unsubscribe = Market.subscribe(prefs.symbol, iv(), (k, closed) => onCandle(k, closed, my), code => { if (my === gen) status(code); }, () => { if (my === gen) resync(my); });
   }
 
   /** Bougies visibles : 4 jours, ou la dernière journée pendant l'analyse ; place libre à droite pour le profil de rebond. */
   function view() {
+    if (past) {
+      if (!rows.length) return;
+      const sec = Market.INTERVAL_MS[past.iv] / 1000, f = framed(), a = Drawings.toIndex(rows, sec, Math.min(...f.map(x => x.from))), b = Drawings.toIndex(rows, sec, Math.max(...f.map(x => x.to))), pad = Math.max(12, (b - a) * 0.3);
+      chart.timeScale().setVisibleLogicalRange({ from: a - pad, to: b + pad });
+      return;
+    }
     const n = (boxed && CLOSE[prefs.interval]) || BARS, w = Math.max(200, $('chart').clientWidth - 56);
     if (rows.length) chart.timeScale().setVisibleLogicalRange({ from: rows.length - n, to: rows.length + Math.ceil((n * (PROFILE + 8)) / (w - PROFILE - 8)) });
   }
   /** Encadre (ou non) les dernières heures. En 4 h et 1 jour, on repasse en 1 h : la zone ferait une bougie. */
   function setBox(on) {
+    if (on && past) App.emit('trades-off');
     if (boxed === on && (!on || CLOSE[prefs.interval])) return;
     boxed = on; dirty = true;
     if (on && !CLOSE[prefs.interval]) { prefs.interval = '1h'; App.save(); load(); } else view();
   }
 
+  /** Affiche des trades du Journal (list, et `only` : l'id du seul à cadrer), ou les retire (null). */
+  function showTrades(list, only) {
+    if (!list && !past) return;
+    const was = past && [iv(), count()].join(), now = Date.now() / 1000;
+    past = null;
+    if (list) {
+      const f = list.filter(x => !only || x.id === only), from = Math.min(...f.map(x => x.from)), to = Math.max(...f.map(x => x.to));
+      past = { list, only, many: list.some(x => x.n > 1), from, to, iv: Journal.candleFor(from, to, now) };
+    }
+    picked = null; dirty = true;
+    if (was === [iv(), count()].join() && rows.length) { readout(); view(); } else load();
+  }
+
   /** Repères pour les dessins : bougie n° i ↔ x, prix ↔ y (null tant que le graphique est vide). */
   function map() {
     if (!chart || !rows.length || series.priceToCoordinate(rows[0].close) == null) return null;
-    const ts = chart.timeScale(), x0 = ts.logicalToCoordinate(0), gap = ts.options().barSpacing, sec = Market.INTERVAL_MS[prefs.interval] / 1000;
+    const ts = chart.timeScale(), x0 = ts.logicalToCoordinate(0), gap = ts.options().barSpacing, sec = Market.INTERVAL_MS[iv()] / 1000;
     if (x0 == null) return null;
     return { rows, sec, w: canvas.clientWidth - chart.priceScale('right').width(), h: canvas.clientHeight - ts.height(), x: i => x0 + i * gap, index: x => (x - x0) / gap, y: p => series.priceToCoordinate(p), price: y => series.coordinateToPrice(y) };
   }
   const at = q => { const m = map(); return m ? { x: m.x(Drawings.toIndex(m.rows, m.sec, q.t)), y: m.y(q.p) } : { x: null, y: null }; };
 
-  window.ChartView = { box: setBox, map, at, price: () => price, refresh() { dirty = true; if (series) series.applyOptions({ autoscaleInfoProvider: autoscale }); }, sweep() { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) sweepAt = performance.now(); dirty = true; } };
+  window.ChartView = { box: setBox, trades: showTrades, map, at, price: () => price, refresh() { dirty = true; if (series) series.applyOptions({ autoscaleInfoProvider: autoscale }); }, sweep() { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) sweepAt = performance.now(); dirty = true; } };
 
   App.on('start', () => {
     create();
-    $('intervals').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.v === prefs.interval) return; prefs.interval = b.dataset.v; App.save(); load(); });
+    $('intervals').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.v === iv()) return; if (past) past.iv = b.dataset.v; else { prefs.interval = b.dataset.v; App.save(); } load(); });
     load();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { chart.applyOptions({ layout: { fontFamily: getComputedStyle(document.body).fontFamily } }); dirty = true; });
   });

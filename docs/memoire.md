@@ -666,3 +666,10 @@ Indicateur TradingView donné par l'utilisateur (Pine v6, non recopié dans le d
 - **Rejeté** : baisser l'objectif quand la position traîne (+0,2 à +1,5 % après 2 à 21 jours). Beau sur des périodes de 180 jours en bougies 1 h, nul ou perdant en continu à 5 min. +1,5 % : perdant dans les 14 cas.
 - **Carnet d'ordres** (profondeur des futures Binance, 2023-2026, `scripts/allin/book.py`) : rejeté, les signes s'inversent entre 2023-24 et 2025-26. Chiffres : `recherche/2026-12-24-all-in-seuil.txt`.
 - **À dire honnêtement** : en ALL IN, les pires blocages du test sont tous sur ETH : −63 % et 611 jours (mai 2022), −61 % et 170 jours (mai 2021), −59 % et 178 jours (janvier 2025). Jamais vendu à perte ne veut pas dire sans risque.
+
+## 43. Version 45 (24 déc. 2026) : revoir ses trades sur le graphique
+
+- **Journal** : toucher un jour où l'on a vendu ouvre l'accueil avec les trades de ce jour. Un jour sans vente à soi garde l'ancien comportement (détail sous le calendrier).
+- **`trades-view.js`** : bandeau `#trades` au-dessus du graphique, une ligne par vente (la toucher cadre ce trade, et change de crypto si besoin), bouton « Masquer ». « Analyser », ou une crypto sans trade ce jour-là, masque aussi.
+- **`ChartView.trades(list, only)`** : `past` choisit la durée des bougies (`Journal.candleFor`, 100 bougies au plus sur le trade) et charge l'historique jusqu'au trade (3 000 bougies au plus) sans toucher à `prefs.interval`. Zones, chances et paliers sont cachés pendant ce temps : ils concernent le prix d'aujourd'hui.
+- Prix payés en € : convertis avec le taux USDC-EUR du quart d'heure de l'achat et de celui de la vente (au taux du jour, 17 points sur 18 tombaient hors de leur bougie), l'étiquette garde le prix en €. Trade ajouté à la main : heure inconnue, toute la journée est encadrée.

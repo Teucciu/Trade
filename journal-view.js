@@ -291,9 +291,11 @@
     $('jr-cal').addEventListener('click', e => {
       const b = e.target.closest('button.jr-day');
       if (!b || b.disabled) return;
-      selected = selected === b.dataset.key ? null : b.dataset.key;
+      const syms = scopeSyms(), d = Journal.daily(Journal.fromMine(prefs.journal.filter(x => syms.includes(x.sym))))[b.dataset.key]; // vos ventes de ce jour
+      selected = !d && selected === b.dataset.key ? null : b.dataset.key;
       render();
-      if (selected) $('jr-day').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      if (d) TradesView.show(b.dataset.key, d.trades);
+      else if (selected) $('jr-day').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
     $('jr-add').addEventListener('click', () => { $('jr-imp-form').hidden = true; openAdd(); });
     $('jr-imp').addEventListener('click', openImport);

@@ -144,3 +144,13 @@ test('import : un trade vendu retire l\'achat correspondant de l\'accueil, et lu
   assert.deepEqual(J.closedBy({ BTCUSDT: [held.BTCUSDT[2]] }, t), []);
   assert.deepEqual(J.closedBy(undefined, t), []);
 });
+
+test('revoir un trade : bougies lisibles, et assez larges pour remonter jusqu\'à lui', () => {
+  const now = 1.8e9, D = 86400;
+  assert.equal(J.candleFor(now - 18 * D, now - 18 * D + 1440, now), '15m'); // 24 minutes, il y a 18 jours
+  assert.equal(J.candleFor(now - 60 * D, now - 60 * D + 1440, now), '1h'); // trop loin pour 15 min
+  assert.equal(J.candleFor(now - 11 * D, now - 2 * D, now), '4h');
+  assert.equal(J.candleFor(now - 200 * D, now - 2 * D, now), '1d');
+  assert.ok(J.candlesTo('1h', now - 10 * D, now) >= 240 + 12);
+  assert.equal(J.reachable('15m', now - 60 * D, now), false);
+});

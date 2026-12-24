@@ -104,7 +104,7 @@ main { padding-bottom: calc(var(--bar) + var(--sab) + 24px); }
 .dw-row { display: flex; align-items: center; } .dw-row span { flex: 1; } .dw-row .dot { min-width: 31px; } .dw-row .dot i { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--line); }
 .dw-row .dot[aria-pressed="true"] i { outline: 2px solid var(--ink); outline-offset: 2px; } #dw-clear { margin-left: 4px; white-space: nowrap; }
 #intervals { display: flex; flex: 1; }
-#intervals button { flex: 1; padding: 4px; }
+#intervals button { flex: 1; padding: 4px; } #intervals button:disabled { opacity: .35; }
 .chart-col > .fine { margin: 12px var(--pad) 0; max-width: 68ch; }
 .act { display: grid; gap: 28px; margin-top: 28px; }
 .act h2 { margin-bottom: 12px; }
@@ -151,7 +151,11 @@ main { padding-bottom: calc(var(--bar) + var(--sab) + 24px); }
 }
 
 /* ---------- analyse, sous le graphique ---------- */
-.chart-wrap { scroll-margin-top: calc(66px + var(--sat)); }
+.chart-wrap, #trades { scroll-margin-top: calc(66px + var(--sat)); }
+#trades { margin: 0 var(--pad) 12px; } #trades header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; } #tr-hide { flex: none; } #trades h2 { white-space: nowrap; }
+.tr-list { max-height: 215px; overflow-y: auto; }
+.tr-row { display: grid; grid-template-columns: 1fr auto; gap: 1px 12px; width: 100%; padding: 8px 10px; text-align: left; color: var(--muted); } .tr-row[aria-pressed="true"] { background: var(--surface); color: var(--ink); }
+.tr-row + .tr-row { margin-top: 4px; } .tr-row b { font-weight: 600; } .tr-row span { grid-column: 1 / -1; font-size: 13px; color: var(--muted); } .tr-row .pos { color: var(--up); } .tr-row .neg { color: var(--down); }
 #analysis { margin: 18px var(--pad) 0; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 #analysis header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 #analysis .x { width: 44px; padding: 0; margin-right: -12px; font-size: 26px; line-height: 1; color: var(--muted); }

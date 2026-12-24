@@ -37,7 +37,7 @@
       return {
         source: 'me', id: t.id, sym: t.sym, entryTime: t.buyTime, exitTime: t.sellTime, entry: t.entry, exit: t.exit,
         amount: t.amount, quote: t.quote || 'USDC', pnlPct: r.pnlPct, pnlUsdt: r.pnlUsdt, pnlEur: r.pnlUsdt * (t.eurRate > 0 ? t.eurRate : 1), eurKnown: t.eurRate > 0,
-        chance: t.chance, hit: t.hit,
+        chance: t.chance, hit: t.hit, fx: t.fx,
       };
     });
   }
@@ -122,6 +122,14 @@
     return weeks;
   }
 
+  // ---------- revoir un trade sur le graphique ----------
+  const BARS = { '15m': 900, '1h': 3600, '4h': 14400, '1d': 86400 }, REACH = 3000, BEFORE = 60;
+  /** Nombre de bougies à charger pour remonter jusqu'à `from`, avec un peu d'avance. */
+  const candlesTo = (interval, from, now) => Math.ceil((now - from) / BARS[interval]) + BEFORE;
+  const reachable = (interval, from, now) => candlesTo(interval, from, now) <= REACH;
+  /** Durée des bougies pour revoir un trade : la plus fine qui le garde lisible (100 bougies au plus) et remonte jusqu'à lui. */
+  const candleFor = (from, to, now) => Object.keys(BARS).find(k => (to - from) / BARS[k] <= 100 && reachable(k, from, now)) || '1d';
+
   // ---------- import de trades (copier-coller) ----------
   const SYMS = { BTC: 'BTCUSDT', ETH: 'ETHUSDT' };
   const FILLER = new Set(['achat', 'vente', 'montant', 'buy', 'sell', 'amount', 'prix', 'price', '→', '->', '=>', '@', 'à', 'at', 'le', 'on']);
@@ -186,7 +194,7 @@
     return out;
   }
 
-  const api = { WAIT, buyTime, timed, outcome, compare, tradeResult, dayKey, fromBacktest, fromMine, daily, monthTotals, monthGrid, parseImport, mergeImport, closedBy };
+  const api = { candlesTo, reachable, candleFor, WAIT, buyTime, timed, outcome, compare, tradeResult, dayKey, fromBacktest, fromMine, daily, monthTotals, monthGrid, parseImport, mergeImport, closedBy };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Journal = api;
 })(typeof window !== 'undefined' ? window : globalThis);
