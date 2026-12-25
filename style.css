@@ -67,7 +67,7 @@ main { padding-bottom: calc(var(--bar) + var(--sab) + 24px); }
 .quote { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .price { font-size: clamp(42px, 13vw, 58px); line-height: 1; font-weight: 620; font-stretch: 122%; letter-spacing: -.035em; transition: color .5s; }
 .price.up { color: var(--up); } .price.down { color: var(--down); }
-.under { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 15px; color: var(--muted); min-height: 22px; }
+.under { display: flex; flex-wrap: wrap; align-items: center; gap: 0 9px; margin-top: 8px; font-size: 15px; color: var(--muted); min-height: 22px; }
 #allin { flex: none; display: inline-flex; flex-direction: row-reverse; align-items: center; gap: 8px; padding: 4px 0; font-size: 14px; font-weight: 640; white-space: nowrap; color: var(--muted); }
 #allin i, #predict i { flex: none; width: 46px; height: 28px; border-radius: 14px; background: var(--surface2); position: relative; transition: background .15s; }
 #allin i::after, #predict i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--muted); transition: transform .15s; }
@@ -76,6 +76,7 @@ main { padding-bottom: calc(var(--bar) + var(--sab) + 24px); }
 #allin[aria-checked="true"] i::after, #predict[aria-checked="true"] i::after { background: var(--bg); transform: translateX(18px); }
 .with-unit { display: flex; align-items: flex-end; gap: 10px; } .with-unit[hidden] { display: none; } .with-unit label { flex: 1; min-width: 0; }
 .f-sell { font-weight: 560; }
+.under span { white-space: nowrap; }
 .under .up { color: var(--up); } .under .down { color: var(--down); }
 .status { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
 .status.live { background: var(--up); } .status.err { background: var(--down); }
@@ -197,7 +198,8 @@ main { padding-bottom: calc(var(--bar) + var(--sab) + 24px); }
 .how li::before { content: counter(h); position: absolute; left: 0; top: -2px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 680; background: var(--surface2); }
 .how li:first-child::before { background: var(--accent); color: var(--on-accent); }
 #proof, #bt-out { display: grid; gap: 14px; }
-.equity { width: 100%; height: auto; display: block; overflow: visible; }
+.equity { width: 100%; height: auto; display: block; overflow: visible; } .equity path, .equity line { vector-effect: non-scaling-stroke; }
+@media (min-width: 620px) { .equity text { font-size: 7px; } } /* le dessin est deux fois plus grand sur ordinateur, pas ses dates */
 .facts { display: grid; }
 .facts div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .facts dt { color: var(--muted); font-size: 15px; } .facts dd { font-weight: 640; white-space: nowrap; }

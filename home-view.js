@@ -18,7 +18,7 @@
     const v = rb && price ? Rebound.verdict(rb, price, prefs.allIn) : null;
     // prix de l'achat : la zone (celle des paliers suivants si le 1er est détenu), ou le prix actuel s'il est déjà dedans
     const z = mine.length ? rb && rb.next : zone, start = z && price ? Math.min(z.price, price) : null;
-    const live = Direct.state(d.h1, price, prefs.symbol === 'ETHUSDT'), away = prefs.allIn && !held.length ? App.SYMBOLS.find(q => q !== prefs.symbol && App.held(q).length) : null; // ALL IN : le capital est déjà sur l'autre crypto
+    const live = Direct.state(d.h1, price, prefs.symbol === 'ETHUSDT', Date.now() / 1000), away = prefs.allIn && !held.length ? App.SYMBOLS.find(q => q !== prefs.symbol && App.held(q).length) : null; // ALL IN : le capital est déjà sur l'autre crypto
     const slots = away ? [] : Ladder.plan(App.cfg(), start, held);
     if (live) for (const s of slots) if (s.kind === 'held') s.live = Direct.track(live, App.cfg(), s.tranche); // chance d'atteindre la vente, au prix du moment
     const nx = slots.find(x => x.next), order = away || (prefs.allIn && held.length) ? null : orderState(prefs.symbol, price, nx && !nx.wait ? nx.buy : null, mine);
@@ -117,7 +117,7 @@
     if (box.hidden) return;
     const row = (id, title, c, cls) => {
       const d = el('div', 'way' + cls), h = el('p', 'duo'), m = el('div', 'meter'); d.id = id;
-      h.append(el('span', '', title), el('b', '', Math.floor(c) + ' %')); m.innerHTML = `<i style="width:${Math.floor(c)}%"></i>`;
+      h.append(el('span', '', title), el('b', '', Math.floor(c) + App.per())); m.innerHTML = `<i style="width:${Math.floor(c)}%"></i>`;
       d.append(h, m); box.append(d);
     };
     if (s.held.length === 1) { // plusieurs paliers : chacun a déjà sa chance sous son prix
@@ -135,7 +135,7 @@
     if (box.hidden) return;
     const need = App.need(), row = (title, chance, sub, id) => {
       const d = el('div', 'way' + (chance >= need ? ' ok' : '')), h = el('p', 'duo'), m = el('div', 'meter'); d.id = id;
-      h.append(el('span', '', title), el('b', '', Math.floor(chance) + ' %'));
+      h.append(el('span', '', title), el('b', '', Math.floor(chance) + App.per()));
       m.innerHTML = `<i style="width:${Math.floor(chance)}%"></i><u style="left:${need}%"></u>`;
       d.append(h, m, el('p', 'fine', sub)); box.append(d);
     };
@@ -143,7 +143,7 @@
     box.append(el('h2', '', t('ci.title')), el('p', 'fine', t('ci.lead')));
     row(t('ci.now'), s.rb.now, stuck(s.rb.now), 'ci-now');
     const dn = el('p', 'duo down'); dn.id = 'ci-down'; // l'autre côté : la chance de voir le prix 2 % plus bas, dans le même délai
-    dn.append(el('span', '', t('ci.down')), el('b', '', Math.floor(Direct.reach(s.live, s.price * 0.98, 72)) + ' %'));
+    dn.append(el('span', '', t('ci.down')), el('b', '', Math.floor(Direct.reach(s.live, s.price * 0.98, 72)) + App.per()));
     $('ci-now').insertBefore(dn, $('ci-now').lastChild);
     $('ci-now').lastChild.textContent = t('ci.both') + ' ' + stuck(s.rb.now);
     if (v.kind !== 'order') return;
@@ -235,7 +235,7 @@
     el0.classList.toggle('up', prev != null && p > prev); el0.classList.toggle('down', prev != null && p < prev);
     const r = App.rate(), h1 = Feed.get(prefs.symbol).h1, ref = h1 && h1.length > 24 ? h1[h1.length - 25].close : null;
     const chg = ref ? (p / ref - 1) * 100 : null;
-    $('price-sub').textContent = [r ? App.num(p * r, p * r >= 1000 ? 0 : 2) + ' €' : null].filter(Boolean).join('');
+    $('price-sub').textContent = [r ? App.num(p * r, p * r >= 1000 ? 0 : 2) + '\u00a0€' : null].filter(Boolean).join('');
     $('chg').textContent = chg == null ? '' : t('p.d24', { p: App.pct(chg) });
     $('chg').className = chg > 0 ? 'up' : chg < 0 ? 'down' : '';
     document.title = `${App.price(p)} ${App.coin()}`;

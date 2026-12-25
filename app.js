@@ -37,8 +37,9 @@
     num(x, d = 2) { return x.toLocaleString(I18n.locale(), { minimumFractionDigits: d, maximumFractionDigits: d }); },
     price(x) { return App.num(x, x >= 10000 ? 0 : x >= 1000 ? 1 : 2); },
     exact(x, sym) { return App.num(x, (sym || prefs.symbol) === 'BTCUSDT' ? 1 : 2); },
-    pct(x, d = 1) { const r = +Math.abs(x).toFixed(d); return (r === 0 ? '' : x > 0 ? '+' : '−') + App.num(r, d) + ' %'; },
-    eur(x, sign = true) { const r = Math.round(Math.abs(x)); return (sign && r ? (x > 0 ? '+' : '−') : '') + App.num(r, 0) + ' €'; },
+    pct(x, d = 1) { const r = +Math.abs(x).toFixed(d); return (r === 0 ? '' : x > 0 ? '+' : '−') + App.num(r, d) + App.per(); },
+    per: () => (I18n.getLang() === 'en' ? '%' : '\u00a0%'), // signe pour cent, selon la langue
+    eur(x, sign = true) { const r = Math.round(Math.abs(x)); return (sign && r ? (x > 0 ? '+' : '−') : '') + App.num(r, 0) + '\u00a0€'; },
     date(t, withTime = true) {
       const o = withTime ? { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' } : { day: 'numeric', month: 'short', year: 'numeric' };
       return new Date(t * 1000).toLocaleString(I18n.locale(), o);

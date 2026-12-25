@@ -39,6 +39,14 @@
   }
 
   // ---------- bouton et phrase ----------
+  /** Chance que l'ordre du moment soit touché dans les 6 heures : votre vente si vous avez une position, sinon votre achat, sinon la zone. */
+  function hit(price) {
+    const s = window.HomeView && HomeView.state(), l = s && s.live ? HomeView.lines() : [], sell = l.find(x => x.kind === 'sell' && x.price > price), buy = l.find(x => x.kind === 'buy' && x.main) || l.find(x => x.kind === 'buy');
+    const x = sell || (buy && buy.price < price ? buy : null);
+    if (!x) return '';
+    const c = Direct.reach(s.live, x.price, Forecast.HOURS);
+    return ' ' + t(sell ? 'fc.sell' : s.order && s.order.price === x.price ? 'fc.buy' : 'fc.zone', { p: App.price(x.price), c: c < 1 ? t('fc.lt') : Math.floor(c) });
+  }
   function render(redraw) {
     const el = $('forecast'), r = ready(), iv = prefs.interval, p = ChartView.price();
     $('predict').setAttribute('aria-checked', String(on()));
@@ -49,7 +57,7 @@
     if (r && p) {
       const e = Forecast.at(r, p, Forecast.HOURS), up = Math.round(r.steps[Forecast.HOURS - 1].up);
       s = t('fc.range', { h: Forecast.HOURS, a: App.price(e.lo80), b: App.price(e.hi80) });
-      more = t('fc.odds', { up, down: 100 - up }) + (FINE.includes(iv) ? '' : ' ' + t('fc.fine'));
+      more = t('fc.odds', { up, down: 100 - up }) + hit(p) + (FINE.includes(iv) ? '' : ' ' + t('fc.fine'));
     }
     if (text === s + more) return;
     text = s + more;
@@ -101,6 +109,7 @@
   App.on('feed', sym => { if (on() && sym === prefs.symbol) make(); });
   App.on('symbol', () => { text = ''; if (on()) make(); render(true); });
   App.on('price', () => render());
+  App.on('home', () => render()); // zone ou ordre changé
   App.on('chart', () => render()); // trades affichés ou masqués
   I18n.onChange(() => { text = ''; render(); });
 })();

@@ -36,14 +36,14 @@
     const years = AllIn.months.map((m, i) => [i, m]).filter(([i, m]) => i > 8 && m.endsWith('-01') && +m.slice(0, 4) % 2).map(([i, m]) => [i, m.slice(0, 4)]);
     const g = el('div'); g.innerHTML = lineChart(AllIn.equity.map(v => v * k), [[0, '2020'], ...years, [AllIn.equity.length - 1, '2026']], t('pf.aria', { c: 'BTC + ETH' }));
     box.append(g.firstChild, dl([
-      [t('pf.sells'), App.num(AllIn.sells, 0)], [t('pf.median'), App.duration(AllIn.median * 3600)], [t('pf.d30'), AllIn.in720 + ' %'], [t('pf.long'), App.duration(AllIn.longest * 3600)],
-      [t('pf.fullA'), AllIn.full + ' %'], [t('pf.worst'), App.eur(AllIn.worst * k), 'down'],
+      [t('pf.sells'), App.num(AllIn.sells, 0)], [t('pf.median'), App.duration(AllIn.median * 3600)], [t('pf.d30'), AllIn.in720 + App.per()], [t('pf.long'), App.duration(AllIn.longest * 3600)],
+      [t('pf.fullA'), AllIn.full + App.per()], [t('pf.worst'), App.eur(AllIn.worst * k), 'down'],
     ]), el('h2', '', t('pf.monthT')), el('p', '', t('pf.month')), el('p', '', t('pf.again')), el('h2', '', t('pf.cmp')), compare(w, ['rule', 'old', 'steps', 'hold'], k), el('p', 'fine', t('pf.noteA', { n: w.n })));
   }
   function compare(w, keys, k) {
     const tb = el('table', 'cmp'); tb.innerHTML = `<thead><tr><th></th><th>${t('pf.mean')}</th><th>${t('pf.lose')}</th><th>${t('pf.bad')}</th></tr></thead>`;
     const body = el('tbody');
-    for (const q of keys) { const r = el('tr', q === keys[0] ? 'me' : ''); r.append(el('th', '', t('pf.' + q)), el('td', '', App.eur(w[q].mean * k)), el('td', '', w[q].lose + ' %'), el('td', '', App.eur(w[q].bad * k))); body.append(r); }
+    for (const q of keys) { const r = el('tr', q === keys[0] ? 'me' : ''); r.append(el('th', '', t('pf.' + q)), el('td', '', App.eur(w[q].mean * k)), el('td', '', w[q].lose + App.per()), el('td', '', App.eur(w[q].bad * k))); body.append(r); }
     tb.append(body);
     return tb;
   }
@@ -57,8 +57,8 @@
     const g = el('div'); g.innerHTML = lineChart(p.equity.map(v => v * k), [[0, '2020'], ...years, [p.equity.length - 1, '2026']].filter((x, i, a) => !i || x[1] !== a[i - 1][1]), t('pf.aria', { c: coin }));
     box.append(g.firstChild);
     box.append(dl([
-      [t('pf.sells'), App.num(p.sells, 0)], [t('pf.median'), App.duration(p.median * 3600)], [t('pf.d30'), App.num(p.in720, 0) + ' %'], [t('pf.long'), App.duration(p.longest * 3600)],
-      [t('pf.full'), p.full + ' %'], [t('pf.worst'), App.eur(p.worst * k), 'down'],
+      [t('pf.sells'), App.num(p.sells, 0)], [t('pf.median'), App.duration(p.median * 3600)], [t('pf.d30'), App.num(p.in720, 0) + App.per()], [t('pf.long'), App.duration(p.longest * 3600)],
+      [t('pf.full'), p.full + App.per()], [t('pf.worst'), App.eur(p.worst * k), 'down'],
     ]));
     box.append(el('h2', '', t('pf.cmp')), compare(w, ['zone', 'limit', 'classic', 'hold'], k), el('p', 'fine', t('pf.note')));
   }
@@ -118,7 +118,7 @@
     box.append(dl(s.by.map(x => [t('bt.by', { c: App.coin(x.sym), n: App.num(x.sells, 0), h: App.pct(x.holdPct, 0) }), App.eur(x.profitEur), x.profitEur >= 0 ? 'up' : 'down'])));
     const g = el('div'); g.innerHTML = lineChart(v.map(x => x.value - c.totalEur), [[0, App.date(v[0].time, false)], [v.length - 1, App.date(v[v.length - 1].time, false)]], t('bt.aria'));
     box.append(g.firstChild);
-    box.append(dl([[t('pf.median'), s.sells ? App.duration(s.medianHours * 3600) : '—'], [t(c.allIn ? 'pf.fullA' : 'pf.full'), App.num(s.fullPct, 0) + ' %'], [t('pf.worst'), App.eur(s.worstLatentEur), 'down'], [t('bt.zone'), App.num(s.zonePct, 0) + ' %']]));
+    box.append(dl([[t('pf.median'), s.sells ? App.duration(s.medianHours * 3600) : '—'], [t(c.allIn ? 'pf.fullA' : 'pf.full'), App.num(s.fullPct, 0) + App.per()], [t('pf.worst'), App.eur(s.worstLatentEur), 'down'], [t('bt.zone'), App.num(s.zonePct, 0) + App.per()]]));
   }
 
   function renderWords() {

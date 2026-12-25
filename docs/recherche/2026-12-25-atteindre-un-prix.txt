@@ -1,0 +1,23 @@
+CHANCE D'ATTEINDRE UN PRIX, ET JOUR DE LA SEMAINE POUR LES ZONES (25 déc. 2026, v54)
+====================================================================================
+
+1. CHANCE DE TOUCHER UN PRIX (Direct.reach). Scripts : scripts/prediction/ t1.js, t2.py, t3.py, u1.py, u2.py.
+   Question : « mon ordre a-t-il une chance d'être touché dans les 6 heures ? ». L'app savait déjà répondre pour 24 h et plus,
+   sans tenir compte de l'heure. Bougies 5 min BTC et ETH, 2020-2026, chaque année prévue par un modèle des années d'avant.
+   - Ce qui aide : l'agitation habituelle des heures à venir (168 heures de la semaine, mesurée par la prédiction). Les
+     bougies 5 min n'ajoutent presque rien. L'échelle du calcul est donc multipliée par l'agitation des heures à venir, et
+     le calcul tient compte des 3 et 6 dernières heures.
+   - Erreur (perte logarithmique) : -1,3 % vers le haut, -1,6 % vers le bas ; -1,5 à -3,1 % entre 1 h et 24 h, -0,3 à
+     -0,9 % entre 3 et 7 jours. Mieux chaque année de 2022 à 2026. Classement : 0,9126 -> 0,9150 et 0,9116 -> 0,9145.
+   - Annoncé = arrivé dans les dix tranches de chance.
+   - La chance « avant l'autre prix » (course entre la vente et l'achat) ne change pas.
+2. JOUR ET HEURE POUR LES ZONES D'ACHAT. Scripts : scripts/semaine/ (dans r36/, fullh.py et hx.py dans r35/).
+   - Constat (z4, z5) : à chance annoncée égale, un achat du jeudi fait +2 % net en 3 jours moins souvent qu'annoncé (-4 à
+     -11 points selon les années), un achat du dimanche plus souvent (+8 à +9). Cause simple : les 3 jours qui suivent un
+     jeudi contiennent le week-end, plus calme. Sur 7 et 14 jours l'écart disparaît : ce n'est pas un moins bon prix
+     d'achat, c'est une vente plus lente.
+   - Correction posée sur la chance finale (z3, z5) : mieux en moyenne, mais au-dessus de 80 % rien de stable (87,0 -> 87,2
+     en 2021-23, 86,2 -> 85,1 en 2024-26 avec la meilleure).
+   - Modèle complet réappris avec l'heure et le jour, 4 graines avec et 4 sans, 30 couples de seuils (hx) : +3,78 contre
+     +3,72 % par mois. L'écart entre deux graines du même modèle est de 0,13. Rien à changer.
+   - Bougies 5 min (élans, agitation) et trait de la prédiction dans la chance de rebond (z1) : rien au-dessus de 80 %.

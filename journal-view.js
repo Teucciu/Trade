@@ -59,7 +59,7 @@
   }
 
   function renderCompare() {
-    const r = Journal.compare(scopeSyms().flatMap(buys), Date.now() / 1000), box = $('jr-cmp'), pc = x => Math.round(x) + ' %';
+    const r = Journal.compare(scopeSyms().flatMap(buys), Date.now() / 1000), box = $('jr-cmp'), pc = x => Math.round(x) + App.per();
     box.hidden = !r.n && !r.waiting;
     const body = $('jr-cmp-body'); body.textContent = '';
     for (const b of r.bands.length > 1 ? r.bands.concat(Object.assign({ all: true }, r)) : r.bands) {
@@ -137,8 +137,8 @@
         b.innerHTML = '<span class="n"></span><span class="m"></span><span class="a"></span>';
         b.querySelector('.n').textContent = c.day;
         if (c.inMonth && d) {
-          if (d.appN) { const a = b.querySelector('.a'); a.textContent = eurStr(d.app).replace(' €', ''); a.classList.add(cls(d.app) || 'zero'); }
-          if (d.meN) { const m = b.querySelector('.m'); m.textContent = eurStr(d.me).replace(' €', ''); m.classList.add(cls(d.me) || 'zero'); }
+          if (d.appN) { const a = b.querySelector('.a'); a.textContent = eurStr(d.app).replace(/\s€/, ''); a.classList.add(cls(d.app) || 'zero'); }
+          if (d.meN) { const m = b.querySelector('.m'); m.textContent = eurStr(d.me).replace(/\s€/, ''); m.classList.add(cls(d.me) || 'zero'); }
           const net = (d.appN ? d.app : 0) + (d.meN ? d.me : 0);
           if (net) b.classList.add(net > 0 ? 'up' : 'down');
         }

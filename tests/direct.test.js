@@ -53,3 +53,12 @@ test('flow : part des achats, volume, et rien si trop peu d\'échanges', () => {
 });
 
 test('state : pas assez de bougies', () => { assert.equal(D.state(h1.slice(-700), P, 1), null); assert.equal(D.state(null, P, 1), null); });
+
+test('reach compte les heures à venir : plus de chances avant les heures agitées, rien de changé sur une semaine', () => {
+  const W = require('../forecast-model.js').week[1], base = h1[h1.length - 1].time;
+  const at = k => D.state(h1.map(q => Object.assign({}, q, { time: q.time + k * 3600 })), P, 1), next = t => { let s = 0; for (let i = 0; i < 6; i++) s += W[(Math.floor(t / 3600) + 72 + i) % 168]; return s; };
+  const hours = Array.from({ length: 168 }, (_, k) => k).sort((a, b) => next(base + a * 3600) - next(base + b * 3600)), calm = at(hours[0]), busy = at(hours[167]);
+  assert.ok(D.reach(busy, P * 1.01, 6) > D.reach(calm, P * 1.01, 6) * 1.3, `${D.reach(busy, P * 1.01, 6)} / ${D.reach(calm, P * 1.01, 6)}`);
+  assert.ok(Math.abs(D.reach(busy, P * 1.03, 168) - D.reach(calm, P * 1.03, 168)) < 8);
+  for (const m of [0, 600, 1800, 3500]) { const g = D.state(h1, P, 1, base + m); assert.ok(D.reach(g, P * 1.01, 6) < D.reach(g, P * 1.01, 12) && D.reach(g, P * 1.01, 6) > 0); }
+});

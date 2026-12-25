@@ -833,3 +833,13 @@ Aucun changement dans l'app. Détail : `docs/recherche/2026-12-25-echeance-et-ev
 - **À l'écran** : la prévision remplace le profil de rebond tant que le bouton est allumé ; 16 h de bougies en 15 min, 26 en 1 h. En 4 h et 1 jour elle tiendrait en une bougie : l'allumer passe en 1 h. Retirée si les données ont plus de 15 min, et pendant qu'on revoit des trades.
 - **Ne sert pas à acheter** : la règle (zones, 81 et 83 %) ne l'utilise pas.
 - **À refaire une fois par an** : `d3.py`, `m1.py`, `gen.py`, `out.py` (largeurs calées sur les 3 dernières années).
+
+## 58. Chance d'atteindre un prix selon l'heure (v54, 25 déc. 2026)
+
+**Demande** : continuer à tout perfectionner. Détail : `docs/recherche/2026-12-25-atteindre-un-prix.txt`, scripts `docs/recherche/scripts/prediction/` (t1 à u2) et `scripts/semaine/`.
+
+- **`Direct.reach` connaît l'heure** : l'échelle est multipliée par l'agitation habituelle des heures à venir (`ForecastModel.week`). Erreur en baisse de 1,3 à 1,6 % en tout, jusqu'à 3 % sous 24 h, mieux chaque année. `forecast-model.js` se charge donc avant `direct.js`. Coefficients : `u2.py <dépôt>`.
+- **La phrase de la prédiction** dit la chance que l'achat ou la vente en cours (sinon la zone) soit touché dans les 6 heures. Prédiction allumée, toucher un prix du graphique donne aussi la chance sur 6 h au lieu de 24.
+- **Jour de la semaine et zones : rejeté.** Un achat du jeudi met plus de temps à remonter (week-end calme), mais finit aussi bien en 7 jours. Modèle réappris avec l'heure et le jour : +0,06 % par mois, la moitié de l'écart entre deux graines. Ne pas retenter.
+- **Mesures 5 min et trait de la prédiction dans la chance de rebond** : rien au-dessus de 80 %. Rejeté.
+- **Écriture** : `App.per()` donne le signe pour cent selon la langue ; espace insécable avant « % » et « € ».

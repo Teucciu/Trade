@@ -123,7 +123,7 @@
     const was = new Set([...body.querySelectorAll('details[open]')].map(x => x.dataset.id));
     const v = s.verdict, c = Math.floor(s.rb.now), res = el('div', 'result ' + v.kind);
     box = Rebound.box(d.h1, s.price);
-    const top = el('div', 'now'); top.append(el('p', 'big', c + ' %'), el('p', '', t('an.now', { p: App.price(s.price) })));
+    const top = el('div', 'now'); top.append(el('p', 'big', c + App.per()), el('p', '', t('an.now', { p: App.price(s.price) })));
     const need = App.need(), meter = el('div', 'meter'); meter.innerHTML = `<i style="width:${c}%"></i><u style="left:${need}%"></u>`;
     res.append(top, meter);
     res.append(el('p', 'say', v.kind === 'buy' ? t('v.buy') : v.kind === 'order' ? t('an.order', { m: need, p: App.price(v.price), c: Math.floor(v.chance), d: App.pct((v.price / s.price - 1) * 100) }) : v.kind === 'fall' ? t('v.fall') + '. ' + t('v.fallSub', { p: App.price(v.low), d: App.date(v.time), u: App.date(v.until) }) : t('v.wait') + '. ' + t('v.waitSub', { c: Math.floor(s.rb.best.chance), m: need })));

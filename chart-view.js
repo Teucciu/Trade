@@ -169,7 +169,7 @@
       ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = c.bg; ctx.strokeText(str, mid, y); ctx.fillStyle = col; ctx.fillText(str, mid, y);
     };
     const over = y0 > 52, y = over ? y0 - 16 : y0 + h + 18;
-    text(Math.floor(s.rb.now) + ' %', 24, y, 700);
+    text(Math.floor(s.rb.now) + App.per(), 24, y, 700);
     text(t('ch.box', { h: Rebound.BOX }), 11, over ? y - 21 : y + 21, 600);
     ctx.font = font; ctx.textAlign = 'left';
     return { x0, y0: over ? y0 - 46 : y0, y1: over ? y0 + h : y0 + h + 48 };
@@ -240,8 +240,8 @@
     dirty = true;
     el.hidden = !picked;
     if (!picked) return;
-    const live = HomeView.state().live;
-    el.textContent = picked > price ? (live ? t('ch.above', { p: App.price(picked), d: App.pct((picked / price - 1) * 100), c: Math.floor(Direct.reach(live, picked, DAY)) }) : t('ch.none')) : v == null ? t('ch.none') : t(live ? 'ch.at' : 'ch.atOnly', { p: App.price(picked), d: App.pct((picked / price - 1) * 100), c: Math.floor(v), r: live ? Math.floor(Direct.reach(live, picked, DAY)) : 0 });
+    const live = HomeView.state().live, h = forecast() ? Forecast.HOURS : DAY; // prévision affichée : les 6 heures qu'on regarde
+    el.textContent = picked > price ? (live ? t('ch.above', { p: App.price(picked), d: App.pct((picked / price - 1) * 100), h, c: Math.floor(Direct.reach(live, picked, h)) }) : t('ch.none')) : v == null ? t('ch.none') : t(live ? 'ch.at' : 'ch.atOnly', { p: App.price(picked), d: App.pct((picked / price - 1) * 100), c: Math.floor(v), h, r: live ? Math.floor(Direct.reach(live, picked, h)) : 0 });
   }
 
   // ---------- flux ----------
