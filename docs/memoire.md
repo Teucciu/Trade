@@ -812,3 +812,13 @@ Aucun changement dans l'app. Détail : `docs/recherche/2026-12-25-echeance-et-ev
 - **Mesurer un réglage** : un départ par mois, achats ratés au hasard et prix décalé de -1 à +1 %. Un seul départ continu dépend trop d'un achat bloqué.
 - **Écran figé à l'ouverture, corrigé** : la simulation bloquait l'app environ 2 s par crypto, et noter d'anciens achats 4 s. `Feed.zones` calcule par morceaux avec une pause (même résultat, testé) ; `Rebound.each` accepte les seules heures voulues. Plus aucun blocage de plus de 0,2 s. **Ne pas appeler `Rebound.rule` sur des mois d'un seul bloc dans un écran.**
 - **Relier iPhone et PC** : un enregistrement répété repoussait l'envoi, et l'autre appareil recevait une suppression jusqu'à 45 s plus tard. `later` garde maintenant le passage déjà prévu.
+
+## 56. Données neuves et mesure plus solide : rien à changer (25 déc. 2026)
+
+**Demande** : améliorer encore la précision des zones. Détail : `docs/recherche/2026-12-25-regle-robuste.txt`, scripts `docs/recherche/scripts/robuste/`. L'app reste en v52.
+
+- **Rejeté, ne pas retenter sans idée neuve** : réglages de la règle de chute, préférence BTC ou ETH, ETH interdit quand BTC chute, blockchain (gain des détenteurs, flux vers les plateformes, stablecoins, mineurs), bourse (VIX, S&P 500, Nasdaq), dollar, taux, jours d'annonces (inflation, emploi, Fed), histoire 2016-2018 de Coinbase, entraînement centré sur les achats, moyenne de modèles jumeaux.
+- **Apprendre plusieurs objectifs à la fois** (+1 à +4 %, 36 h à 6 jours) classe mieux dans les deux périodes, mais pas au-dessus de 80 % : aucun gain pour acheter. Seule piste à reprendre si l'app doit un jour noter des prix moins sûrs (50 à 75 %).
+- **Mesurer un réglage, nouvelle méthode** : 6 modèles (l'app et 5 jumeaux) × les seuils voisins, puis retirer chaque gros blocage un par un. Un seul modèle varie de ±1 % par mois à cause d'un seul achat. Un calme de 36 h sur ETH paraissait valoir +0,4 % par mois : c'était un seul achat, le 11 mai 2022.
+- **Seuils de la v52 confirmés** : ETH 83 (pas moins de 82), BTC à égalité entre 79 et 81.
+- **À annoncer** : environ 1 500 € par 6 mois avec 5 500 €, pas 1 750 (le modèle en ligne a eu un peu de chance).

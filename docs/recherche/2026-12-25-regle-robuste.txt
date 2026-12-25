@@ -1,0 +1,46 @@
+DONNÉES NEUVES, AUTRES FAÇONS D'APPRENDRE, ET UNE MESURE PLUS SOLIDE (25 déc. 2026)
+==================================================================================
+
+Demande : améliorer encore la précision des zones d'achat. Scripts : scripts/robuste/ (à placer dans r35/, à côté des
+dossiers r13, r21, r29, r32, r33 des recherches précédentes). Rien n'a changé dans l'app : tout est rejeté ou à égalité.
+
+Compte simulé : bougies 5 min, un départ par mois de juillet 2020 à décembre 2025, 1 an chacun, prix décalé de -1 à +1 %,
+0 ou 30 % d'achats ratés. % par mois. Règle de la v52 (BTC 81, ETH 83) : +4,61 (2020-22 +6,43 ; 2023-25 +3,10).
+
+1. RÈGLE DE CHUTE ET CHOIX DE LA CRYPTO (a1, a2, a4)
+   - Durée du plus bas 72 à 720 h, calme 0 à 72 h, exception au-dessus de la moyenne 200 jours ou non, par crypto :
+     le réglage actuel (120 h, 30 h, 200 j) est dans un plateau. 10 jours au lieu de 5 : +0,06, du bruit.
+   - Préférer BTC ou ETH (-3 à +5 %), distance comptée en agitation, ETH interdit quand BTC chute (et l'inverse),
+     prix trop loin d'une moyenne, bande où l'ordre est gardé : choisi sur 2020-22, jamais mieux sur 2023-25.
+
+2. DONNÉES JAMAIS UTILISÉES (dat, c1, a3) : blockchain (CoinMetrics : gain moyen des détenteurs, flux vers les plateformes,
+   adresses, frais, mineurs, stock de USDT et USDC), bourse (FRED : VIX, S&P 500, Nasdaq), dollar, taux. Délai de
+   publication prudent (J+2 pour la blockchain, lendemain 14 h UTC pour la bourse).
+   - Dans la chance : -9,5 à +4,0 (2021-23) et -3,1 à +8,6 (2024-26) dix-millièmes, t de 1,3 au plus ; dans les zones
+     de 2024-26 : toujours un peu moins bien (-0,07 à -0,66 point).
+   - Comme interdiction d'acheter (54 mesures, haut ou bas de leurs 2 dernières années) : 108 filtres, aucun ne bat la
+     règle sans filtre (le meilleur +4,49 contre +4,57).
+
+3. ANNONCES AMÉRICAINES (a5) : inflation, emploi, Fed, dates contrôlées (la bougie 5 min y bouge 4 à 5 fois plus que les
+   jours voisins). Pas d'achat 6 à 48 h avant, ou 6 à 24 h après : le meilleur +0,15, tout en 2020-21, 0 depuis 2023.
+
+4. AUTRES FAÇONS D'APPRENDRE (h1, h2, k1 à k3, full) : le modèle entier réappris, années jugées jamais vues.
+   - Deux ans d'histoire en plus (Coinbase, BTC et ETH 2016-2018) : -4 à -12 dix-millièmes, moins bon de 2022 à 2025.
+   - Plusieurs objectifs à la fois (+1 à +4 %, 36 h à 6 jours) : classe mieux, dans les deux périodes et 6 années sur 7
+     (AUC +0,003 et +0,006 ; confirmé sur d'autres heures et un autre tirage). C'est le plus gros gain de tri mesuré.
+     MAIS rien au-dessus de 80 %, là où l'on achète, et le compte ne gagne pas (+3,59 contre +3,62 pour un modèle jumeau).
+   - Entraînement centré sur les vrais achats : moins bon depuis 2024 (-34 et -37).
+   - Moyenne de 4 ou 8 modèles jumeaux : pas mieux qu'un seul (+3,36 et +3,26 contre +3,27 à +3,61).
+
+5. UNE MESURE PLUS SOLIDE : 6 MODÈLES (l'app, 4 jumeaux au tirage différent, le modèle à plusieurs objectifs)
+   - Un même réglage donne +4,6 avec le modèle en ligne et +3,6 avec un jumeau : un seul achat bloqué change tout. Un
+     réglage doit donc être jugé sur plusieurs modèles et sur les seuils voisins (rob, rob4), en retirant chaque gros
+     blocage un par un (rob5).
+   - Calme de 36 h au lieu de 30 pour ETH : +0,37 en apparence. Tout vient d'UN achat (ETH, 11 mai 2022, Luna, pris après
+     35,9 h de calme, bloqué 573 jours). Sans cette semaine-là : -0,05, et -0,10 à -0,16 pour 40 à 72 h. Rejeté.
+   - Seuil ETH 83 confirmé : à 80-81 %, les 7 pires départs tombent à -2,5 et -3,2 % par mois (-0,9 à 83, +0,7 à 84).
+   - Seuil BTC : plateau de 77 à 81 %, moins bon à partir de 82. En 5 min, 80 semble mieux que 81 (+0,1 à +0,55 selon le
+     blocage retiré). Dans le moteur de l'app (6 mois, moyenne des 6 modèles) : 79 % 1 574 EUR, 80 % 1 537, 81 % 1 540.
+     Fiabilité identique (86-87 % en 3 jours, 92 % en 7, 96 % en 30). Égalité : la v52 est gardée.
+   - Résultat à attendre : les jumeaux font 1 420 à 1 595 EUR par 6 mois avec 5 500 EUR, le modèle en ligne 1 752.
+     Compter plutôt sur 1 500.
