@@ -105,26 +105,43 @@
     return Promise.resolve(s.asking).then(() => { s.usdc = merge(s.usdc, get(sym).usdc); return (s.hist = merge(s.hist, get(sym).raw || [])); });
   }
 
+  const mode = () => Math.floor(nowSec() / H) + (App.cfg().allIn ? ' all' : ''); // une simulation par heure et par mode
+  /** Heures terminées depuis SIM_FROM en prix USDC, et zones du mode choisi. */
+  async function market(sym, c) {
+    const d = await load(sym);
+    if (!d.h1 || !d.daily) throw new Error('feed');
+    await history(sym);
+    const btc = sym === BTC ? null : { h1: await history(BTC), daily: get(BTC).rawDaily };
+    const h = sims[sym].hist.filter(k => k.time + H <= nowSec()), u = Pair.align(h, sims[sym].usdc, d.k);
+    return { sym, h1: u.h, lv: Pair.levels(Rebound.rule(h, d.rawDaily, btc, c), u.k) };
+  }
+  let both = null; // ALL IN : une seule position pour les deux cryptos, donc un seul calcul
+  function allIn(key, c) {
+    if (both && both.key === key) return both.run;
+    const run = (async () => { const mk = []; for (const s of App.SYMBOLS) mk.push(await market(s, c)); return Rebound.account(mk, c, SIM_FROM); })();
+    both = { key, run };
+    run.catch(() => { if (both && both.run === run) both = null; });
+    return run;
+  }
+
   /** La strategy rejouée sur les prix OKX depuis SIM_FROM. → { trades, held, stats } */
   function sim(sym) {
     if (!ready) { wanted.add(sym); return Promise.resolve(null); }
     const s = (sims[sym] = sims[sym] || {});
     if (s.busy) return s.busy;
-    if (s.res && s.hour === Math.floor(nowSec() / H)) return Promise.resolve(s.res);
+    if (s.res && s.hour === mode()) return Promise.resolve(s.res);
+    const key = mode(), c = App.cfg();
     s.busy = (async () => {
       await null;
       try {
-        const d = await load(sym);
-        if (!d.h1 || !d.daily) throw new Error('feed');
-        await history(sym);
-        const btc = sym === BTC ? null : { h1: await history(BTC), daily: get(BTC).rawDaily };
-        const h = s.hist.filter(k => k.time + H <= nowSec()); // heures terminées seulement
-        const u = Pair.align(h, s.usdc, d.k);
-        const r = Rebound.backtest(u.h, Pair.levels(Rebound.levels(h, d.rawDaily, btc), u.k), App.cfg(), { startIndex: Math.max(Rebound.WARM, h.findIndex(k => k.time >= SIM_FROM)) });
+        let r;
+        if (c.allIn) { r = await allIn(key, c); const mine = a => a.filter(x => x.sym === sym); r = { trades: mine(r.trades), held: mine(r.held), stats: r.stats }; }
+        else { const m = await market(sym, c); r = Rebound.backtest(m.h1, m.lv, c, { startIndex: Math.max(Rebound.WARM, m.h1.findIndex(k => k.time >= SIM_FROM)) }); }
         s.res = { trades: r.trades, held: r.held, stats: r.stats };
-        s.hour = Math.floor(nowSec() / H); s.error = false;
+        s.hour = key; s.error = false;
       } catch (e) { s.error = true; setTimeout(() => sim(sym), 20000); } // OKX limite les requêtes : on réessaie
       s.busy = null;
+      if (!s.error && !!c.allIn !== !!App.cfg().allIn) { s.res = null; return sim(sym); } // mode changé pendant le calcul
       App.emit('sim', sym);
       return s.res || null;
     })();

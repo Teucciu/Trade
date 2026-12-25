@@ -17,7 +17,7 @@
   const eurStr = App.eur;
   const cls = x => (x > 0 ? 'pos' : x < 0 ? 'neg' : '');
   const scopeSyms = () => (prefs.jrScope === 'all' ? SYMS : [prefs.jrScope]);
-  const part = () => Ladder.trancheEur(App.cfg());
+  const part = () => Ladder.buyEur(App.cfg());
 
   // l'app : la strategy rejouée en continu depuis juillet 2026 (feed.js), même calcul que l'accueil
   function refresh() { render(); for (const s of scopeSyms()) { Feed.sim(s); score(s); } }

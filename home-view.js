@@ -13,9 +13,9 @@
 
   function state() {
     const d = Feed.get(prefs.symbol), price = ChartView.price(), rb = d.rb, held = App.held();
-    const zone = rb && rb.zone, mine = held.filter(x => prefs.allIn || !x.free);
+    const zone = rb && (prefs.allIn ? !rb.fall && rb.sure : rb.zone), mine = held.filter(x => prefs.allIn || !x.free);
     if (rb && price) rb.now = Rebound.chance(rb.f, price);
-    const v = rb && price ? Rebound.verdict(rb, price) : null;
+    const v = rb && price ? Rebound.verdict(rb, price, prefs.allIn) : null;
     // prix de l'achat : la zone (celle des paliers suivants si le 1er est détenu), ou le prix actuel s'il est déjà dedans
     const z = mine.length ? rb && rb.next : zone, start = z && price ? Math.min(z.price, price) : null;
     const live = Direct.state(d.h1, price, prefs.symbol === 'ETHUSDT'), away = prefs.allIn && !held.length ? App.SYMBOLS.find(q => q !== prefs.symbol && App.held(q).length) : null; // ALL IN : le capital est déjà sur l'autre crypto
@@ -58,13 +58,20 @@
       return ['hold', t('v.hold', { p: App.price(first.sell) }), nextText(s, nx)];
     }
     if (s.away) return ['hold', t('v.away', { c: App.coin(s.away) }), t('v.awaySub', { c: App.coin(s.away) })];
+    if (v.kind === 'fall') return ['wait', t('v.fall'), t('v.fallSub', { p: App.price(v.low), d: App.date(v.time), u: App.date(v.until) })];
     const c = Math.floor(v.chance);
     if (v.kind === 'buy') return ['buy', t('v.buy'), t('v.buySub', { c })];
     if (v.kind === 'order') {
-      const maybe = s.rb.now >= MAYBE, d = App.num(v.dist / (1 + v.dist / 100), 1); // ALL IN : jamais d'achat sous 80 %, le capital resterait bloqué (docs/memoire.md §42)
-      return ['order', t(maybe && !prefs.allIn ? 'v.maybe' : v.near ? 'v.near' : 'v.order', { p: App.price(v.price) }), t('v.orderSub', { d }) + (maybe && prefs.allIn ? ' ' + t('v.allInWait') : '')];
+      const maybe = s.rb.now >= MAYBE, d = App.num(v.dist / (1 + v.dist / 100), 1); // ALL IN : jamais d'achat sous 84 %, le capital resterait bloqué (docs/memoire.md §51)
+      return ['order', t(maybe && !prefs.allIn ? 'v.maybe' : v.near ? 'v.near' : 'v.order', { p: App.price(v.price) }), t('v.orderSub', { d }) + (maybe && prefs.allIn ? ' ' + t('v.allInWait', { m: Rebound.SURE }) : '')];
     }
-    return ['wait', t('v.wait'), t('v.waitSub', { c: Math.floor(s.rb.best.chance) })];
+    return ['wait', t('v.wait'), t('v.waitSub', { c: Math.floor(s.rb.best.chance), m: Rebound.need(App.cfg()) })];
+  }
+  /** ALL IN : l'autre crypto, si sa zone est plus près de son prix que celle-ci (un seul ordre à la fois). */
+  function closer(s) {
+    const sym = App.SYMBOLS.find(q => q !== prefs.symbol), o = Feed.get(sym), p = o.h1 && o.h1[o.h1.length - 1].close, v = o.rb && p ? Rebound.verdict(Object.assign({}, o.rb, { now: Rebound.chance(o.rb.f, p) }), p, true) : null;
+    if (!v || (v.kind !== 'order' && v.kind !== 'buy') || !s.verdict || s.verdict.kind === 'buy' || (s.verdict.kind === 'order' && s.verdict.dist <= v.dist)) return '';
+    return ' ' + (v.kind === 'buy' ? t('ai.otherBuy', { c: App.coin(sym) }) : t('ai.other', { c: App.coin(sym), d: App.pct((v.price / p - 1) * 100) }));
   }
 
   /** Position en cours : la chance de vendre, celle de repasser d'abord par l'achat, et jusqu'où ça peut bouger des deux côtés. */
@@ -88,10 +95,10 @@
     box.textContent = ''; box.hidden = !v || !s.live;
     if (box.hidden) return;
     if (s.mine.length) return renderHold(box, s);
-    const row = (title, chance, sub, id) => {
-      const d = el('div', 'way' + (chance >= Rebound.MIN ? ' ok' : '')), h = el('p', 'duo'), m = el('div', 'meter'); d.id = id;
+    const need = Rebound.need(App.cfg()), row = (title, chance, sub, id) => {
+      const d = el('div', 'way' + (chance >= need ? ' ok' : '')), h = el('p', 'duo'), m = el('div', 'meter'); d.id = id;
       h.append(el('span', '', title), el('b', '', Math.floor(chance) + ' %'));
-      m.innerHTML = `<i style="width:${Math.floor(chance)}%"></i><u style="left:${Rebound.MIN}%"></u>`;
+      m.innerHTML = `<i style="width:${Math.floor(chance)}%"></i><u style="left:${need}%"></u>`;
       d.append(h, m, el('p', 'fine', sub)); box.append(d);
     };
     const stuck = c => t('ci.stuck', { b: Math.round(Rebound.stuck(c)) });
@@ -165,7 +172,7 @@
     box.classList.toggle('on', r.held.length > 0);
     const last = r.trades[r.trades.length - 1];
     txt.textContent = r.held.length
-      ? t(r.held.length === 1 ? 'ap.held1' : 'ap.held', { n: r.held.length, p: r.held.map(x => App.price(x.entry)).join(' / '), s: App.price(Math.min(...r.held.map(x => x.sell))) })
+      ? t(prefs.allIn ? 'ap.heldA' : r.held.length === 1 ? 'ap.held1' : 'ap.held', { n: r.held.length, p: r.held.map(x => App.price(x.entry)).join(' / '), s: App.price(Math.min(...r.held.map(x => x.sell))) })
       : last ? t('ap.idle', { d: App.date(last.exitTime), p: App.price(last.exit), e: App.eur(last.pnlEur) }) : t('ap.none');
   }
 
@@ -175,7 +182,7 @@
     $('verdict').className = 'verdict ' + cls;
     $('v-title').textContent = title; $('v-sub').textContent = sub; $('v-sub').hidden = !sub;
     $('allin').setAttribute('aria-checked', String(!!prefs.allIn));
-    $('allin-note').hidden = !prefs.allIn || !!s.held.length || !!s.away; $('allin-note').textContent = t('ai.note', { a: App.eur(App.cfg().totalEur, false) });
+    $('allin-note').hidden = !prefs.allIn || !!s.held.length || !!s.away; $('allin-note').textContent = t('ai.note', { a: App.eur(App.cfg().totalEur, false) }) + (prefs.allIn ? closer(s) : '');
     renderChoice(s); renderOrder(s); renderSteps(s);
     App.emit('home', s);
   }
@@ -295,13 +302,13 @@
     $('trade-form').addEventListener('input', () => { $('f-error').hidden = true; preview(); });
     $('f-unit').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setUnit(b.dataset.v); });
     $('add-pos').addEventListener('click', () => open('add'));
-    $('allin').addEventListener('click', () => { prefs.allIn = !prefs.allIn; App.save(); all(); });
+    $('allin').addEventListener('click', () => { prefs.allIn = !prefs.allIn; App.save(); App.emit('capital'); });
     $('f-delete').addEventListener('click', () => { if (!window.confirm(t('f.confirmDelete'))) return; remove(form.x.id); done(); });
     $('app-now').addEventListener('click', () => App.showTab('journal'));
     render(); renderApp();
   });
   App.on('price', onPrice);
-  App.on('feed', sym => { if (sym !== prefs.symbol) return; all(); Feed.sim(sym); });
+  App.on('feed', sym => { if (sym !== prefs.symbol) return prefs.allIn && render(); all(); Feed.sim(sym); });
   App.on('sim', sym => { if (sym === prefs.symbol) renderApp(); });
   App.on('symbol', () => { prev = null; key = ''; $('price').textContent = '—'; $('price-sub').textContent = ''; $('chg').textContent = ''; render(); renderApp(); });
   App.on('capital', () => { all(); Feed.sim(prefs.symbol); });

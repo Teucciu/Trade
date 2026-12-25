@@ -1,0 +1,9 @@
+// mode 3 paliers, moteur de l'app (1 h) : seuil 80 / 84, filtre
+const fs=require('fs'),R=require('/home/user/Trade/rebound.js'),L=require('/home/user/Trade/ladder.js');const c=L.normalize({totalEur:5000}),D=86400;
+const rd=s=>{const b=fs.readFileSync(`z1-${s}.bin`),v=new Float64Array(b.buffer.slice(b.byteOffset,b.byteOffset+b.length)),o=[];for(let i=0;i<v.length;i+=8)o.push([...v.slice(i,i+8)]);return o;};
+const T={BTC:rd('BTC'),ETH:rd('ETH')};const cb=JSON.parse(require('child_process').execSync(`python3 -c "
+import pandas as pd,json;print(json.dumps({s:pd.read_pickle(f'cb-{s}.pkl')[['t','c']].values.tolist() for s in('BTC','ETH')}))"`,{maxBuffer:1e8}));
+for(const s in T){const a=T[s],m=cb[s];let q=0;const h1=a.map(x=>({time:x[0],open:x[1],high:x[2],low:x[3],close:x[4]}));let p=0;a.ok=a.map((x,i)=>{while(p<m.length&&m[p][0]+D<=x[0])p++;const k=m.slice(p-200,p),bull=k.at(-1)[1]>k.reduce((z,y)=>z+y[1],0)/200;let lo=1e9,g=0;for(let j=i-1;j>=Math.max(0,i-120);j--)if(a[j][3]<lo){lo=a[j][3];g=i-1-j;}return bull||g>=30;});a.h1=h1;}
+for(const[n,col,f1,fn]of[['80 / 75',6,0,0],['80 / 75, filtre 1er achat',6,1,0],['80 / 75, filtre partout',6,1,1],['84 / 75',7,0,0],['84 / 75, filtre partout',7,1,1]]){const mk=['BTC','ETH'].map(s=>{const a=T[s],lv=Float64Array.from(a,(x,i)=>f1&&!a.ok[i]?NaN:x[col]);lv.next=Float64Array.from(a,(x,i)=>fn&&!a.ok[i]?NaN:x[5]);return{sym:s,h1:a.h1,lv};});
+ const out=[];for(let y=2020;y<2027;y++){const fr=Date.UTC(y,y===2020?6:0,1)/1000,to=Date.UTC(y+1,0,1)/1000;const r=R.account(mk.map(m=>{const e=m.h1.findIndex(k=>k.time>=to);return e<0?m:{sym:m.sym,h1:m.h1.slice(0,e),lv:Object.assign(m.lv.slice(0,e),{next:m.lv.next.slice(0,e)})};}),c,fr);out.push(Math.round(r.stats.profitEur));}
+ const r=R.account(mk,c,Date.UTC(2020,6,1)/1000);console.log(n.padEnd(28),'par année',out.join(' '),'| continu',Math.round(r.stats.profitEur/6.45)+'/an, pire creux',Math.round(r.stats.worstLatentEur),'ventes',r.stats.sells);}

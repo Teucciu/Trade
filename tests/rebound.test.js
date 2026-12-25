@@ -210,6 +210,52 @@ test('account : une crypto = backtest ; deux cryptos = un seul capital, 3 palier
   assert.equal(R.account([{ sym: 'A', h1: [], lv: [] }], c, 0).stats, null);
 });
 
+test('ALL IN : pas d\'achat pendant une chute (plus bas de 120 h âgé de moins de 30 h, sous la moyenne 200 jours)', () => {
+  const T = 1767225600, bar = (i, p) => ({ time: T + i * 3600, open: p, high: p + 1, low: p, close: p, volume: 1 });
+  const h = Array.from({ length: 200 }, (_, i) => bar(i, i < 140 ? 100 + ((i * 7) % 5) : 95)); h[150] = Object.assign(bar(150, 95), { low: 90 });
+  const daily = c => Array.from({ length: 220 }, (_, i) => ({ time: T - (220 - i) * 86400, open: 100, high: 101, low: 99, close: i < 219 ? 100 : c, volume: 1 }));
+  const f = R.falling(h, daily(80)), up = R.falling(h, daily(120));
+  assert.deepEqual(f(151), { low: 90, time: h[150].time, until: h[181].time });
+  assert.ok(f(180)); assert.equal(f(181), null);     // 30 h complètes sans nouveau plus bas
+  assert.equal(f(100), null);                         // moins de 120 h de recul
+  assert.equal(up(151), null);                        // marché de fond haussier
+  assert.ok(R.falling(h, daily(120).slice(-150))(151)); // moyenne 200 jours inconnue : prudence
+  const later = h.map((k, i) => (i >= 160 ? Object.assign({}, k, { low: 1 }) : k)); // aucune information future
+  for (let i = 120; i <= 160; i++) assert.deepEqual(R.falling(later, daily(80))(i), f(i), 'heure ' + i);
+});
+
+test('rule : 3 paliers = levels ; ALL IN = zone à SURE %, vide pendant une chute ; now donne la même chose', () => {
+  const { h, d } = market(), all = L.normalize({ allIn: true }), dn = d.map((k, i) => Object.assign({}, k, { close: k.close * (i < d.length - 60 ? 3 : 1) })); // sous la moyenne 200 jours
+  const a = R.levels(h, dn, null), b = R.rule(h, dn, null, L.normalize({}));
+  assert.deepEqual([...b], [...a]); assert.deepEqual([...b.next], [...a.next]);
+  const sure = R.levels(h, dn, null, R.SURE), r = R.rule(h, dn, null, all), knife = R.falling(h, dn);
+  let on = 0, off = 0;
+  r.forEach((x, i) => { if (knife(i)) { assert.ok(Number.isNaN(x)); if (i >= R.WARM) off++; } else { assert.ok(Object.is(x, sure[i])); if (i >= R.WARM) on++; } });
+  assert.ok(on && off, on + ' / ' + off); assert.equal(r.next, undefined);
+  for (const n of [800, 890, 977]) { const s = h.slice(0, n), dd = dn.filter(k => k.time + 86400 <= s[n - 1].time), x = R.now(s, dd, s[n - 1].open, null); assert.deepEqual(x.fall, knife(n - 1)); if (x.sure) assert.ok(Math.abs(x.sure.price - sure[n - 1]) < 1e-9); else assert.ok(Number.isNaN(sure[n - 1])); }
+  assert.equal(R.need(all), R.SURE); assert.equal(R.need(L.normalize({})), R.MIN);
+});
+
+test('verdict ALL IN : sa propre zone, et aucun ordre pendant une chute', () => {
+  const s = { zone: { price: 95, chance: 81 }, sure: { price: 92, chance: 84 }, fall: null, now: 82 }, fall = { low: 90, time: 1, until: 2 };
+  assert.equal(R.verdict(s, 94).kind, 'buy');
+  assert.deepEqual([R.verdict(s, 94, true).kind, R.verdict(s, 94, true).price], ['order', 92]);
+  assert.equal(R.verdict(s, 91, true).kind, 'buy');
+  assert.deepEqual(R.verdict(Object.assign({}, s, { fall }), 91, true), Object.assign({ kind: 'fall' }, fall));
+  assert.equal(R.verdict(Object.assign({}, s, { fall }), 94).kind, 'buy'); // 3 paliers : règle inchangée
+  assert.equal(R.verdict(Object.assign({}, s, { sure: null }), 94, true).kind, 'wait');
+});
+
+test('account ALL IN : tout le capital, une position pour les deux cryptos, ordre sur la zone la plus proche', () => {
+  const c = L.normalize({ totalEur: 3000, allIn: true }), bar = (i, o, hi, lo, cl) => ({ time: i * 3600, open: o, high: hi, low: lo, close: cl, volume: 1 });
+  const h = Array.from({ length: 24 }, (_, i) => bar(i, 100, 100, 100, 100)); h.push(bar(24, 100, 100, 90, 95), bar(25, 95, 95, 90, 94), bar(26, 94, 103, 94, 102), bar(27, 102, 102, 102, 102));
+  const lv = p => new Float64Array(28).fill(p), r = R.account([{ sym: 'A', h1: h, lv: lv(92) }, { sym: 'B', h1: h, lv: lv(96) }], c, 24 * 3600);
+  assert.deepEqual(r.trades.map(x => [x.sym, x.entry, x.bars]), [['B', 96, 2]]);  // la plus proche, un seul achat
+  assert.ok(Math.abs(r.trades[0].pnlEur - 60) < 1e-6);                            // +2 % net sur tout le capital
+  assert.equal(r.held.length, 0);
+  assert.equal(R.account([{ sym: 'A', h1: h, lv: lv(NaN) }, { sym: 'B', h1: h, lv: lv(NaN) }], c, 24 * 3600).trades.length, 0);
+});
+
 test('stuck : le risque de rester bloqué baisse quand la chance monte', () => {
   let p = 100;
   for (let c = 0; c <= 100; c++) { const x = R.stuck(c); assert.ok(x <= p && x >= 3 && x <= 15); p = x; }

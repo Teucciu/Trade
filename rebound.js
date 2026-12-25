@@ -6,8 +6,8 @@
  * Des formules évoluées (evo.js, docs/memoire.md §50) affinent ensuite cette chance d'un ou deux points.
  * L'agitation des 72 h à venir est prévue à partir de l'agitation récente et du jour de la semaine (le week-end est plus calme).
  * Un modèle par semestre, appris seulement sur ce qui précède (backtest honnête).
- * La strategy unique : 3 paliers à partir de la zone, espacés de 2 %, chacun revendu à +2 % net,
- * ou au prix du marché au bout de 7 jours.
+ * La strategy : 3 paliers à partir de la zone, espacés de 2 %, chacun revendu à +2 % net, jamais à perte ;
+ * ou, en ALL IN, un seul achat à la fois, à SURE %, et jamais pendant une chute (docs/memoire.md §51).
  */
 (function (root, factory) {
   if (typeof module !== 'undefined' && module.exports) module.exports = factory(require('./phase.js'), require('./ladder.js'), require('./model.js'), require('./evo.js'));
@@ -17,6 +17,8 @@
 
   const MIN = 80;            // % : chance exigée pour ouvrir un cycle ; en ne vendant jamais à perte, 77 bloquait trop souvent (memoire.md §23)
   const NEXT = 75;           // % : chance exigée pour les paliers 2 et 3, au moins 2 % sous le précédent (memoire.md §24)
+  const SURE = 84;           // % : chance exigée en ALL IN, un seul achat à la fois : un mauvais achat bloque tout le capital (memoire.md §51)
+  const FALL = { span: 120, calm: 30, ma: 200 }; // ALL IN : pas d'achat si le plus bas des 120 dernières heures a moins de 30 h, sauf au-dessus de la moyenne 200 jours
   const STEP = 0.25, MAX = 10; // prix examinés : de 0 à 10 % sous le marché
   const WARM = 720;          // bougies 1h nécessaires avant la première note
   const DAILY = Phase.DAILY; // bougies jour à charger
@@ -253,6 +255,34 @@
     return out;
   }
 
+  /** Chance (%) exigée pour le premier achat, selon le mode. */
+  const need = c => (c && c.allIn ? SURE : MIN);
+
+  /**
+   * « Couteau qui tombe » : i → { low, time, until } si le prix a fait un nouveau plus bas il y a peu, sinon null. i : heure qui s'ouvre ;
+   * seules les bougies terminées avant comptent. until : heure à partir de laquelle l'achat redevient possible, sans nouveau plus bas.
+   */
+  function falling(h1, daily) {
+    const N = extreme(h1.map(k => k.low), FALL.span, -1), sum = prefix(daily.length, i => daily[i].close);
+    let d = 0;
+    return i => {
+      if (i < FALL.span) return null;
+      if (d && daily[d - 1].time + 86400 > h1[i].time) d = 0;
+      while (d < daily.length && daily[d].time + 86400 <= h1[i].time) d++;
+      if (d >= FALL.ma && daily[d - 1].close > mean(sum, d - 1, FALL.ma)) return null; // marché de fond haussier : les creux s'achètent tout de suite
+      const k = N[i - 1];
+      return i - 1 - k >= FALL.calm ? null : { low: h1[k].low, time: h1[k].time, until: h1[k].time + (FALL.calm + 1) * 3600 };
+    };
+  }
+
+  /** Zones du mode choisi : ALL IN (SURE, et rien pendant une chute) ou 3 paliers (levels). c : réglages (Ladder.normalize). */
+  function rule(h1, daily, btc, c) {
+    if (!c.allIn) return levels(h1, daily, btc);
+    const out = levels(h1, daily, btc, SURE), knife = falling(h1, daily);
+    for (let i = 0; i < out.length; i++) if (out[i] > 0 && knife(i)) out[i] = NaN;
+    return out;
+  }
+
   /** La zone des BOX dernières heures (l'heure en cours comprise) ; rows : bougies de 1 h ou moins. */
   function box(rows, price) {
     const last = rows[rows.length - 1].time, from = Math.floor(last / 3600) * 3600 - (BOX - 1) * 3600, k = rows.filter(x => x.time >= from), p = price > 0 ? price : rows[rows.length - 1].close;
@@ -270,7 +300,7 @@
 
   /**
    * État actuel. h1 : la dernière bougie est l'heure en cours ; daily : jours terminés ; price : prix en direct ; btc : voir each.
-   * → { f, zone, next (zone des paliers 2 et 3), now (chance au prix actuel), profile: [{ price, drop, chance }], best } ou null.
+   * → { f, zone, next (zone des paliers 2 et 3), sure (zone ALL IN), fall (chute en cours, voir falling), now (chance au prix actuel), profile: [{ price, drop, chance }], best } ou null.
    */
   function now(h1, daily, price, btc) {
     if (!h1 || !daily || h1.length <= WARM) return null;
@@ -279,19 +309,21 @@
     if (!f) return null;
     const p = price > 0 ? price : f.open, profile = [];
     for (let k = 0; k * STEP <= MAX; k++) { const q = f.open * (1 - (k * STEP) / 100); profile.push({ price: q, drop: k * STEP, chance: chance(f, q) }); }
-    return { f, zone: zone(f), next: zone(f, NEXT), now: chance(f, p), profile, best: profile.reduce((a, x) => (x.chance > a.chance ? x : a)) };
+    return { f, zone: zone(f), next: zone(f, NEXT), sure: zone(f, SURE), fall: falling(h1, daily)(h1.length - 1), now: chance(f, p), profile, best: profile.reduce((a, x) => (x.chance > a.chance ? x : a)) };
   }
 
   /**
    * Verdict : 'buy' (prix dans la zone ou plus bas), 'order' (zone plus bas : ordre limite à poser), 'wait' (aucune zone).
-   * near : la zone est à moins de 1 %.
+   * near : la zone est à moins de 1 %. all : mode ALL IN ; alors 'fall' tant que le prix fait de nouveaux plus bas (aucun ordre).
    */
-  function verdict(s, price) {
+  function verdict(s, price, all) {
     if (!s || !(price > 0)) return null;
-    if (!s.zone) return { kind: 'wait' };
-    const dist = (price / s.zone.price - 1) * 100;
+    if (all && s.fall) return Object.assign({ kind: 'fall' }, s.fall);
+    const z = all ? s.sure : s.zone;
+    if (!z) return { kind: 'wait' };
+    const dist = (price / z.price - 1) * 100;
     if (dist <= 0) return { kind: 'buy', price, chance: s.now, dist };
-    return { kind: 'order', price: s.zone.price, chance: s.zone.chance, dist, near: dist <= 1 };
+    return { kind: 'order', price: z.price, chance: z.chance, dist, near: dist <= 1 };
   }
 
   /**
@@ -355,11 +387,12 @@
 
   /**
    * Même stratégie sur plusieurs cryptos avec un seul capital : 3 paliers au total, à la première crypto qui arrive dans sa zone.
+   * ALL IN (c.allIn) : une seule position, et un seul ordre à la fois, sur la crypto dont la zone est la plus proche du prix.
    * markets : [{ sym, h1, lv }], from : heure de début (s). Avec une seule crypto, même résultat que backtest().
    * → { trades, equity, held, stats }
    */
   function account(markets, c, from) {
-    const fee = 1 - c.feePct / 100, part = Ladder.trancheEur(c);
+    const fee = 1 - c.feePct / 100, part = Ladder.buyEur(c), parts = c.allIn ? 1 : c.parts;
     const mk = markets.map(m => ({ sym: m.sym, h1: m.h1, lv: m.lv, i: Math.max(24, m.h1.findIndex(q => q.time >= from)), held: [], last: 0, lastSell: -1, cur: null }));
     for (const m of mk) m.start = m.i;
     const trades = [], equity = [], used = () => mk.reduce((a, m) => a + m.held.length, 0);
@@ -379,13 +412,14 @@
           m.held.splice(j, 1);
         }
       }
-      let any = false;
+      let any = false, near = null;
+      if (c.allIn) for (const m of mk) { const x = m.cur ? m.lv[m.i] / m.cur.open : NaN; if (x > (near ? near.x : 0)) near = { m, x }; }
       for (const m of mk) {
         const q = m.cur; if (!q) continue;
         const l = m.lv[m.i], buy = price => m.held.push({ sym: m.sym, entry: price, i: m.i, time, n: m.held.length + 1, sell: Ladder.sellPrice(c, price) });
         if (l > 0) any = true;
-        if (!m.held.length && m.lastSell < m.i && q.low <= l && used() < c.parts) buy(Math.min(q.open, l));
-        while (m.held.length && used() < c.parts) {
+        if (!m.held.length && m.lastSell < m.i && q.low <= l && used() < parts && (!near || near.m === m)) buy(Math.min(q.open, l));
+        while (m.held.length && used() < parts) {
           const next = Ladder.nextBuy(c, m.held, (m.lv.next || m.lv)[m.i]);
           if (!next || q.low > next) break;
           buy(Math.min(q.open, next));
@@ -396,7 +430,7 @@
       for (const m of mk) for (const x of m.held) lat += (part * fee / x.entry) * m.last * fee - part;
       equity.push({ time, value: c.totalEur + realized + lat });
       worst = Math.min(worst, lat);
-      if (used() >= c.parts) full++;
+      if (used() >= parts) full++;
       if (any) zoned++;
     }
     const n = equity.length, bars = trades.map(x => x.bars).sort((a, b) => a - b);
@@ -409,5 +443,5 @@
     return { trades, equity, held: mk.flatMap(m => m.held), stats };
   }
 
-  return { MIN, NEXT, STEP, MAX, WARM, DAILY, BOX, MODELS, modelAt, at, deep, evolved, chance, effect, zone, each, levels, box, live, now, verdict, stuck, backtest, account };
+  return { MIN, NEXT, SURE, FALL, need, falling, rule, STEP, MAX, WARM, DAILY, BOX, MODELS, modelAt, at, deep, evolved, chance, effect, zone, each, levels, box, live, now, verdict, stuck, backtest, account };
 });

@@ -35,6 +35,11 @@ les points de chance que chacun ajoute ou retire. Touchez un point pour le déta
 3. Revendre chaque palier séparément, à **+2 % net** de frais.
 4. Ne **jamais vendre à perte** : garder le palier jusqu'à +2 %, même si c'est long.
 
+**Mode ALL IN** (bouton de l'accueil) : tout le capital en un seul achat, sur la crypto dont la zone est la plus proche, à partir de
+**84 %**, et jamais tant que le prix vient de faire son plus bas des 5 derniers jours (il doit tenir 30 heures, sauf au-dessus de la
+moyenne 200 jours). De 2020 à 2026, en simulation avec 5 500 € : +1 555 € par période de 6 mois, 1 % de périodes perdantes
+(`docs/memoire.md` §51). L'onglet **Stratégie** permet aussi de tester un mois au choix, depuis janvier 2024.
+
 Résultats en simulation, frais compris, 5 500 € par crypto, 624 périodes de 6 mois (elles se chevauchent) de juillet 2020 à décembre 2026 :
 
 | | Gain moyen | Périodes perdantes | Cas très défavorable (5 %) |
@@ -72,5 +77,6 @@ Site statique sans étape de build. `npm test` lance les tests.
 | `journal.js`, `migrate.js`, `theme.js`, `i18n.js` | Journal, reprise des anciens réglages, couleurs, textes |
 | `*-view.js`, `app.js` | L'écran |
 | `proof.js` | Résultats longue durée (généré par `docs/recherche/scripts/rebond/preuve.js`) |
+| `allin.js` | Résultats du mode ALL IN (généré par `docs/recherche/scripts/allin/preuve.js`) |
 
 Police Archivo (licence OFL, `vendor/LICENSE-archivo.txt`). Graphiques : [TradingView Lightweight Charts™](https://www.tradingview.com/).

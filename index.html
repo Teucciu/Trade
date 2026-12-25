@@ -89,19 +89,21 @@
   <section id="view-strategy" class="view" hidden>
     <div class="pane">
       <h1 data-i18n="how.title"></h1>
-      <p data-i18n="how.lead"></p>
-      <ol class="how"><li data-i18n="how.1"></li><li id="st-how2"></li><li id="st-how3"></li><li id="st-how4"></li></ol>
-      <p class="fine" data-i18n="how.order"></p>
+      <p id="st-lead"></p>
+      <ol class="how"><li id="st-how1"></li><li id="st-how2"></li><li id="st-how3"></li><li id="st-how4"></li></ol>
+      <p class="fine" id="st-order"></p>
       <h2 data-i18n="pf.title"></h2>
       <div id="proof"></div>
-      <h2 data-i18n="pt.h"></h2>
+      <h2 id="st-patience-h"></h2>
       <div id="st-patience"></div>
       <h2 data-i18n="bt.title"></h2>
       <div class="seg" id="bt-period" role="group">
+        <button type="button" data-v="m" data-i18n="bt.m"></button>
         <button type="button" data-v="6" data-i18n="bt.6"></button>
         <button type="button" data-v="12" data-i18n="bt.12"></button>
         <button type="button" data-v="30" data-i18n="bt.30"></button>
       </div>
+      <label id="bt-pick" class="pick" hidden><span data-i18n="bt.pick"></span><select id="bt-month"></select></label>
       <button type="button" id="bt-run" class="line"></button>
       <progress id="bt-bar" max="1" value="0" hidden></progress>
       <div id="bt-out" aria-live="polite"></div>
@@ -245,6 +247,7 @@
 <script src="rebound.js"></script>
 <script src="proof.js"></script>
 <script src="patience.js"></script>
+<script src="allin.js"></script>
 <script src="journal.js"></script>
 <script src="sync.js"></script>
 <script src="theme.js"></script>

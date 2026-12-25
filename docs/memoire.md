@@ -756,3 +756,15 @@ Aucun changement dans l'app. Détail : `docs/recherche/2026-12-25-echeance-et-ev
 - **Formules évoluées intégrées** (`evo.js`, `Rebound.evolved`) : visées sur les zones hautes, fenêtres de 30 jours au plus. t +3,1 sur des années jamais vues (fausses formules +0,5), +0,70 ± 0,50 point à 80 %. Compte ALL IN +1 474 → +1 701 € par an, 2e sur 25 face à 24 témoins décalés, meilleurs pires départs des 25. Petit gain, pas prouvé en euros : surtout un peu plus de zones pour la même réussite.
 - **Réentraîner** : `gc.sh` puis `gcb.sh` (2 séries par année), `gcf.py` (version actuelle), `evoexp.py` (écrit `evo.js`), `par.js` (écart Python / JS), `fix.js` (exemples des tests), `preuve.js`..
 - **Limites** : `effect` (détail de l'analyse) et `direct.js` ne tiennent pas compte de ces formules.
+
+## 51. Direction, et nouvelle règle ALL IN (v48, 25 déc. 2026)
+
+**Demande** : prédire quand ça monte ou descend, rendre la stratégie bien plus rentable, tester un mois au choix. Détail : `docs/recherche/2026-12-25-direction-et-couteau.txt`, scripts `docs/recherche/scripts/direction/`, `couteau/` et `allin/`.
+
+- **Direction** : 163 mesures, 8 délais. 1 h : 52 à 54 au lieu de 50, mais plus rien si on agit 5 minutes après. 12 h à 3 jours : pile ou face. 1 semaine à 1 mois : instable. Pas de flèche « ça va monter » dans l'app. Ne pas retenter sans données neuves.
+- **Nouvelle règle ALL IN** (`Rebound.SURE` = 84, `Rebound.FALL`, `falling`, `rule`) : zone à 84 %, et aucun achat tant que le plus bas des 120 dernières heures a moins de 30 h, sauf au-dessus de la moyenne 200 jours. En conditions réelles (5 regards par jour, oublis, retards) : +1 720 → +3 100 € par an pour 5 000 €, mieux dans 96 % des tirages. Moteur de l'app : 6 mois perdants 20 → 1 %, capital placé 70 → 26 % du temps.
+- **Coût** : moins de trades, certains mois sans achat ; moins de gain que 80 % en 2023-2025 si l'ordre était revu chaque heure sans erreur.
+- **ALL IN bat les 3 paliers** dans les trois rythmes testés (chaque heure, 5 fois par jour, matin et soir), seulement avec cette règle.
+- **Rejeté** : vente à perte, coupe après x jours, laisser courir, autres objectifs, ordre suiveur, plus de cryptos, seuil selon l'état du marché (1 944 combinaisons).
+- **Piste** : 3 paliers avec 84 % au premier achat (+1 760 → +2 326 € par an à 5 regards par jour). Il faudrait refaire `proof.js` et `patience.js`.
+- **App** : `allin.js` (preuve du mode, fait par `allin/zones.js` puis `allin/preuve.js`), onglet Stratégie et Journal suivent le mode (un seul compte pour les deux cryptos en ALL IN), test sur un mois au choix depuis janvier 2024 (premier modèle embarqué) en prix USDC, avec la liste des achats et vos ventes du mois.

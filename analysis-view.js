@@ -124,9 +124,9 @@
     const v = s.verdict, c = Math.floor(s.rb.now), res = el('div', 'result ' + v.kind);
     box = Rebound.box(d.h1, s.price);
     const top = el('div', 'now'); top.append(el('p', 'big', c + ' %'), el('p', '', t('an.now', { p: App.price(s.price) })));
-    const meter = el('div', 'meter'); meter.innerHTML = `<i style="width:${c}%"></i><u style="left:${Rebound.MIN}%"></u>`;
+    const need = Rebound.need(App.cfg()), meter = el('div', 'meter'); meter.innerHTML = `<i style="width:${c}%"></i><u style="left:${need}%"></u>`;
     res.append(top, meter);
-    res.append(el('p', 'say', v.kind === 'buy' ? t('v.buy') : v.kind === 'order' ? t('an.order', { m: Rebound.MIN, p: App.price(v.price), c: Math.floor(v.chance), d: App.pct((v.price / s.price - 1) * 100) }) : t('v.wait') + '. ' + t('v.waitSub', { c: Math.floor(s.rb.best.chance) })));
+    res.append(el('p', 'say', v.kind === 'buy' ? t('v.buy') : v.kind === 'order' ? t('an.order', { m: need, p: App.price(v.price), c: Math.floor(v.chance), d: App.pct((v.price / s.price - 1) * 100) }) : v.kind === 'fall' ? t('v.fall') + '. ' + t('v.fallSub', { p: App.price(v.low), d: App.date(v.time), u: App.date(v.until) }) : t('v.wait') + '. ' + t('v.waitSub', { c: Math.floor(s.rb.best.chance), m: need })));
     res.append(candle(d, s.price, c));
     res.append(el('p', '', t('an.box', { h: Rebound.BOX, a: App.price(box.low), b: App.price(box.high), c: Math.floor(HomeView.chanceAt(box.low)) })));
     const list = el('div', 'points');
@@ -144,9 +144,9 @@
     // l'autre crypto
     const other = App.SYMBOLS.find(q => q !== App.prefs.symbol), o = Feed.get(other);
     if (o.rb && o.h1) {
-      const p = o.h1[o.h1.length - 1].close, z = Rebound.verdict(Object.assign({}, o.rb, { now: Rebound.chance(o.rb.f, p) }), p), b = el('button', 'line wide');
+      const p = o.h1[o.h1.length - 1].close, z = Rebound.verdict(Object.assign({}, o.rb, { now: Rebound.chance(o.rb.f, p) }), p, App.prefs.allIn), b = el('button', 'line wide');
       b.type = 'button'; b.id = 'an-other';
-      b.textContent = t(z.kind === 'buy' ? 'an.otherBuy' : z.kind === 'order' ? 'an.otherOrder' : 'an.otherWait', { c: App.coin(other), p: App.price(z.price || p), d: App.pct(((z.price || p) / p - 1) * 100) });
+      b.textContent = t(z.kind === 'buy' ? 'an.otherBuy' : z.kind === 'order' ? 'an.otherOrder' : z.kind === 'fall' ? 'an.otherFall' : 'an.otherWait', { c: App.coin(other), p: App.price(z.price || p), d: App.pct(((z.price || p) / p - 1) * 100) });
       b.addEventListener('click', () => App.setSymbol(other)); // l'analyse suit la crypto affichée
       body.append(b);
     }

@@ -84,3 +84,18 @@ test('feed : calcul sur USDT, prix affichés et rejoués en USDC', async () => {
   const t = d.raw[n - 30].time, p = await ctx.Feed.past('BTCUSDT', [t]), row = p.h.find(x => x.time === t);
   assert.ok(Math.abs(p.at(t).open / row.open - 1) < 1e-9);
 });
+
+test('feed : en ALL IN, un seul compte pour les deux cryptos, refait si le mode change', async () => {
+  const { ctx } = boot(), L = require('../ladder.js'); let on = false, runs = 0;
+  ctx.App.cfg = () => L.normalize({ allIn: on });
+  const R = ctx.Rebound; ctx.Rebound = Object.assign({}, R, { account: (...a) => { runs++; return R.account(...a); } });
+  ctx.App.emit('start');
+  await new Promise(r => setTimeout(r, 500));
+  assert.equal(runs, 0);
+  on = true; ctx.App.emit('capital');
+  const [a, b] = await Promise.all([ctx.Feed.sim('BTCUSDT'), ctx.Feed.sim('ETHUSDT')]);
+  assert.equal(runs, 1); assert.equal(a.stats, b.stats);
+  assert.ok(a.trades.every(x => x.sym === 'BTCUSDT') && b.trades.every(x => x.sym === 'ETHUSDT') && a.held.length + b.held.length <= 1);
+  on = false; ctx.App.emit('capital');
+  assert.ok((await ctx.Feed.sim('BTCUSDT')).trades.every(x => !x.sym)); // retour aux paliers
+});

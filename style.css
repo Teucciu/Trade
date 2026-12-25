@@ -268,3 +268,6 @@ progress { width: 100%; height: 6px; accent-color: var(--accent); }
 .gauge i { position: absolute; top: 50%; transform: translate(-50%, -50%); } .gauge .mid { width: 2px; height: 14px; background: var(--muted); } .gauge .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--ink); border: 2.5px solid var(--bg); box-sizing: content-box; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 a.line { border: 1px solid var(--line); }
+.pick { display: grid; gap: 6px; margin: 14px 0 0; max-width: 320px; } .pick[hidden] { display: none; } .pick span { font-size: 14px; color: var(--muted); }
+.bt-list { list-style: none; margin: 14px 0 0; padding: 0; } .bt-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.bt-list div { display: grid; gap: 2px; min-width: 0; } .bt-list span { font-size: 14px; color: var(--muted); } .bt-list > li > b { white-space: nowrap; }
