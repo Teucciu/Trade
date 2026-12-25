@@ -41,9 +41,9 @@ les points de chance que chacun ajoute ou retire. Touchez un point pour le déta
 4. Ne **jamais vendre à perte** : garder le palier jusqu'à +2 %, même si c'est long.
 
 **Mode ALL IN** (bouton de l'accueil) : tout le capital en un seul achat, sur la crypto dont la zone est la plus proche, à partir de
-**84 %**, et jamais tant que le prix vient de faire son plus bas des 5 derniers jours (il doit tenir 30 heures, sauf au-dessus de la
-moyenne 200 jours). De 2020 à 2026, en simulation avec 5 500 € : +1 555 € par période de 6 mois, 1 % de périodes perdantes
-(`docs/memoire.md` §51). L'onglet **Stratégie** permet aussi de tester un mois au choix, depuis janvier 2024.
+**81 % pour BTC et 83 % pour ETH**, et jamais tant que le prix vient de faire son plus bas des 5 derniers jours (il doit tenir 30 heures, sauf au-dessus de la
+moyenne 200 jours). De 2020 à 2026, en simulation avec 5 500 € : +1 743 € par période de 6 mois, aucune période perdante
+(`docs/memoire.md` §51 et §55). L'onglet **Stratégie** permet aussi de tester un mois au choix, depuis janvier 2024.
 
 Résultats en simulation, frais compris, 5 500 € par crypto, 624 périodes de 6 mois (elles se chevauchent) de juillet 2020 à décembre 2026 :
 

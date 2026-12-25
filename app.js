@@ -28,6 +28,8 @@
 
     coin(sym) { return (sym || prefs.symbol).replace(/USDT$/, ''); },
     cfg() { return Ladder.normalize({ totalEur: prefs.capital, allIn: prefs.allIn }); },
+    /** Chance (%) exigée pour acheter la crypto affichée, dans le mode choisi. */
+    need() { return Rebound.need(App.cfg(), prefs.symbol); },
     held(sym) { const s = sym || prefs.symbol; return (prefs.held[s] = prefs.held[s] || []); },
     rate() { return prefs.eur && prefs.eur.rate > 0 ? prefs.eur.rate : null; },
 

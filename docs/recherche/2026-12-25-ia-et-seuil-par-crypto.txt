@@ -1,0 +1,60 @@
+IA PRÉ-ENTRAÎNÉES, IDÉES NEUVES, ET UN SEUIL PAR CRYPTO (25 déc. 2026)
+======================================================================
+
+Demande : améliorer encore la précision des zones d'achat. Scripts : scripts/ia/ (exp.py prépare les données communes ;
+zones exactes de l'app heure par heure depuis juillet 2020 : scripts/objectif/ze.js et m5.py).
+Mesure des prévisions : gain de vraisemblance contre l'app, en dix-millièmes, 2021-23 || 2024-26. À 80 % et 84 % : gain
+dans les zones, le seul qui compte pour acheter.
+
+1. CE QUI N'AMÉLIORE PAS LA PRÉCISION
+   - TabPFN v2 (IA de tableaux pré-entraînée, 3 000 exemples du passé) : classe moins bien que l'app dans les zones
+     (AUC 0,54-0,55 contre 0,58-0,59). Mélangée à 25 % : -21 et -8.
+   - Chronos-2 (IA de séries pré-entraînée, une prévision toutes les 4 h pendant 6 ans et demi) : sens du prix au hasard
+     (corrélation -0,02 à -0,08) ; ses fourchettes à 80 % tiennent 76-77 % du temps. Correction : -0,8 || +11,1 ; dans les
+     zones -0,42 ±0,46 || 0,00 ±0,68.
+   - Conseil des anciens modèles : -2 à -100. Poids aux données récentes, fenêtres courtes, un modèle par crypto : jamais
+     bon dans les deux périodes.
+   - Horloge au volume et horloge au prix (Olsen), historique complet : +2,5 || +12,6, vraie petite information (les
+     faux signaux décalés font -7 à +1), mais rien dans les zones (-0,21 ±0,40 à 80 %, +0,04 ±0,42 à 84 %).
+   - Tous les petits signaux ensemble (horloges, signature, taille des échanges, vendredi d'échéance) : +9,9, positif
+     6 années sur 6, et toujours rien dans les zones (-0,08 ±0,35 et +0,22 ±0,44).
+   - Zone lissée sur 1 à 24 h : moins bien en 2023-26. Autre seuil pour l'ordre de nuit : presque rien.
+   - USDC contre USDT : depuis juillet 2026, écart médian de 0,005 à 0,01 %. Les mèches USDC ne vont pas plus bas : pas de
+     rabais à prendre, et les zones de l'app sont exactes en USDC.
+
+2. FIABILITÉ RÉELLE DES ZONES (une arrivée par 12 h et par crypto, règle de chute comprise, bougies 1 h, 2020-26)
+   BTC 84 ETH 84 : 539 arrivées ; +2 % net en 3 jours 87 %, 7 jours 92 %, 30 jours 96 %. Par an 57 323 60 8 49 33 9.
+   BTC 81 ETH 83 : 702 arrivées ; 87 %, 92 %, 96 %.                                    Par an 76 399 84 14 69 41 19.
+   À 84 %, BTC n'est jamais entré dans sa zone en 2026. À 81 % : 7 fois, 7 revendues en 3 jours.
+
+3. SEUIL SOUPLE SELON LE MARCHÉ (dep.py) : 80, 81 ou 82 % en marché haussier, calme, près du sommet de 60 jours ou selon
+   BTC, 84 ou 85 % sinon, 24 réglages : tous sous 84 % partout (+2,6 à +4,1 % par mois contre +4,7). Rejeté.
+
+4. SEUIL PAR CRYPTO (ha.py, bt.py, bv.py, mg.py, ca.py, nid.py) : GARDÉ
+   Les longs blocages viennent d'ETH (mai et décembre 2021, septembre 2022, mars 2025), presque jamais de BTC. BTC supporte
+   donc une chance exigée plus basse.
+   Compte ALL IN, bougies 5 min, 5 regards par jour, un départ chaque mois de 2020 à 2025, 1 an chacun, 0 ou 30 %
+   d'achats ratés au hasard, prix de l'ordre décalé de -1 à +1 % (7 cas), carte BTC 76-86 x ETH 80-87 ; % par mois :
+                       tous    2020-22   2023-25   7 pires départs
+     BTC 84 ETH 84     3,70     4,50      3,03      0,56
+     BTC 81 ETH 84     4,36     5,76      3,20      1,26
+     BTC 81 ETH 83     4,56     5,99      3,37      1,24
+     BTC 81 ETH 82     4,11     4,84      3,50     -1,27   (achats ETH bloqués plus d'un an : trop bas)
+     BTC 83 ETH 81     2,83     3,09      2,62     -2,95   (l'inverse est mauvais)
+   - Choisi sur les départs 2020-22 seulement, 81 / 83 sort premier sur 88 ; sur 2023-25 il est 6e sur 88 et bat 84 / 84.
+   - En retirant une année à la fois, 81 / 83 est choisi 5 fois sur 6 et bat 84 / 84 sur l'année cachée les 5 fois ;
+     sans 2021, le choix tombe sur 80 / 82, moins bon que 84 / 84 en 2021.
+   - 81 / 83 contre 84 / 84 : +0,86 % par mois (90 % entre +0,43 et +1,35), mieux dans 92 % des départs, dans les 7
+     décalages de prix et dans les 3 rythmes (5 regards, matin et soir, chaque heure).
+   - Voisins BTC 79 à 83 avec ETH 83 : tous entre +4,27 et +4,56.
+   Moteur de l'app (bougies 1 h, sans erreur, 5 500 €) : 21 560 -> 23 760 € de juillet 2020 à décembre 2026, 196 -> 216
+   ventes, 6 mois : +1 555 -> +1 743 € en moyenne, pire 5 % +110 -> +330 €, périodes perdantes 1 -> 0 %.
+     par année 84 / 84 : 3 960 6 050 4 070 550 3 960 2 090   880
+     par année 81 / 83 : 3 960 5 940 4 620 770 4 400 2 640 1 430
+   - La règle « pas d'achat pendant une chute » reste utile à 81 % sur BTC : +4,33 avec, +3,53 sans.
+
+Un essai précédent (objectif-mensuel) avait vu +0,3 pour BTC à 80-82 % avec ETH à 84 % et ne l'avait pas gardé : seul un
+départ continu était mesuré. C'est ETH à 83 % en plus qui donne un gain régulier depuis 2023.
+
+Conclusion : la prévision ne change pas (mêmes pourcentages), mais la chance exigée devient 81 % sur BTC et 83 % sur ETH.
+Limites : une seule histoire de 6 ans et demi ; à 82 % ETH le risque de long blocage revient, donc ne pas descendre plus.

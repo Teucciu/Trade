@@ -1,0 +1,6 @@
+// bougies de 5 min OKX depuis l'ouverture de BTC/USDC (21 août 2025)
+const fs=require('fs');const S=['BTC-USDC','BTC-USDT','ETH-USDC','ETH-USDT'],from=Date.UTC(2025,7,21,12);
+const j=async u=>{for(let i=0;i<8;i++){try{const r=await (await fetch('https://www.okx.com/api/v5/market/'+u)).json();if(r.code==='0')return r.data}catch(e){}await new Promise(r=>setTimeout(r,600*(i+1)))}throw Error(u)};
+const now=Math.floor(Date.now()/3e5)*3e5,step=300*3e5;const T=[];for(const s of S)for(let a=now;a>from;a-=step)T.push([s,a]);const O=Object.fromEntries(S.map(s=>[s,[]]));let i=0;
+const w=async()=>{while(i<T.length){const [s,a]=T[i++],t=Date.now();for(const x of await j(`history-candles?instId=${s}&bar=5m&limit=300&after=${a}`))if(+x[0]>=from&&x[8]==='1')O[s].push([+x[0]/1e3,+x[1],+x[2],+x[3],+x[4],+x[5]]);if(i%200===0)console.log(i,T.length);await new Promise(r=>setTimeout(r,Math.max(0,950-(Date.now()-t))))}};
+Promise.all(Array.from({length:8},w)).then(()=>{for(const s of S){const m=new Map(O[s].map(x=>[x[0],x]));const a=[...m.values()].sort((x,y)=>x[0]-y[0]);fs.writeFileSync(`o5-${s}.bin`,Buffer.from(new Float64Array(a.flat()).buffer));console.log(s,a.length,new Date(a[0][0]*1e3).toISOString())}});

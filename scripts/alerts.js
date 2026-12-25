@@ -1,6 +1,6 @@
 /*
  * Notifications quand l'app est fermée (GitHub Actions, toutes les 10 min) :
- *  - une zone de rebond apparaît ou se déplace (rebound.js : 84 % en ALL IN et rien pendant une chute, 80 % en 3 paliers) : ordre à poser ou à ajuster ;
+ *  - une zone de rebond apparaît ou se déplace (rebound.js : 81 % sur BTC et 83 % sur ETH en ALL IN, rien pendant une chute ; 80 % en 3 paliers) : ordre à poser ou à ajuster ;
  *  - le prix atteint la zone : achat possible maintenant.
  * Envoi par Web Push à l'iPhone (app installée sur l'écran d'accueil). Le code d'abonnement est créé dans l'app
  * (Réglages → Notifications) et rangé dans le secret GitHub PUSH_CONFIG. Sans ce secret : calcul seulement (essai à blanc).

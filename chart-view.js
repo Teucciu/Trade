@@ -113,7 +113,7 @@
   // longueur : 50 % → 0, 95 % → pleine largeur
   const len = p => Math.max(2, Math.min(1, (p - 50) / 45) * PROFILE);
   function profile(s, c, y0, W, H, sweep) {
-    const top = Math.max(0, y0), end = top + (H - top) * Math.min(1, sweep), need = Rebound.need(App.cfg()), x80 = W - len(need);
+    const top = Math.max(0, y0), end = top + (H - top) * Math.min(1, sweep), need = App.need(), x80 = W - len(need);
     for (let y = Math.ceil(top) + 2; y < end; y += 4) {
       const p = series.coordinateToPrice(y), v = HomeView.chanceAt(p);
       if (v == null) continue;
@@ -141,7 +141,7 @@
     const b = Rebound.box(rows, price), ts = chart.timeScale(), half = ts.options().barSpacing / 2;
     const xa = ts.timeToCoordinate(b.from), xb = ts.timeToCoordinate(b.to), ya = series.priceToCoordinate(b.high), yb = series.priceToCoordinate(b.low);
     if (xa == null || xb == null || ya == null || yb == null) return null;
-    const x0 = xa - half, w = Math.max(4, (xb - xa + 2 * half) * Math.min(1, sweep * 1.6)), y0 = ya - 5, h = Math.max(12, yb - ya + 10), good = s.rb.now >= Rebound.need(App.cfg()), col = good ? c.accent : c.ink;
+    const x0 = xa - half, w = Math.max(4, (xb - xa + 2 * half) * Math.min(1, sweep * 1.6)), y0 = ya - 5, h = Math.max(12, yb - ya + 10), good = s.rb.now >= App.need(), col = good ? c.accent : c.ink;
     ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x0, y0, w, h, 5) : ctx.rect(x0, y0, w, h);
     ctx.globalAlpha = good ? 0.24 : 0.12; ctx.fill(); ctx.globalAlpha = 1; ctx.stroke();

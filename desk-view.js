@@ -31,7 +31,7 @@
   /** Tout ce que la carte affiche, sous forme de textes : elle n'est redessinée que si l'un d'eux change. */
   function model(s) {
     const d = Feed.get(App.prefs.symbol), v = s.verdict, c = App.cfg(), held = !!s.mine.length;
-    const w = Desk.wake(d.h1, d.daily, now()), k = Desk.scan(d.h1, now()), stuck = Math.round(Rebound.stuck(s.rb.now)), need = Rebound.need(c);
+    const w = Desk.wake(d.h1, d.daily, now()), k = Desk.scan(d.h1, now()), stuck = Math.round(Rebound.stuck(s.rb.now)), need = App.need();
     const sold = held && s.slots.some(x => x.kind === 'held' && !x.free && s.price >= x.sell), o = s.order, kind = held ? (sold ? 'sell' : 'hold') : s.away ? 'pass' : o && o.state === 'hit' ? 'check' : v.kind === 'buy' ? 'buy' : v.kind === 'order' ? 'wait' : 'pass';
     const say = { buy: t('dk.buy'), wait: t('dk.wait'), pass: t('dk.pass'), hold: t('dk.hold'), sell: t('dk.sell'), check: t('dk.check') }[kind];
     const ds = held ? [] : Desk.doubts({ kind: v.kind, now: s.rb.now, need, stuck, held, away: s.away });

@@ -228,12 +228,15 @@ test('rule : 3 paliers = levels ; ALL IN = zone à SURE %, vide pendant une chut
   const { h, d } = market(), all = L.normalize({ allIn: true }), dn = d.map((k, i) => Object.assign({}, k, { close: k.close * (i < d.length - 60 ? 3 : 1) })); // sous la moyenne 200 jours
   const a = R.levels(h, dn, null), b = R.rule(h, dn, null, L.normalize({}));
   assert.deepEqual([...b], [...a]); assert.deepEqual([...b.next], [...a.next]);
-  const sure = R.levels(h, dn, null, R.SURE), r = R.rule(h, dn, null, all), knife = R.falling(h, dn);
+  const sure = R.levels(h, dn, null, R.SURE.BTC), r = R.rule(h, dn, null, all), knife = R.falling(h, dn);
   let on = 0, off = 0;
   r.forEach((x, i) => { if (knife(i)) { assert.ok(Number.isNaN(x)); if (i >= R.WARM) off++; } else { assert.ok(Object.is(x, sure[i])); if (i >= R.WARM) on++; } });
   assert.ok(on && off, on + ' / ' + off); assert.equal(r.next, undefined);
   for (const n of [800, 890, 977]) { const s = h.slice(0, n), dd = dn.filter(k => k.time + 86400 <= s[n - 1].time), x = R.now(s, dd, s[n - 1].open, null); assert.deepEqual(x.fall, knife(n - 1)); if (x.sure) assert.ok(Math.abs(x.sure.price - sure[n - 1]) < 1e-9); else assert.ok(Number.isNaN(sure[n - 1])); }
-  assert.equal(R.need(all), R.SURE); assert.equal(R.need(L.normalize({})), R.MIN);
+  const b0 = { h1: h, daily: dn }, eth = R.levels(h, dn, b0, R.SURE.ETH); // ETH (btc donné) : sa propre chance exigée
+  R.rule(h, dn, b0, all).forEach((x, i) => assert.ok(knife(i) ? Number.isNaN(x) : Object.is(x, eth[i])));
+  { const x = R.now(h, dn, null, b0), z = eth[h.length - 1]; if (x.sure) assert.ok(Math.abs(x.sure.price - z) < 1e-9); else assert.ok(Number.isNaN(z)); }
+  assert.equal(R.need(all, 'BTCUSDT'), 81); assert.equal(R.need(all, 'ETHUSDT'), 83); assert.equal(R.need(all), 83); assert.equal(R.need(L.normalize({}), 'BTCUSDT'), R.MIN);
 });
 
 test('verdict ALL IN : sa propre zone, et aucun ordre pendant une chute', () => {
@@ -260,4 +263,21 @@ test('stuck : le risque de rester bloqué baisse quand la chance monte', () => {
   let p = 100;
   for (let c = 0; c <= 100; c++) { const x = R.stuck(c); assert.ok(x <= p && x >= 3 && x <= 15); p = x; }
   assert.equal(R.stuck(72), 8);
+});
+
+test('each : seulement quelques heures demandées, mêmes notes que le calcul complet', () => {
+  const { h, d } = market(), all = new Map(), some = [], want = new Set([760, 801, 802, 950]);
+  R.each(h, d, null, (i, f) => all.set(i, f));
+  R.each(h, d, null, (i, f) => { if (f) some.push([i, f]); }, i => want.has(i));
+  assert.deepEqual(some.map(x => x[0]), [...want]);
+  for (const [i, f] of some) assert.deepEqual(f, all.get(i));
+});
+
+test('rule par morceaux : même résultat que d\'un seul bloc', () => {
+  const { h, d } = market(), cut = 850;
+  for (const c of [L.normalize({}), L.normalize({ allIn: true })]) {
+    const all = R.rule(h, d, null, c), a = R.rule(h, d, null, c, i => i < cut), b = R.rule(h, d, null, c, i => i >= cut);
+    all.forEach((v, i) => assert.ok(Object.is(v, i < cut ? a[i] : b[i])));
+    if (all.next) all.next.forEach((v, i) => assert.ok(Object.is(v, i < cut ? a.next[i] : b.next[i])));
+  }
 });

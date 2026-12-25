@@ -15,7 +15,7 @@
 
   /**
    * d : { h1 (la dernière bougie est en cours), daily (terminées), price, btc : { h1, daily } pour une autre crypto } ; all : mode ALL IN
-   * (zone à 84 %, rien pendant une chute, comme dans l'app). → { type, level, chance, price, dist } ou null (pas de zone).
+   * (zone Rebound.SURE, rien pendant une chute, comme dans l'app). → { type, level, chance, price, dist } ou null (pas de zone).
    */
   function signal(d, all) {
     const s = Rebound.now(d.h1, d.daily, d.price, d.btc), z = s && (all ? !s.fall && s.sure : s.zone);

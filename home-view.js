@@ -30,7 +30,7 @@
   function orderState(sym, price, target, mine) {
     const o = activeOrder(sym), d = Feed.get(sym);
     if (!o || !d.rb || !(price > 0)) return null;
-    const need = mine.length ? Rebound.NEXT : Rebound.need(App.cfg()), cap = mine.length ? Math.min(...mine.map(x => x.entry)) * (1 - App.cfg().stepPct / 100) : 0;
+    const need = mine.length ? Rebound.NEXT : App.need(), cap = mine.length ? Math.min(...mine.map(x => x.entry)) * (1 - App.cfg().stepPct / 100) : 0;
     return Object.assign({ price: o.price }, Orders.check(o, { rb: d.rb, need, target, cap, fall: prefs.allIn ? d.rb.fall : null, h1: d.h1, usdc: d.usdc, price, now: Date.now() / 1000 }));
   }
   /** Note l'ordre (prix > 0) ou l'efface (0). ALL IN : un seul ordre pour les deux cryptos. */
@@ -84,10 +84,10 @@
     const c = Math.floor(v.chance);
     if (v.kind === 'buy') return ['buy', t('v.buy'), t('v.buySub', { c })];
     if (v.kind === 'order') {
-      const maybe = s.rb.now >= MAYBE, d = App.num(v.dist / (1 + v.dist / 100), 1); // ALL IN : jamais d'achat sous 84 %, le capital resterait bloqué (docs/memoire.md §51)
-      return ['order', t(maybe && !prefs.allIn ? 'v.maybe' : v.near ? 'v.near' : 'v.order', { p: App.price(v.price) }), t('v.orderSub', { d }) + (maybe && prefs.allIn ? ' ' + t('v.allInWait', { m: Rebound.SURE }) : '')];
+      const maybe = s.rb.now >= MAYBE, d = App.num(v.dist / (1 + v.dist / 100), 1); // ALL IN : jamais d'achat sous la zone, le capital resterait bloqué (docs/memoire.md §51)
+      return ['order', t(maybe && !prefs.allIn ? 'v.maybe' : v.near ? 'v.near' : 'v.order', { p: App.price(v.price) }), t('v.orderSub', { d }) + (maybe && prefs.allIn ? ' ' + t('v.allInWait', { m: App.need() }) : '')];
     }
-    return ['wait', t('v.wait'), t('v.waitSub', { c: Math.floor(s.rb.best.chance), m: Rebound.need(App.cfg()) })];
+    return ['wait', t('v.wait'), t('v.waitSub', { c: Math.floor(s.rb.best.chance), m: App.need() })];
   }
   /** Verdict quand un ordre est posé. null : le prix est dans la zone, le verdict « achetez maintenant » passe devant. */
   function orderText(s, o) {
@@ -133,7 +133,7 @@
     const box = $('choice'), v = s.verdict;
     box.textContent = ''; box.hidden = !v || !s.live || !!s.mine.length || !!s.away;
     if (box.hidden) return;
-    const need = Rebound.need(App.cfg()), row = (title, chance, sub, id) => {
+    const need = App.need(), row = (title, chance, sub, id) => {
       const d = el('div', 'way' + (chance >= need ? ' ok' : '')), h = el('p', 'duo'), m = el('div', 'meter'); d.id = id;
       h.append(el('span', '', title), el('b', '', Math.floor(chance) + ' %'));
       m.innerHTML = `<i style="width:${Math.floor(chance)}%"></i><u style="left:${need}%"></u>`;

@@ -21,10 +21,13 @@ function boot() {
   return { ctx, calls };
 }
 
+/** Attend la simulation elle-même : elle se calcule par morceaux, sans bloquer. */
+async function done(ctx, sym) { for (let i = 0; i < 400 && !ctx.Feed.simState(sym).res; i++) await new Promise(r => setTimeout(r, 25)); }
+
 test('feed : pas de boucle entre load et sim, une seule requête d\'historique', async () => {
   const { ctx, calls } = boot();
   ctx.App.emit('start');
-  await new Promise(r => setTimeout(r, 400));
+  await done(ctx, 'BTCUSDT');
   assert.ok(ctx.Feed.simState('BTCUSDT').res, 'simulation prête');
   assert.equal(calls.history, 2); // USDT et USDC
   assert.equal(calls.candles, 6); // 1h, jour et heure USDC, pour BTC et ETH
@@ -38,7 +41,7 @@ test('feed : simulation demandée trop tôt (Journal ouvert au démarrage) → f
   const { ctx } = boot();
   ctx.App.emit('start');
   ctx.Feed.sim('ETHUSDT');
-  await new Promise(r => setTimeout(r, 500));
+  await done(ctx, 'ETHUSDT');
   assert.ok(ctx.Feed.simState('ETHUSDT').res);
 });
 

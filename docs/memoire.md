@@ -762,7 +762,7 @@ Aucun changement dans l'app. Détail : `docs/recherche/2026-12-25-echeance-et-ev
 **Demande** : prédire quand ça monte ou descend, rendre la stratégie bien plus rentable, tester un mois au choix. Détail : `docs/recherche/2026-12-25-direction-et-couteau.txt`, scripts `docs/recherche/scripts/direction/`, `couteau/` et `allin/`.
 
 - **Direction** : 163 mesures, 8 délais. 1 h : 52 à 54 au lieu de 50, mais plus rien si on agit 5 minutes après. 12 h à 3 jours : pile ou face. 1 semaine à 1 mois : instable. Pas de flèche « ça va monter » dans l'app. Ne pas retenter sans données neuves.
-- **Nouvelle règle ALL IN** (`Rebound.SURE` = 84, `Rebound.FALL`, `falling`, `rule`) : zone à 84 %, et aucun achat tant que le plus bas des 120 dernières heures a moins de 30 h, sauf au-dessus de la moyenne 200 jours. En conditions réelles (5 regards par jour, oublis, retards) : +1 720 → +3 100 € par an pour 5 000 €, mieux dans 96 % des tirages. Moteur de l'app : 6 mois perdants 20 → 1 %, capital placé 70 → 26 % du temps.
+- **Nouvelle règle ALL IN** (`Rebound.SURE` = 84, par crypto depuis la v52 : voir §55 ; `Rebound.FALL`, `falling`, `rule`) : zone à 84 %, et aucun achat tant que le plus bas des 120 dernières heures a moins de 30 h, sauf au-dessus de la moyenne 200 jours. En conditions réelles (5 regards par jour, oublis, retards) : +1 720 → +3 100 € par an pour 5 000 €, mieux dans 96 % des tirages. Moteur de l'app : 6 mois perdants 20 → 1 %, capital placé 70 → 26 % du temps.
 - **Coût** : moins de trades, certains mois sans achat ; moins de gain que 80 % en 2023-2025 si l'ordre était revu chaque heure sans erreur.
 - **ALL IN bat les 3 paliers** dans les trois rythmes testés (chaque heure, 5 fois par jour, matin et soir), seulement avec cette règle.
 - **Rejeté** : vente à perte, coupe après x jours, laisser courir, autres objectifs, ordre suiveur, plus de cryptos, seuil selon l'état du marché (1 944 combinaisons).
@@ -800,3 +800,15 @@ Aucun changement dans l'app. Détail : `docs/recherche/2026-12-25-echeance-et-ev
 - **Seul vrai gain** : remettre chaque gain dans l'achat suivant (médiane à 12 mois +90 % contre +63 %). La vente propose donc de mettre le capital à jour (`prefs.grow`).
 - **Rangement** : Marché = prix, décision, ordre ou position, graphique, puis les chances, l'équipe et le rappel (sur ordinateur, tout à gauche et le graphique fixe à droite). Stratégie = quatre volets (Règle, Résultats, Tester, Lexique). Journal = vous d'abord, gain en % du capital, trades du mois. Réglages = une ligne par sujet avec sa valeur, et la version installée. Le choix BTC / ETH n'apparaît que là où il sert.
 - **À tenir** : un seul bouton plein par écran, les explications dans une ligne à déplier, rien de permanent qui ne change pas la décision du jour.
+
+## 55. Chance exigée par crypto en ALL IN (v52, 25 déc. 2026)
+
+**Demande** : améliorer encore la précision des zones, après une hausse partie sans achat. Détail : `docs/recherche/2026-12-25-ia-et-seuil-par-crypto.txt`, scripts `docs/recherche/scripts/ia/`.
+
+- **`Rebound.SURE` = { BTC: 81, ETH: 83 }** au lieu de 84 partout : les longs blocages viennent d'ETH, presque jamais de BTC. Même fiabilité (87 % revendus en 3 jours, 92 % en 7, 96 % en 30), 30 % d'entrées en plus, 19 au lieu de 9 en 2026. Moteur de l'app : 6 mois +1 555 → +1 743 €, aucune période perdante. Choisi sur 2020-22, confirmé sur 2023-25.
+- **Ne pas descendre ETH à 82 %** : les blocages de plus d'un an reviennent (décembre 2021, septembre 2022).
+- **`Rebound.need(c, sym)`** demande la crypto ; dans les écrans, `App.need()`. `rule` et `now` reconnaissent BTC à l'absence de `btc`.
+- **La prévision elle-même ne progresse plus** : deux IA pré-entraînées (TabPFN, Chronos-2), anciens modèles réunis, poids au passé récent, horloges au volume et au prix, tous les petits signaux ensemble : rien dans les zones. Zone lissée, ordre de nuit, seuil souple selon le marché : rejetés. Zones USDC exactes à 0,01 % près.
+- **Mesurer un réglage** : un départ par mois, achats ratés au hasard et prix décalé de -1 à +1 %. Un seul départ continu dépend trop d'un achat bloqué.
+- **Écran figé à l'ouverture, corrigé** : la simulation bloquait l'app environ 2 s par crypto, et noter d'anciens achats 4 s. `Feed.zones` calcule par morceaux avec une pause (même résultat, testé) ; `Rebound.each` accepte les seules heures voulues. Plus aucun blocage de plus de 0,2 s. **Ne pas appeler `Rebound.rule` sur des mois d'un seul bloc dans un écran.**
+- **Relier iPhone et PC** : un enregistrement répété repoussait l'envoi, et l'autre appareil recevait une suppression jusqu'à 45 s plus tard. `later` garde maintenant le passage déjà prévu.

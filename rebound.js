@@ -7,7 +7,7 @@
  * L'agitation des 72 h à venir est prévue à partir de l'agitation récente et du jour de la semaine (le week-end est plus calme).
  * Un modèle par semestre, appris seulement sur ce qui précède (backtest honnête).
  * La strategy : 3 paliers à partir de la zone, espacés de 2 %, chacun revendu à +2 % net, jamais à perte ;
- * ou, en ALL IN, un seul achat à la fois, à SURE %, et jamais pendant une chute (docs/memoire.md §51).
+ * ou, en ALL IN, un seul achat à la fois, à SURE %, et jamais pendant une chute (docs/memoire.md §51 et §55).
  */
 (function (root, factory) {
   if (typeof module !== 'undefined' && module.exports) module.exports = factory(require('./phase.js'), require('./ladder.js'), require('./model.js'), require('./evo.js'));
@@ -17,7 +17,7 @@
 
   const MIN = 80;            // % : chance exigée pour ouvrir un cycle ; en ne vendant jamais à perte, 77 bloquait trop souvent (memoire.md §23)
   const NEXT = 75;           // % : chance exigée pour les paliers 2 et 3, au moins 2 % sous le précédent (memoire.md §24)
-  const SURE = 84;           // % : chance exigée en ALL IN, un seul achat à la fois : un mauvais achat bloque tout le capital (memoire.md §51)
+  const SURE = { BTC: 81, ETH: 83 }; // % : chance exigée en ALL IN, par crypto : un achat bloqué l'est plus longtemps et plus souvent sur ETH (memoire.md §55)
   const FALL = { span: 120, calm: 30, ma: 200 }; // ALL IN : pas d'achat si le plus bas des 120 dernières heures a moins de 30 h, sauf au-dessus de la moyenne 200 jours
   const STEP = 0.25, MAX = 10; // prix examinés : de 0 à 10 % sous le marché
   const WARM = 720;          // bougies 1h nécessaires avant la première note
@@ -179,8 +179,10 @@
   /**
    * Variables connues à l'ouverture de chaque bougie 1h : fn(i, f) ; f = null tant qu'il manque de l'historique.
    * btc : { h1, daily } du Bitcoin quand on note une autre crypto (null : on note le Bitcoin).
+   * from : première heure à noter, ou i → vrai pour les seules heures voulues (les autres reçoivent null, sans calcul).
    */
   function each(h1, daily, btc, fn, from) {
+    const skip = typeof from === 'function' ? i => !from(i) : i => i < (from || 0);
     const n = h1.length, D = days(daily), B = btc ? days(btc.daily) : D, c0 = n ? h1[0].close : 1;
     const c = Float64Array.from(h1, k => k.close), hi = Float64Array.from(h1, k => k.high), lo = Float64Array.from(h1, k => k.low), v = Float64Array.from(h1, k => k.volume || 0);
     const X = {}, N = {};
@@ -211,7 +213,7 @@
     let d = -1, b = -1;
     for (let i = 0; i < n; i++) {
       const j = i - 1;
-      if (i < WARM || i < (from || 0)) { fn(i, null); continue; }
+      if (i < WARM || skip(i)) { fn(i, null); continue; }
       const day = Math.floor(h1[j].time / 86400) * 86400; // jours terminés avant le début du jour de la dernière bougie terminée
       while (d + 1 < D.n && D.time[d + 1] + 86400 <= day) d++;
       while (b + 1 < B.n && B.time[b + 1] + 86400 <= day) b++;
@@ -243,20 +245,21 @@
     }
   }
 
-  /** Prix de la zone connu à l'ouverture de chaque bougie 1h (NaN : pas de zone, rien à acheter). .next : zone des paliers 2 et 3. */
-  function levels(h1, daily, btc, min) {
+  /** Prix de la zone connu à l'ouverture de chaque bougie 1h (NaN : pas de zone, rien à acheter). .next : zone des paliers 2 et 3. from : voir each. */
+  function levels(h1, daily, btc, min, from) {
     const out = new Float64Array(h1.length).fill(NaN), next = new Float64Array(h1.length).fill(NaN);
     each(h1, daily, btc, (i, f) => {
       const a = f && !min && zone(f, NEXT), z = f && (min ? zone(f, min) : a && zone(f, MIN, a.drop));
       if (a) next[i] = a.price;
       if (z) out[i] = z.price;
-    });
+    }, from);
     if (!min) out.next = next;
     return out;
   }
 
-  /** Chance (%) exigée pour le premier achat, selon le mode. */
-  const need = c => (c && c.allIn ? SURE : MIN);
+  /** Chance (%) exigée pour le premier achat, selon le mode et, en ALL IN, la crypto (« BTCUSDT »). */
+  const need = (c, sym) => (c && c.allIn ? SURE[String(sym).slice(0, 3)] || Math.max(SURE.BTC, SURE.ETH) : MIN);
+  const sure = btc => (btc ? SURE.ETH : SURE.BTC); // btc : voir each, absent pour BTC lui-même
 
   /**
    * « Couteau qui tombe » : i → { low, time, until } si le prix a fait un nouveau plus bas il y a peu, sinon null. i : heure qui s'ouvre ;
@@ -276,9 +279,9 @@
   }
 
   /** Zones du mode choisi : ALL IN (SURE, et rien pendant une chute) ou 3 paliers (levels). c : réglages (Ladder.normalize). */
-  function rule(h1, daily, btc, c) {
-    if (!c.allIn) return levels(h1, daily, btc);
-    const out = levels(h1, daily, btc, SURE), knife = falling(h1, daily);
+  function rule(h1, daily, btc, c, from) {
+    if (!c.allIn) return levels(h1, daily, btc, 0, from);
+    const out = levels(h1, daily, btc, sure(btc), from), knife = falling(h1, daily);
     for (let i = 0; i < out.length; i++) if (out[i] > 0 && knife(i)) out[i] = NaN;
     return out;
   }
@@ -309,7 +312,7 @@
     if (!f) return null;
     const p = price > 0 ? price : f.open, profile = [];
     for (let k = 0; k * STEP <= MAX; k++) { const q = f.open * (1 - (k * STEP) / 100); profile.push({ price: q, drop: k * STEP, chance: chance(f, q) }); }
-    return { f, zone: zone(f), next: zone(f, NEXT), sure: zone(f, SURE), fall: falling(h1, daily)(h1.length - 1), now: chance(f, p), profile, best: profile.reduce((a, x) => (x.chance > a.chance ? x : a)) };
+    return { f, zone: zone(f), next: zone(f, NEXT), sure: zone(f, sure(btc)), fall: falling(h1, daily)(h1.length - 1), now: chance(f, p), profile, best: profile.reduce((a, x) => (x.chance > a.chance ? x : a)) };
   }
 
   /**

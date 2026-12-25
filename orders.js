@@ -1,6 +1,6 @@
 /*
  * L'ordre d'achat posé sur OKX : est-il toujours bon, faut-il le déplacer, a-t-il dû passer ? Calcul pur.
- * Règle mesurée (docs/memoire.md §53) : garder l'ordre tant que sa chance reste à 4 points autour du but (80 à 88 % en ALL IN).
+ * Règle mesurée (docs/memoire.md §53) : garder l'ordre tant que sa chance reste à 4 points autour du but (77 à 85 % sur BTC, 79 à 87 % sur ETH en ALL IN).
  * Même gain que le reposer à chaque passage, trois fois moins de changements. Ne jamais le remonter coûte un tiers du gain.
  * Enregistré par crypto : { price, time (s), dip } ; price 0 = annulé ou consommé à cette heure. Le plus récent gagne (deux appareils).
  */

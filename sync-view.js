@@ -9,7 +9,7 @@
   const t = (k, v) => I18n.t(k, v);
   const prefs = App.prefs;
   const KEY = 'zones-sync', FILE = 'zones-trading.json', API = 'https://api.github.com', EVERY = 45000;
-  let link = null, busy = false, again = false, timer = null, state = ['', ''], agreed = null; // agreed : contenu au dernier accord
+  let link = null, busy = false, again = false, timer = null, due = 0, state = ['', ''], agreed = null; // agreed : contenu au dernier accord
   try { link = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { /* pas encore relié */ }
   if (!link || typeof link.token !== 'string') link = null;
 
@@ -56,6 +56,7 @@
   }
 
   async function run() {
+    clearTimeout(timer); timer = null;
     if (!link || (busy && (again = true))) return;
     if (document.querySelector('dialog[open]')) return later(4000); // saisie en cours
     busy = true; again = false;
@@ -87,7 +88,12 @@
       say(e.code === 401 ? 'sy.bad' : e.code === 403 || e.code === 404 ? 'sy.scope' : e.message === 'format' || e instanceof SyntaxError ? 'sy.format' : !l.at ? 'sy.retry' : e.code ? 'sy.github' : 'sy.net');
     } finally { busy = false; if (again) later(300); }
   }
-  function later(ms) { clearTimeout(timer); timer = setTimeout(run, ms); }
+  /** Prochain passage dans ms au plus. Un passage déjà prévu plus tôt est gardé : des enregistrements répétés ne le repoussent pas. */
+  function later(ms) {
+    const at = Date.now() + ms;
+    if (timer && due <= at) return;
+    clearTimeout(timer); due = at; timer = setTimeout(run, ms);
+  }
 
   // ---------- réglages ----------
   function say(k) { state = [k, k === 'sy.ok' ? 'ok' : k ? 'warn' : '']; render(); }
@@ -106,14 +112,14 @@
     b.disabled = true; say('sy.work');
     link = { token, gist: null, base: null, marks: {}, at: 0 };
     await run();
-    if (again) { clearTimeout(timer); await run(); } // note d'un autre appareil trouvée : lue tout de suite
+    if (again) await run(); // note d'un autre appareil trouvée : lue tout de suite
     b.disabled = false;
     if (!link.at) { link = null; try { localStorage.removeItem(KEY); } catch (e2) { /* rien à retirer */ } render(); return; }
     $('sync-code').value = ''; render();
   }
   function unlink() {
     if (!window.confirm(t('sy.sure'))) return;
-    link = null; agreed = null; clearTimeout(timer);
+    link = null; agreed = null; clearTimeout(timer); timer = null;
     try { localStorage.removeItem(KEY); } catch (e) { /* rien à retirer */ }
     say('');
   }

@@ -107,6 +107,18 @@
   }
 
   const mode = () => Math.floor(nowSec() / H) + (App.cfg().allIn ? ' all' : ''); // une simulation par heure et par mode
+  /** Rebound.rule par morceaux, avec une pause entre chacun : même résultat, sans figer l'écran (2 s d'un seul bloc sinon). */
+  async function zones(h, daily, btc, c) {
+    const n = h.length, size = Math.max(150, Math.ceil(n / 40));
+    let out = null;
+    for (let a = Math.min(Rebound.WARM, n); a < n || !out; a += size) {
+      const part = Rebound.rule(h, daily, btc, c, i => i >= a && i < a + size);
+      if (!out) out = part;
+      else for (let i = a; i < Math.min(n, a + size); i++) { out[i] = part[i]; if (out.next) out.next[i] = part.next[i]; }
+      await new Promise(ok => setTimeout(ok, 0));
+    }
+    return out;
+  }
   /** Heures terminées depuis SIM_FROM en prix USDC, et zones du mode choisi. */
   async function market(sym, c) {
     const d = await load(sym);
@@ -114,7 +126,7 @@
     await history(sym);
     const btc = sym === BTC ? null : { h1: await history(BTC), daily: get(BTC).rawDaily };
     const h = sims[sym].hist.filter(k => k.time + H <= nowSec()), u = Pair.align(h, sims[sym].usdc, d.k);
-    return { sym, h1: u.h, lv: Pair.levels(Rebound.rule(h, d.rawDaily, btc, c), u.k) };
+    return { sym, h1: u.h, lv: Pair.levels(await zones(h, d.rawDaily, btc, c), u.k) };
   }
   let both = null; // ALL IN : une seule position pour les deux cryptos, donc un seul calcul
   function allIn(key, c) {
@@ -154,12 +166,12 @@
     const d = await load(sym);
     if (!d.h1 || !d.daily) throw new Error('feed');
     const h = await history(sym), btc = sym === BTC ? null : { h1: await history(BTC), daily: get(BTC).rawDaily }, u = Pair.align(h, sims[sym].usdc, d.k);
-    const hour = t => Math.floor(t / H) * H, want = new Set(times.map(hour)), notes = new Map(), from = h.findIndex(k => want.has(k.time));
-    if (from >= 0) Rebound.each(h, d.rawDaily, btc, (i, f) => { if (f && want.has(f.time)) notes.set(f.time, Pair.priced(f, u.k[i])); }, from);
+    const hour = t => Math.floor(t / H) * H, want = new Set(times.map(hour)), notes = new Map();
+    if (want.size) Rebound.each(h, d.rawDaily, btc, (i, f) => { if (f) notes.set(f.time, Pair.priced(f, u.k[i])); }, i => want.has(h[i].time)); // ces heures seulement : tout noter figeait l'écran 4 s
     return { h: u.h, at: t => notes.get(hour(t)) };
   }
 
-  window.Feed = { get, past, load, refresh, follow, sim, simState: sym => sims[sym] || {}, merge, SIM_FROM };
+  window.Feed = { get, past, zones, load, refresh, follow, sim, simState: sym => sims[sym] || {}, merge, SIM_FROM };
 
   App.on('start', () => {
     // l'essentiel d'abord (zone des deux actifs), l'historique de la simulation ensuite

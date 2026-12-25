@@ -77,8 +77,8 @@
         usdc: one ? await rows(s, '1h', from) : [], // un mois : les prix USDC, ceux de votre graphique (avant août 2025, USDT)
       });
       const btc = await get('BTCUSDT', 0), eth = await get('ETHUSDT', 1); // ETH est noté avec le Bitcoin sous les yeux
-      const mk = (sym, d, b) => { const u = Pair.align(d.h1, d.usdc, Pair.ratio(d.h1, d.usdc) || 1); return { sym, h1: u.h, lv: Pair.levels(Rebound.rule(d.h1, d.daily, b, c), u.k) }; };
-      const r = Rebound.account([mk('BTCUSDT', btc, null), mk('ETHUSDT', eth, btc)], c, from / 1000);
+      const mk = async (sym, d, b) => { const u = Pair.align(d.h1, d.usdc, Pair.ratio(d.h1, d.usdc) || 1); return { sym, h1: u.h, lv: Pair.levels(await Feed.zones(d.h1, d.daily, b, c), u.k) }; };
+      const r = Rebound.account([await mk('BTCUSDT', btc, null), await mk('ETHUSDT', eth, btc)], c, from / 1000);
       const mine = one ? Journal.monthTotals(Journal.daily(Journal.fromMine(App.prefs.journal)), y, m - 1) : null;
       result = { stats: r.stats, open: r.held, trades: r.trades, equity: r.equity, c, one, mine, last: { BTCUSDT: mkLast(btc), ETHUSDT: mkLast(eth) } };
     } catch (e) { result = { error: true }; }
@@ -141,11 +141,12 @@
     const c = App.cfg();
     const a = !!c.allIn, k = App.eur(c.totalEur, false), e = App.eur(Ladder.buyEur(c) * c.gainPct / 100), say = (id, s) => { $(id).textContent = s; };
     say('st-lead', t(a ? 'how.leadA' : 'how.lead'));
-    say('st-how1', a ? t('how.1A', { m: Rebound.SURE }) : t('how.1'));
+    say('st-how1', a ? t('how.1A', { b: Rebound.SURE.BTC, e: Rebound.SURE.ETH }) : t('how.1'));
     say('st-how2', a ? t('how.2A', { h: Rebound.FALL.calm }) : t('how.2', { a: App.eur(Ladder.trancheEur(c), false), k }));
     say('st-how3', a ? t('how.3A', { k }) : t('how.3', { e }));
     say('st-how4', a ? t('how.4A', { e, d: App.duration(AllIn.longest * 3600) }) : t('how.4'));
-    say('st-order', t(a ? 'how.orderA' : 'how.order'));
+    const near = x => [x - Orders.KEEP, x + Orders.KEEP], [lo, hi] = near(Rebound.SURE.BTC), [lo2, hi2] = near(Rebound.SURE.ETH);
+    say('st-order', t(a ? 'how.orderA' : 'how.order', { a: lo, b: hi, c: lo2, d: hi2 }));
     App.setSeg($('bt-period'), period); $('bt-pick').hidden = period !== 'm'; months();
     $('bt-run').textContent = t('bt.run');
     renderProof(); renderTest(); renderWords();

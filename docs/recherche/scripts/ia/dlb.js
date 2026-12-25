@@ -1,0 +1,4 @@
+// bougies de 5 min Binance, août 2017 à décembre 2019
+const fs=require('fs');const from=Date.UTC(2017,7,17),to=Date.UTC(2020,0,1),st=1000*3e5;
+const j=async u=>{for(let i=0;i<8;i++){try{const r=await fetch('https://data-api.binance.vision/api/v3/klines?'+u);if(r.ok)return await r.json()}catch(e){}await new Promise(r=>setTimeout(r,500*(i+1)))}throw Error(u)};
+(async()=>{for(const s of['BTCUSDT','ETHUSDT']){const T=[];for(let a=from;a<to;a+=st)T.push(a);const o=[];let i=0;await Promise.all(Array.from({length:8},async()=>{while(i<T.length){const a=T[i++];for(const x of await j(`symbol=${s}&interval=5m&startTime=${a}&endTime=${Math.min(to,a+st)-1}&limit=1000`))o.push([x[0]/1e3,+x[1],+x[2],+x[3],+x[4],+x[5],+x[9],+x[8]])}}));o.sort((x,y)=>x[0]-y[0]);fs.writeFileSync(`b5-${s}.bin`,Buffer.from(new Float64Array(o.flat()).buffer));console.log(s,o.length,new Date(o[0][0]*1e3).toISOString(),new Date(o[o.length-1][0]*1e3).toISOString())}})()
