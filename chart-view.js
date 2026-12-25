@@ -3,6 +3,7 @@
  * d'autant plus longue que la chance de rebond est forte ; elle s'allume dans la zone. Au-dessus du prix, la barre donne la
  * chance d'y monter en 24 h. Toucher le graphique donne la chance au prix touché. Lignes : prochains achats, vos paliers et leur prix de vente. Pendant l'analyse : les 6 dernières heures
  * encadrées, avec la chance de rebond si on achète maintenant.
+ * Bouton Prédiction (forecast-view.js) : les 6 prochaines heures à droite des bougies, à la place du profil de rebond.
  */
 (function () {
   'use strict';
@@ -10,10 +11,12 @@
   const t = (k, v) => I18n.t(k, v);
   const prefs = App.prefs;
   const LIMIT = 300, BARS = 96, CLOSE = { '15m': 64, '1h': 26 }, PROFILE = 76, DAY = 24; // largeur (px) du profil de rebond ; heures pour « y monter »
-  let chart, series, canvas, ctx, live = null, gen = 0, unsubscribe = null, price = null, syncing = false, picked = null, dirty = true, sweepAt = 0, cut = null, rows = [], boxed = false, past = null; // past : trades du Journal affichés { list, only, iv, from, to }
+  let chart, series, ahead, canvas, ctx, live = null, gen = 0, unsubscribe = null, price = null, syncing = false, picked = null, dirty = true, sweepAt = 0, cut = null, rows = [], boxed = false, past = null; // past : trades du Journal affichés { list, only, iv, from, to }
 
   /** Durée des bougies affichées (choisie à part pendant qu'on revoit des trades : votre réglage ne change pas). */
   const iv = () => (past ? past.iv : prefs.interval);
+  /** La prévision à dessiner, ou null (bouton éteint, trades affichés, bougies trop longues). */
+  const forecast = () => (!past && window.ForecastView ? ForecastView.shown(iv()) : null);
   const count = () => (past ? Math.max(LIMIT, Journal.candlesTo(past.iv, past.from, Date.now() / 1000)) : LIMIT);
 
   const fmtTick = (tm, type) => {
@@ -32,6 +35,7 @@
       crosshair: { mode: 0 }, handleScale: { axisPressedMouseMove: true },
     });
     series = chart.addCandlestickSeries({ borderVisible: false, priceLineStyle: 1, autoscaleInfoProvider: autoscale });
+    ahead = chart.addLineSeries({ priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }); // sans prix : seulement les heures à venir sur l'axe
     canvas = $('overlay'); ctx = canvas.getContext('2d');
     chart.subscribeClick(p => { const v = p.point ? series.coordinateToPrice(p.point.y) : null; picked = v == null || (picked && Math.abs(series.priceToCoordinate(picked) - p.point.y) < 12) ? null : v; readout(); });
     chart.timeScale().subscribeVisibleLogicalRangeChange(() => { dirty = true; });
@@ -60,8 +64,10 @@
       for (const x of framed()) { lo = Math.min(lo, x.entry, x.exit); hi = Math.max(hi, x.entry, x.exit); }
       const m = (hi - lo) * 0.1; return { priceRange: { minValue: lo - m, maxValue: hi + m }, margins: r.margins };
     }
-    for (const l of lines()) if (l.main && l.price < lo && lo - l.price < span * 1.2) lo = l.price - span * 0.06;
+    const fc = price && forecast();
+    for (const l of lines()) if (l.main && l.price < lo && lo - l.price < span * (fc ? 0.3 : 1.2)) lo = l.price - span * 0.06; // prévision : de près, pour la lire
     for (const l of lines()) if (l.kind === 'sell' && l.price > hi && l.price - hi < span * 0.8) hi = l.price;
+    if (fc) { const e = Forecast.at(fc, price, Forecast.HOURS); lo = Math.min(lo, e.lo80); hi = Math.max(hi, e.hi80); }
     return { priceRange: { minValue: lo, maxValue: hi }, margins: r.margins };
   }
 
@@ -76,11 +82,13 @@
     if (!w || !h) return;
     const s = window.HomeView && HomeView.state(), y0 = price ? series.priceToCoordinate(price) : null;
     const plotW = w - chart.priceScale('right').width(), plotH = h - chart.timeScale().height();
+    const fc = forecast(), moving = fc && ForecastView.moving();
+    future(fc);
     const sweep = sweepAt ? (performance.now() - sweepAt) / 1300 : 1;
     countdown(y0, plotW, plotH, w);
-    const key = [w, h, y0, plotW, plotH, picked, s && s.rb && s.rb.f.time, s && s.rb && s.rb.f.open, s && s.zone && s.zone.price, series.coordinateToPrice(0), series.coordinateToPrice(100), lines().map(l => l.kind + l.price).join(), boxed && s && s.rb && Math.floor(s.rb.now)].join('|');
+    const key = [w, h, y0, plotW, plotH, picked, s && s.rb && s.rb.f.time, s && s.rb && s.rb.f.open, s && s.zone && s.zone.price, series.coordinateToPrice(0), series.coordinateToPrice(100), lines().map(l => l.kind + l.price).join(), boxed && s && s.rb && Math.floor(s.rb.now), fc && ForecastView.key()].join('|');
     if (key === last && !dirty && !sweepAt) return; // après l'animation : une dernière image, sans le trait
-    last = key; dirty = false;
+    last = key; dirty = !!moving;
     if (sweep >= 1) sweepAt = 0;
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -91,11 +99,21 @@
     ctx.font = '600 11px ' + getComputedStyle(document.body).fontFamily;
     ctx.textBaseline = 'middle';
     if (past) trades(c, plotW, plotH);
-    if (!past && s && s.rb && y0 != null) profile(s, c, y0, plotW, plotH, sweep);
+    if (!past && !fc && s && s.rb && y0 != null) profile(s, c, y0, plotW, plotH, sweep);
     const area = !past && boxed && CLOSE[iv()] && s && s.rb && price && rows.length ? box(s, c, plotW, plotH, sweep) : null;
-    if (!past) levels(s, c, plotW, plotH, area);
+    if (!past) levels(s, c, plotW, plotH, area, fc ? plotW : plotW - PROFILE - 6);
+    const m = fc && y0 != null ? map() : null;
+    if (m) ForecastView.draw(ctx, m, c, price, fc);
     if (picked) { const y = series.priceToCoordinate(picked); if (y != null) { ctx.setLineDash([2, 3]); line(0, plotW, y, c.ink, 1); ctx.setLineDash([]); } }
     ctx.restore();
+  }
+  /** Prévision affichée : les heures à venir sur l'axe du temps. */
+  let hours = '';
+  function future(fc) {
+    const sec = Market.INTERVAL_MS[iv()] / 1000, k = fc && live ? live.time + '|' + sec : '';
+    if (k === hours) return;
+    hours = k;
+    ahead.setData(k ? Array.from({ length: (Forecast.HOURS * 3600) / sec }, (_, i) => ({ time: live.time + (i + 1) * sec })) : []);
   }
   /** Compte à rebours de la bougie en cours, sous l'étiquette du prix (au-dessus tout en bas du graphique). */
   let shown = '';
@@ -157,7 +175,7 @@
     return { x0, y0: over ? y0 - 46 : y0, y1: over ? y0 + h : y0 + h + 48 };
   }
 
-  function levels(s, c, W, H, area) {
+  function levels(s, c, W, H, area, end) {
     const col = { buy: c.accent, next: c.text, held: c.mine, sell: c.up };
     const used = [];
     let below = null;
@@ -168,7 +186,7 @@
       if (y < 0) continue;
       ctx.setLineDash(l.kind === 'held' ? [] : l.main ? [] : [4, 4]);
       ctx.globalAlpha = l.main || l.kind === 'held' ? 1 : 0.7;
-      line(0, l.main || l.kind === 'next' ? W - PROFILE - 6 : W, y, col[l.kind], l.main ? 2 : 1);
+      line(0, l.main || l.kind === 'next' ? end : W, y, col[l.kind], l.main ? 2 : 1);
       ctx.setLineDash([]);
       ctx.globalAlpha = 1;
       if (used.some(q => Math.abs(q - y) < 15)) continue;
@@ -271,7 +289,7 @@
     unsubscribe = Market.subscribe(prefs.symbol, iv(), (k, closed) => onCandle(k, closed, my), code => { if (my === gen) status(code); }, () => { if (my === gen) resync(my); });
   }
 
-  /** Bougies visibles : 4 jours, ou la dernière journée pendant l'analyse ; place libre à droite pour le profil de rebond. */
+  /** Bougies visibles : 4 jours, ou la dernière journée pendant l'analyse ou la prévision ; place libre à droite pour le profil de rebond ou les 6 heures à venir. */
   function view() {
     if (past) {
       if (!rows.length) return;
@@ -279,7 +297,9 @@
       chart.timeScale().setVisibleLogicalRange({ from: a - pad, to: b + pad });
       return;
     }
-    const n = (boxed && CLOSE[prefs.interval]) || BARS, w = Math.max(200, $('chart').clientWidth - 56);
+    const near = CLOSE[prefs.interval];
+    if (prefs.forecast && near && rows.length) { chart.timeScale().setVisibleLogicalRange({ from: rows.length - near, to: rows.length - 0.5 + (Forecast.HOURS * 36e5) / Market.INTERVAL_MS[prefs.interval] }); return; }
+    const n = (boxed && near) || BARS, w = Math.max(200, $('chart').clientWidth - 56);
     if (rows.length) chart.timeScale().setVisibleLogicalRange({ from: rows.length - n, to: rows.length + Math.ceil((n * (PROFILE + 8)) / (w - PROFILE - 8)) });
   }
   /** Encadre (ou non) les dernières heures. En 4 h et 1 jour, on repasse en 1 h : la zone ferait une bougie. */
@@ -288,6 +308,14 @@
     if (boxed === on && (!on || CLOSE[prefs.interval])) return;
     boxed = on; dirty = true;
     if (on && !CLOSE[prefs.interval]) { prefs.interval = '1h'; App.save(); load(); } else view();
+  }
+
+  /** Bouton Prédiction allumé ou éteint : on cadre la suite du graphique (en 1 h si les bougies sont trop longues pour la voir). */
+  function setForecast() {
+    if (prefs.forecast && past) { App.emit('trades-off'); }
+    dirty = true;
+    if (prefs.forecast && !CLOSE[prefs.interval]) { prefs.interval = '1h'; App.save(); load(); } else view();
+    ChartView.refresh();
   }
 
   /** Affiche des trades du Journal (list, et `only` : l'id du seul à cadrer), ou les retire (null). */
@@ -301,6 +329,7 @@
     }
     picked = null; dirty = true;
     if (was === [iv(), count()].join() && rows.length) { readout(); view(); } else load();
+    App.emit('chart');
   }
 
   /** Repères pour les dessins : bougie n° i ↔ x, prix ↔ y (null tant que le graphique est vide). */
@@ -312,7 +341,7 @@
   }
   const at = q => { const m = map(); return m ? { x: m.x(Drawings.toIndex(m.rows, m.sec, q.t)), y: m.y(q.p) } : { x: null, y: null }; };
 
-  window.ChartView = { box: setBox, trades: showTrades, map, at, price: () => price, refresh() { dirty = true; if (series) series.applyOptions({ autoscaleInfoProvider: autoscale }); }, sweep() { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) sweepAt = performance.now(); dirty = true; } };
+  window.ChartView = { box: setBox, forecast: setForecast, past: () => !!past, trades: showTrades, map, at, price: () => price, refresh() { dirty = true; if (series) series.applyOptions({ autoscaleInfoProvider: autoscale }); }, sweep() { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) sweepAt = performance.now(); dirty = true; } };
 
   App.on('start', () => {
     create();

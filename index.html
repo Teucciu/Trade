@@ -72,14 +72,16 @@
             <button type="button" data-v="1d" data-i18n="iv.1d"></button>
           </div>
           <button type="button" id="dw-open" class="line"></button>
+          <button type="button" id="predict" class="line" role="switch" aria-checked="false"><i aria-hidden="true"></i><span data-i18n="fc.button"></span></button>
           <button type="button" id="analyse" class="line" data-i18n="analyse"></button>
         </div>
+        <p id="forecast" hidden></p>
         <div id="draw-bar" hidden></div>
         <section id="analysis" aria-labelledby="an-title" hidden>
           <header><h2 id="an-title" tabindex="-1"></h2><button type="button" class="x" id="an-close" data-i18n-aria="close">×</button></header>
           <div id="an-body"></div>
         </section>
-        <details class="help"><summary data-i18n="ch.helpT"></summary><p data-i18n="ch.help"></p></details>
+        <details class="help"><summary data-i18n="ch.helpT"></summary><p data-i18n="ch.help"></p><p data-i18n="ch.forecast"></p></details>
       </div>
       <div class="why">
         <section id="choice" hidden></section>
@@ -266,6 +268,8 @@
 <script src="model.js"></script>
 <script src="evo.js"></script>
 <script src="direct.js"></script>
+<script src="forecast-model.js"></script>
+<script src="forecast.js"></script>
 <script src="drawings.js"></script>
 <script src="rebound.js"></script>
 <script src="orders.js"></script>
@@ -281,6 +285,7 @@
 <script src="pair.js"></script>
 <script src="feed.js"></script>
 <script src="chart-view.js"></script>
+<script src="forecast-view.js"></script>
 <script src="draw-view.js"></script>
 <script src="trades-view.js"></script>
 <script src="home-view.js"></script>

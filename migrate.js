@@ -25,6 +25,7 @@
       if (isObj(p.orders)) for (const s of SYMS) if (isObj(p.orders[s])) out.orders[s] = p.orders[s]; // ordres posés (orders.js les vérifie)
       if (p.jrScope) out.jrScope = p.jrScope;
       if (p.allIn === true) out.allIn = true;
+      if (p.forecast === true) out.forecast = true; // bouton Prédiction (forecast-view.js)
       if (p.grow === false) out.grow = false; // gains ajoutés au capital à chaque vente, sauf refus (home-view.js)
       if (p.patience > 0) out.patience = p.patience; // dernier « Compris » du rappel (patience-view.js)
       return out;

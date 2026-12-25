@@ -1,0 +1,29 @@
+PRÉDICTION : LA SUITE DU GRAPHIQUE SUR 6 HEURES (25 déc. 2026)
+=============================================================
+
+Demande : un bouton qui dessine la suite du graphique sur 6 heures, aussi précis que possible. Scripts : scripts/prediction/
+(à placer dans r36/, à côté de r14/ qui contient les bougies 5 min). 119 000 départs (477 000 pour apprendre), BTC et ETH,
+2020-2026 ; chaque année de 2022 à 2026 est prévue par un modèle qui n'a vu que les années d'avant.
+
+1. LE TRAIT DU MILIEU (c1, c2, c3, m1, m2). Erreur moyenne comparée à « le prix ne bouge pas », et bon sens.
+   - Tendance moyenne : +0,0 %. Régression : +0,2 à +0,3 % (pire). Formes semblables du passé, 50 / 300 / 2 000 voisins :
+     +2,5 / +0,5 / +0,2 % (pire). Prolonger le graphique d'après « la dernière fois que ça ressemblait » se trompe plus
+     qu'un trait plat.
+   - Arbres qui visent le milieu (erreur absolue) : -0,30 % à 1 h, -0,30 % à 3 h, -0,16 % à 6 h. Seule méthode gagnante.
+     Bon sens : 53,1 / 53,2 / 52,8 % ; 56,5 / 56,9 / 55,3 % sur les 20 % de prévisions les plus nettes.
+   - D'où ça vient : les mouvements récents (un retour léger après un écart). Le volume, l'agitation et l'heure seuls : 50 %.
+     Encore là si on agit 5 minutes plus tard (0,541 au lieu de 0,545 à 1 h), plus faible en 2025-26 qu'en 2022-23.
+   - Pas de quoi trader : le milieu bouge de 0,1 % environ, les frais coûtent plus, et la moyenne (pas le milieu) reste à zéro,
+     parce que les rares gros mouvements vont dans l'autre sens.
+   - Chance de hausse affichée : annoncée 45 / 48,5 / 50,5 / 52,5 / 55,5 %, réelle 46 / 47,5 / 50 / 53 / 55,5 %.
+   - À égalité : 3 graines, 16 feuilles, apprentissage lent, poids au passé récent, mouvements coupés, tous réunis.
+2. LA FOURCHETTE (v1, v2). Perte des bandes comparée à l'agitation des dernières 24 h.
+   - 6 h + 24 h + 7 jours : -1 % ; régression sans heure : -1,7 à -3,3 % ; avec l'heure de la semaine : -3,3 à -3,8 % ;
+     arbres : -3,5 à -4,0 %. Gardé : la régression avec l'heure (25 coefficients par heure prévue).
+   - Bandes centrées sur le prix ou décalées avec le trait : à égalité. Largeurs calées sur 2024-2026.
+3. VÉRIFICATION AVEC LE CODE DE L'APP SUR LES PRIX OKX (cut, okx.js) : modèle appris avant le 11 octobre 2026, 3 538
+   prévisions du 12 octobre au 25 décembre.
+     1 h : bande claire 80,6 %, foncée 49,9 %, bon sens 52,0 %, largeur ±0,70 %
+     3 h : bande claire 79,9 %, foncée 50,1 %, bon sens 53,0 %, largeur ±1,22 %
+     6 h : bande claire 80,2 %, foncée 51,5 %, bon sens 52,4 %, largeur ±1,78 %
+4. FICHIERS : gen.py apprend et cale, out.py écrit forecast-model.js et tests/fixtures/forecast.json.

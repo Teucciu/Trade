@@ -29,6 +29,8 @@ elle s'allume dans la zone, à partir de 80 %. Touchez un prix pour lire sa chan
 **L'équipe** (carte repliée sous les chances) : volumes anormaux, titres de presse, sens du marché, ordre du moment et objections du sceptique.
 Elle explique la décision, elle ne la change pas.
 
+**Prédiction** (à bascule) dessine les 6 prochaines heures : la bande claire contient le prix 8 fois sur 10, la foncée 5 fois sur 10. Le trait du milieu n'a le bon sens que 53 fois sur 100.
+
 **Analyser** encadre les 6 dernières heures sur le graphique, avec la chance de rebond si on achète maintenant. Sous le graphique :
 quoi faire, la chance en bas de cette zone, puis cinq points (tendance, momentum, agitation, acheteurs ou vendeurs, repli sur 24 h) avec
 les points de chance que chacun ajoute ou retire. Touchez un point pour le détail.

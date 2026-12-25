@@ -39,3 +39,9 @@ test('rappel « Compris » : gardé d\'une ouverture à l\'autre', () => {
   assert.ok(!('allIn' in M.v23({ v: 23 })));
   assert.ok(!('patience' in M.v23({ v: 23, patience: 'x' })));
 });
+
+test('bouton Prédiction : allumé, il le reste ; sinon rien n\'est écrit', () => {
+  const M = require('../migrate.js');
+  assert.equal(M.v23({ v: 23, forecast: true }).forecast, true);
+  assert.ok(!('forecast' in M.v23({ v: 23, forecast: 'x' })) && !('forecast' in M.v23({})));
+});

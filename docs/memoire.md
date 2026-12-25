@@ -822,3 +822,14 @@ Aucun changement dans l'app. Détail : `docs/recherche/2026-12-25-echeance-et-ev
 - **Mesurer un réglage, nouvelle méthode** : 6 modèles (l'app et 5 jumeaux) × les seuils voisins, puis retirer chaque gros blocage un par un. Un seul modèle varie de ±1 % par mois à cause d'un seul achat. Un calme de 36 h sur ETH paraissait valoir +0,4 % par mois : c'était un seul achat, le 11 mai 2022.
 - **Seuils de la v52 confirmés** : ETH 83 (pas moins de 82), BTC à égalité entre 79 et 81.
 - **À annoncer** : environ 1 500 € par 6 mois avec 5 500 €, pas 1 750 (le modèle en ligne a eu un peu de chance).
+
+## 57. Bouton Prédiction : les 6 prochaines heures (v53, 25 déc. 2026)
+
+**Demande** : un bouton à bascule qui dessine la suite du graphique sur 6 heures, le plus précis possible. Détail : `docs/recherche/2026-12-25-prediction-6h.txt`, scripts `docs/recherche/scripts/prediction/`.
+
+- **Ce qui est fiable : la fourchette.** Le prix finit 8 fois sur 10 dans la bande claire, 5 fois sur 10 dans la foncée (80,2 et 51,5 % sur 3 538 prévisions aux prix OKX, jamais vues par le modèle). Elle vient de l'agitation récente et de l'heure de la semaine.
+- **Le trait du milieu** part du bon côté 53 fois sur 100 (57 quand il est net). Il est presque plat, exprès : un trait plus marqué se trompe davantage. Formes semblables du passé, régression, tendance : pires qu'un trait plat. **Ne pas dessiner de fausses bougies ni grossir le trait.**
+- **`forecast.js`** (calcul, testé contre Python), **`forecast-model.js`** (coefficients, générés), **`forecast-view.js`** (bouton, bougies 5 min des deux cryptos à chaque nouvelle bougie, phrase, dessin appelé par `chart-view.js`). Préférence `prefs.forecast`.
+- **À l'écran** : la prévision remplace le profil de rebond tant que le bouton est allumé ; 16 h de bougies en 15 min, 26 en 1 h. En 4 h et 1 jour elle tiendrait en une bougie : l'allumer passe en 1 h. Retirée si les données ont plus de 15 min, et pendant qu'on revoit des trades.
+- **Ne sert pas à acheter** : la règle (zones, 81 et 83 %) ne l'utilise pas.
+- **À refaire une fois par an** : `d3.py`, `m1.py`, `gen.py`, `out.py` (largeurs calées sur les 3 dernières années).
