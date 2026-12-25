@@ -94,13 +94,14 @@
     $('sv-look').textContent = t('th.' + Object.assign({}, Theme.DEFAULT, prefs.theme).theme);
   }
   /** Version vraiment installée sur cet appareil : le nom du cache de sw.js. */
+  let asked = 0;
   async function version() {
-    let v = null, live = null;
+    const my = ++asked; let v = null, live = null; // deux lectures qui se croisent : seule la dernière écrit
     try { v = (await caches.keys()).map(x => (/^zones-(v\d+)/.exec(x) || [])[1]).filter(Boolean).pop(); } catch (e) { /* stockage refusé */ }
-    if (!v) return;
-    $('sv-about').textContent = t('set.version', { v });
+    if (!v || my !== asked) return;
+    if (!$('sv-about').textContent) $('sv-about').textContent = t('set.version', { v });
     try { live = (/VERSION = '(v\d+)'/.exec(await (await fetch('sw.js', { cache: 'no-store' })).text()) || [])[1]; } catch (e) { /* hors ligne */ }
-    if (live) $('sv-about').textContent = t(live === v ? 'set.latest' : 'set.newer', { v, n: live });
+    if (live && my === asked) $('sv-about').textContent = t(live === v ? 'set.latest' : 'set.newer', { v, n: live });
   }
 
   App.on('start', () => {
@@ -112,5 +113,5 @@
   App.on('capital', () => { $('capital').value = App.num(prefs.capital, 0); split(); }); // changé sur un autre appareil
   App.on('theme', c => { sync(c); if (built) split(); });
   App.on('tab', x => { if (x === 'settings') { split(); version(); } });
-  I18n.onChange(() => { if ($('accent-custom')) $('accent-custom').parentNode.title = t('set.custom'); if ($('capital')) { $('capital').value = App.num(prefs.capital, 0); split(); } });
+  I18n.onChange(() => { if ($('accent-custom')) $('accent-custom').parentNode.title = t('set.custom'); if ($('capital')) { $('capital').value = App.num(prefs.capital, 0); split(); } if (!$('view-settings').hidden) version(); });
 })();

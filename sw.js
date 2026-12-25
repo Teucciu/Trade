@@ -4,7 +4,7 @@
  * puis app.js recharge la page au bon moment. Les données de marché (OKX) ne passent JAMAIS par ce cache.
  * Après toute modification d'un fichier : node scripts/version.js (les tests le vérifient).
  */
-const VERSION = 'v50';
+const VERSION = 'v51';
 const FILES = {
   'index.html': 'deaaa93cf592',
   'style.css': 'fd50cfbedbc7',
@@ -42,7 +42,7 @@ const FILES = {
   'strategy-view.js': '9eb5a19dd50d',
   'patience-view.js': '176f5000a8e5',
   'journal-view.js': '6ced21e04584',
-  'settings-view.js': 'c5e981abdb8d',
+  'settings-view.js': '15ed1e307ebc',
   'push-view.js': 'cdb842f05b31',
   'sync-view.js': '9e2db1cf3c1d',
   'icons/icon-180.png': 'e1f748966748',
