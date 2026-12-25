@@ -720,7 +720,7 @@ Aucun changement dans l'app. Détail : `docs/recherche/2026-12-24-decoupages-et-
 
 ## 48. ALL IN avec une partie du capital de côté (24 déc. 2026)
 
-**Demande** : tester une réserve pour les achats qui restent bloqués. Aucun changement dans l'app pour l'instant. Détail : `docs/recherche/2026-12-24-capital-de-cote.txt`, scripts `docs/recherche/scripts/reserve/`.
+**Demande** : tester une réserve pour les achats qui restent bloqués. **Décision (25 déc.)** : attendre ne pose pas de problème, donc le ALL IN reste tel quel, sans bouton de réserve. Détail : `docs/recherche/2026-12-24-capital-de-cote.txt`, scripts `docs/recherche/scripts/reserve/`.
 
 - **Meilleure forme** : 70 % dans la zone à 80 %, 30 % par ordre fixe 5 % sous l'achat, même crypto, puis tout revendu à +2 % net du **prix moyen**.
 - **Sur 1 an (66 départs, 5 000 €, 1 achat sur 4 raté au hasard)** : moyenne +2 045 → +2 314 € ; 7 pires départs −671 → +513 € ; pire départ −1 691 → +15 €. Les 28 réglages voisins (20 à 50 % de côté, rachat de −3 à −10 %) battent le ALL IN dans les deux périodes.
