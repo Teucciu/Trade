@@ -1,0 +1,27 @@
+RÉSISTANCE 49 300 – 50 000 ET FORMULES ÉVOLUÉES (25 décembre 2026)
+
+1. BTC SOUS UN PLAFOND
+Situation cherchée : prix entre 0,3 et 2,5 % sous le plus haut de 14 jours, plafond déjà testé au moins 2 fois (à 24 h d'écart). BTC et ETH, bougies 5 min, 737 cas (scripts/resistance/d2.py).
+Témoin, achat n'importe quand : +2 % net en 3 jours 67 % avant 2024, 59 % depuis ; bloqué plus de 30 jours 9 % et 14 %.
+                              avant 2024   depuis 2024   3 tests ou plus (167)
+casse le plafond en 3 jours       65 %         65 %          63 %
+casse avant une baisse égale      49 %         54 %          53 %
+acheter tout de suite             64 %         59 %          63 %   (+2 % net en 3 jours)
+acheter à la cassure (+0,3 %)     73 %         64 %          65 %
+acheter au retour sur le plafond  71 %         58 %          57 %
+faux départ après cassure (retour 2 % sous le plafond en 24 h) : 37 % des cassures
+Aucune de ces méthodes n'approche les 80 % de la zone. Marché à plus de 15 % sous son plus haut de 30 jours : 32 cas seulement, on ne peut rien en conclure.
+Cassures ajoutées au compte ALL IN, par an et 5 000 € (d3.py) : zones seules +2 638 (départs 2020-22) et +2 076 (2024-25) ; zones + cassures +2 173 et +829 ; cassures seules +555 et +213. Acheter la cassure coûte de l'argent : la position prise en haut fait rater la vraie zone.
+
+2. FORMULES ÉVOLUÉES, VISÉES SUR LES ZONES HAUTES
+Suite de 2026-12-25-echeance-et-evolution.txt : erreurs comptées 7 fois plus au-dessus de 70 %, fenêtres de 30 jours au plus (l'app n'a pas besoin de plus de bougies), formules choisies sur le passé et refaites chaque année, 2 séries indépendantes de 48 formules par année.
+t par année (les deux séries) : 2022 +3,1 | 2023 -0,1 | 2024 +1,0 | 2025 +1,6 | 2026 +1,7 ; ensemble +3,1. Fausses formules (cibles mélangées) : +0,5.
+Achats à 80 % (dose 0,05) : +0,82 +- 0,62 point en 2022-23, +0,59 +- 0,98 en 2024-26, +0,70 +- 0,50 au total. Fausses formules : +0,18 +- 0,47.
+Compte ALL IN (gc10.py), 1 an, 5 000 €, départs 2022-23 et 2024-25 : app seule +936 et +2 011 ; dose 0,05 +1 077 et +2 290 ; dose 0,08 +1 196 et +2 367 ; dose 0,12 +783 et +2 125.
+Témoins (gc12.py) : la même correction décalée dans le temps, 24 tirages, dose 0,06. Gain moyen : vrai +1 701, témoins +926 à +1 728 (2e sur 25) ; 5 pires départs : vrai -429, témoins -522 à -926 (1er) ; arrivées en zone : vrai 576, témoins 543 à 568, app seule 536 ; réussite 83,8 % (témoins 82,2 à 85,5 %, app seule 84,7 %).
+Lecture : un peu plus de zones pour la même réussite. Petit, dans le bon sens dans les deux périodes, pas prouvé à 95 % en euros (4 années vraiment indépendantes).
+
+3. DANS L'APP (v47)
+evo.js (272 Ko) : une version par année depuis 2022, 96 formules, mesures rangées par 41 repères ; correction en logit, dose 0,06, la même sous 4 %. Avant 2022 : rien.
+Python et JavaScript : 4 047 comparaisons sur 130 jours de 2026, écart maximal 0,001.
+Preuve de l'app (3 paliers, depuis juillet 2020) : BTC +12 204 -> +13 189 €, ETH +22 843 -> +23 100 € ; 6 mois glissants : moyenne +1 186 -> +1 191 €, 5 % pires -861 -> -753 €.

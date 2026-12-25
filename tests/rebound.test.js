@@ -21,6 +21,33 @@ test('zones profondes : rien jusqu\'à 3 %, un peu plus de chance ensuite, sans 
   assert.deepEqual([R.deep(0, 5), R.deep(100, 5)], [0, 100]);
 });
 
+// heures réelles de 2026 ; z : corrections calculées par la recherche en Python (docs/recherche/scripts/evolution/evoexp.py)
+test('formules évoluées : mêmes corrections que la recherche, rien avant 2022, comme à 4 % plus bas', () => {
+  for (const k of require('./fixtures/evo.json')) {
+    const f = Object.assign(k, { x: Float64Array.from(k.x), m: R.modelAt(k.time), open: 100 });
+    for (const [d, z] of k.z) assert.ok(Math.abs(R.evolved(f, d) - z) < 0.002, `${k.s} ${k.time} ${d} % : ${R.evolved(f, d)} / ${z}`);
+    assert.equal(R.evolved(f, 9), R.evolved(f, 4));
+    assert.equal(R.evolved(Object.assign({}, f, { time: 1640995199 }), 2), 0); // avant la première version
+    assert.equal(R.evolved(Object.assign({}, f, { w: null }), 2), 0);          // note ancienne, sans mesures de fenêtre
+    const raw = R.deep ? R.at(f.x, f.m, 2) : 0, z = R.evolved(f, 2), c = R.chance(f, 98);
+    assert.ok((c - raw) * z >= 0 && Math.abs(c - raw) < 8, `${raw} → ${c}`);   // même sens que la correction, et petite
+  }
+});
+
+test('mesures de fenêtre : mêmes valeurs qu\'un calcul direct', () => {
+  const { h, d } = market(); let f = null;
+  R.each(h, d, null, (i, x) => { f = x; }, h.length - 1);
+  const n = h.length - 1, o = h[n].open, W = [3, 6, 12, 24, 48, 72, 120, 168, 336, 720], close = (a, b, m) => assert.ok(Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(b)), `${m} : ${a} / ${b}`);
+  W.forEach((w, q) => {
+    const k = h.slice(n - w, n), v = k.reduce((a, x) => a + x.volume, 0);
+    close(f.w.l[q], o / Math.min(...k.map(x => x.low)), 'bas ' + w);
+    close(f.w.l[10 + q], o / Math.max(...k.map(x => x.high)), 'haut ' + w);
+    close(f.w.l[20 + q], (o * v) / k.reduce((a, x) => a + ((x.high + x.low + x.close) / 3) * x.volume, 0), 'prix moyen ' + w);
+    close(f.w.v[20 + q], k.reduce((a, x, i) => a + (x.close > h[n - w + i - 1].close ? x.volume : 0), 0) / v, 'volume en hausse ' + w);
+  });
+  assert.equal(f.w.v.length, 84);
+});
+
 test('live : la bougie en cours compte, au prix en direct ; les bougies d\'avant ne changent pas', () => {
   const { h } = market(), k = h[h.length - 1], up = k.open * 1.03, v = R.live(h, up);
   assert.equal(v.length, h.length + 1);

@@ -3,15 +3,16 @@
  * s'il est touché dans les 6 h. La ZONE est le prix le plus haut où cette chance atteint MIN.
  * Moyenne de trois modèles (model.js) : une régression logistique à 11 variables, 250 petits arbres et 30 grands arbres tirés au hasard,
  * appris sur 9 ans de BTC / ETH (docs/memoire.md §25) et toujours notés sur des bougies TERMINÉES.
+ * Des formules évoluées (evo.js, docs/memoire.md §50) affinent ensuite cette chance d'un ou deux points.
  * L'agitation des 72 h à venir est prévue à partir de l'agitation récente et du jour de la semaine (le week-end est plus calme).
  * Un modèle par semestre, appris seulement sur ce qui précède (backtest honnête).
  * La strategy unique : 3 paliers à partir de la zone, espacés de 2 %, chacun revendu à +2 % net,
  * ou au prix du marché au bout de 7 jours.
  */
 (function (root, factory) {
-  if (typeof module !== 'undefined' && module.exports) module.exports = factory(require('./phase.js'), require('./ladder.js'), require('./model.js'));
-  else root.Rebound = factory(root.Phase, root.Ladder, root.Model);
-})(typeof window !== 'undefined' ? window : globalThis, function (Phase, Ladder, Model) {
+  if (typeof module !== 'undefined' && module.exports) module.exports = factory(require('./phase.js'), require('./ladder.js'), require('./model.js'), require('./evo.js'));
+  else root.Rebound = factory(root.Phase, root.Ladder, root.Model, root.Evo);
+})(typeof window !== 'undefined' ? window : globalThis, function (Phase, Ladder, Model, Evo) {
   'use strict';
 
   const MIN = 80;            // % : chance exigée pour ouvrir un cycle ; en ne vendant jamais à perte, 77 bloquait trop souvent (memoire.md §23)
@@ -36,14 +37,18 @@
 
   // ---------- modèle ----------
   const Z = new Float64Array(NF), L = new Float64Array(NF);
-  /** Chance (%) à d % sous l'ouverture ; x : variables de l'heure, m : modèle. */
-  function at(x, m, d) {
+  /** Z : les variables de l'heure vues depuis un prix d % sous l'ouverture. */
+  function shift(x, d) {
     Z.set(x);
     const k = 1 - d / 100, v = Math.max(0.05, Z[I.vol24]);
     for (const i of SHIFT) Z[i] = ((1 + Z[i] / 100) * k - 1) * 100;
     Z[I.d] = d; Z[I.dv] = d / v; Z[I.repv] = -Z[I.hi24p] / v; Z[I.lrep] = Math.log(1 + Math.max(0.05, -Z[I.hi24p])); Z[I.ldd] = Math.log(d + 1);
     const sg = Math.exp(Z[I.fv]) * Math.sqrt(72); Z[I.zt] = 2.2 / sg; Z[I.dz] = d / sg; // l'objectif et la baisse, mesurés en mouvements ordinaires des 72 h à venir
     Z[I.bas72v] = clip(Z[I.lo72] / v, -20, 20); Z[I.bas168v] = clip(Z[I.lo168] / v, -20, 20);
+  }
+  /** Chance (%) à d % sous l'ouverture, sans les formules évoluées ; x : variables de l'heure, m : modèle. */
+  function at(x, m, d) {
+    shift(x, d);
     L.set(Z);
     for (const i of LOGS) L[i] = Math.log(Math.max(0.05, Z[i]));
     let a = m.a[0];
@@ -66,7 +71,40 @@
     }
     return s;
   }
-  const curve = f => f.curve || (f.curve = GR.map(d => at(f.x, f.m, d)));
+
+  // ---------- formules évoluées (evo.js) ----------
+  const WIN = [3, 6, 12, 24, 48, 72, 120, 168, 336, 720]; // fenêtres, en heures
+  const LV = {}, WI = {}; // place de chaque mesure : prix repères (f.w.l), puis mesures de fenêtre (f.w.v)
+  for (const k of ['lo', 'hi', 'vw']) for (const w of WIN) LV['w.' + k + w + '_l'] = Object.keys(LV).length;
+  for (const k of ['rng', 'eff', 'buy', 'vol', 'al', 'ah']) for (const w of WIN) WI['w.' + k + w] = Object.keys(WI).length;
+  for (const k of ['s7_', 's30_']) for (let q = 1; q <= 12; q++) WI['w.' + k + q] = Object.keys(WI).length;
+  const EVO = Evo.map(e => Object.assign({ at: e.c.map(k => (k in LV ? [1, LV[k]] : k in WI ? [2, WI[k]] : [0, I[k]])), u: new Float64Array(e.c.length) }, e));
+  const OPS = [(a, b) => a * b, Math.max, Math.min, (a, b) => Math.abs(a - b), (a, b) => a + b, (a, b) => a - b, (a, b) => (b > 0 ? a : -a), (a, b) => (b > 0.5 ? a : 0),
+    (a, b) => Math.sin(3 * a + b), (a, b) => Math.exp(-4 * (a * a + b * b)), (a, b) => Math.tanh(3 * a) * Math.tanh(3 * b)];
+  const calc = (f, u) => (typeof f === 'number' ? u[f] : OPS[f[0]](calc(f[1], u), calc(f[2], u)));
+  /** Rang de x (−1 à 1) parmi les repères triés q. */
+  function rank(q, x) {
+    const n = q.length - 1;
+    if (!(x > q[0])) return x !== x ? rank(q, 0) : -1;
+    if (x > q[n]) return 1;
+    let a = 0, b = n; // premier repère >= x
+    while (b - a > 1) { const c = (a + b) >> 1; if (q[c] < x) a = c; else b = c; }
+    return ((a + (x - q[a]) / (q[b] - q[a])) / n) * 2 - 1;
+  }
+  /** Correction (en logit) à d % sous l'ouverture ; apprise jusqu'à 4 % : la même plus bas. f.w : mesures de fenêtre (each). */
+  function evolved(f, d) {
+    let e = null;
+    for (const x of EVO) if (x.from <= f.time) e = x;
+    if (!e || !f.w) return 0;
+    const g = Math.min(d, 4), k = 1 - g / 100;
+    shift(f.x, g);
+    e.at.forEach(([t, i], j) => { e.u[j] = rank(e.q[j], t === 0 ? Z[i] : t === 1 ? ((f.w.l[i] * k - 1) * 100) / f.w.sg : f.w.v[i]); });
+    let s = 0;
+    for (const [q, a, b] of e.f) s += calc(q, e.u) * a - b;
+    return s * e.k;
+  }
+  const lift = (p, z) => { const q = clip(p / 100, 0.005, 0.995); return z ? 100 * sig(Math.log(q / (1 - q)) + z) : p; };
+  const curve = f => f.curve || (f.curve = GR.map(d => lift(at(f.x, f.m, d), evolved(f, d))));
 
   /** Chance (%) au prix `level` (au plus haut l'ouverture de l'heure, au plus bas −10 %) ; f : variables de l'heure (each / now). */
   function chance(f, level) {
@@ -144,13 +182,28 @@
     const n = h1.length, D = days(daily), B = btc ? days(btc.daily) : D, c0 = n ? h1[0].close : 1;
     const c = Float64Array.from(h1, k => k.close), hi = Float64Array.from(h1, k => k.high), lo = Float64Array.from(h1, k => k.low), v = Float64Array.from(h1, k => k.volume || 0);
     const X = {}, N = {};
-    for (const w of [6, 24, 168, 480, 720]) X[w] = extreme(hi, w, 1);
-    for (const w of [6, 24, 72, 168, 480, 720]) N[w] = extreme(lo, w, -1);
+    for (const w of [...WIN, 480]) { X[w] = extreme(hi, w, 1); N[w] = extreme(lo, w, -1); }
     const pk = prefix(n, i => Math.log(hi[i] / lo[i]) ** 2 / (4 * Math.LN2)); // agitation de l'heure (Parkinson)
     const V6 = extreme(v, 6, 1), rng = prefix(n, i => ((hi[i] - lo[i]) / c[i]) * 100), vol = prefix(n, i => v[i]), cv = prefix(n, i => (c[i] / c0) * v[i]);
     const cp = prefix(n, i => c[i] / c0), c2 = prefix(n, i => (c[i] / c0) ** 2), step = prefix(n, i => (i ? Math.abs(c[i] - c[i - 1]) : 0));
     const clv = prefix(n, i => (hi[i] > lo[i] ? ((c[i] - lo[i] - (hi[i] - c[i])) / (hi[i] - lo[i])) * v[i] : 0));
+    const tv = prefix(n, i => ((hi[i] + lo[i] + c[i]) / 3 / c0) * v[i]), up = prefix(n, i => (i && c[i] > c[i - 1] ? v[i] : 0)), way = prefix(n, i => (i ? Math.abs(Math.log(c[i] / c[i - 1])) : 0));
     const r1 = Phase.rsi(h1, 14), r4 = Phase.rsi(h1, 56);
+    /** Mesures de fenêtre des formules évoluées : l, ouverture / prix repère ; v, le reste ; sg : agitation d'un jour (7 derniers jours). */
+    const windows = i => {
+      const j = i - 1, o = h1[i].open, sd = w => Math.sqrt(mean(pk, j, w)) * 100 * Math.sqrt(24), sg = sd(168), l = [], v = [], W = fn => WIN.forEach(w => v.push(fn(w)));
+      for (const w of WIN) l.push(o / lo[N[w][j]]);
+      for (const w of WIN) l.push(o / hi[X[w][j]]);
+      for (const w of WIN) l.push(o / ((c0 * mean(tv, j, w)) / mean(vol, j, w)));
+      W(w => ((hi[X[w][j]] / lo[N[w][j]] - 1) * 100) / sg);
+      W(w => Math.log(c[j] / c[j - w]) / (mean(way, j, w) * w));
+      W(w => mean(up, j, w) / mean(vol, j, w));
+      W(w => sd(w) / sg);
+      W(w => (i - N[w][j]) / w);
+      W(w => (i - X[w][j]) / w);
+      for (const w of [168, 720]) for (let q = 1; q <= 12; q++) v.push((Math.log(o / c[i - (w / 12) * q]) * 100) / sg);
+      return { l, v, sg };
+    };
     const bt = btc ? new Map(btc.h1.map(k => [k.time, k.close])) : null;
     const pct = (a, b) => (a / b - 1) * 100;
     let d = -1, b = -1;
@@ -184,7 +237,7 @@
       const m = modelAt(h1[i].time), hz = m.h[bt ? 1 : 0], s72 = hz.s[(Math.floor(h1[i].time / 3600) + 72) % 168], r24 = clip(roc(24), -20, 20), rv = w => 0.5 * Math.log(mean(pk, j, w)) + Math.log(100), rv24 = rv(24);
       const fv = [rv(6), rv24, rv(72), rv(168), rv(720), r24, Math.abs(r24), s72, 1].reduce((a, y, q) => a + y * hz.k[q], 0);
       set('s72', s72); set('fv', fv); set('fr', fv - rv24);
-      fn(i, x.every(Number.isFinite) ? { time: h1[i].time, open: h1[i].open, hi24: h24, vol24, rsi: D.rsi[d], flow: x[I.clv7], soon: fv - rv24, low24: lo[N[24][j]], x, m } : null);
+      fn(i, x.every(Number.isFinite) ? { time: h1[i].time, open: h1[i].open, hi24: h24, vol24, rsi: D.rsi[d], flow: x[I.clv7], soon: fv - rv24, low24: lo[N[24][j]], x, m, w: windows(i) } : null);
     }
   }
 
@@ -356,5 +409,5 @@
     return { trades, equity, held: mk.flatMap(m => m.held), stats };
   }
 
-  return { MIN, NEXT, STEP, MAX, WARM, DAILY, BOX, MODELS, modelAt, at, deep, chance, effect, zone, each, levels, box, live, now, verdict, stuck, backtest, account };
+  return { MIN, NEXT, STEP, MAX, WARM, DAILY, BOX, MODELS, modelAt, at, deep, evolved, chance, effect, zone, each, levels, box, live, now, verdict, stuck, backtest, account };
 });

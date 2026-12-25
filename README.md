@@ -64,6 +64,7 @@ Site statique sans étape de build. `npm test` lance les tests.
 | `direct.js` | Suivi en direct : jusqu'où le prix peut aller, chance de vendre chaque palier |
 | `rebound.js` | Chance de rebond, zone, verdict, backtest |
 | `model.js` | Les modèles, un par semestre depuis 2024 (généré par `docs/recherche/scripts/rebond/t12.py`) |
+| `evo.js` | Formules évoluées qui affinent la chance d'un ou deux points (généré par `docs/recherche/scripts/evolution/evoexp.py`) |
 | `ladder.js` | Les 3 paliers, prix de vente |
 | `phase.js` | Stage 1 à 4, RSI, chasse aux stops |
 | `alerts.js`, `scripts/alerts.js` | Quand notifier, et envoi |

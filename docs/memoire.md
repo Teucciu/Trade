@@ -746,3 +746,13 @@ Aucun changement dans l'app. Détail : `docs/recherche/2026-12-25-echeance-et-ev
 - **Formules évoluées** (programmation génétique sur 213 mesures, choisies sur le passé, refaites chaque année) : premier signal net. t +4,45 (1re série) et +3,72 (2e série, autres tirages), positif 5 années sur 5 dans les deux séries, témoin −0,35. À 80 % : +0,52 ± 0,52 point pour l'ensemble des deux séries.
 - **Mais rien en euros** : compte ALL IN 936 et 2 011 €/an (app) contre 1 078 et 2 236 (dose 0,08) ; de fausses formules de même taille donnent 1 061 et 2 316. À l'arrivée dans la zone, réussite inchangée. Non intégré ; il faudrait aussi charger un an de bougies 1 h.
 - **Piste si on y revient** : faire évoluer les formules directement sur le compte ou sur les zones de 75 % et plus, sans fenêtres de plus de 30 jours.
+
+## 50. Résistance 49 300 – 50 000 et formules évoluées dans l'app (v47, 25 déc. 2026)
+
+**Demande** : analyser la résistance et continuer d'affiner les zones. Détail : `docs/recherche/2026-12-25-resistance-et-formules.txt`, scripts `docs/recherche/scripts/resistance/` et `evolution/`.
+
+- **Sous un plafond testé 2 fois ou plus** (737 cas, BTC et ETH) : cassé dans les 3 jours 65 % du temps, mais pile ou face entre « il casse » et « il baisse d'autant ». +2 % net en 3 jours : tout de suite 59 à 64 %, à la cassure 64 à 73 %, au retour après cassure 58 à 71 %. Faux départ après une cassure : 37 %.
+- **Acheter les cassures en plus des zones fait baisser le compte ALL IN** : +2 638 → +2 173 € et +2 076 → +829 € par an. Ne pas retenter sans idée neuve.
+- **Formules évoluées intégrées** (`evo.js`, `Rebound.evolved`) : visées sur les zones hautes, fenêtres de 30 jours au plus. t +3,1 sur des années jamais vues (fausses formules +0,5), +0,70 ± 0,50 point à 80 %. Compte ALL IN +1 474 → +1 701 € par an, 2e sur 25 face à 24 témoins décalés, meilleurs pires départs des 25. Petit gain, pas prouvé en euros : surtout un peu plus de zones pour la même réussite.
+- **Réentraîner** : `gc.sh` puis `gcb.sh` (2 séries par année), `gcf.py` (version actuelle), `evoexp.py` (écrit `evo.js`), `par.js` (écart Python / JS), `fix.js` (exemples des tests), `preuve.js`..
+- **Limites** : `effect` (détail de l'analyse) et `direct.js` ne tiennent pas compte de ces formules.
