@@ -60,7 +60,8 @@
     const x = EXTRA[th.scheme];
     // vos trades en bleu électrique, sauf si les bougies de hausse sont déjà bleues
     const mine = distance(x.mine, up) > 90 ? x.mine : x.mineAlt;
-    const accentText = readable(accent, th.surface), upText = readable(up, th.surface), downText = readable(down, th.surface);
+    const text = c => readable(readable(c, th.surface), th.bg); // lisible sur une carte et sur la page
+    const accentText = text(accent), upText = text(up), downText = text(down);
     return {
       scheme: th.scheme,
       vars: {

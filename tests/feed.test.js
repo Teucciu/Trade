@@ -4,7 +4,7 @@ const fs = require('fs');
 const vm = require('vm');
 
 // feed.js dans un faux navigateur : bougies fabriquées, requêtes comptées
-function boot() {
+function boot(mem = new Map()) {
   const now = Math.floor(Date.now() / 1000), H = 3600, calls = { candles: 0, history: 0 }, handlers = {};
   const mk = (n, step) => Array.from({ length: n }, (_, i) => { const t = Math.floor(now / step) * step - (n - 1 - i) * step, p = 100 + 5 * Math.sin(i / 9); return { time: t, open: p, high: p * 1.01, low: p * 0.99, close: p, volume: 10 }; });
   const ctx = {
@@ -14,6 +14,7 @@ function boot() {
     Rebound: require('../rebound.js'), Phase: require('../phase.js'), Pair: require('../pair.js'),
   };
   ctx.Past = { recent: (...a) => ctx.Market.fetchCandles(...a), history: async (...a) => (await ctx.Market.fetchHistory(...a)).candles };
+  ctx.Past.memo = require('../past.js').create({ get: async k => mem.get(k), set: async (k, v) => { mem.set(k, v); } }).memo;
   ctx.window = ctx;
   vm.runInNewContext(fs.readFileSync(__dirname + '/../feed.js', 'utf8'), ctx);
   // comme home-view.js : chaque mise à jour relance la simulation
@@ -102,4 +103,23 @@ test('feed : en ALL IN, un seul compte pour les deux cryptos, refait si le mode 
   assert.ok(a.trades.every(x => x.sym === 'BTCUSDT') && b.trades.every(x => x.sym === 'ETHUSDT') && a.held.length + b.held.length <= 1);
   on = false; ctx.App.emit('capital');
   assert.ok((await ctx.Feed.sim('BTCUSDT')).trades.every(x => !x.sym)); // retour aux paliers
+});
+
+test('feed : zones passées gardées, mêmes résultats à la deuxième ouverture, tout refait si le calcul change', async () => {
+  const mem = new Map(), open = async () => {
+    const { ctx } = boot(mem), R = ctx.Rebound; let hours = 0, lv = null;
+    ctx.Rebound = Object.assign({}, R, { rule: (h, d, b, c, want) => R.rule(h, d, b, c, i => { const w = want(i); if (w) hours++; return w; }), account: (mk, ...a) => { lv = Array.from(mk, x => Array.from(x.lv)); return R.account(mk, ...a); } });
+    ctx.App.cfg = () => require('../ladder.js').normalize({ allIn: true });
+    ctx.App.emit('start'); await done(ctx, 'BTCUSDT'); await new Promise(r => setTimeout(r, 5));
+    return { hours, lv };
+  };
+  const a = await open(), n = 2 * (1599 - require('../rebound.js').WARM);
+  assert.ok(a.hours >= n - 2, a.hours);
+  assert.deepEqual([...mem.keys()].sort(), ['zones BTCUSDT all', 'zones ETHUSDT all']);
+  const b = await open();
+  assert.ok(b.hours <= 8, b.hours); // les 2 dernières heures de chaque crypto
+  assert.deepEqual(b.lv, a.lv);
+  assert.ok(a.lv[0].some(x => x > 0));
+  for (const x of mem.values()) x.v = 'ancien calcul';
+  assert.equal((await open()).hours, a.hours);
 });

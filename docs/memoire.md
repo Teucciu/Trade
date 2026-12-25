@@ -843,3 +843,12 @@ Aucun changement dans l'app. Détail : `docs/recherche/2026-12-25-echeance-et-ev
 - **Jour de la semaine et zones : rejeté.** Un achat du jeudi met plus de temps à remonter (week-end calme), mais finit aussi bien en 7 jours. Modèle réappris avec l'heure et le jour : +0,06 % par mois, la moitié de l'écart entre deux graines. Ne pas retenter.
 - **Mesures 5 min et trait de la prédiction dans la chance de rebond** : rien au-dessus de 80 %. Rejeté.
 - **Écriture** : `App.per()` donne le signe pour cent selon la langue ; espace insécable avant « % » et « € ».
+
+## 59. App plus légère, et « la zone est loin ? » (v55, 26 déc. 2026)
+
+**Demande** : tout perfectionner ; « la zone à 81 % est super basse, tu penses que ça va redescendre jusque-là ? ».
+
+- **Sous la zone, la chance d'y descendre** en 24 h, 3 et 7 jours (`Direct.reach`), à la place de la course « descendre d'abord ou +2 % avant », peu claire. Dans le verdict, le dernier jour où le prix y était (`seen`, absent si c'était il y a moins de 24 h ou plus d'un mois).
+- **Zones passées gardées sur l'appareil** (`Feed.kept`, `Past.memo`) : la simulation depuis juillet ne recalcule que les heures nouvelles, et garde son avance si l'app est refermée. Calcul à l'ouverture : 2,1 s → 0,2 s. `ENGINE` dans `feed.js` est l'empreinte de `rebound.js`, `model.js`, `evo.js`, `phase.js` et `ladder.js`, écrite par `scripts/version.js` : si l'un change, tout est refait. **Ne pas la modifier à la main.**
+- **Graphique au repos** : il ne redessine plus rien (`loop`, `wake`, `stir` dans `chart-view.js`) ; il regarde 8 fois par seconde si quelque chose a changé, et passe à chaque image dès qu'un doigt, un prix ou une animation bouge. Travail au repos : 17 % → 1,5 %. Un nouveau dessin s'inscrit par `ChartView.paint(f)`, `f` rend vrai s'il a redessiné. **Pas de `requestAnimationFrame` permanent ailleurs.**
+- **La chance au prix touché** suit le marché et passe de 24 h à 6 h avec le bouton Prédiction. Compte à rebours aussi large que l'étiquette du prix. Couleurs de hausse et de baisse lisibles aussi sur le fond du thème Clair.

@@ -35,7 +35,7 @@
       acc.appendChild(b);
     }
     const custom = el('label', 'swatch-custom');
-    const input = el('input'); input.type = 'color'; input.id = 'accent-custom';
+    const input = el('input'); input.type = 'color'; input.id = 'accent-custom'; input.setAttribute('aria-label', t('set.custom'));
     custom.title = t('set.custom'); custom.appendChild(input);
     acc.appendChild(custom);
     acc.addEventListener('click', e => { const b = e.target.closest('button'); if (b) App.setTheme({ accent: b.dataset.v }); });
@@ -113,5 +113,5 @@
   App.on('capital', () => { $('capital').value = App.num(prefs.capital, 0); split(); }); // changé sur un autre appareil
   App.on('theme', c => { sync(c); if (built) split(); });
   App.on('tab', x => { if (x === 'settings') { split(); version(); } });
-  I18n.onChange(() => { if ($('accent-custom')) $('accent-custom').parentNode.title = t('set.custom'); if ($('capital')) { $('capital').value = App.num(prefs.capital, 0); split(); } if (!$('view-settings').hidden) version(); });
+  I18n.onChange(() => { if ($('accent-custom')) { $('accent-custom').parentNode.title = t('set.custom'); $('accent-custom').setAttribute('aria-label', t('set.custom')); } if ($('capital')) { $('capital').value = App.num(prefs.capital, 0); split(); } if (!$('view-settings').hidden) version(); });
 })();

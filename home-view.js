@@ -66,6 +66,11 @@
     return nx.wait ? t('v.holdWait', { n, p }) : t(nx.buy >= s.price ? 'v.holdNow' : 'v.holdNext', { n, p, c: Math.floor(Rebound.chance(s.rb.f, nx.buy)) });
   }
 
+  /** Dernier jour où le prix était aussi bas que p (rien s'il n'y a pas 24 h, ou s'il y a plus d'un mois) : une zone basse n'est pas forcément loin. */
+  function seen(p) {
+    const k = (Feed.get(prefs.symbol).h1 || []).findLast(x => x.low <= p);
+    return k && Date.now() / 1000 - k.time > 86400 ? t('v.seen', { j: new Date(k.time * 1000).toLocaleDateString(I18n.locale(), { day: 'numeric', month: 'long' }) }) : '';
+  }
   function verdictText(s) {
     const v = s.verdict;
     if (s.error && !s.rb) return ['wait', t('v.error'), t('v.errorSub')];
@@ -85,7 +90,7 @@
     if (v.kind === 'buy') return ['buy', t('v.buy'), t('v.buySub', { c })];
     if (v.kind === 'order') {
       const maybe = s.rb.now >= MAYBE, d = App.num(v.dist / (1 + v.dist / 100), 1); // ALL IN : jamais d'achat sous la zone, le capital resterait bloqué (docs/memoire.md §51)
-      return ['order', t(maybe && !prefs.allIn ? 'v.maybe' : v.near ? 'v.near' : 'v.order', { p: App.price(v.price) }), t('v.orderSub', { d }) + (maybe && prefs.allIn ? ' ' + t('v.allInWait', { m: App.need() }) : '')];
+      return ['order', t(maybe && !prefs.allIn ? 'v.maybe' : v.near ? 'v.near' : 'v.order', { p: App.price(v.price) }), t('v.orderSub', { d, s: seen(v.price) }) + (maybe && prefs.allIn ? ' ' + t('v.allInWait', { m: App.need() }) : '')];
     }
     return ['wait', t('v.wait'), t('v.waitSub', { c: Math.floor(s.rb.best.chance), m: App.need() })];
   }
@@ -147,8 +152,8 @@
     $('ci-now').insertBefore(dn, $('ci-now').lastChild);
     $('ci-now').lastChild.textContent = t('ci.both') + ' ' + stuck(s.rb.now);
     if (v.kind !== 'order') return;
-    const f = Direct.first(s.live, Ladder.sellPrice(App.cfg(), s.price), v.price);
-    row(t('ci.wait', { p: App.price(v.price) }), v.chance, stuck(v.chance) + ' ' + t('ci.race', { d: Math.round(f.down), u: Math.round(f.up) }), 'ci-wait');
+    const reach = T => { const c = Direct.reach(s.live, v.price, T); return c < 1 ? t('fc.lt') : Math.round(c); };
+    row(t('ci.wait', { p: App.price(v.price) }), v.chance, t('ci.reach', { a: reach(24), b: reach(72), c: reach(168) }) + ' ' + stuck(v.chance), 'ci-wait');
   }
 
   function copyBtn(label, value, raw) {

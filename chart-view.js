@@ -38,9 +38,10 @@
     ahead = chart.addLineSeries({ priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }); // sans prix : seulement les heures à venir sur l'axe
     canvas = $('overlay'); ctx = canvas.getContext('2d');
     chart.subscribeClick(p => { const v = p.point ? series.coordinateToPrice(p.point.y) : null; picked = v == null || (picked && Math.abs(series.priceToCoordinate(picked) - p.point.y) < 12) ? null : v; readout(); });
-    chart.timeScale().subscribeVisibleLogicalRangeChange(() => { dirty = true; });
+    chart.timeScale().subscribeVisibleLogicalRangeChange(() => { stir(); });
     colors(); locale();
-    requestAnimationFrame(loop);
+    for (const e of ['pointerdown', 'pointermove', 'touchmove', 'wheel']) $('chart').parentNode.addEventListener(e, wake, { passive: true, capture: true });
+    loop();
   }
   function colors() {
     const c = App.colors().chart;
@@ -49,7 +50,7 @@
       crosshair: { vertLine: { color: c.text, labelBackgroundColor: c.line }, horzLine: { color: c.text, labelBackgroundColor: c.line } },
     });
     series.applyOptions({ upColor: c.up, downColor: c.down, wickUpColor: c.up, wickDownColor: c.down });
-    dirty = true;
+    stir();
   }
   function locale() { chart.applyOptions({ localization: { locale: I18n.locale(), priceFormatter: App.price, timeFormatter: tm => App.date(tm) } }); }
 
@@ -72,10 +73,21 @@
   }
 
   // ---------- dessin ----------
+  /**
+   * paints : fonctions de dessin (celle d'ici et celle de draw-view.js), vrai si elles ont redessiné. Appelées à chaque image tant que quelque chose
+   * bouge (doigt, prix, animation), sinon 8 fois par seconde sans toucher à l'écran : au repos, le téléphone ne redessine rien.
+   */
+  const AWAKE = 700, REST = 120, paints = [draw];
+  let until = 0, timer = 0;
   function loop() {
-    if (!$('view-market').hidden) draw();
-    requestAnimationFrame(loop);
+    timer = 0;
+    const on = !$('view-market').hidden;
+    if (on && paints.map(f => f()).some(Boolean)) until = performance.now() + AWAKE;
+    if (on && performance.now() < until) requestAnimationFrame(loop); else timer = setTimeout(loop, REST);
   }
+  function wake() { until = performance.now() + AWAKE; if (timer) { clearTimeout(timer); timer = 0; requestAnimationFrame(loop); } }
+  /** À redessiner. */
+  function stir() { dirty = true; wake(); }
   let last = '';
   function draw() {
     const w = canvas.clientWidth, h = canvas.clientHeight, dpr = window.devicePixelRatio || 1;
@@ -105,7 +117,7 @@
     const m = fc && y0 != null ? map() : null;
     if (m) ForecastView.draw(ctx, m, c, price, fc);
     if (picked) { const y = series.priceToCoordinate(picked); if (y != null) { ctx.setLineDash([2, 3]); line(0, plotW, y, c.ink, 1); ctx.setLineDash([]); } }
-    ctx.restore();
+    ctx.restore();    return true;
   }
   /** Prévision affichée : les heures à venir sur l'axe du temps. */
   let hours = '';
@@ -115,16 +127,17 @@
     hours = k;
     ahead.setData(k ? Array.from({ length: (Forecast.HOURS * 3600) / sec }, (_, i) => ({ time: live.time + (i + 1) * sec })) : []);
   }
+  const tagText = s => { ctx.save(); ctx.font = '11px ' + getComputedStyle(document.body).fontFamily; const n = ctx.measureText(s).width; ctx.restore(); return n; };
   /** Compte à rebours de la bougie en cours, sous l'étiquette du prix (au-dessus tout en bas du graphique). */
   let shown = '';
   function countdown(y0, plotW, plotH, w) {
     const el = $('countdown');
     if (y0 == null || !live || (past && (y0 < 0 || y0 > plotH || chart.timeScale().logicalToCoordinate(rows.length - 1) > plotW))) { if (!el.hidden) { el.hidden = true; shown = ''; } return; }
     const text = Market.countdown(iv(), Date.now()), c = App.colors().chart, bg = live.close >= live.open ? c.up : c.down;
-    const y = Math.max(0, Math.min(plotH, y0)), top = Math.round(y + 8 + 18 > plotH ? y - 26 : y + 8), k = [text, bg, top, plotW, w].join('|');
+    const y = Math.max(0, Math.min(plotH, y0)), top = Math.round(y + 8 + 18 > plotH ? y - 26 : y + 8), wide = Math.min(w - plotW, Math.round(tagText(App.price(live.close)) + 16)), k = [text, bg, top, plotW, wide].join('|'); // aussi large que l'étiquette du prix
     if (k === shown) return;
     shown = k; el.hidden = false; el.textContent = text;
-    Object.assign(el.style, { top: top + 'px', left: plotW + 'px', width: w - plotW + 'px', background: bg, color: Theme.contrast('#0a1d28', bg) > 4.5 ? '#0a1d28' : '#ffffff' });
+    Object.assign(el.style, { top: top + 'px', left: plotW + 'px', width: wide + 'px', background: bg, color: Theme.contrast('#0a1d28', bg) > 4.5 ? '#0a1d28' : '#ffffff' });
   }
   function line(x0, x1, y, col, width) { ctx.strokeStyle = col; ctx.lineWidth = width; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke(); }
 
@@ -237,7 +250,7 @@
   /** Prix touché : la chance de rebond à cet endroit. */
   function readout() {
     const el = $('readout'), v = picked ? HomeView.chanceAt(picked) : null;
-    dirty = true;
+    stir();
     el.hidden = !picked;
     if (!picked) return;
     const live = HomeView.state().live, h = forecast() ? Forecast.HOURS : DAY; // prévision affichée : les 6 heures qu'on regarde
@@ -245,7 +258,7 @@
   }
 
   // ---------- flux ----------
-  function setPrice(p) { price = p; App.emit('price', p); }
+  function setPrice(p) { price = p; wake(); App.emit('price', p); }
   function onCandle(k, closed, my) {
     if (my !== gen || syncing) return;
     if (live && k.time > live.time + Market.INTERVAL_MS[iv()] / 1000) { resync(my); return; } // coupure : historique exact
@@ -255,7 +268,7 @@
     series.update(bar(k));
     setPrice(k.close);
   }
-  function apply(list) { rows = list.slice(); live = rows[rows.length - 1]; series.setData(rows.map(bar)); setPrice(live.close); dirty = true; }
+  function apply(list) { rows = list.slice(); live = rows[rows.length - 1]; series.setData(rows.map(bar)); setPrice(live.close); stir(); }
   async function resync(my) {
     if (syncing) return;
     syncing = true;
@@ -306,16 +319,17 @@
   function setBox(on) {
     if (on && past) App.emit('trades-off');
     if (boxed === on && (!on || CLOSE[prefs.interval])) return;
-    boxed = on; dirty = true;
+    boxed = on; stir();
     if (on && !CLOSE[prefs.interval]) { prefs.interval = '1h'; App.save(); load(); } else view();
   }
 
   /** Bouton Prédiction allumé ou éteint : on cadre la suite du graphique (en 1 h si les bougies sont trop longues pour la voir). */
   function setForecast() {
     if (prefs.forecast && past) { App.emit('trades-off'); }
-    dirty = true;
+    stir();
     if (prefs.forecast && !CLOSE[prefs.interval]) { prefs.interval = '1h'; App.save(); load(); } else view();
     ChartView.refresh();
+    if (picked) readout(); // 6 h ou 24 h
   }
 
   /** Affiche des trades du Journal (list, et `only` : l'id du seul à cadrer), ou les retire (null). */
@@ -327,7 +341,7 @@
       const f = list.filter(x => !only || x.id === only), from = Math.min(...f.map(x => x.from)), to = Math.max(...f.map(x => x.to));
       past = { list, only, many: list.some(x => x.n > 1), from, to, iv: Journal.candleFor(from, to, now) };
     }
-    picked = null; dirty = true;
+    picked = null; stir();
     if (was === [iv(), count()].join() && rows.length) { readout(); view(); } else load();
     App.emit('chart');
   }
@@ -341,16 +355,16 @@
   }
   const at = q => { const m = map(); return m ? { x: m.x(Drawings.toIndex(m.rows, m.sec, q.t)), y: m.y(q.p) } : { x: null, y: null }; };
 
-  window.ChartView = { box: setBox, forecast: setForecast, past: () => !!past, trades: showTrades, map, at, price: () => price, refresh() { dirty = true; if (series) series.applyOptions({ autoscaleInfoProvider: autoscale }); }, sweep() { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) sweepAt = performance.now(); dirty = true; } };
+  window.ChartView = { paint: f => { paints.push(f); wake(); }, box: setBox, forecast: setForecast, past: () => !!past, trades: showTrades, map, at, price: () => price, refresh() { stir(); if (series) series.applyOptions({ autoscaleInfoProvider: autoscale }); }, sweep() { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) sweepAt = performance.now(); stir(); } };
 
   App.on('start', () => {
     create();
     $('intervals').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.v === iv()) return; if (past) past.iv = b.dataset.v; else { prefs.interval = b.dataset.v; App.save(); } load(); });
     load();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { chart.applyOptions({ layout: { fontFamily: getComputedStyle(document.body).fontFamily } }); dirty = true; });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { chart.applyOptions({ layout: { fontFamily: getComputedStyle(document.body).fontFamily } }); stir(); });
   });
   App.on('symbol', load);
   App.on('theme', () => { if (chart) colors(); });
-  App.on('home', () => { if (series) ChartView.refresh(); });
-  I18n.onChange(() => { if (chart) { locale(); readout(); dirty = true; } });
+  App.on('home', () => { if (series) { ChartView.refresh(); if (picked) readout(); } }); // la chance au prix touché suit le marché
+  I18n.onChange(() => { if (chart) { locale(); readout(); stir(); } });
 })();

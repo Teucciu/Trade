@@ -1,6 +1,6 @@
 /*
  * Bougies terminées gardées sur l'appareil (IndexedDB) : à l'ouverture, seules les heures manquantes sont demandées à OKX.
- * Rien d'autre n'est gardé ici. Mémoire vide, illisible ou en désaccord avec OKX : tout est relu, comme avant.
+ * memo : petite mémoire pour un calcul long à refaire (les zones des heures passées, feed.js). Mémoire vide, illisible ou en désaccord avec OKX : tout est relu, comme avant.
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory(require('./okx.js'));
@@ -57,7 +57,12 @@
       write(key, joined ? c.from : list[0].time * 1000, joined ? c.list.concat(closed(list).filter(k => k.time > end(c.list).time)) : closed(list));
       return list;
     });
-    return { history, recent };
+    /** Résultat gardé sous un nom, tant que `v` (ce qui l'a calculé) ne change pas ; null sinon. */
+    const memo = {
+      get: async (key, v) => { try { const x = await db.get(key); return x && x.v === v ? x : null; } catch (e) { return null; } },
+      set: (key, v, x) => Promise.resolve().then(() => db.set(key, Object.assign({}, x, { v }))).catch(() => {}),
+    };
+    return { history, recent, memo };
   }
 
   /** IndexedDB, avec un délai : sur iPhone, l'ouverture reste parfois sans réponse. */

@@ -107,16 +107,36 @@
   }
 
   const mode = () => Math.floor(nowSec() / H) + (App.cfg().allIn ? ' all' : ''); // une simulation par heure et par mode
-  /** Rebound.rule par morceaux, avec une pause entre chacun : même résultat, sans figer l'écran (2 s d'un seul bloc sinon). */
-  async function zones(h, daily, btc, c) {
-    const n = h.length, size = Math.max(150, Math.ceil(n / 40));
-    let out = null;
-    for (let a = Math.min(Rebound.WARM, n); a < n || !out; a += size) {
-      const part = Rebound.rule(h, daily, btc, c, i => i >= a && i < a + size);
-      if (!out) out = part;
-      else for (let i = a; i < Math.min(n, a + size); i++) { out[i] = part[i]; if (out.next) out.next[i] = part.next[i]; }
+  /**
+   * Rebound.rule par morceaux, avec une pause entre chacun : même résultat, sans figer l'écran (2 s d'un seul bloc sinon).
+   * want(i) : les seules heures voulues ; tick(out, heures) : après chaque morceau.
+   */
+  async function zones(h, daily, btc, c, want, tick) {
+    const list = [];
+    for (let i = Math.min(Rebound.WARM, h.length); i < h.length; i++) if (!want || want(i)) list.push(i);
+    const size = Math.max(150, Math.ceil(list.length / 40)), out = Rebound.rule(h, daily, btc, c, () => false);
+    for (let a = 0; a < list.length; a += size) {
+      const mine = new Set(list.slice(a, a + size)), part = Rebound.rule(h, daily, btc, c, i => mine.has(i));
+      for (const i of mine) { out[i] = part[i]; if (out.next) out.next[i] = part.next[i]; }
+      if (tick) tick(out, mine);
       await new Promise(ok => setTimeout(ok, 0));
     }
+    return out;
+  }
+  const ENGINE = '7633795142c7'; // empreinte du calcul des zones, écrite par scripts/version.js : s'il change, tout est refait
+  /** Zones depuis SIM_FROM. Une zone passée ne change plus : elle est gardée sur l'appareil, au fur et à mesure, et seules les heures nouvelles sont calculées. */
+  async function kept(sym, h, daily, btc, c) {
+    const key = 'zones ' + sym + (c.allIn ? ' all' : ''), old = await Past.memo.get(key, ENGINE), at = new Map();
+    if (old) old.time.forEach((x, i) => at.set(x, [old.out[i], old.next[i]]));
+    const last = h.length - 2, known = new Set(at.keys()); // les 2 dernières heures sont relues la fois suivante
+    let wrote = Date.now(), more = false;
+    const save = () => { if (more) Past.memo.set(key, ENGINE, { time: Float64Array.from(at.keys()), out: Float64Array.from(at.values(), x => x[0]), next: Float64Array.from(at.values(), x => x[1]) }); more = false; wrote = Date.now(); };
+    const out = await zones(h, daily, btc, c, i => !known.has(h[i].time), (o, hours) => {
+      for (const i of hours) if (i < last) { at.set(h[i].time, [o[i], o.next ? o.next[i] : NaN]); more = true; }
+      if (Date.now() - wrote > 1000) save(); // l'app est souvent refermée avant la fin
+    });
+    save();
+    for (let i = 0; i < h.length; i++) { const x = known.has(h[i].time) && at.get(h[i].time); if (x) { out[i] = x[0]; if (out.next) out.next[i] = x[1]; } }
     return out;
   }
   /** Heures terminées depuis SIM_FROM en prix USDC, et zones du mode choisi. */
@@ -126,7 +146,7 @@
     await history(sym);
     const btc = sym === BTC ? null : { h1: await history(BTC), daily: get(BTC).rawDaily };
     const h = sims[sym].hist.filter(k => k.time + H <= nowSec()), u = Pair.align(h, sims[sym].usdc, d.k);
-    return { sym, h1: u.h, lv: Pair.levels(await zones(h, d.rawDaily, btc, c), u.k) };
+    return { sym, h1: u.h, lv: Pair.levels(await kept(sym, h, d.rawDaily, btc, c), u.k) };
   }
   let both = null; // ALL IN : une seule position pour les deux cryptos, donc un seul calcul
   function allIn(key, c) {

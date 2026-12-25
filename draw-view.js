@@ -41,8 +41,6 @@
 
   // ---------- dessin ----------
   function paint() {
-    requestAnimationFrame(paint);
-    if ($('view-market').hidden || !window.ChartView) return;
     const w = canvas.clientWidth, h = canvas.clientHeight, dpr = window.devicePixelRatio || 1, m = ChartView.map();
     if (!w || !h) return;
     const key = m ? [w, h, m.w, m.h, m.x(0), m.x(100), m.price(0), m.price(100), m.rows.length, m.sec, App.prefs.symbol].join('|') : 'vide';
@@ -55,7 +53,7 @@
     ctx.lineJoin = ctx.lineCap = 'round'; ctx.textBaseline = 'middle';
     for (const d of list()) one(d, m, open && d.id === sel);
     if (draft) one(draft, m, true);
-    ctx.restore();
+    ctx.restore();    return true;
   }
   function one(d, m, on) {
     const c = App.colors().chart, q = d.pts.map(px), col = c[d.color];
@@ -216,7 +214,7 @@
     $('draw-bar').addEventListener('click', click);
     $('draw-bar').addEventListener('input', e => { if (e.target.id === 'dw-text') typed(e); });
     $('draw-bar').addEventListener('keydown', e => { if (e.target.id === 'dw-text' && e.key === 'Enter') e.target.blur(); });
-    build(); paint();
+    build(); ChartView.paint(paint);
   });
   App.on('symbol', () => { cancel(); sel = null; bar(); });
   App.on('theme', () => { if (canvas) build(); });
