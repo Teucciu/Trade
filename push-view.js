@@ -13,7 +13,8 @@
   const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
 
   const supported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && window.crypto && crypto.subtle;
-  const status = (key, cls) => { const p = $('push-status'); p.textContent = t(key); p.className = 'fine push-status ' + (cls || ''); };
+  let last = null;
+  const status = (key, cls) => { const p = $('push-status'); last = [key, cls]; p.textContent = t(key); p.className = 'fine push-status ' + (cls || ''); $('sv-push').textContent = t(cls === 'ok' ? 'sv.on' : 'sv.off2'); };
 
   async function keys() {
     try { const k = JSON.parse(localStorage.getItem(KEYS) || 'null'); if (k && k.pub && k.priv) return k; } catch (e) { /* nouvelles clés */ }
@@ -35,7 +36,7 @@
       const same = sub && sub.options && sub.options.applicationServerKey && b64u(sub.options.applicationServerKey) === k.pub;
       if (sub && !same) { await sub.unsubscribe(); sub = null; }
       if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: unb64u(k.pub) });
-      const code = JSON.stringify({ v: 1, sub: sub.toJSON(), pub: k.pub, priv: k.priv, lang: I18n.getLang() });
+      const code = JSON.stringify({ v: 1, sub: sub.toJSON(), pub: k.pub, priv: k.priv, lang: I18n.getLang(), allIn: !!App.prefs.allIn });
       $('push-code').value = code;
       $('push-box').hidden = false;
       status('push.ready', 'ok');
@@ -57,11 +58,12 @@
 
   App.on('start', () => {
     if (!$('push-on')) return;
-    $('push-link').href = SECRET_URL;
+    $('push-link').href = SECRET_URL; $('sv-push').textContent = t('sv.off2');
     $('push-on').addEventListener('click', enable);
     $('push-test').addEventListener('click', test);
     $('push-copy').addEventListener('click', e => copy(e.currentTarget));
     if (!supported()) status('push.unsupported', 'warn');
     else if (Notification.permission === 'granted') navigator.serviceWorker.ready.then(r => r.pushManager.getSubscription()).then(s => { if (s) status('push.on', 'ok'); }).catch(() => {});
   });
+  I18n.onChange(() => { if (last) status(...last); else if ($('sv-push')) $('sv-push').textContent = t('sv.off2'); });
 })();

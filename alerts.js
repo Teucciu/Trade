@@ -13,12 +13,15 @@
   const MOVE = 2;                                  // % : une zone déplacée de plus que ça mérite un nouvel ordre
   const COOL = { hit: 6 * 3600, zone: 8 * 3600 };  // pas deux fois la même alerte avant… (s)
 
-  /** d : { h1 (la dernière bougie est en cours), daily (terminées), price, btc : { h1, daily } pour une autre crypto } → { type, level, chance, price, dist } ou null (pas de zone). */
-  function signal(d) {
-    const s = Rebound.now(d.h1, d.daily, d.price, d.btc);
-    if (!s || !s.zone) return null;
-    const dist = (d.price / s.zone.price - 1) * 100;
-    return { type: dist <= NEAR ? 'hit' : 'zone', level: s.zone.price, chance: dist <= 0 ? s.now : s.zone.chance, price: d.price, dist };
+  /**
+   * d : { h1 (la dernière bougie est en cours), daily (terminées), price, btc : { h1, daily } pour une autre crypto } ; all : mode ALL IN
+   * (zone à 84 %, rien pendant une chute, comme dans l'app). → { type, level, chance, price, dist } ou null (pas de zone).
+   */
+  function signal(d, all) {
+    const s = Rebound.now(d.h1, d.daily, d.price, d.btc), z = s && (all ? !s.fall && s.sure : s.zone);
+    if (!z) return null;
+    const dist = (d.price / z.price - 1) * 100;
+    return { type: dist <= NEAR ? 'hit' : 'zone', level: z.price, chance: dist <= 0 ? s.now : z.chance, price: d.price, dist };
   }
 
   /** À envoyer ? À appeler à chaque passage, même sans zone (sig null). state est modifié. now en secondes. */

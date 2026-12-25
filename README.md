@@ -17,17 +17,19 @@ Les mises à jour arrivent toutes seules, à l'ouverture de l'app avec du résea
 | Onglet | Ce qu'on y trouve |
 |---|---|
 | **Marché** | Le prix, le verdict, « acheter maintenant ou attendre » avec la chance de chaque choix, le bouton **Analyser le marché**, le graphique, l'ordre à copier dans OKX, vos 3 paliers. |
-| **Stratégie** | La règle en 4 étapes, ses résultats depuis juillet 2020, un test sur les prix OKX, les mots de l'app, ce qui a été retiré et pourquoi. |
-| **Journal** | Le P&L jour par jour : l'app en simulation (vert) et vos trades (bleu). Ajout, import, suppression. Chance annoncée à chaque achat, comparée au résultat. |
-| **Réglages** | Capital par crypto, notifications, thème, couleurs, langue. |
+| **Stratégie** | Quatre volets : la règle, ses résultats depuis juillet 2020, un test sur les prix OKX, le lexique (avec ce qui a été retiré et pourquoi). |
+| **Journal** | Le P&L jour par jour : vos trades (bleu) et l'app en simulation (vert), en € et en % du capital. Ajout, import, suppression. Chance annoncée à chaque achat, comparée au résultat. |
+| **Réglages** | Capital, liaison iPhone et PC, notifications, apparence, langue, version installée. |
 
 **Graphique** : à droite des bougies, le *profil de rebond*. Plus la barre est longue, plus un rebond à ce prix est probable ;
 elle s'allume dans la zone, à partir de 80 %. Touchez un prix pour lire sa chance.
 
-**L'équipe** (carte repliée sous le verdict) : volumes anormaux, titres de presse, sens du marché, ordre du moment et objections du sceptique.
+**L'ordre posé** : touchez « Ordre posé » une fois l'ordre passé sur OKX. À chaque ouverture, l'app dit de le garder, de le déplacer, de l'annuler, ou de vérifier s'il a été exécuté.
+
+**L'équipe** (carte repliée sous les chances) : volumes anormaux, titres de presse, sens du marché, ordre du moment et objections du sceptique.
 Elle explique la décision, elle ne la change pas.
 
-**Analyser le marché** encadre les 6 dernières heures sur le graphique, avec la chance de rebond si on achète maintenant. Sous le graphique :
+**Analyser** encadre les 6 dernières heures sur le graphique, avec la chance de rebond si on achète maintenant. Sous le graphique :
 quoi faire, la chance en bas de cette zone, puis cinq points (tendance, momentum, agitation, acheteurs ou vendeurs, repli sur 24 h) avec
 les points de chance que chacun ajoute ou retire. Touchez un point pour le détail.
 
@@ -77,7 +79,10 @@ Site statique sans étape de build. `npm test` lance les tests.
 | `ladder.js` | Les 3 paliers, prix de vente |
 | `phase.js` | Stage 1 à 4, RSI, chasse aux stops |
 | `alerts.js`, `scripts/alerts.js` | Quand notifier, et envoi |
-| `okx.js`, `feed.js` | Prix OKX, bougies partagées, simulation |
+| `orders.js` | L'ordre posé : garder, monter, descendre, annuler, exécuté |
+| `okx.js`, `feed.js`, `past.js` | Prix OKX, bougies partagées, simulation, bougies terminées gardées sur l'appareil |
+| `sync.js`, `sync-view.js` | Liaison iPhone et PC par une note secrète GitHub |
+| `sw.js`, `scripts/version.js` | App hors ligne et mise à jour. **Après chaque modification : `node scripts/version.js vNN`** |
 | `journal.js`, `migrate.js`, `theme.js`, `i18n.js` | Journal, reprise des anciens réglages, couleurs, textes |
 | `*-view.js`, `app.js` | L'écran |
 | `proof.js` | Résultats longue durée (généré par `docs/recherche/scripts/rebond/preuve.js`) |

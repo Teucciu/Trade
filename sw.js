@@ -1,19 +1,66 @@
 /*
- * Service worker : l'app s'ouvre même sans réseau (interface en cache).
- * Stratégie « réseau d'abord » : chaque mise à jour publiée est prise dès
- * qu'il y a du réseau. Les données de marché (OKX) ne passent JAMAIS par le cache.
+ * Service worker : l'app s'ouvre tout de suite, même sans réseau, depuis une version complète gardée sur l'appareil.
+ * Une nouvelle version est téléchargée à part, fichier par fichier et vérifiée (empreintes ci-dessous) ; elle remplace l'ancienne d'un bloc,
+ * puis app.js recharge la page au bon moment. Les données de marché (OKX) ne passent JAMAIS par ce cache.
+ * Après toute modification d'un fichier : node scripts/version.js (les tests le vérifient).
  */
-const CACHE = 'zones-v49';
-const SHELL = [
-  './', 'index.html', 'style.css', 'manifest.webmanifest',
-  'vendor/lightweight-charts.standalone.production.js',
-  'vendor/archivo.woff2',
-  'i18n.js', 'okx.js', 'ladder.js', 'phase.js', 'model.js', 'evo.js', 'direct.js', 'drawings.js', 'rebound.js', 'desk.js', 'proof.js', 'patience.js', 'allin.js', 'journal.js', 'sync.js', 'theme.js', 'migrate.js', 'app.js', 'pair.js', 'feed.js', 'chart-view.js', 'draw-view.js', 'trades-view.js', 'home-view.js', 'desk-view.js', 'analysis-view.js', 'strategy-view.js', 'patience-view.js', 'journal-view.js', 'settings-view.js', 'push-view.js', 'sync-view.js',
-  'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
-];
+const VERSION = 'v50';
+const FILES = {
+  'index.html': 'deaaa93cf592',
+  'style.css': 'fd50cfbedbc7',
+  'manifest.webmanifest': '47c996de216c',
+  'vendor/archivo.woff2': 'e3a28eade21a',
+  'vendor/lightweight-charts.standalone.production.js': 'c7dda807d662',
+  'i18n.js': '49035627b854',
+  'okx.js': '6d49f226e69b',
+  'past.js': '915ec3004a0e',
+  'ladder.js': 'c55b7d5c94c8',
+  'phase.js': '8c49bc251f91',
+  'model.js': 'f9ffdb5faa88',
+  'evo.js': '9c4b7ea96e7d',
+  'direct.js': '3487305d1f08',
+  'drawings.js': '3be5fa529ca9',
+  'rebound.js': 'f47413a0ab38',
+  'orders.js': '051f05eddc9d',
+  'desk.js': 'c75274daa959',
+  'proof.js': 'aa37caa86dde',
+  'patience.js': '15c84bc149bc',
+  'allin.js': '4c5de773a7a2',
+  'journal.js': 'da1047b1c23e',
+  'sync.js': 'e9b49ebf6557',
+  'theme.js': 'ca699c484e1a',
+  'migrate.js': 'cbf9b9084f11',
+  'app.js': '65d9cdedd8d9',
+  'pair.js': '3d30b0d86554',
+  'feed.js': 'bb792546a353',
+  'chart-view.js': '94ac748efd6c',
+  'draw-view.js': 'd21935353fcf',
+  'trades-view.js': '62e0ba554d57',
+  'home-view.js': '5764a24ea8e4',
+  'desk-view.js': '255d95563bef',
+  'analysis-view.js': 'b566805a5ffd',
+  'strategy-view.js': '9eb5a19dd50d',
+  'patience-view.js': '176f5000a8e5',
+  'journal-view.js': '6ced21e04584',
+  'settings-view.js': 'c5e981abdb8d',
+  'push-view.js': 'cdb842f05b31',
+  'sync-view.js': '9e2db1cf3c1d',
+  'icons/icon-180.png': 'e1f748966748',
+  'icons/icon-192.png': '6acc9ce226ad',
+  'icons/icon-512.png': '3aaa48c000df',
+};
+const CACHE = 'zones-' + VERSION + '-' + Object.values(FILES).join('').replace(/(..).{10}/g, '$1');
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 
+/** Télécharge un fichier et vérifie son empreinte ; un fichier encore ancien sur le serveur fait échouer l'installation : elle sera refaite plus tard. */
+async function take(cache, name) {
+  const res = await fetch(new Request(name, { cache: 'reload' }));
+  if (!res.ok) throw new Error(name);
+  if (hex(await crypto.subtle.digest('SHA-256', await res.clone().arrayBuffer())).slice(0, 12) !== FILES[name]) throw new Error('ancien : ' + name);
+  await cache.put(name, res);
+}
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(Object.keys(FILES).map(f => take(c, f)))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -25,14 +72,10 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return; // OKX : pas touché
-  e.respondWith(
-    fetch(e.request)
-      .then(res => {
-        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
-        return res;
-      })
-      .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('index.html')))
-  );
+  e.respondWith(caches.open(CACHE).then(async c => {
+    const kept = await c.match(e.request.mode === 'navigate' ? 'index.html' : e.request, { ignoreSearch: true });
+    return kept || fetch(e.request);
+  }));
 });
 
 // notifications envoyées par le serveur (GitHub Actions, scripts/alerts.js), même app fermée

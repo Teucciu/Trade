@@ -13,6 +13,7 @@ function boot() {
     Market: { model: s => s.replace('USDT', '-USDT'), fetchCandles: async (s, iv, n) => { calls.candles++; return mk(n, iv === '1d' ? 86400 : H); }, fetchHistory: async () => { calls.history++; return { candles: mk(1600, H) }; } },
     Rebound: require('../rebound.js'), Phase: require('../phase.js'), Pair: require('../pair.js'),
   };
+  ctx.Past = { recent: (...a) => ctx.Market.fetchCandles(...a), history: async (...a) => (await ctx.Market.fetchHistory(...a)).candles };
   ctx.window = ctx;
   vm.runInNewContext(fs.readFileSync(__dirname + '/../feed.js', 'utf8'), ctx);
   // comme home-view.js : chaque mise à jour relance la simulation

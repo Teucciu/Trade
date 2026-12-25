@@ -1,0 +1,17 @@
+ORDRE POSÉ : QUAND LE GARDER, QUAND LE DÉPLACER (25 déc. 2026)
+==============================================================
+
+Question : la zone bouge avec le marché. Faut-il déplacer l'ordre à chaque fois ?
+Mesure : compte ALL IN, 5 regards par jour (8 h, 12 h, 16 h, 20 h, 24 h) ou un par heure, oublis et retards compris,
+bougies de 5 minutes, choix sur 2020-2022, jugement sur 2023-2026. Scripts : scripts/ordre/ (o1.py à o3.py).
+
+1. Garder l'ordre tant que sa chance reste à 4 points de la cible (80 à 88 % en ALL IN, 76 à 84 % en 3 paliers) :
+   même gain, trois fois moins de gestes.
+   - 5 regards par jour : 54 -> 18 déplacements par mois, gain égal.
+   - un regard par heure : 253 -> 26 déplacements par mois, +3 262 -> +3 504 euros par an.
+2. Ne jamais remonter l'ordre (le poser et l'oublier) : environ un tiers des gains en moins.
+3. L'ordre passe sur l'autre crypto seulement s'il n'est plus bon là où il est.
+
+Dans l'app : orders.js. « Ordre posé » note le prix ; à chaque ouverture, l'app dit de le garder, de le monter, de le
+descendre, de l'annuler, ou qu'il a sans doute été exécuté (le plus bas depuis la pose est descendu jusqu'au prix).
+Vérification de la carte : scripts/ordre/carte.js (29 contrôles), ouverture et mise à jour : scripts/ordre/ouverture.js (7).

@@ -32,11 +32,11 @@
   function model(s) {
     const d = Feed.get(App.prefs.symbol), v = s.verdict, c = App.cfg(), held = !!s.mine.length;
     const w = Desk.wake(d.h1, d.daily, now()), k = Desk.scan(d.h1, now()), stuck = Math.round(Rebound.stuck(s.rb.now)), need = Rebound.need(c);
-    const sold = held && s.slots.some(x => x.kind === 'held' && !x.free && s.price >= x.sell), kind = held ? (sold ? 'sell' : 'hold') : s.away ? 'pass' : v.kind === 'buy' ? 'buy' : v.kind === 'order' ? 'wait' : 'pass';
-    const say = { buy: t('dk.buy'), wait: t('dk.wait'), pass: t('dk.pass'), hold: t('dk.hold'), sell: t('dk.sell') }[kind];
+    const sold = held && s.slots.some(x => x.kind === 'held' && !x.free && s.price >= x.sell), o = s.order, kind = held ? (sold ? 'sell' : 'hold') : s.away ? 'pass' : o && o.state === 'hit' ? 'check' : v.kind === 'buy' ? 'buy' : v.kind === 'order' ? 'wait' : 'pass';
+    const say = { buy: t('dk.buy'), wait: t('dk.wait'), pass: t('dk.pass'), hold: t('dk.hold'), sell: t('dk.sell'), check: t('dk.check') }[kind];
     const ds = held ? [] : Desk.doubts({ kind: v.kind, now: s.rb.now, need, stuck, held, away: s.away });
     const why = { held: () => t('dk.noHeld', { c: App.coin(s.away || App.prefs.symbol) }), fall: () => t('dk.noFall', { p: App.price(v.low), u: App.date(v.until) }), chance: () => t('dk.noChance', { c: Math.floor(s.rb.now), m: need }), zone: () => t('dk.noZone'), stuck: () => t('dk.noStuck', { b: stuck }) };
-    const next = s.slots.find(x => x.next && !x.wait), mine = s.slots.filter(x => x.kind === 'held').sort((a, b) => a.sell - b.sell)[0], order = held ? mine && { b: mine.entry, s: mine.sell } : next && { b: next.buy, s: next.sell };
+    const next = s.slots.find(x => x.next && !x.wait), mine = s.slots.filter(x => x.kind === 'held').sort((a, b) => a.sell - b.sell)[0], order = held ? mine && { b: mine.entry, s: mine.sell } : o && (o.state === 'keep' || o.state === 'hit') ? { b: o.price, s: Ladder.sellPrice(c, o.price) } : next && { b: next.buy, s: next.sell };
     const p = press[App.coin()] || {}, no = held ? t('dk.noneHeld') : ds.length ? t(ds.length > 1 ? 'dk.noN' : 'dk.no1', { n: ds.length }) : t('dk.none');
     const scan = k ? times(k.hour) + ' ' + t(k.odd ? 'dk.volOdd' : k.hour >= 2 ? 'dk.volHigh' : k.hour < 0.5 ? 'dk.volLow' : 'dk.volOk') : '—', way = w ? t(w.on ? 'dk.up' : 'dk.coin') : '—';
     const rows = [

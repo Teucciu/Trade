@@ -14,7 +14,7 @@
   if (!link || typeof link.token !== 'string') link = null;
 
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(link)); } catch (e) { /* stockage indisponible */ } };
-  const mine = () => Sync.snapshot({ journal: prefs.journal, held: prefs.held, capital: prefs.capital, allIn: !!prefs.allIn });
+  const mine = () => Sync.snapshot({ journal: prefs.journal, held: prefs.held, capital: prefs.capital, allIn: !!prefs.allIn, orders: prefs.orders });
 
   async function api(token, method, path, body) {
     const c = new AbortController(), stop = setTimeout(() => c.abort(), 15000);
@@ -46,6 +46,7 @@
     const old = new Map(prefs.journal.concat(...App.SYMBOLS.map(s => App.held(s))).map(x => [x.id, x])), same = x => Object.assign(old.get(x.id) || {}, x);
     prefs.journal = m.journal.map(same);
     for (const s of App.SYMBOLS) prefs.held[s] = m.held[s].map(same);
+    prefs.orders = Object.assign({}, m.orders);
     const cfg = m.capital !== was.capital || m.allIn !== was.allIn;
     if (m.capital > 0) prefs.capital = m.capital;
     prefs.allIn = m.allIn;
@@ -93,6 +94,7 @@
   function render() {
     if (!$('sync')) return;
     $('sync-off').hidden = !!link; $('sync-on').hidden = !link;
+    $('sv-sync').textContent = t(!link ? 'sv.off' : state[1] === 'warn' && state[0] !== 'sy.work' ? 'sv.check' : 'sv.linked');
     const p = $('sync-status'), k = state[0];
     p.textContent = k === 'sy.ok' ? t(k, { d: new Date(link ? link.at : Date.now()).toLocaleTimeString(I18n.locale(), { hour: '2-digit', minute: '2-digit' }) }) : k ? t(k) : '';
     p.className = 'fine push-status ' + state[1];

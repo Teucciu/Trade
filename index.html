@@ -23,6 +23,11 @@
     <button type="button" data-v="BTCUSDT">BTC</button>
     <button type="button" data-v="ETHUSDT">ETH</button>
   </div>
+  <div class="seg" id="jr-scope" role="group" data-i18n-aria="top.asset">
+    <button type="button" data-v="all" data-i18n="jr.all"></button>
+    <button type="button" data-v="BTCUSDT">BTC</button>
+    <button type="button" data-v="ETHUSDT">ETH</button>
+  </div>
   <nav class="tabbar" id="tabs">
     <button type="button" data-tab="market"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5l7 13 4-7 3 3 4-6"/></svg><span data-i18n="tab.market"></span></button>
     <button type="button" data-tab="strategy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v4h5v4h5v4"/></svg><span data-i18n="tab.strategy"></span></button>
@@ -32,26 +37,23 @@
 </header>
 
 <main>
-  <!-- Marché -->
+  <!-- Marché : la décision, le graphique, puis le pourquoi -->
   <section id="view-market" class="view">
     <div class="market">
       <div class="lead">
         <div class="quote">
-          <p id="price" class="price">—</p>
-          <p class="under"><span id="price-sub"></span><span id="chg"></span><i id="status" class="status" role="img"></i></p>
+          <div>
+            <p id="price" class="price">—</p>
+            <p class="under"><i id="status" class="status" role="img"></i><span id="price-sub"></span><span id="chg"></span></p>
+          </div>
+          <button type="button" id="allin" role="switch" aria-checked="false"><i aria-hidden="true"></i>ALL IN</button>
         </div>
-        <div class="mode">
-          <button type="button" id="allin" role="switch" aria-checked="false" aria-describedby="allin-note"><i aria-hidden="true"></i>ALL IN</button>
-          <button type="button" id="add-pos" class="mini" data-i18n="pos.add"></button>
-        </div>
-        <p id="allin-note" class="fine" hidden></p>
-        <div id="verdict" class="verdict" aria-live="polite"><h1 id="v-title"></h1><p id="v-sub"></p></div>
-        <section id="choice" data-i18n-aria="ci.lead" hidden></section>
-        <section id="desk" data-i18n-aria="dk.title" hidden></section>
-        <section id="patience" hidden></section>
-        <button type="button" id="analyse" class="primary wide" data-i18n="analyse"></button>
         <p id="offline" class="error" data-i18n="offline" hidden></p>
-        <p id="install-hint" class="fine" data-i18n="install.hint" hidden></p>
+        <div id="verdict" class="verdict" aria-live="polite"><h1 id="v-title"></h1><p id="v-sub"></p></div>
+        <button type="button" id="nearer" hidden></button>
+        <section id="order" class="card" hidden></section>
+        <section id="ladder" class="card" hidden><h2 id="st-title"></h2><ol id="steps"></ol><div id="hold"></div><button type="button" class="text" id="to-widget" data-i18n="st.widget"></button></section>
+        <button type="button" id="add-pos" class="text" data-i18n="pos.add"></button>
       </div>
       <div class="chart-col">
         <section id="trades" hidden></section>
@@ -70,48 +72,65 @@
             <button type="button" data-v="1d" data-i18n="iv.1d"></button>
           </div>
           <button type="button" id="dw-open" class="line"></button>
+          <button type="button" id="analyse" class="line" data-i18n="analyse"></button>
         </div>
         <div id="draw-bar" hidden></div>
         <section id="analysis" aria-labelledby="an-title" hidden>
           <header><h2 id="an-title" tabindex="-1"></h2><button type="button" class="x" id="an-close" data-i18n-aria="close">×</button></header>
           <div id="an-body"></div>
         </section>
-        <p class="fine" data-i18n="ch.help"></p>
+        <details class="help"><summary data-i18n="ch.helpT"></summary><p data-i18n="ch.help"></p></details>
       </div>
-      <div class="act">
-        <section id="order" hidden></section>
-        <section id="ladder" hidden><h2 data-i18n="st.title"></h2><ol id="steps"></ol><button type="button" class="line" id="to-widget" data-i18n="st.widget"></button></section>
-        <button type="button" id="app-now"><b data-i18n="ap.title"></b><span id="app-text"></span></button>
+      <div class="why">
+        <section id="choice" hidden></section>
+        <section id="desk" data-i18n-aria="dk.title" hidden></section>
+        <section id="patience" hidden></section>
       </div>
     </div>
   </section>
 
-  <!-- Stratégie -->
+  <!-- Stratégie : quatre volets -->
   <section id="view-strategy" class="view" hidden>
     <div class="pane">
-      <h1 data-i18n="how.title"></h1>
-      <p id="st-lead"></p>
-      <ol class="how"><li id="st-how1"></li><li id="st-how2"></li><li id="st-how3"></li><li id="st-how4"></li></ol>
-      <p class="fine" id="st-order"></p>
-      <h2 data-i18n="pf.title"></h2>
-      <div id="proof"></div>
-      <h2 id="st-patience-h"></h2>
-      <div id="st-patience"></div>
-      <h2 data-i18n="bt.title"></h2>
-      <div class="seg" id="bt-period" role="group">
-        <button type="button" data-v="m" data-i18n="bt.m"></button>
-        <button type="button" data-v="6" data-i18n="bt.6"></button>
-        <button type="button" data-v="12" data-i18n="bt.12"></button>
-        <button type="button" data-v="30" data-i18n="bt.30"></button>
+      <div class="seg full" id="st-parts" role="group" data-i18n-aria="tab.strategy">
+        <button type="button" data-v="rule" data-i18n="sp.rule"></button>
+        <button type="button" data-v="proof" data-i18n="sp.proof"></button>
+        <button type="button" data-v="test" data-i18n="sp.test"></button>
+        <button type="button" data-v="words" data-i18n="sp.words"></button>
       </div>
-      <label id="bt-pick" class="pick" hidden><span data-i18n="bt.pick"></span><select id="bt-month"></select></label>
-      <button type="button" id="bt-run" class="line"></button>
-      <progress id="bt-bar" max="1" value="0" hidden></progress>
-      <div id="bt-out" aria-live="polite"></div>
-      <h2 data-i18n="w.title"></h2>
-      <div id="words" class="words"></div>
-      <h2 data-i18n="x.title"></h2>
-      <div id="gone" class="words"></div>
+      <section class="part" data-part="rule">
+        <h1 data-i18n="how.title"></h1>
+        <p id="st-lead"></p>
+        <ol class="how"><li id="st-how1"></li><li id="st-how2"></li><li id="st-how3"></li><li id="st-how4"></li></ol>
+        <h2 data-i18n="how.orderT"></h2>
+        <p id="st-order"></p>
+      </section>
+      <section class="part" data-part="proof" hidden>
+        <h1 data-i18n="pf.title"></h1>
+        <div id="proof"></div>
+        <h2 id="st-patience-h"></h2>
+        <div id="st-patience"></div>
+      </section>
+      <section class="part" data-part="test" hidden>
+        <h1 data-i18n="bt.title"></h1>
+        <p data-i18n="bt.lead"></p>
+        <div class="seg" id="bt-period" role="group">
+          <button type="button" data-v="m" data-i18n="bt.m"></button>
+          <button type="button" data-v="6" data-i18n="bt.6"></button>
+          <button type="button" data-v="12" data-i18n="bt.12"></button>
+          <button type="button" data-v="30" data-i18n="bt.30"></button>
+        </div>
+        <label id="bt-pick" class="pick" hidden><span data-i18n="bt.pick"></span><select id="bt-month"></select></label>
+        <button type="button" id="bt-run" class="primary wide"></button>
+        <progress id="bt-bar" max="1" value="0" hidden></progress>
+        <div id="bt-out" aria-live="polite"></div>
+      </section>
+      <section class="part" data-part="words" hidden>
+        <h1 data-i18n="w.title"></h1>
+        <div id="words" class="words"></div>
+        <h2 data-i18n="x.title"></h2>
+        <div id="gone" class="words"></div>
+      </section>
     </div>
   </section>
 
@@ -124,22 +143,11 @@
           <h1 id="jr-title"></h1>
           <button type="button" id="jr-next" data-i18n-aria="jr.next">›</button>
         </div>
-        <div class="seg" id="jr-scope" role="group" data-i18n-aria="top.asset">
-          <button type="button" data-v="all" data-i18n="jr.all"></button>
-          <button type="button" data-v="BTCUSDT">BTC</button>
-          <button type="button" data-v="ETHUSDT">ETH</button>
-        </div>
       </div>
       <div id="jr-totals" class="jr-totals"></div>
       <div id="jr-cal" class="jr-cal"></div>
       <p id="jr-status" class="fine" hidden></p>
       <section id="jr-day" hidden><h2 id="jr-day-title"></h2><ol id="jr-day-list" class="trades"></ol></section>
-      <section id="jr-cmp" hidden>
-        <h2 data-i18n="jr.cTitle"></h2>
-        <p class="fine" data-i18n="jr.cSub"></p>
-        <table class="cmp" id="jr-cmp-table"><thead><tr><th data-i18n="jr.cBand"></th><th data-i18n="jr.cN"></th><th data-i18n="jr.cSaid"></th><th data-i18n="jr.cGot"></th></tr></thead><tbody id="jr-cmp-body"></tbody></table>
-        <p id="jr-cmp-note" class="fine"></p>
-      </section>
       <div class="jr-head2">
         <h2 data-i18n="jr.mine"></h2>
         <span><button type="button" id="jr-imp" class="mini" data-i18n="jr.import"></button><button type="button" id="jr-add" class="mini" data-i18n="jr.add"></button></span>
@@ -165,20 +173,30 @@
         <div class="actions"><button type="button" id="jr-cancel" class="line" data-i18n="sp.cancel"></button><button type="submit" class="primary" data-i18n="sp.save"></button></div>
       </form>
       <ol id="jr-mine" class="trades"></ol>
+      <button type="button" id="jr-mine-all" class="line" hidden></button>
       <h2 data-i18n="jr.appTitle"></h2>
-      <p id="jr-sub" class="fine"></p>
       <ol id="jr-app-list" class="trades"></ol>
-      <p class="fine" data-i18n="jr.note"></p>
+      <section id="jr-cmp" hidden>
+        <h2 data-i18n="jr.cTitle"></h2>
+        <p class="fine" data-i18n="jr.cSub"></p>
+        <table class="cmp" id="jr-cmp-table"><thead><tr><th data-i18n="jr.cBand"></th><th data-i18n="jr.cN"></th><th data-i18n="jr.cSaid"></th><th data-i18n="jr.cGot"></th></tr></thead><tbody id="jr-cmp-body"></tbody></table>
+        <p id="jr-cmp-note" class="fine"></p>
+      </section>
+      <details class="help"><summary data-i18n="jr.helpT"></summary><p id="jr-sub"></p><p data-i18n="jr.note"></p></details>
     </div>
   </section>
 
-  <!-- Réglages -->
+  <!-- Réglages : une ligne par sujet, sa valeur à droite, le détail en l'ouvrant -->
   <section id="view-settings" class="view" hidden>
     <div class="pane settings">
       <h1 data-i18n="tab.settings"></h1>
-      <section class="group"><label><h2 data-i18n="set.capital"></h2><input id="capital" type="text" inputmode="numeric" autocomplete="off"></label><p id="capital-split" class="fine"></p></section>
-      <section class="group" id="sync">
-        <h2 data-i18n="sy.title"></h2>
+      <div class="rows">
+      <details class="row" id="set-capital"><summary><h2 data-i18n="set.capital"></h2><span class="val" id="sv-capital"></span></summary><div class="group">
+        <label><span id="capital-label" class="fine"></span><input id="capital" type="text" inputmode="numeric" autocomplete="off" aria-labelledby="capital-label"></label>
+        <p id="capital-split" class="fine"></p>
+        <p class="fine" data-i18n="set.growNote"></p>
+      </div></details>
+      <details class="row" id="sync"><summary><h2 data-i18n="sy.title"></h2><span class="val" id="sv-sync"></span></summary><div class="group">
         <p class="fine" data-i18n="sy.intro"></p>
         <div id="sync-off"><form id="sync-form" novalidate>
           <ol class="fine push-steps"><li data-i18n="sy.step1"></li><li data-i18n="sy.step2"></li><li data-i18n="sy.step3"></li></ol>
@@ -189,9 +207,8 @@
         </form></div>
         <p id="sync-status" class="fine push-status" role="status"></p>
         <div id="sync-on" hidden><button type="button" id="sync-stop" class="mini" data-i18n="sy.stop"></button></div>
-      </section>
-      <section class="group" id="push">
-        <h2 data-i18n="push.title"></h2>
+      </div></details>
+      <details class="row" id="push"><summary><h2 data-i18n="push.title"></h2><span class="val" id="sv-push"></span></summary><div class="group">
         <p class="fine" data-i18n="push.intro"></p>
         <div class="btns"><button type="button" id="push-on" class="line" data-i18n="push.on.btn"></button><button type="button" id="push-test" class="mini" data-i18n="push.test"></button></div>
         <p id="push-status" class="fine push-status"></p>
@@ -201,20 +218,23 @@
           <div class="btns"><button type="button" id="push-copy" class="line" data-i18n="push.copy"></button><a id="push-link" class="line" target="_blank" rel="noopener" data-i18n="push.open"></a></div>
           <p class="fine" data-i18n="push.privacy"></p>
         </div>
-      </section>
-      <section class="group"><h2 data-i18n="set.theme"></h2><div class="themes" id="themes" role="group" data-i18n-aria="set.theme"></div></section>
-      <section class="group"><h2 data-i18n="set.accent"></h2><div class="swatches" id="accents" role="group" data-i18n-aria="set.accent"></div></section>
-      <section class="group">
-        <h2 data-i18n="set.candles"></h2>
+      </div></details>
+      <details class="row" id="set-look"><summary><h2 data-i18n="set.look"></h2><span class="val" id="sv-look"></span></summary><div class="group">
+        <h3 data-i18n="set.theme"></h3><div class="themes" id="themes" role="group" data-i18n-aria="set.theme"></div>
+        <h3 data-i18n="set.accent"></h3><div class="swatches" id="accents" role="group" data-i18n-aria="set.accent"></div>
+        <h3 data-i18n="set.candles"></h3>
         <div class="candle-presets" id="candles" role="group" data-i18n-aria="set.candles"></div>
         <div class="row2 colors"><label class="color"><input type="color" id="up-color"><span data-i18n="set.up"></span></label><label class="color"><input type="color" id="down-color"><span data-i18n="set.down"></span></label></div>
         <button type="button" id="theme-reset" class="mini" data-i18n="set.reset"></button>
-      </section>
-      <section class="group">
-        <h2 data-i18n="set.lang"></h2>
-        <div class="seg" id="langs" role="group" data-i18n-aria="set.lang"><button type="button" data-v="fr">Français</button><button type="button" data-v="en">English</button></div>
-      </section>
-      <section class="group"><h2 data-i18n="set.about"></h2><p class="fine" data-i18n="set.aboutText"></p><p class="fine" data-i18n="disclaimer"></p><p class="fine"><a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a> Lightweight Charts™</p></section>
+      </div></details>
+      <div class="row flat"><h2 data-i18n="set.lang"></h2><div class="seg" id="langs" role="group" data-i18n-aria="set.lang"><button type="button" data-v="fr">Français</button><button type="button" data-v="en">English</button></div></div>
+      <details class="row" id="install-hint" hidden><summary><h2 data-i18n="install.title"></h2><span class="val" id="sv-install"></span></summary><div class="group">
+        <p class="fine" data-i18n="install.hint"></p>
+      </div></details>
+      <details class="row" id="set-about"><summary><h2 data-i18n="set.about"></h2><span class="val" id="sv-about"></span></summary><div class="group">
+        <p class="fine" data-i18n="set.aboutText"></p><p class="fine" data-i18n="disclaimer"></p><p class="fine"><a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a> Lightweight Charts™</p>
+      </div></details>
+      </div>
     </div>
   </section>
 </main>
@@ -230,6 +250,7 @@
     </div>
     <label id="f-time"><span data-i18n="f.time"></span><input name="time" type="datetime-local"></label>
     <p id="f-sell" class="f-sell" aria-live="polite" hidden></p>
+    <label id="f-grow" class="check" hidden><input type="checkbox" name="grow"><span id="f-grow-text"></span></label>
     <p id="f-error" class="error" hidden></p>
     <button type="submit" class="primary wide" data-i18n="sp.save"></button>
     <button type="button" id="f-delete" class="text" data-i18n="f.delete" hidden></button>
@@ -239,6 +260,7 @@
 <script src="vendor/lightweight-charts.standalone.production.js"></script>
 <script src="i18n.js"></script>
 <script src="okx.js"></script>
+<script src="past.js"></script>
 <script src="ladder.js"></script>
 <script src="phase.js"></script>
 <script src="model.js"></script>
@@ -246,6 +268,7 @@
 <script src="direct.js"></script>
 <script src="drawings.js"></script>
 <script src="rebound.js"></script>
+<script src="orders.js"></script>
 <script src="desk.js"></script>
 <script src="proof.js"></script>
 <script src="patience.js"></script>

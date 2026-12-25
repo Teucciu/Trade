@@ -21,6 +21,15 @@ test('signal : zone sous le prix, puis atteinte ; sans historique → rien', () 
   assert.equal(A.signal(Object.assign({}, m, { h1: m.h1.slice(-300) })), null);
 });
 
+test('signal en ALL IN : zone à 84 % (plus basse), jamais pendant une chute', () => {
+  const m = market(2), s = R.now(m.h1, m.daily, 100), one = A.signal(m), all = A.signal(m, true);
+  assert.ok(s.sure && !s.fall, 'le marché de test a une zone ALL IN');
+  assert.equal(all.level, s.sure.price); assert.ok(all.level < one.level && all.chance >= R.SURE);
+  const low = m.h1.map((k, i) => (i >= 755 ? Object.assign({}, k, { low: 80, close: 81 }) : k)), drop = m.daily.map(k => Object.assign({}, k, { close: 140, high: 143, low: 137, open: 140 }));
+  const d = { h1: low, daily: drop, price: 82 };
+  assert.ok(R.now(d.h1, d.daily, 82).fall, 'chute en cours'); assert.equal(A.signal(d, true), null);
+});
+
 test('shouldSend : nouvelle zone une fois, déplacement après 8 h, prix atteint, zone disparue puis revenue', () => {
   const st = {}, z = level => ({ type: 'zone', level }), h = level => ({ type: 'hit', level }), H = 3600;
   assert.equal(A.shouldSend(st, 'BTCUSDT', z(100), 0), true);

@@ -780,3 +780,23 @@ Aucun changement dans l'app. Détail : `docs/recherche/2026-12-25-echeance-et-ev
 - **App** : `desk.js` (calculs), `desk-view.js` (carte fermée par défaut sous le verdict). La décision reprend celle de `Rebound.verdict`, rien ne change dans l'achat ni la vente.
 - **Actus** : fichiers GDELT de Google Storage (l'API DOC répond 429 une fois sur deux), lus seulement quand on ouvre la ligne. Ouvrir la lecture sur « clic », jamais sur « toggle » : un redessin rouvre la ligne et la lecture tournerait en boucle.
 - **Test de la carte** : `node docs/recherche/scripts/equipe/carte.js <adresse>` (21 vérifications).
+
+## 53. Ordre posé, ouverture rapide, mise à jour toute seule (v50, 25 déc. 2026)
+
+**Demande** : améliorer tout l'écosystème de l'app. Détail : `docs/recherche/2026-12-25-ordre-pose.txt`, scripts `docs/recherche/scripts/ordre/`.
+
+- **Garder l'ordre tant que sa chance reste à 4 points de la cible** (`Orders.KEEP`, 80 à 88 % en ALL IN) : même gain, trois fois moins de gestes. Ne jamais remonter l'ordre fait perdre environ un tiers des gains.
+- **`orders.js`** (pur, testé) : `check` rend `hit`, `keep`, `up`, `down` ou `cancel`. ALL IN : un seul ordre pour les deux cryptos. Partagé entre iPhone et PC (`sync.js`, le dernier geste gagne).
+- **`past.js`** : les bougies terminées restent dans IndexedDB. 2e ouverture : 9 demandes à OKX au lieu de 44 à 55, simulation prête en 3 s au lieu de 8 à 10.
+- **`sw.js`** : tout vient du cache, version par version. L'empreinte de chaque fichier est vérifiée à l'installation : GitHub Pages peut servir un mélange d'ancien et de neuf pendant quelques minutes. **Après toute modification d'un fichier de l'app : `node scripts/version.js vNN`** (un test échoue sinon).
+- **Notifications serveur** : suivent le mode (`allIn` dans le code de l'app). Un code d'avant la v50 est traité en ALL IN.
+
+## 54. Objectif 10 à 15 % par mois, et app réorganisée (v50, 25 déc. 2026)
+
+**Demande** : gagner 10 à 15 % par mois, améliorer encore la précision, tout ranger. Détail : `docs/recherche/2026-12-25-objectif-mensuel.txt`, scripts `docs/recherche/scripts/objectif/`.
+
+- **Hors de portée en moyenne** : la règle fait environ +5 % par mois, un mois sur 5 ou 6 dépasse 10 %, 45 % des mois n'ont aucune vente. Plafond sans aucune longue attente : environ +7 %. Ne pas promettre plus.
+- **Rien de mieux trouvé** : autres cryptos, seuil qui baisse avec le temps, cible selon l'agitation, filtre ETH/BTC, robot toutes les 5 minutes (+0,2). Le levier est exclu : une position est descendue de 63 % avant de remonter.
+- **Seul vrai gain** : remettre chaque gain dans l'achat suivant (médiane à 12 mois +90 % contre +63 %). La vente propose donc de mettre le capital à jour (`prefs.grow`).
+- **Rangement** : Marché = prix, décision, ordre ou position, graphique, puis les chances, l'équipe et le rappel (sur ordinateur, tout à gauche et le graphique fixe à droite). Stratégie = quatre volets (Règle, Résultats, Tester, Lexique). Journal = vous d'abord, gain en % du capital, trades du mois. Réglages = une ligne par sujet avec sa valeur, et la version installée. Le choix BTC / ETH n'apparaît que là où il sert.
+- **À tenir** : un seul bouton plein par écran, les explications dans une ligne à déplier, rien de permanent qui ne change pas la décision du jour.

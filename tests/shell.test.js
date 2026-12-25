@@ -5,7 +5,8 @@ const path = require('node:path');
 
 test('hors ligne : chaque script de la page est dans le cache du service worker', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-  const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
+  const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8'), V = require('../scripts/version.js');
+  assert.equal(V.current(), V.block(), 'fichiers modifiés : lancez node scripts/version.js');
   const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
   assert.ok(scripts.length >= 8);
   for (const s of scripts) {

@@ -14,6 +14,7 @@
   const now = new Date();
   let year = now.getFullYear(), month = now.getMonth();
   let selected = null;       // jour ouvert (AAAA-MM-JJ)
+  let every = false;         // « Mes trades » : ceux du mois affiché, ou tous
   const eurStr = App.eur;
   const cls = x => (x > 0 ? 'pos' : x < 0 ? 'neg' : '');
   const scopeSyms = () => (prefs.jrScope === 'all' ? SYMS : [prefs.jrScope]);
@@ -100,15 +101,16 @@
     // totaux
     const tiles = $('jr-totals');
     tiles.textContent = '';
-    for (const [label, v, n, w, dd, src] of [[t('jr.app'), tot.app, tot.appN, tot.appWins, tot.appDays, 'app'], [t('jr.me'), tot.me, tot.meN, tot.meWins, tot.meDays, 'me']]) {
+    for (const [label, v, n, w, dd, src] of [[t('jr.me'), tot.me, tot.meN, tot.meWins, tot.meDays, 'me'], [t('jr.app'), tot.app, tot.appN, tot.appWins, tot.appDays, 'app']]) {
       const div = document.createElement('div');
       div.className = 'stat jr-' + src;
-      div.innerHTML = '<span class="lab"></span><b></b><span class="det"></span>';
+      div.innerHTML = '<span class="lab"></span><b></b><span class="rate"></span><span class="det"></span>';
+      div.querySelector('.rate').textContent = n ? t('jr.rate', { p: App.pct((v / App.cfg().totalEur) * 100) }) : '';
       div.querySelector('.lab').textContent = label;
       const b = div.querySelector('b');
       b.textContent = src === 'app' && loading && !n ? '…' : eurStr(v);
       b.className = cls(v);
-      div.querySelector('.det').textContent = n ? t(n === 1 ? 'jr.detail1' : 'jr.detail', { n, w: Math.round((w / n) * 100), days: t(dd === 1 ? 'jr.day1' : 'jr.days', { d: dd }) }) : (src === 'me' ? t('jr.noTrade') : t('jr.noTradeApp'));
+      div.querySelector('.det').textContent = n ? t(n === 1 ? 'jr.detail1' : 'jr.detail', { n, w: Math.round((w / n) * 100), days: t(dd === 1 ? 'jr.day1' : 'jr.days', { d: dd }) }) : src === 'me' ? t('jr.noTrade') : loading ? '' : t('jr.noTradeApp');
       tiles.appendChild(div);
     }
     const st = $('jr-status');
@@ -132,7 +134,7 @@
         b.className = 'jr-day' + (c.inMonth ? '' : ' out') + (c.key === todayKey ? ' today' : '') + (c.key === selected ? ' picked' : '');
         b.dataset.key = c.key;
         const d = days[c.key];
-        b.innerHTML = '<span class="n"></span><span class="a"></span><span class="m"></span>';
+        b.innerHTML = '<span class="n"></span><span class="m"></span><span class="a"></span>';
         b.querySelector('.n').textContent = c.day;
         if (c.inMonth && d) {
           if (d.appN) { const a = b.querySelector('.a'); a.textContent = eurStr(d.app).replace(' €', ''); a.classList.add(cls(d.app) || 'zero'); }
@@ -172,9 +174,9 @@
     if (!ol.children.length) { const li = document.createElement('li'); li.className = 'more'; li.textContent = scopeSyms().every(x => Feed.simState(x).res) ? t('jr.appNone') : t('jr.loading'); ol.appendChild(li); }
   }
 
-  function tradeLi(r) {
+  function tradeLi(r, who) {
     const cur = r.quote === 'EUR' ? '\u00a0€' : '';
-    const li = li4(`${App.coin(r.sym)} ${App.price(r.entry)} → ${App.price(r.exit)}${cur}`, `${eurStr(r.pnlEur)}  ${App.pct(r.pnlPct)}`, `${App.date(r.entryTime)} → ${App.date(r.exitTime)}`, t(r.source === 'app' ? 'jr.app' : 'jr.me'), r.source);
+    const li = li4(`${App.coin(r.sym)} ${App.price(r.entry)} → ${App.price(r.exit)}${cur}`, `${eurStr(r.pnlEur)}  ${App.pct(r.pnlPct)}`, `${App.date(r.entryTime)} → ${App.date(r.exitTime)}`, who ? t(r.source === 'app' ? 'jr.app' : 'jr.me') : '', r.source);
     li.children[1].classList.add(cls(r.pnlEur) || 'x');
     return withChance(li, r);
   }
@@ -188,7 +190,7 @@
     $('jr-day-title').textContent = new Date(y, m - 1, dd).toLocaleDateString(I18n.locale(), { weekday: 'long', day: 'numeric', month: 'long' });
     ol.textContent = '';
     if (!d) { const li = document.createElement('li'); li.className = 'more'; li.textContent = t('jr.dayEmpty'); ol.appendChild(li); return; }
-    for (const r of d.trades) ol.appendChild(tradeLi(r));
+    for (const r of d.trades) ol.appendChild(tradeLi(r, true));
   }
 
   function renderMine() {
@@ -197,8 +199,10 @@
     const mine = Journal.fromMine(prefs.journal.slice().sort((a, b) => b.sellTime - a.sellTime));
     const open = scopeSyms().flatMap(sym => App.held(sym).map(x => ({ sym, x })));
     for (const { sym, x } of open) ol.appendChild(withChance(li4(`${App.coin(sym)} ${App.price(x.entry)}`, t('jr.appOpen'), x.time ? t('jr.appSince', { d: App.date(x.time) }) : '', t('st.sell', { p: App.price(Ladder.sellPrice(App.cfg(), x.entry)) }), 'me'), x));
-    if (!mine.length && !open.length) { const li = document.createElement('li'); li.className = 'more'; li.textContent = t('jr.mineEmpty'); ol.appendChild(li); return; }
-    for (const r of mine) {
+    const inMonth = r => { const d = new Date(r.exitTime * 1000); return d.getFullYear() === year && d.getMonth() === month; }, list = every ? mine : mine.filter(inMonth), more = $('jr-mine-all');
+    more.hidden = !every && list.length === mine.length; more.textContent = t(every ? 'jr.mineMonth' : 'jr.mineAll', { n: mine.length });
+    if (!list.length && !open.length) { const li = document.createElement('li'); li.className = 'more'; li.textContent = t(mine.length ? 'jr.noTrade' : 'jr.mineEmpty'); ol.appendChild(li); return; }
+    for (const r of list) {
       const li = tradeLi(r);
       const del = document.createElement('button');
       del.type = 'button'; del.className = 'jr-del'; del.dataset.id = r.id; del.textContent = '×';
@@ -285,6 +289,7 @@
   }
 
   App.on('start', () => {
+    setTimeout(() => SYMS.forEach(s => Feed.sim(s)), 6000); // préparé d'avance, une fois Marché affiché : le Journal s'ouvre rempli
     $('jr-prev').addEventListener('click', () => { month--; if (month < 0) { month = 11; year--; } selected = null; refresh(); });
     $('jr-next').addEventListener('click', () => { month++; if (month > 11) { month = 0; year++; } selected = null; refresh(); });
     $('jr-scope').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; prefs.jrScope = b.dataset.v; App.save(); refresh(); });
@@ -297,6 +302,7 @@
       if (d) TradesView.show(b.dataset.key, d.trades);
       else if (selected) $('jr-day').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
+    $('jr-mine-all').addEventListener('click', () => { every = !every; render(); });
     $('jr-add').addEventListener('click', () => { $('jr-imp-form').hidden = true; openAdd(); });
     $('jr-imp').addEventListener('click', openImport);
     $('jr-imp-cancel').addEventListener('click', () => { $('jr-imp-form').hidden = true; });

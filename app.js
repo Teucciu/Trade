@@ -91,8 +91,28 @@
       prefs.tab = TABS.includes(tab) ? tab : 'market'; App.save();
       for (const k of TABS) $('view-' + k).hidden = prefs.tab !== k;
       $('tabs').querySelectorAll('button').forEach(b => (b.dataset.tab === prefs.tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
+      App.pickers();
       App.emit('tab', prefs.tab);
       window.scrollTo(0, 0);
+    },
+    /** Choix de la crypto en haut : seulement là où il change quelque chose. */
+    pickers() {
+      $('symbols').hidden = !(prefs.tab === 'market' || (prefs.tab === 'strategy' && !prefs.allIn));
+      $('jr-scope').hidden = prefs.tab !== 'journal';
+    },
+
+    /** Nouvelle version : cherchée à l'ouverture et au retour dans l'app (10 min au plus tôt), affichée à l'ouverture ou au retour, jamais pendant une saisie. */
+    update() {
+      const sw = navigator.serviceWorker, born = Date.now();
+      let reg = null, asked = born, known = !!sw.controller, waiting = false;
+      const swap = back => { if (waiting && (back || Date.now() - born < 15000) && !document.querySelector('dialog[open], #view-journal:not([hidden]) form:not([hidden])')) location.reload(); };
+      sw.addEventListener('controllerchange', () => { if (!known) { known = true; return; } waiting = true; swap(document.hidden); });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) return;
+        if (waiting) swap(true);
+        else if (reg && Date.now() - asked > 600e3) { asked = Date.now(); reg.update().catch(() => { /* hors ligne */ }); }
+      });
+      sw.register('sw.js').then(r => { reg = r; }).catch(() => { /* facultatif */ });
     },
 
     start() {
@@ -119,9 +139,10 @@
       // feuilles (dialog) : un appui en dehors ou sur la croix ferme
       document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }));
 
+      App.on('capital', App.pickers);
       App.emit('start');
       App.showTab(prefs.tab);
-      if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => { /* facultatif */ });
+      if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) App.update();
     },
   };
   window.App = App;

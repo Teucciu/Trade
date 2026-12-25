@@ -1,6 +1,6 @@
 /*
- * Stratégie : la règle en 3 étapes, ses résultats sur 6,5 ans (proof.js, calculés hors de l'app), un test à la demande sur
- * les prix OKX (une longue période ou un mois au choix), puis chaque mot expliqué simplement. Tout suit le mode : 3 paliers ou ALL IN.
+ * Stratégie, en quatre volets : la règle, ses résultats sur 6,5 ans (proof.js, calculés hors de l'app), un test à la demande sur
+ * les prix OKX (une longue période ou un mois au choix), et le lexique. Tout suit le mode : 3 paliers ou ALL IN.
  */
 (function () {
   'use strict';
@@ -10,7 +10,7 @@
   const PERIODS = { 6: 182, 12: 365, 30: 912 };
   const WORDS = ['zone', 'fall', 'chance', 'miss', 'stuck', 'live', 'palier', 'stage', 'mom', 'agit', 'flow', 'sweep'];
   const GONE = ['struct', 'sr', 'profile', 'ema', 'long', 'volume', 'updown', 'masters', 'famous', 'small', 'allin', 'trail', 'fut', 'coins', 'strats'];
-  let period = '6', month = '', result = null, busy = false;
+  let part = 'rule', period = '6', month = '', result = null, busy = false;
   const pad = n => String(n).padStart(2, '0'), name = v => { const [y, m] = v.split('-'); return new Date(+y, m - 1, 1).toLocaleDateString(I18n.locale(), { month: 'long', year: 'numeric' }); };
 
   /** Courbe : points = [{ x (0-1), y }], une ligne, zéro en repère. */
@@ -38,7 +38,7 @@
     box.append(g.firstChild, dl([
       [t('pf.sells'), App.num(AllIn.sells, 0)], [t('pf.median'), App.duration(AllIn.median * 3600)], [t('pf.d30'), AllIn.in720 + ' %'], [t('pf.long'), App.duration(AllIn.longest * 3600)],
       [t('pf.fullA'), AllIn.full + ' %'], [t('pf.worst'), App.eur(AllIn.worst * k), 'down'],
-    ]), el('h3', '', t('pf.cmp')), compare(w, ['rule', 'old', 'steps', 'hold'], k), el('p', 'fine', t('pf.noteA', { n: w.n })));
+    ]), el('h2', '', t('pf.monthT')), el('p', '', t('pf.month')), el('p', '', t('pf.again')), el('h2', '', t('pf.cmp')), compare(w, ['rule', 'old', 'steps', 'hold'], k), el('p', 'fine', t('pf.noteA', { n: w.n })));
   }
   function compare(w, keys, k) {
     const tb = el('table', 'cmp'); tb.innerHTML = `<thead><tr><th></th><th>${t('pf.mean')}</th><th>${t('pf.lose')}</th><th>${t('pf.bad')}</th></tr></thead>`;
@@ -60,7 +60,7 @@
       [t('pf.sells'), App.num(p.sells, 0)], [t('pf.median'), App.duration(p.median * 3600)], [t('pf.d30'), App.num(p.in720, 0) + ' %'], [t('pf.long'), App.duration(p.longest * 3600)],
       [t('pf.full'), p.full + ' %'], [t('pf.worst'), App.eur(p.worst * k), 'down'],
     ]));
-    box.append(el('h3', '', t('pf.cmp')), compare(w, ['zone', 'limit', 'classic', 'hold'], k), el('p', 'fine', t('pf.note')));
+    box.append(el('h2', '', t('pf.cmp')), compare(w, ['zone', 'limit', 'classic', 'hold'], k), el('p', 'fine', t('pf.note')));
   }
 
   const mkLast = d => (d.usdc.length ? d.usdc : d.h1).filter(Boolean).slice(-1).map(q => q.close)[0];
@@ -70,7 +70,7 @@
     const from = one ? +new Date(y, m - 1, 1) : Date.now() - PERIODS[period] * 864e5, to = one ? Math.min(Date.now(), +new Date(y, m, 1)) : Date.now();
     busy = true; result = null; $('bt-run').disabled = true; $('bt-out').textContent = ''; bar.hidden = false; bar.value = 0;
     try {
-      const warm = (Rebound.WARM + 2) * 3600e3, rows = async (s, iv, a, tick) => (await Market.fetchHistory(s, iv, a, tick, 60000, to)).candles;
+      const warm = (Rebound.WARM + 2) * 3600e3, rows = (s, iv, a, tick) => Past.history(s, iv, a, tick, 60000, to);
       const get = async (s, k) => ({
         h1: (await rows(Market.model(s), '1h', from - warm, x => { bar.value = ((k + x) / 2) * 0.9; })).filter(q => q.time * 1000 < to),
         daily: (await rows(Market.model(s), '1d', from - Rebound.DAILY * 864e5)).filter(q => (q.time + 86400) * 1000 <= to),
@@ -129,8 +129,15 @@
     fill('words', WORDS, 'w.'); fill('gone', GONE, 'x.');
   }
 
+  /** Un volet à la fois, pour ne pas tout faire défiler. */
+  function show(p) {
+    part = p; App.setSeg($('st-parts'), part);
+    document.querySelectorAll('#view-strategy .part').forEach(x => { x.hidden = x.dataset.part !== part; });
+  }
+
   function render() {
     if ($('view-strategy').hidden) return;
+    show(part);
     const c = App.cfg();
     const a = !!c.allIn, k = App.eur(c.totalEur, false), e = App.eur(Ladder.buyEur(c) * c.gainPct / 100), say = (id, s) => { $(id).textContent = s; };
     say('st-lead', t(a ? 'how.leadA' : 'how.lead'));
@@ -144,6 +151,7 @@
     renderProof(); renderTest(); renderWords();
   }
   App.on('start', () => {
+    $('st-parts').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { show(b.dataset.v); window.scrollTo(0, 0); } });
     $('bt-period').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; period = b.dataset.v; App.setSeg($('bt-period'), period); $('bt-pick').hidden = period !== 'm'; });
     $('bt-month').addEventListener('change', e => { month = e.target.value; });
     $('bt-run').addEventListener('click', test);

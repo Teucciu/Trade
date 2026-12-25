@@ -68,13 +68,14 @@
         if (btc && (!btc.h1 || !btc.daily)) throw new Error('btc');
         const day = Math.floor(nowSec() / 86400), old = [d.rawDaily, d.raw];
         if (!d.rawDaily || d.day !== day) {
-          const k = await Market.fetchCandles(Market.model(sym), '1d', Rebound.DAILY);
+          const k = await Past.recent(Market.model(sym), '1d', Rebound.DAILY);
           d.rawDaily = k.filter(x => x.time + 86400 <= nowSec());
           if (Math.floor(d.rawDaily[d.rawDaily.length - 1].time / 86400) === day - 1) d.day = day;
         }
         if (!fresh(d)) {
           const gap = d.h1 ? Math.ceil((nowSec() - d.h1[d.h1.length - 1].time) / H) + 2 : HOURS;
-          const [raw, usdc] = await Promise.all([Market.fetchCandles(Market.model(sym), '1h', Math.min(HOURS, Math.max(3, gap))), Market.fetchCandles(sym, '1h', d.h1 ? Math.min(HOURS, Math.max(3, gap)) : 3)]);
+          const ask = d.h1 ? Market.fetchCandles : Past.recent; // à l'ouverture : bougies gardées sur l'appareil, complétées
+          const [raw, usdc] = await Promise.all([ask(Market.model(sym), '1h', Math.min(HOURS, Math.max(3, gap))), ask(sym, '1h', d.h1 ? Math.min(HOURS, Math.max(3, gap)) : 60)]);
           d.raw = merge(d.raw, raw).slice(-HOURS);
           convert(d, usdc);
         } else if (old[0] !== d.rawDaily) convert(d);
@@ -101,7 +102,7 @@
   // bougies 1h depuis SIM_FROM (USDT pour le calcul, USDC pour les achats et les ventes), une seule demande à la fois par crypto
   function history(sym) {
     const s = (sims[sym] = sims[sym] || {});
-    if (!s.hist && !s.asking) s.asking = Promise.all([Market.fetchHistory(Market.model(sym), '1h', (SIM_FROM - (Rebound.WARM + 2) * H) * 1000, null, 60000), Market.fetchHistory(sym, '1h', SIM_FROM * 1000, null, 60000)]).then(r => { s.hist = r[0].candles; s.usdc = r[1].candles; }).finally(() => { s.asking = null; });
+    if (!s.hist && !s.asking) s.asking = Promise.all([Past.history(Market.model(sym), '1h', (SIM_FROM - (Rebound.WARM + 2) * H) * 1000, null, 60000), Past.history(sym, '1h', SIM_FROM * 1000, null, 60000)]).then(r => { s.hist = r[0]; s.usdc = r[1]; }).finally(() => { s.asking = null; });
     return Promise.resolve(s.asking).then(() => { s.usdc = merge(s.usdc, get(sym).usdc); return (s.hist = merge(s.hist, get(sym).raw || [])); });
   }
 

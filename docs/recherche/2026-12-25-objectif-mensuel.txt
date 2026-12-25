@@ -1,0 +1,36 @@
+OBJECTIF 10 À 15 % PAR MOIS : EST-CE POSSIBLE ? (25 déc. 2026)
+==============================================================
+
+Mesure : règle ALL IN de l'app (zone à 84 %, pas d'achat pendant une chute, vente à +2 % net, jamais à perte), BTC et ETH,
+bougies de 5 minutes, juillet 2020 à décembre 2026, 5 regards par jour. Scripts : scripts/objectif/ (m1.py à m6.py, ze.js).
+
+1. AUJOURD'HUI, MOIS PAR MOIS (mise fixe, gains encaissés)
+   moyenne +5 % ; médiane +2 % ; un mois sur 5 ou 6 à 10 % ou plus ; un sur 10 à 15 % ou plus ; 45 % des mois sans vente.
+   2,5 ventes par mois, capital placé 36 % du temps.
+   Achats revendus : 85 % en moins de 3 jours, 92 % en moins de 7, 96 % en moins de 30. Quelques longues attentes
+   (ETH de mai 2022 par exemple) prennent presque tout le temps bloqué.
+
+2. LE PLAFOND
+   Même si aucun achat n'attendait plus de 7 jours : environ +7,2 % par mois. 10 à 15 % en moyenne est hors de portée
+   de cette méthode, quel que soit le réglage.
+   Pire position : -63 % avant de remonter. Avec un levier de 2, le compte aurait été effacé.
+
+3. ESSAIS (gain moyen par mois, contre +5,4 à +5,45 pour la règle actuelle suivie de près)
+   - un regard par heure : +5,4 ; robot toutes les 5 minutes : +5,6.
+   - ajouter une des 16 autres cryptos testées, avec la même règle : +0,4 à +4,9, toujours moins bien.
+   - BTC seul +2,2 ; ETH seul +4,6 ; moitié-moitié +3,4.
+   - seuil qui baisse après des jours sans achat, cible selon l'agitation, ETH seulement si ETH/BTC tient (8 formes),
+     sans filtre de chute, seuil à 86 % : pareil ou moins bien.
+   - BTC à 80-82 % et ETH à 84 % : +0,3 en tout, mais rien depuis 2023. Non gardé.
+   - vente à +3 % : +0,3 à +0,5, mais les réglages voisins ne suivent pas. Non gardé.
+
+4. FIABILITÉ DANS LES ZONES (chance annoncée 84 %, avec le filtre)
+   BTC : 88 fois sur 100 en 2020-2022, 92 en 2023-2026. ETH : 86, puis 89.
+
+5. CE QUI AIDE VRAIMENT : REMETTRE LES GAINS EN JEU
+   Après 12 mois : la moitié des départs au-dessus de +90 % (contre +63 % avec une mise fixe), un sur dix sous +13 %,
+   6 % en perte. Après 24 mois : +206 % contre +111 %.
+   Dans l'app : la vente propose d'ajouter le gain au capital, case cochée par défaut (prefs.grow).
+
+Conclusion : modèle et règle inchangés. Limites : une seule histoire de 6 ans et demi, règle choisie en partie sur ces
+mêmes années, exécution supposée au prix de l'ordre.

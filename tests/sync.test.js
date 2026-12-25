@@ -94,3 +94,15 @@ test('note illisible ou abîmée : refusée, ou nettoyée', () => {
   const s = S.parse(JSON.stringify({ v: 1, journal: [tr('ok'), { id: 'x' }, tr('k', { sym: 'DOGE' }), tr('h', { note: { a: 1 } })], held: { BTCUSDT: [st('p'), { id: 'z', entry: -1 }] } }));
   assert.equal(names(s), 'h,ok'); assert.equal(s.journal[0].note, undefined); assert.equal(held(s), 'p');
 });
+
+test('ordre posé : partagé, et le dernier geste gagne (pose, déplacement, annulation)', () => {
+  const c = {}, a = device(P()), b = device(P());
+  a.p.orders = { BTCUSDT: { price: 45288.5, time: 100 } };
+  a.sync(c, 101); b.sync(c, 102);
+  assert.deepEqual(b.p.orders, { BTCUSDT: { price: 45288.5, time: 100 } });
+  b.p.orders = { BTCUSDT: { price: 0, time: 200 }, ETHUSDT: { price: 1434.45, time: 200, dip: true } };
+  b.sync(c, 201); a.sync(c, 202);
+  assert.deepEqual(a.p.orders, b.p.orders);
+  assert.equal(S.text(a.p), S.text(b.p));
+  assert.deepEqual(S.snapshot({ orders: { BTCUSDT: { price: 'x', time: 1 }, DOGE: { price: 1, time: 1 } } }).orders, {});
+});

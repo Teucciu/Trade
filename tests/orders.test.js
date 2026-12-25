@@ -1,0 +1,66 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const O = require('../orders.js');
+const R = require('../rebound.js');
+const H = 3600, D = 86400, T = 1.7e9 - (1.7e9 % D);
+
+// marché agité, comme dans alerts.test.js : une vraie note de rebond
+const daily = Array.from({ length: 600 }, (_, i) => { const p = 100 + 6 * Math.sin(i / 3); return { time: T - (600 - i) * D, open: p, high: p + 3, low: p - 3, close: p, volume: 24 }; });
+const h1 = Array.from({ length: 760 }, (_, i) => ({ time: T - (759 - i) * H, open: 100, high: 102, low: 98, close: 100, volume: 1 }));
+const rb = R.now(h1, daily, 100), at = c => R.zone(rb.f, c).price, now = T + 1800;
+const base = { rb, need: 85, target: at(85), fall: null, h1, usdc: [], price: 100, now };
+const st = (price, o) => O.check(O.place(price, now - 60, 98), Object.assign({}, base, o)).state; // chances du marché du test : 78 % au prix actuel, 94 % à −10 %
+
+test('garder à 4 points autour du but, sinon descendre ou monter', () => {
+  assert.ok(R.chance(rb.f, 99.9) < 81 && R.chance(rb.f, 91) > 90, 'le marché du test couvre la fourchette');
+  for (const c of [81.5, 85, 88.5]) assert.equal(st(at(c) * 1.0001), 'keep', c);
+  assert.equal(st(99.5), 'down');
+  assert.equal(st(91), 'up');
+  assert.equal(st(91, { target: null }), 'keep', 'pas de nouvelle zone : rien à déplacer');
+});
+
+test('annuler : chute en cours, ou plus aucune zone', () => {
+  assert.equal(st(at(85), { fall: { low: 90 } }), 'cancel');
+  assert.equal(st(99.9, { target: null }), 'cancel');
+  assert.equal(st(99.9, { target: 99.95 }), 'cancel', 'jamais « descendre » vers un prix plus haut');
+});
+
+test('palier suivant : au moins 2 % sous le précédent', () => {
+  const p = at(85);
+  assert.equal(st(p, { cap: p * 1.01 }), 'keep');
+  assert.equal(st(p, { cap: p * 0.99, target: p * 0.99 }), 'down');
+});
+
+test('ordre sûrement passé : bougie, prix en direct, vrais prix USDC', () => {
+  const o = { price: 97, time: T - 5 * H + 60 }, k = h1.map(x => Object.assign({}, x));
+  assert.equal(O.touched(o, k, [], 100, now), null);
+  k[757].low = 96.9;
+  assert.equal(O.touched(o, k, [], 100, now), k[757].time);
+  assert.equal(O.touched(o, k, [{ time: k[757].time, low: 97.05 }], 100, now), null);
+  assert.equal(O.touched(o, h1, [], 97, now), now);
+  k[700].low = 90; k[757].low = 98;
+  assert.equal(O.touched(o, k, [], 100, now), null, 'avant l\'ordre : ne compte pas');
+  assert.equal(O.check(o, Object.assign({}, base, { price: 96 })).state, 'hit');
+});
+
+test('bougie de la pose : ne compte pas si le prix y était déjà passé sous l\'ordre', () => {
+  const k = h1.map(x => Object.assign({}, x)); k[759].low = 95;
+  assert.equal(O.touched(O.place(97, now, 95), k, [], 100, now), null);
+  assert.equal(O.touched(O.place(97, now, 98), k, [], 100, now), now);
+});
+
+test('actif : consommé par un achat plus récent, ici ou dans le Journal', () => {
+  const o = O.place(97, 1000, 99);
+  assert.deepEqual(O.active(o, [], []), { price: 97, time: 1000 });
+  assert.ok(O.active(o, [{ time: 900 }], [{ buyTime: 900 }]));
+  assert.equal(O.active(o, [{ time: 1000 }], []), null);
+  assert.equal(O.active(o, [], [{ buyTime: 1200 }]), null);
+  for (const bad of [null, undefined, {}, { price: 'x', time: 1 }, { price: 5 }, O.cancel(1000)]) assert.equal(O.active(bad, [], []), null);
+});
+
+test('deux appareils : le plus récent gagne, dans les deux sens', () => {
+  const a = O.place(97, 1000, 99), b = O.cancel(2000);
+  assert.deepEqual(O.newest(a, b), b); assert.deepEqual(O.newest(b, a), b);
+  assert.deepEqual(O.newest(a, null), a); assert.equal(O.newest(null, null), null);
+  assert.deepEqual(O.newest(a, { price: 98, time: 1000 }), O.newest({ price: 98, time: 1000 }, a));
+});

@@ -16,14 +16,16 @@
       theme: Object.assign({}, Theme.DEFAULT, isObj(p.theme) ? p.theme : {}),
       eur: isObj(p.eur) && p.eur.rate > 0 ? p.eur : null,
       journal: Array.isArray(p.journal) ? p.journal : [],
-      held: {},
+      held: {}, orders: {},
     };
     const old = isObj(p.ladder) ? p.ladder : {};
     if (p.v === 23) {
       out.capital = Ladder.normalize({ totalEur: p.capital }).totalEur;
       for (const s of SYMS) out.held[s] = isObj(p.held) && Array.isArray(p.held[s]) ? p.held[s] : [];
+      if (isObj(p.orders)) for (const s of SYMS) if (isObj(p.orders[s])) out.orders[s] = p.orders[s]; // ordres posés (orders.js les vérifie)
       if (p.jrScope) out.jrScope = p.jrScope;
       if (p.allIn === true) out.allIn = true;
+      if (p.grow === false) out.grow = false; // gains ajoutés au capital à chaque vente, sauf refus (home-view.js)
       if (p.patience > 0) out.patience = p.patience; // dernier « Compris » du rappel (patience-view.js)
       return out;
     }

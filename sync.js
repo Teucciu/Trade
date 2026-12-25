@@ -7,7 +7,7 @@
 (function (root) {
   'use strict';
   const node = typeof module !== 'undefined' && module.exports;
-  const Journal = node ? require('./journal.js') : root.Journal;
+  const Journal = node ? require('./journal.js') : root.Journal, Orders = node ? require('./orders.js') : root.Orders;
   const SYMS = ['BTCUSDT', 'ETHUSDT'], V = 1;
   const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
   const near = (a, b, tol) => Math.abs(a / b - 1) < tol;
@@ -27,8 +27,9 @@
   /** Ce qui est partagé, tiré des réglages de l'app (ou d'une note lue : tout y est vérifié). */
   function snapshot(p) {
     p = isObj(p) ? p : {};
-    const held = isObj(p.held) ? p.held : {}, s = { v: V, journal: tidy(p.journal, okTrade), held: {}, capital: p.capital > 0 ? p.capital : null, allIn: p.allIn === true, marks: {} };
+    const held = isObj(p.held) ? p.held : {}, s = { v: V, journal: tidy(p.journal, okTrade), held: {}, capital: p.capital > 0 ? p.capital : null, allIn: p.allIn === true, orders: {}, marks: {} };
     for (const k of SYMS) s.held[k] = tidy(held[k], okStep);
+    if (isObj(p.orders)) for (const k of SYMS) { const o = Orders.tidy(p.orders[k]); if (o) s.orders[k] = o; }
     if (isObj(p.marks)) for (const k of Object.keys(p.marks).sort()) if (Number.isFinite(p.marks[k])) s.marks[k] = p.marks[k];
     return s;
   }
@@ -71,13 +72,14 @@
       }
       return [...map.values()].filter(x => !gone(x.id)).sort(byId);
     }
-    const out = { v: V, journal: join(mine.journal, t.journal, sameTrade), held: {}, capital: null, allIn: false, marks: {} };
+    const out = { v: V, journal: join(mine.journal, t.journal, sameTrade), held: {}, capital: null, allIn: false, orders: {}, marks: {} };
     // position encore ouverte sur un appareil, déjà vendue dans le Journal de l'autre : elle est fermée
     const close = (held, list) => { for (const { trade, step } of Journal.closedBy(held, list)) if (trade.sellTime > step.time && !gone(step.id)) { M[step.id] = now; const j = out.journal.find(x => x.id === trade.id); if (j) for (const k of ['chance', 'calc', 'hit']) if (j[k] == null && step[k] != null) j[k] = step[k]; } };
     const only = (h, other) => Object.fromEntries(SYMS.map(k => [k, news(h[k], other)]));
     if (theirs) { const a = only(mine.held, there), b = only(t.held, here), ja = news(mine.journal, there), jb = news(t.journal, here); close(a, jb); close(b, ja); }
     for (const k of SYMS) out.held[k] = join(mine.held[k], t.held[k], sameStep);
     for (const k of ['capital', 'allIn']) out[k] = !theirs || theirs[k] == null || (base && mine[k] !== base[k]) ? mine[k] : theirs[k];
+    for (const k of SYMS) { const o = Orders.newest(mine.orders[k], t.orders[k]); if (o) out.orders[k] = o; } // le dernier geste gagne, pose ou annulation
     out.marks = M;
     return snapshot(out);
   }

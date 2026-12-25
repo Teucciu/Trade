@@ -1,6 +1,6 @@
 /*
  * Notifications quand l'app est fermée (GitHub Actions, toutes les 10 min) :
- *  - une zone de rebond (rebound.js, chance ≥ 80 %) apparaît ou se déplace : ordre à poser ou à ajuster ;
+ *  - une zone de rebond apparaît ou se déplace (rebound.js : 84 % en ALL IN et rien pendant une chute, 80 % en 3 paliers) : ordre à poser ou à ajuster ;
  *  - le prix atteint la zone : achat possible maintenant.
  * Envoi par Web Push à l'iPhone (app installée sur l'écran d'accueil). Le code d'abonnement est créé dans l'app
  * (Réglages → Notifications) et rangé dans le secret GitHub PUSH_CONFIG. Sans ce secret : calcul seulement (essai à blanc).
@@ -56,7 +56,7 @@ async function main() {
   }
   let state = {};
   try { state = JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch (e) { /* premier passage */ }
-  const now = Math.floor(Date.now() / 1000), lang = cfg && cfg.lang;
+  const now = Math.floor(Date.now() / 1000), lang = cfg && cfg.lang, all = !cfg || cfg.allIn !== false; // codes d'avant la v50 : sans le mode, donc ALL IN
   const out = [];
   const data = {};
   await Promise.all(SYMS.map(async sym => {
@@ -65,7 +65,7 @@ async function main() {
     data[sym] = { h1: Pair.scale(h1, k), daily: Pair.scale(d1.slice(0, -1), k), price: usdc[usdc.length - 1].close };
   }));
   SYMS.forEach(sym => {
-    const h1 = data[sym].h1, sig = Alerts.signal({ h1, daily: data[sym].daily, price: data[sym].price, btc: sym === 'BTCUSDT' ? null : data.BTCUSDT });
+    const h1 = data[sym].h1, sig = Alerts.signal({ h1, daily: data[sym].daily, price: data[sym].price, btc: sym === 'BTCUSDT' ? null : data.BTCUSDT }, all);
     console.log(`${sym} ${data[sym].price} : ${sig ? `${sig.type} ${fmt(sig.level)} (${Math.round(sig.chance)} %)` : 'pas de zone'}`);
     if (Alerts.shouldSend(state, sym, sig, now)) out.push(Object.assign(message(sym, sig, lang), { tag: sym }));
   });

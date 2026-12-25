@@ -1,4 +1,4 @@
-/* Réglages : capital, langue (gérée par app.js), thème, couleur de la zone, couleurs des bougies. */
+/* Réglages : une ligne par sujet, avec sa valeur : capital, liaison (sync-view.js), notifications (push-view.js), apparence, langue (app.js), version. */
 (function () {
   'use strict';
 
@@ -86,7 +86,22 @@
     if (v !== prefs.capital) { prefs.capital = v; App.save(); App.emit('capital'); }
     split();
   }
-  function split() { $('capital-split').textContent = t('set.split', { a: App.eur(Ladder.trancheEur(App.cfg()), false) }); }
+  function split() {
+    const c = App.cfg();
+    $('capital-label').textContent = t(c.allIn ? 'set.amountA' : 'set.amount');
+    $('capital-split').textContent = c.allIn ? t('set.whole') : t('set.split', { a: App.eur(Ladder.trancheEur(c), false) });
+    $('sv-capital').textContent = App.eur(c.totalEur, false);
+    $('sv-look').textContent = t('th.' + Object.assign({}, Theme.DEFAULT, prefs.theme).theme);
+  }
+  /** Version vraiment installée sur cet appareil : le nom du cache de sw.js. */
+  async function version() {
+    let v = null, live = null;
+    try { v = (await caches.keys()).map(x => (/^zones-(v\d+)/.exec(x) || [])[1]).filter(Boolean).pop(); } catch (e) { /* stockage refusé */ }
+    if (!v) return;
+    $('sv-about').textContent = t('set.version', { v });
+    try { live = (/VERSION = '(v\d+)'/.exec(await (await fetch('sw.js', { cache: 'no-store' })).text()) || [])[1]; } catch (e) { /* hors ligne */ }
+    if (live) $('sv-about').textContent = t(live === v ? 'set.latest' : 'set.newer', { v, n: live });
+  }
 
   App.on('start', () => {
     build(); built = true; sync(App.colors());
@@ -95,6 +110,7 @@
     $('capital').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
   });
   App.on('capital', () => { $('capital').value = App.num(prefs.capital, 0); split(); }); // changé sur un autre appareil
-  App.on('theme', sync);
+  App.on('theme', c => { sync(c); if (built) split(); });
+  App.on('tab', x => { if (x === 'settings') { split(); version(); } });
   I18n.onChange(() => { if ($('accent-custom')) $('accent-custom').parentNode.title = t('set.custom'); if ($('capital')) { $('capital').value = App.num(prefs.capital, 0); split(); } });
 })();
