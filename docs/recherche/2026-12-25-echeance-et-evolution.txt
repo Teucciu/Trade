@@ -1,0 +1,151 @@
+# Échéance d'options du 25 décembre, puis quatre idées neuves pour les zones (25 déc. 2026)
+
+## échéances de fin de mois : avant et après (2018-2026)
+
+ BTC 2017-08-17 2026-12-21
+autres vendredis   n 360 | 24 h avant  50 % (+0.0 ; ±2.7) | 8 h avant  48 % (-0.0 ; ±1.2) | 4 h après  58 % (+0.1 ; ±0.9) | 24 h après  55 % (+0.2 ; ±2.1) | 3 jours après  55 % (+0.3 ; ±3.6) | 7 jours après  52 % (+0.6 ; ±6.2)
+fin de mois        n 107 | 24 h avant  44 % (-0.3 ; ±2.2) | 8 h avant  35 % (-0.3 ; ±0.9) | 4 h après  58 % (+0.2 ; ±1.3) | 24 h après  62 % (+0.3 ; ±2.4) | 3 jours après  51 % (+0.3 ; ±3.0) | 7 jours après  59 % (+1.5 ; ±5.9)
+fin de trimestre   n  35 | 24 h avant  49 % (-0.3 ; ±2.3) | 8 h avant  37 % (-0.2 ; ±0.8) | 4 h après  54 % (+0.1 ; ±1.5) | 24 h après  60 % (+0.1 ; ±2.4) | 3 jours après  51 % (+0.5 ; ±2.8) | 7 jours après  57 % (+0.4 ; ±4.9)
+décembre           n   8 | 24 h avant  38 % (-0.4 ; ±1.6) | 8 h avant  25 % (-0.3 ; ±0.6) | 4 h après  88 % (+1.3 ; ±1.4) | 24 h après  62 % (+0.3 ; ±2.2) | 3 jours après  75 % (+1.4 ; ±3.4) | 7 jours après  88 % (+1.6 ; ±6.0)
+    2018-12-28 24 h avant -4.4 8 h avant -0.2 4 h après +1.3 24 h après +8.3 3 jours après +5.5 7 jours après +6.2
+    2019-12-27 24 h avant -0.3 8 h avant -0.2 4 h après -0.7 24 h après +1.6 3 jours après +2.7 7 jours après +0.2
+    2020-12-25 24 h avant +2.1 8 h avant -0.3 4 h après +3.9 24 h après +4.8 3 jours après +14.2 7 jours après +23.0
+    2021-12-31 24 h avant +0.4 8 h avant +0.1 4 h après +1.7 24 h après +0.0 3 jours après -0.3 7 jours après -11.6
+    2022-12-30 24 h avant -0.5 8 h avant -1.0 4 h après +0.1 24 h après +0.5 3 jours après +1.5 7 jours après +1.9
+    2023-12-29 24 h avant -1.8 8 h avant -0.7 4 h après +1.4 24 h après -0.8 3 jours après +0.5 7 jours après +3.6
+    2024-12-27 24 h avant -2.7 8 h avant -0.7 4 h après +1.9 24 h après -0.8 3 jours après -1.4 7 jours après +1.3
+    2025-12-26 24 h avant +0.7 8 h avant +1.4 4 h après +0.1 24 h après -1.1 3 jours après +1.3 7 jours après +0.4
+   monté sur 3 j avant    fin de mois       n  53 : 24 h  53 %, 3 j  53 % (+0.5)
+   monté sur 3 j avant    autres vendredis  n 182 : 24 h  57 %, 3 j  59 % (+0.6)
+   baissé sur 3 j avant   fin de mois       n  53 : 24 h  70 %, 3 j  49 % (-0.1)
+   baissé sur 3 j avant   autres vendredis  n 176 : 24 h  53 %, 3 j  51 % (+0.1)
+   +3 % ou plus sur 3 j   fin de mois       n  23 : 24 h  57 %, 3 j  52 % (+0.5)
+   +3 % ou plus sur 3 j   autres vendredis  n  91 : 24 h  65 %, 3 j  65 % (+1.4)
+
+ ETH 2017-08-17 2026-12-21
+autres vendredis   n 360 | 24 h avant  47 % (-0.2 ; ±3.4) | 8 h avant  51 % (+0.1 ; ±1.6) | 4 h après  54 % (+0.1 ; ±1.1) | 24 h après  55 % (+0.2 ; ±2.6) | 3 jours après  54 % (+0.3 ; ±4.8) | 7 jours après  50 % (-0.0 ; ±8.1)
+fin de mois        n 107 | 24 h avant  43 % (-0.6 ; ±2.8) | 8 h avant  41 % (-0.4 ; ±1.3) | 4 h après  57 % (+0.2 ; ±1.5) | 24 h après  71 % (+0.7 ; ±2.6) | 3 jours après  61 % (+0.9 ; ±4.3) | 7 jours après  59 % (+2.1 ; ±7.7)
+fin de trimestre   n  35 | 24 h avant  49 % (-0.6 ; ±2.7) | 8 h avant  60 % (+0.3 ; ±1.3) | 4 h après  51 % (+0.2 ; ±1.7) | 24 h après  57 % (+0.3 ; ±2.9) | 3 jours après  60 % (+1.7 ; ±3.9) | 7 jours après  57 % (+2.1 ; ±7.3)
+décembre           n   8 | 24 h avant  50 % (-0.3 ; ±2.2) | 8 h avant  50 % (-0.1 ; ±0.8) | 4 h après  88 % (+1.5 ; ±1.5) | 24 h après  62 % (+0.5 ; ±3.1) | 3 jours après  88 % (+2.7 ; ±7.0) | 7 jours après  75 % (+3.2 ; ±10.4)
+    2018-12-28 24 h avant -5.9 8 h avant +1.6 4 h après +1.4 24 h après +17.7 3 jours après +16.2 7 jours après +32.0
+    2019-12-27 24 h avant +0.0 8 h avant -0.5 4 h après -1.1 24 h après +1.8 3 jours après +8.5 7 jours après +3.1
+    2020-12-25 24 h avant +5.6 8 h avant +0.1 4 h après +2.7 24 h après +2.0 3 jours après +19.7 7 jours après +20.3
+    2021-12-31 24 h avant +0.3 8 h avant +0.3 4 h après +1.6 24 h après -0.2 3 jours après +2.3 7 jours après -14.0
+    2022-12-30 24 h avant -0.6 8 h avant -1.0 4 h après +0.2 24 h après +0.7 3 jours après +2.1 7 jours après +5.0
+    2023-12-29 24 h avant -2.0 8 h avant -0.5 4 h après +1.7 24 h après -1.6 3 jours après -2.1 7 jours après -3.4
+    2024-12-27 24 h avant -2.8 8 h avant -0.3 4 h après +2.8 24 h après +0.3 3 jours après +3.0 7 jours après +3.2
+    2025-12-26 24 h avant +0.5 8 h avant +1.8 4 h après +0.3 24 h après -0.8 3 jours après +2.1 7 jours après +2.1
+   monté sur 3 j avant    fin de mois       n  47 : 24 h  66 %, 3 j  53 % (+0.2)
+   monté sur 3 j avant    autres vendredis  n 176 : 24 h  59 %, 3 j  58 % (+0.7)
+   baissé sur 3 j avant   fin de mois       n  59 : 24 h  75 %, 3 j  66 % (+1.2)
+   baissé sur 3 j avant   autres vendredis  n 182 : 24 h  51 %, 3 j  50 % (+0.0)
+   +3 % ou plus sur 3 j   fin de mois       n  27 : 24 h  70 %, 3 j  56 % (+0.9)
+   +3 % ou plus sur 3 j   autres vendredis  n 109 : 24 h  61 %, 3 j  61 % (+0.9)
+
+## solidité et faux rendez-vous
+BTC
+  8 h avant   monte  35 % (moy. -0.36 %) | 2018-21  40 %, 2022-26  31 % | 24 derniers mois  30 % | même heure, 20 autres jours : de 42 à 62 %, moyenne 50 %
+  24 h après  monte  62 % (moy. +0.62 %) | 2018-21  77 %, 2022-26  49 % | 24 derniers mois  43 % | même heure, 20 autres jours : de 42 à 61 %, moyenne 52 %
+  3 j après   monte  51 % (moy. +0.69 %) | 2018-21  58 %, 2022-26  46 % | 24 derniers mois  30 % | même heure, 20 autres jours : de 47 à 62 %, moyenne 52 %
+  heure par heure, part de hausses autour de 8 h UTC : -16h 56 -12h 47 -8h 46 -4h 41 +0h 58 +4h 54 +8h 48 +12h 55 +16h 55 +20h 53 +24h 43
+ETH
+  8 h avant   monte  41 % (moy. -0.36 %) | 2018-21  46 %, 2022-26  37 % | 24 derniers mois  39 % | même heure, 20 autres jours : de 42 à 57 %, moyenne 50 %
+  24 h après  monte  71 % (moy. +0.87 %) | 2018-21  79 %, 2022-26  64 % | 24 derniers mois  57 % | même heure, 20 autres jours : de 40 à 57 %, moyenne 51 %
+  3 j après   monte  61 % (moy. +1.38 %) | 2018-21  69 %, 2022-26  54 % | 24 derniers mois  39 % | même heure, 20 autres jours : de 44 à 60 %, moyenne 52 %
+  heure par heure, part de hausses autour de 8 h UTC : -16h 56 -12h 43 -8h 49 -4h 37 +0h 57 +4h 51 +8h 54 +12h 53 +16h 56 +20h 51 +24h 36
+
+## zones autour des échéances
+48 à 12 h avant    chance 60-70 % : annoncé 65.4, réel 65.4 (marge ±6.0, 1956 cas) | chance 78 et + % : annoncé 85.2, réel 84.5 (marge ±5.7, 1519 cas)
+12 h avant         chance 60-70 % : annoncé 65.1, réel 69.8 (marge ±10.1, 626 cas) | chance 78 et + % : annoncé 85.9, réel 84.4 (marge ±14.3, 461 cas)
+12 h après         chance 60-70 % : annoncé 65.2, réel 69.1 (marge ±8.4, 689 cas) | chance 78 et + % : annoncé 86.0, réel 92.7 (marge ±7.0, 481 cas)
+12 à 72 h après    chance 60-70 % : annoncé 64.8, réel 74.2 (marge ±7.3, 2461 cas) | chance 78 et + % : annoncé 84.7, réel 89.3 (marge ±7.4, 1548 cas)
+tout le reste      chance 60-70 % : annoncé 65.1, réel 64.9 (marge ±2.8, 22004 cas) | chance 78 et + % : annoncé 85.0, réel 85.0 (marge ±2.1, 19006 cas)
+BTC fin de mois       6 h avant  n 83 : plus haut médian +0.5 %, plus bas médian -1.0 % | touche +2 % 11 %, -2 % 14 %, -6,5 % 0 %
+BTC fin de mois       24 h après n 83 : plus haut médian +1.4 %, plus bas médian -1.7 % | touche +2 % 35 %, -2 % 42 %, -6,5 % 6 %
+BTC autres vendredis  6 h avant  n 260 : plus haut médian +0.6 %, plus bas médian -0.7 % | touche +2 % 9 %, -2 % 13 %, -6,5 % 1 %
+BTC autres vendredis  24 h après n 260 : plus haut médian +1.5 %, plus bas médian -1.4 % | touche +2 % 39 %, -2 % 39 %, -6,5 % 5 %
+ETH fin de mois       6 h avant  n 83 : plus haut médian +0.7 %, plus bas médian -1.3 % | touche +2 % 12 %, -2 % 20 %, -6,5 % 1 %
+ETH fin de mois       24 h après n 83 : plus haut médian +2.3 %, plus bas médian -1.7 % | touche +2 % 53 %, -2 % 42 %, -6,5 % 8 %
+ETH autres vendredis  6 h avant  n 260 : plus haut médian +0.7 %, plus bas médian -0.9 % | touche +2 % 16 %, -2 % 18 %, -6,5 % 3 %
+ETH autres vendredis  24 h après n 260 : plus haut médian +2.0 %, plus bas médian -2.0 % | touche +2 % 50 %, -2 % 50 %, -6,5 % 10 %
+
+## carte des liquidations
+mesures (124954, 24) remplies 0.597
+gain sur L APP (e-4), 50 % de la correction (t) | autant d achats qu à 80 % : écart de réussite   2021-23 || 2024-26 | par année
+  carte des liquidations                       -3.6 (-0.4) | -0.46 ±0.59 ||   +0.6 (+0.1) | -0.22 ±1.44 |   +5  -20   +5   -2   +4   -0
+    dessous et dessus seulement                -4.8 (-0.5) | -0.48 ±0.50 ||   -0.4 (-0.1) | -0.63 ±1.26 |   +5  -21   +2   -3   +1   +0
+  témoin : carte d il y a 45 j                 -2.3 (-0.3) | -0.14 ±0.40 ||   +1.6 (+0.2) | -0.33 ±0.71 |   +5   -8   -5  -10   -5  +22
+fin
+
+## MiniRocket, 4 jours
+4 jours (124954, 2520) 20 s
+gain sur L APP (e-4), 50 % de la correction (t) | autant d achats qu à 80 % : écart de réussite   2021-23 || 2024-26 | par année
+  MiniRocket 4 jours, λ 10.0                   -2.2 (-0.2) | -0.25 ±0.85 ||   -3.1 (-0.3) | -0.04 ±1.58 |  +19  -38  +12   -3  -10   +5
+  MiniRocket 4 jours, λ 30.0                   +0.6 (+0.1) | -0.30 ±0.58 ||   -0.7 (-0.1) | -0.07 ±1.15 |  +18  -24   +6   +1   -6   +3
+  MiniRocket 4 jours, λ 100.0                  +2.1 (+0.3) | -0.04 ±0.28 ||   -0.5 (-0.1) | +0.07 ±0.62 |  +14  -13   +3   +2   -3   -0
+  MiniRocket 4 jours, λ 300.0                  +2.1 (+0.5) | -0.02 ±0.13 ||   -0.3 (-0.1) | -0.07 ±0.24 |   +9   -5   +1   +2   -1   -1
+  témoin : formes d il y a 120 j, λ 30.0       +1.4 (+0.1) | -0.48 ±0.65 ||   -3.0 (-0.3) | -0.55 ±0.79 |  +12  -17   +9   -6   -7   +6
+  témoin : formes d il y a 120 j, λ 100.0      +2.5 (+0.3) | -0.20 ±0.30 ||   -1.4 (-0.2) | -0.22 ±0.41 |  +12  -10   +4   +0   -3   -1
+fin 73
+
+## MiniRocket, 3 semaines
+3 semaines (124954, 2520) 75 s
+
+## topologie
+gain sur L APP (e-4), 50 % de la correction (t) | autant d achats qu à 80 % : écart de réussite   2021-23 || 2024-26 | par année
+  topologie : creux et sommets                 +0.3 (+0.0) | +0.10 ±0.39 ||   -2.4 (-0.5) | +0.26 ±0.44 |  +24  -18  -12   -2  -10   +6
+  topologie : boucles                          -2.7 (-0.5) | -0.18 ±0.40 ||   +1.6 (+0.4) | -0.26 ±0.72 |   +9  -15   -6   +1   +9   -5
+  topologie, tout                              +1.1 (+0.1) | +0.11 ±0.43 ||   -2.7 (-0.6) | +0.15 ±0.49 |  +24  -15  -14   -3  -10   +5
+  témoin au hasard                             -7.8 (-0.6) | -0.38 ±0.64 ||   -0.1 (-0.0) | -0.40 ±0.90 |   +1  -22   -2   +4  -10   +7
+fin
+
+## formules évoluées, 1re série
+années [2022, 2023, 2024, 2025, 2026]
+formules évoluées t par année 2022:+3.0 2023:+0.5 2024:+2.1 2025:+2.3 2026:+2.7 | tout +4.45
+   parmi les zones de 75 % et plus : t +2.09 | zones 78+ : réussite moitié mal notée / bien notée 2022: 78.2/86.4 2023: 94.2/89.9 2024: 85.2/85.0 2025: 82.9/85.9 2026: 83.9/83.9
+   dose 0.03 | 2022-23  +6.3 (t +2.0) ; à 80 % : +0.50 ±0.38 (p 98%) || 2024-26  +7.5 (t +3.6) ; à 80 % : +0.29 ±0.67 (p 82%) || tout  +7.0 (t +4.0) ; à 80 % : +0.40 ±0.37 (p 98%)
+   dose 0.05 | 2022-23  +9.5 (t +1.8) ; à 80 % : +0.78 ±0.83 (p 96%) || 2024-26 +11.4 (t +3.3) ; à 80 % : +0.55 ±0.95 (p 88%) || tout +10.6 (t +3.6) ; à 80 % : +0.67 ±0.61 (p 99%)
+   dose 0.08 | 2022-23 +12.9 (t +1.6) ; à 80 % : +1.10 ±1.41 (p 92%) || 2024-26 +15.6 (t +2.9) ; à 80 % : +0.59 ±1.21 (p 84%) || tout +14.5 (t +3.1) ; à 80 % : +0.85 ±0.86 (p 97%)
+   dose 0.12 | 2022-23 +14.9 (t +1.2) ; à 80 % : +1.42 ±2.57 (p 87%) || 2024-26 +18.3 (t +2.3) ; à 80 % : +0.55 ±1.38 (p 76%) || tout +16.9 (t +2.4) ; à 80 % : +0.99 ±1.46 (p 90%)
+témoin t par année 2022:-1.1 2023:-2.4 2024:-0.3 2025:+1.8 2026:+1.9 | tout -0.35
+   parmi les zones de 75 % et plus : t +0.58 | zones 78+ : réussite moitié mal notée / bien notée 2022: 83.3/81.3 2023: 95.7/88.5 2024: 89.9/80.3 2025: 81.2/87.7 2026: 80.8/87.0
+   dose 0.03 | 2022-23 -10.3 (t -2.9) ; à 80 % : +0.07 ±0.48 (p 63%) || 2024-26  +4.1 (t +1.4) ; à 80 % : -0.44 ±0.76 (p 8%) || tout  -1.8 (t -0.8) ; à 80 % : -0.18 ±0.43 (p 20%)
+   dose 0.05 | 2022-23 -18.4 (t -3.1) ; à 80 % : -0.04 ±0.76 (p 46%) || 2024-26  +5.7 (t +1.2) ; à 80 % : -0.51 ±1.01 (p 13%) || tout  -4.1 (t -1.1) ; à 80 % : -0.27 ±0.65 (p 22%)
+   dose 0.08 | 2022-23 -32.2 (t -3.3) ; à 80 % : +0.14 ±1.39 (p 60%) || 2024-26  +6.6 (t +0.8) ; à 80 % : -0.37 ±1.42 (p 24%) || tout  -9.2 (t -1.5) ; à 80 % : -0.11 ±1.02 (p 42%)
+   dose 0.12 | 2022-23 -53.7 (t -3.7) ; à 80 % : +0.04 ±2.08 (p 48%) || 2024-26  +4.7 (t +0.4) ; à 80 % : -0.40 ±1.81 (p 31%) || tout -19.0 (t -2.1) ; à 80 % : -0.18 ±1.28 (p 36%)
+
+## formules évoluées, 2e série et ensemble
+2e série, seule t par année 2022:+2.6 2023:+0.6 2024:+0.7 2025:+2.0 2026:+2.6 | tout +3.72
+   dose 0.05 2022-23  +7.7 (t +1.8) ; 80 % : +1.03 ±0.66 || 2024-26  +8.1 (t +2.2) ; 80 % : +0.07 ±0.74 || tout  +7.9 (t +2.8) ; 80 % : +0.56 ±0.48
+   dose 0.08 2022-23 +10.2 (t +1.5) ; 80 % : +1.39 ±1.25 || 2024-26 +10.2 (t +1.7) ; 80 % : +0.00 ±1.05 || tout +10.2 (t +2.3) ; 80 % : +0.70 ±0.79
+les deux séries t par année 2022:+2.9 2023:+0.6 2024:+1.4 2025:+2.2 2026:+2.6 | tout +4.25
+   dose 0.05 2022-23  +8.8 (t +2.0) ; 80 % : +0.85 ±0.75 || 2024-26  +9.9 (t +2.9) ; 80 % : +0.18 ±0.85 || tout  +9.5 (t +3.5) ; 80 % : +0.52 ±0.52
+   dose 0.08 2022-23 +12.2 (t +1.7) ; 80 % : +1.24 ±1.14 || 2024-26 +13.5 (t +2.5) ; 80 % : +0.44 ±1.05 || tout +12.9 (t +3.0) ; 80 % : +0.85 ±0.79
+
+## contenu des formules, achats en plus
+240 formules ; mesures les plus présentes : rng72 61, lo3_l 59, lo6_l 43, lo12_l 43, bb168 38, bb72 32, hi120_l 30, rng48 30, eff6 29, rng2160 27, eff48 25, hi72_l 25, rng120 24, tight20 24, roc72 21, lo72 21, lo24_l 21, vspike6 20, rng720 19, rng6 19, s30_2 19, vol24 19
+2022-23 réussite 84.1 % à 80 %, 2815 cas ; à réussite égale : dose 0.05: 3088 cas contre 2816 (+10 %) | dose 0.08: 3244 cas contre 2816 (+15 %)
+2024-26 réussite 86.1 % à 80 %, 2719 cas ; à réussite égale : dose 0.05: 3145 cas contre 2748 (+14 %) | dose 0.08: 3211 cas contre 2748 (+17 %)
+[np.str_('signature complète λ 0.003'), np.str_('témoin 504 colonnes λ 0.003'), np.str_('61 mesures de l app λ 0.003'), np.str_('signature complète λ 0.03'), np.str_('témoin 504 colonnes λ 0.03'), np.str_('61 mesures de l app λ 0.03'), np.str_('signature complète λ 0.3'), np.str_('témoin 504 colonnes λ 0.3'), np.str_('61 mesures de l app λ 0.3')]
+61 mesures de l app λ 0.003                   2022-23 +33.8 (t +0.7) ; 80 % : +0.21 ±3.55 || 2024-26 -10.1 (t -0.3) ; 80 % : -0.74 ±4.22
+61 mesures de l app λ 0.003 + évoluées        2022-23 +32.6 (t +0.7) ; 80 % : +0.46 ±3.42 || 2024-26  -9.5 (t -0.3) ; 80 % : -0.92 ±4.28
+61 mesures de l app λ 0.03                    2022-23 +62.8 (t +1.8) ; 80 % : +0.67 ±3.20 || 2024-26  -2.4 (t -0.1) ; 80 % : -0.51 ±3.42
+61 mesures de l app λ 0.03 + évoluées         2022-23 +64.6 (t +1.7) ; 80 % : +0.82 ±3.55 || 2024-26  +0.8 (t +0.0) ; 80 % : -0.40 ±3.61
+61 mesures de l app λ 0.3                     2022-23 +34.1 (t +1.6) ; 80 % : +0.36 ±2.02 || 2024-26  +9.0 (t +0.6) ; 80 % : +0.33 ±1.92
+61 mesures de l app λ 0.3 + évoluées          2022-23 +39.2 (t +1.6) ; 80 % : +0.78 ±2.88 || 2024-26 +16.3 (t +1.0) ; 80 % : +0.07 ±2.25
+
+## compte ALL IN, formules évoluées
+dose, seuil | arrivées dans la zone (1 par 12 h et par crypto) : n, +2 % en 3 j, bloquées > 30 j : 2022-23 || 2024-26 | ALL IN 1 an (48 départs, 25 % ratés) : départs 2022-23 || 2024-25, 5 pires
+0.00, 80 % |  249, 85.1 % ±5.9, 5.6 % ||  287, 84.3 % ±5.0, 5.2 % |  +936 || +2011, pires  -743 | ventes/an 20 | mieux 0 % | latent moy -1899
+0.05, 80 % |  260, 84.2 % ±4.9, 5.0 % ||  301, 81.7 % ±6.2, 6.6 % | +1033 || +2162, pires  -770 | ventes/an 21 | mieux 67 % | latent moy -1905
+0.08, 80 % |  267, 81.6 % ±5.6, 5.2 % ||  308, 83.1 % ±5.4, 5.5 % | +1078 || +2236, pires  -531 | ventes/an 22 | mieux 83 % | latent moy -1885
+0.12, 80 % |  282, 82.3 % ±5.9, 5.3 % ||  333, 85.0 % ±5.1, 5.4 % |  +952 || +2552, pires  -657 | ventes/an 23 | mieux 69 % | latent moy -1919
+0.05, 81 % |  227, 85.0 % ±5.9, 6.6 % ||  243, 87.2 % ±4.5, 4.1 % | +1139 || +2046, pires  -425 | ventes/an 20 | mieux 54 % | latent moy -1777
+0.08, 81 % |  230, 83.9 % ±6.2, 6.5 % ||  250, 86.4 % ±4.2, 3.6 % | +1258 || +2200, pires  -512 | ventes/an 22 | mieux 73 % | latent moy -1774
+
+## compte ALL IN, fausses formules (témoin)
+dose, seuil | arrivées dans la zone (1 par 12 h et par crypto) : n, +2 % en 3 j, bloquées > 30 j : 2022-23 || 2024-26 | ALL IN 1 an (48 départs, 25 % ratés) : départs 2022-23 || 2024-25, 5 pires
+0.00, 80 % |  249, 85.1 % ±5.9, 5.6 % ||  287, 84.3 % ±5.0, 5.2 % |  +936 || +2011, pires  -743 | ventes/an 20 | mieux 0 % | latent moy -1899
+0.05, 80 % |  261, 84.7 % ±5.3, 5.4 % ||  292, 82.5 % ±4.9, 5.5 % |  +761 || +1983, pires  -704 | ventes/an 20 | mieux 46 % | latent moy -1886
+0.08, 80 % |  272, 81.6 % ±5.6, 5.9 % ||  298, 82.9 % ±4.4, 4.7 % | +1061 || +2316, pires  -603 | ventes/an 22 | mieux 75 % | latent moy -1818
+0.12, 80 % |  284, 83.8 % ±5.5, 6.0 % ||  324, 84.0 % ±4.0, 4.9 % | +1031 || +1124, pires -1339 | ventes/an 19 | mieux 46 % | latent moy -1983

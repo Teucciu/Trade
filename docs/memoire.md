@@ -729,3 +729,20 @@ Aucun changement dans l'app. Détail : `docs/recherche/2026-12-24-decoupages-et-
 - **Ne protège pas des grands krachs** : achat ETH du 11 mai 2022, 573 → 571 jours ; pire baisse inchangée (−60 %). Seulement 16 blocages de plus de 14 jours en 6 ans.
 - **Moins bien** : réserve sur l'autre crypto, réserve qui attend 3 à 30 jours, revente séparée des deux achats, réserve posée à −15 % et plus bas.
 - **3 paliers** : revendus ensemble au prix moyen, ils font mieux que revendus un par un quand des achats sont ratés (18 réglages sur 18, +2 845 et +2 242 contre +2 398 et +1 950), mais pas sans achat raté. Même effet d'assurance ; contredit en partie l'ancienne note sur la sortie « panier ».
+
+## 49. Échéance d'options de Noël et quatre idées neuves (25 déc. 2026)
+
+Aucun changement dans l'app. Détail : `docs/recherche/2026-12-25-echeance-et-evolution.txt`, scripts `docs/recherche/scripts/evolution/`.
+
+**Échéances de fin de mois (8 h UTC, 107 depuis 2018)**
+- Les 8 h d'avant : BTC ne monte que 35 % du temps (40 % en 2018-21, 31 % depuis), ETH 41 %. Hors de la fourchette de 20 faux rendez-vous (42 à 62 %), mais petit : −0,36 % en moyenne.
+- Les 24 h d'après : hausse 62 % (BTC) et 71 % (ETH) au total, mais 49 % et 64 % depuis 2022, 43 % et 57 % sur les 24 derniers mois. À 3 jours : pile ou face.
+- BTC touche −6,5 % dans les 24 h après l'échéance : 6 % (autres vendredis : 5 %). Zones à 78 % et plus : aussi fiables que d'habitude autour des échéances.
+- « Max pain » : pas de force d'attraction (presse : 7 à 16 % d'écart aux quatre dernières échéances trimestrielles).
+
+**Zones d'achat**
+- **Carte des liquidations** (positions ouvertes Binance 5 min × leviers 5 à 100) : rien, comme la même carte prise 45 jours plus tôt.
+- **MiniRocket** (2 520 détecteurs de formes, 4 jours et 3 semaines) : rien, apprend par cœur. **Topologie** (creux, sommets, boucles) : rien.
+- **Formules évoluées** (programmation génétique sur 213 mesures, choisies sur le passé, refaites chaque année) : premier signal net. t +4,45 (1re série) et +3,72 (2e série, autres tirages), positif 5 années sur 5 dans les deux séries, témoin −0,35. À 80 % : +0,52 ± 0,52 point pour l'ensemble des deux séries.
+- **Mais rien en euros** : compte ALL IN 936 et 2 011 €/an (app) contre 1 078 et 2 236 (dose 0,08) ; de fausses formules de même taille donnent 1 061 et 2 316. À l'arrivée dans la zone, réussite inchangée. Non intégré ; il faudrait aussi charger un an de bougies 1 h.
+- **Piste si on y revient** : faire évoluer les formules directement sur le compte ou sur les zones de 75 % et plus, sans fenêtres de plus de 30 jours.
