@@ -131,6 +131,13 @@ main { padding-bottom: calc(var(--bar) + var(--sab) + 24px); }
 #steps .end { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 15px; }
 #steps .held { flex-wrap: wrap; }
 #steps .live { flex: 1 0 100%; display: grid; gap: 7px; margin-top: -4px; padding-bottom: 6px; } #steps .live .meter { height: 6px; } #steps .live .meter i { background: var(--mine); } #steps .live p { font-size: 14px; color: var(--muted); }
+#desk { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); } #desk + #patience { border-top: 0; margin-top: -1px; }
+#desk > details > summary { display: grid; gap: 3px; padding: 14px 24px 14px 0; cursor: pointer; list-style: none; position: relative; } #desk > details > summary::-webkit-details-marker { display: none; }
+#desk > details > summary::after { content: ""; position: absolute; right: 4px; top: 22px; width: 8px; height: 8px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); } #desk > details[open] > summary::after { transform: translateY(4px) rotate(-135deg); }
+#desk .duo { display: flex; justify-content: space-between; gap: 12px; font-weight: 640; } #desk .duo .say { padding-right: 10px; } #desk .say.buy, #desk .say.sell { color: var(--accent-text); }
+#desk .points { margin: 0; border-top: 1px solid var(--line); } #desk .points summary { grid-template-columns: auto 1fr; } #desk .points summary b { text-align: right; white-space: normal; } #desk .points b.on { color: var(--accent-text); } #desk .points p { padding: 0 0 12px; }
+#desk ul { margin: 0; padding: 0 0 12px; list-style: none; display: grid; gap: 8px; font-size: 15px; } .checks li { color: var(--muted); } .checks li.ok { color: var(--ink); }
+.press li { display: grid; gap: 2px; } .press a { color: var(--ink); overflow-wrap: anywhere; min-height: 24px; }
 #patience { display: grid; gap: 12px; padding: 16px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); } #patience[hidden] { display: none; }
 #patience > p { color: var(--muted); } #patience summary { min-height: 44px; display: flex; align-items: center; color: var(--accent-text); font-weight: 600; cursor: pointer; }
 .versus { display: grid; gap: 12px; } .versus svg { touch-action: pan-y; } .versus .keys { display: grid; gap: 6px; }

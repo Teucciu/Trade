@@ -21,7 +21,7 @@ test('t() : interpolation, langue, clé inconnue', () => {
 });
 
 test('chaque clé utilisée dans la page et les scripts existe', () => {
-  const used = [...html.matchAll(/data-i18n(?:-[a-z]+)?="([^"]+)"/g), ...src.matchAll(/\bt\('([\w.]+)'/g), ...src.matchAll(/'((?:v|st|an|ln|or|f|pf|pt|dw|ap|al|jr|ch|bt|sy)\.[\w.]+)'/g)].map(m => m[1]).filter(k => !k.endsWith('.'));
+  const used = [...html.matchAll(/data-i18n(?:-[a-z]+)?="([^"]+)"/g), ...src.matchAll(/\bt\('([\w.]+)'/g), ...src.matchAll(/'((?:v|st|an|dk|ln|or|f|pf|pt|dw|ap|al|jr|ch|bt|sy)\.[\w.]+)'/g)].map(m => m[1]).filter(k => !k.endsWith('.'));
   assert.ok(used.length > 150);
   for (const k of new Set(used)) assert.ok(k in I.DICT.fr, `clé manquante : ${k}`);
 });

@@ -1,0 +1,38 @@
+UNE ÉQUIPE DE ROBOTS (vidéo reçue le 25 décembre 2026) : SCANNER, ACTUS, TRADER, SCEPTIQUE
+
+La vidéo montre des robots qui discutent (un cherche les volumes anormaux, un lit la presse, un propose l'ordre, un le conteste).
+Les gains affichés y sont présentés comme non vérifiés ; aucune donnée ni règle n'est donnée. On a donc testé l'idée, pas la vidéo.
+Cible : +2 % net avant -2 % (d'habitude 48 à 49 fois sur 100). Choix sur 2020-23, jugement sur 2024-26, comparaison avec les mêmes signaux décalés dans le temps.
+
+1. CHAQUE ROBOT SEUL (a1.py à a5.py)
+Qualité (0,50 = hasard) : 0,49 à 0,53. La presse : 0,49. Quand 4 sur 5 sont d'accord pour la hausse : +7 points, positif 7 années sur 7, 1er sur 41 face aux témoins.
+Aucun signal de baisse utilisable (-2 points, non significatif).
+
+2. LE SCANNER (b1.py)
+Volume de l'heure à 4 fois l'ordinaire (même heure, 30 derniers jours) : dans les 24 h, le prix bouge 1,5 à 2 fois plus. Pas de sens.
+
+3. LE SIGNAL « RÉVEIL » (d3.py à d6.py) : plus simple et meilleur que les robots appris
+Trois conditions sur les bougies 1 h terminées : semaine calme (parmi les 40 % les plus calmes de l'année), poussée sur 24 h et 48 h (0,8 fois l'agitation normale), volume moyen 3 jours au-dessus de celui de la semaine.
+                              version étude    version app (calme mesuré sur les bougies jour)
+2020-23 / 2024-26             61 / 63          57 / 60 à 62 (2018-23 / 2024-26)
+BTC, ETH                      62, 56           60, 57
+16 autres cryptos             +4,3 points      +4,8 points
+Règle figée, puis essayée sur des cryptos et des années jamais vues. Version app : 9 réglages voisins, tous positifs avant et après 2024. Environ 17 épisodes par an et par crypto, 3 % du temps.
+Par année (version app, points au-dessus de l'habitude, 2018 à 2026) : +3 +6 +18 +6 +7 +10 +17 +18 +3.
+desk.js donne le même signal que l'étude sur 1 000 heures tirées au sort (par.py, par.js).
+
+4. EN EUROS, ALL IN 5 500 €, PAR AN (eq1.py à eq5.py) ; revu chaque heure / 5 regards par jour
+App seule                                        +3 715 / +3 348    6 mois perdants : 0 % / 9 %
+App + achat au réveil, jamais à perte            +2 108 / +2 231    capital bloqué trop souvent
+  la même, seulement en marché haussier          +2 091 / +2 254    33 % / 30 %
+App + achat au réveil, vente à +6 ou -4 %        +3 984 / +3 383    5 % / 13 %   (vend à perte)
+Zone abaissée à 75-78 % après un réveil          +1 582 à +2 817 / +1 868 à +2 609
+Zone abaissée à 80-82 % après un réveil          +3 002 à +3 757 / +2 011 à +3 289
+Laisser courir la vente après un réveil          +3 543 à +3 687 / +3 213 à +3 339
+Conclusion : le signal est vrai mais n'aide pas un compte qui ne vend jamais à perte. Affiché dans l'app comme une information, avec cet avertissement.
+
+5. LE SCEPTIQUE (sk.py)
+Appris sur les ordres passés, son veto ne vaut pas mieux qu'un veto appris sur des réponses mélangées. Le filtre « pas d'achat pendant une chute » fait déjà ce travail.
+
+6. LES ACTUS
+API GDELT DOC : lente et souvent refusée (429). Fichiers bruts GDELT toutes les 15 minutes, sur Google Storage : toujours disponibles, 24 fichiers en moins d'une seconde, titre lu dans l'adresse de l'article (nd2.py).

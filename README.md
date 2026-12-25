@@ -24,6 +24,9 @@ Les mises à jour arrivent toutes seules, à l'ouverture de l'app avec du résea
 **Graphique** : à droite des bougies, le *profil de rebond*. Plus la barre est longue, plus un rebond à ce prix est probable ;
 elle s'allume dans la zone, à partir de 80 %. Touchez un prix pour lire sa chance.
 
+**L'équipe** (carte repliée sous le verdict) : volumes anormaux, titres de presse, sens du marché, ordre du moment et objections du sceptique.
+Elle explique la décision, elle ne la change pas.
+
 **Analyser le marché** encadre les 6 dernières heures sur le graphique, avec la chance de rebond si on achète maintenant. Sous le graphique :
 quoi faire, la chance en bas de cette zone, puis cinq points (tendance, momentum, agitation, acheteurs ou vendeurs, repli sur 24 h) avec
 les points de chance que chacun ajoute ou retire. Touchez un point pour le détail.
@@ -70,6 +73,7 @@ Site statique sans étape de build. `npm test` lance les tests.
 | `rebound.js` | Chance de rebond, zone, verdict, backtest |
 | `model.js` | Les modèles, un par semestre depuis 2024 (généré par `docs/recherche/scripts/rebond/t12.py`) |
 | `evo.js` | Formules évoluées qui affinent la chance d'un ou deux points (généré par `docs/recherche/scripts/evolution/evoexp.py`) |
+| `desk.js` | L'équipe : volumes, sens du marché, objections, lecture de la presse (GDELT) |
 | `ladder.js` | Les 3 paliers, prix de vente |
 | `phase.js` | Stage 1 à 4, RSI, chasse aux stops |
 | `alerts.js`, `scripts/alerts.js` | Quand notifier, et envoi |

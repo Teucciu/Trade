@@ -768,3 +768,15 @@ Aucun changement dans l'app. Détail : `docs/recherche/2026-12-25-echeance-et-ev
 - **Rejeté** : vente à perte, coupe après x jours, laisser courir, autres objectifs, ordre suiveur, plus de cryptos, seuil selon l'état du marché (1 944 combinaisons).
 - **Piste** : 3 paliers avec 84 % au premier achat (+1 760 → +2 326 € par an à 5 regards par jour). Il faudrait refaire `proof.js` et `patience.js`.
 - **App** : `allin.js` (preuve du mode, fait par `allin/zones.js` puis `allin/preuve.js`), onglet Stratégie et Journal suivent le mode (un seul compte pour les deux cryptos en ALL IN), test sur un mois au choix depuis janvier 2024 (premier modèle embarqué) en prix USDC, avec la liste des achats et vos ventes du mois.
+
+## 52. L'équipe : volumes, actus, sens, ordre, sceptique (v49, 25 déc. 2026)
+
+**Demande** : étudier une vidéo de robots qui tradent en équipe, tester l'idée avec tout ce qui existe, l'ajouter à l'app. Détail : `docs/recherche/2026-12-25-equipe.txt`, scripts `docs/recherche/scripts/equipe/`.
+
+- **Vidéo** : gains non vérifiés, aucune règle donnée. Seule l'idée des rôles est reprise.
+- **Premier vrai signal de direction, « réveil »** (`Desk.wake`) : semaine calme, poussée sur 24 h et 48 h, volume en hausse sur 3 jours. +2 % net vient avant −2 % 58 fois sur 100 au lieu de 48 ; tient sur 16 autres cryptos et 9 réglages voisins. Une trentaine d'épisodes par an pour BTC et ETH ensemble. Rien d'équivalent pour la baisse.
+- **Il n'augmente pas les gains** d'un compte qui ne vend jamais à perte : achat au réveil +3 715 → environ +2 100 € par an ; zone abaissée ou vente plus haute après un réveil : pareil ou moins bien. Seule une vente à −4 % rendrait l'achat acceptable, et le gain resterait dans la marge d'erreur. Ne pas retenter sans vente à perte.
+- **Volume ×4** : le prix bouge 1,5 à 2 fois plus dans les 24 h, sans sens. **Presse** : n'apporte rien. **Sceptique appris** : pas mieux que le hasard.
+- **App** : `desk.js` (calculs), `desk-view.js` (carte fermée par défaut sous le verdict). La décision reprend celle de `Rebound.verdict`, rien ne change dans l'achat ni la vente.
+- **Actus** : fichiers GDELT de Google Storage (l'API DOC répond 429 une fois sur deux), lus seulement quand on ouvre la ligne. Ouvrir la lecture sur « clic », jamais sur « toggle » : un redessin rouvre la ligne et la lecture tournerait en boucle.
+- **Test de la carte** : `node docs/recherche/scripts/equipe/carte.js <adresse>` (21 vérifications).
