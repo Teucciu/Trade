@@ -4,14 +4,14 @@
  * puis app.js recharge la page au bon moment. Les données de marché (OKX) ne passent JAMAIS par ce cache.
  * Après toute modification d'un fichier : node scripts/version.js (les tests le vérifient).
  */
-const VERSION = 'v56';
+const VERSION = 'v57';
 const FILES = {
   'index.html': '7d51249c5833',
   'style.css': 'e0a072b39e65',
   'manifest.webmanifest': '47c996de216c',
   'vendor/archivo.woff2': 'e3a28eade21a',
   'vendor/lightweight-charts.standalone.production.js': 'c7dda807d662',
-  'i18n.js': '50c496c8262f',
+  'i18n.js': 'd1e2416b7d57',
   'okx.js': '6d49f226e69b',
   'past.js': 'e84d5e90436f',
   'ladder.js': 'c55b7d5c94c8',
@@ -20,7 +20,7 @@ const FILES = {
   'evo.js': '9c4b7ea96e7d',
   'forecast-model.js': '9ffce4190a07',
   'direct.js': 'f2e475f45128',
-  'forecast.js': 'ca955fc3b841',
+  'forecast.js': 'cfb1c0dbe054',
   'drawings.js': '3be5fa529ca9',
   'rebound.js': 'bd7b78fb3870',
   'orders.js': '104fc907d60b',
@@ -36,13 +36,13 @@ const FILES = {
   'pair.js': '3d30b0d86554',
   'feed.js': 'be9f5f870eb7',
   'chart-view.js': '8106511174b4',
-  'forecast-view.js': 'e294760f94e2',
+  'forecast-view.js': '5491862b9859',
   'draw-view.js': 'd6b7d0762e43',
   'trades-view.js': '62e0ba554d57',
   'home-view.js': 'a8c99e2ecd0a',
   'desk-view.js': '9243045b773c',
   'analysis-view.js': 'e612aa6b602b',
-  'strategy-view.js': '197981d4ebb4',
+  'strategy-view.js': '8b24c94c45a5',
   'patience-view.js': '176f5000a8e5',
   'journal-view.js': '1ddb63ee803a',
   'settings-view.js': 'fa9d5582ffa8',

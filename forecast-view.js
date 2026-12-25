@@ -38,6 +38,23 @@
     busy = false;
   }
 
+  // ---------- l'app se relit ----------
+  const LAST = 80; // prévisions relues : une toutes les 6 heures, soit 20 jours (sur 10 jours, le hasard fait bouger le chiffre de 6 points)
+  let checks = {}, checkedAt = 0, checking = false;
+  /** Combien des dernières prévisions étaient justes. Bougies gardées sur l'appareil (past.js) : seules les nouvelles sont demandées. */
+  async function verify() {
+    const h = Math.floor(now() / 3600);
+    if (checking || h === checkedAt || !ready() || document.hidden || now() < wait) return;
+    checking = true;
+    try {
+      const past = (s, iv, days) => Past.history(Market.model(s), iv, (now() - days * 86400) * 1000), days = (LAST * Forecast.HOURS) / 24, m = {}, hours = {}, out = {};
+      for (const s of App.SYMBOLS) { m[s] = await past(s, '5m', days + 1.3); hours[s] = await past(s, '1h', days + 31); }
+      for (const s of App.SYMBOLS) out[s] = Forecast.check({ m5: m[s], o5: m[App.SYMBOLS.find(x => x !== s)], h1: hours[s] }, s === 'ETHUSDT', now(), LAST);
+      checks = out; checkedAt = h; render();
+    } catch (e) { wait = now() + 10; } // coupure : nouvel essai plus tard
+    checking = false;
+  }
+
   // ---------- bouton et phrase ----------
   /** Chance que l'ordre du moment soit touché dans les 6 heures : votre vente si vous avez une position, sinon votre achat, sinon la zone. */
   function hit(price) {
@@ -57,7 +74,8 @@
     if (r && p) {
       const e = Forecast.at(r, p, Forecast.HOURS), up = Math.round(r.steps[Forecast.HOURS - 1].up);
       s = t('fc.range', { h: Forecast.HOURS, a: App.price(e.lo80), b: App.price(e.hi80) });
-      more = t('fc.odds', { up, down: 100 - up }) + hit(p) + (FINE.includes(iv) ? '' : ' ' + t('fc.fine'));
+      const c = checks[prefs.symbol];
+      more = t('fc.odds', { up, down: 100 - up }) + hit(p) + (c && c.n >= LAST / 2 ? ' ' + t('fc.check', c) : '') + (FINE.includes(iv) ? '' : ' ' + t('fc.fine'));
     }
     if (text === s + more) return;
     text = s + more;
@@ -103,7 +121,7 @@
   App.on('start', () => {
     $('predict').addEventListener('click', toggle);
     render(); load();
-    setInterval(() => { load(); render(); }, 3000);
+    setInterval(() => { load(); render(); verify(); }, 3000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
   });
   App.on('feed', sym => { if (on() && sym === prefs.symbol) make(); });

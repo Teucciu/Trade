@@ -70,5 +70,23 @@
     return { mid: e(mid), lo50: e(-wide('in50')), hi50: e(wide('in50')), lo80: e(-wide('in80')), hi80: e(wide('in80')) };
   }
 
-  return { HOURS, STEP, BARS, HIST, features, make, at };
+  /**
+   * L'app se relit : une prévision refaite toutes les 6 heures avec ce qu'on savait alors, comparée au prix 6 heures après.
+   * → { n, ok } : combien de prévisions, et combien de fois le prix a fini dans la bande « 8 fois sur 10 ». Mêmes données que make, plus longues.
+   */
+  function check(d, eth, now, count) {
+    const part = (list, sec, t, n) => { let i = Math.floor((t - list[0].time) / sec); while (i > 0 && list[i - 1] && list[i - 1].time + sec > t) i--; while (i < list.length && list[i].time + sec <= t) i++; return list.slice(Math.max(0, i - n), i); };
+    const end = Math.floor(now / 3600) * 3600, w = HOURS * 3600, out = { n: 0, ok: 0 };
+    if (!d.m5 || !d.m5.length || !d.o5 || !d.o5.length || !d.h1 || !d.h1.length) return out;
+    for (let j = 1; j <= count; j++) {
+      const t = end - j * w, m = part(d.m5, STEP, t, BARS + 2), last = part(d.m5, STEP, t + w, 1)[0];
+      const r = m.length && last && last.time + STEP === t + w ? make({ m5: m, o5: part(d.o5, STEP, t, BARS + 2), h1: part(d.h1, 3600, t, HIST + 2) }, eth, t) : null;
+      if (!r || r.time !== t) continue;
+      const e = at(r, m[m.length - 1].close, HOURS);
+      out.n++; if (last.close >= e.lo80 && last.close <= e.hi80) out.ok++;
+    }
+    return out;
+  }
+
+  return { HOURS, STEP, BARS, HIST, features, make, at, check };
 });

@@ -57,3 +57,18 @@ test('pas assez de bougies, ou les deux cryptos décalées : pas de prévision',
   assert.equal(F.make(Object.assign({}, d, { o5: d.o5.filter(k => k.time + 300 !== c.now) }), 0, c.now), null);
   assert.equal(F.make({ m5: null, o5: null, h1: null }, 0, c.now), null);
 });
+
+test('relecture : chaque prévision ne connaît que son passé, et n\'est jugée que si le prix 6 heures après est connu', () => {
+  // marche au hasard assez longue, puis une seule bougie qui saute à la fin : seule la dernière prévision doit devenir fausse
+  let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647 - 0.5, T = 1767225600, walk = (step, n) => { let p = 1000; return Array.from({ length: n }, (_, i) => { const open = p; p *= 1 + rnd() * 0.002 * Math.sqrt(step / 300); return { time: T - (n - i) * step, open, close: p, high: Math.max(open, p) * 1.0004, low: Math.min(open, p) * 0.9996, volume: 5 + rnd() }; }); };
+  const d = { m5: walk(300, 1100), o5: walk(300, 1100), h1: walk(3600, 860) }, a = F.check(d, false, T, 10);
+  assert.equal(a.n, 10); assert.ok(a.ok >= 5, `${a.ok} sur 10`);
+  for (const j of [1, 4]) { // comme si on était alors : même réponse que make
+    const t = T - j * 21600, r = F.make({ m5: d.m5, o5: d.o5, h1: d.h1 }, false, t), k = d.m5.find(x => x.time + 300 === t), z = d.m5.find(x => x.time + 300 === t + 21600), e = F.at(r, k.close, 6);
+    const one = F.check(d, false, t + 21600, 1); assert.deepEqual(one, { n: 1, ok: z.close >= e.lo80 && z.close <= e.hi80 ? 1 : 0 });
+  }
+  const jump = d.m5.slice(0, -1).concat(Object.assign({}, d.m5[1099], { close: d.m5[1099].close * 1.5 })), b = F.check(Object.assign({}, d, { m5: jump }), false, T, 10), last = F.check(d, false, T, 1);
+  assert.equal(b.n, 10); assert.equal(b.ok, a.ok - last.ok);
+  assert.deepEqual(F.check(Object.assign({}, d, { m5: d.m5.slice(0, -3) }), false, T, 1), { n: 0, ok: 0 });
+  assert.deepEqual(F.check({ m5: [], o5: [], h1: [] }, false, T, 4), { n: 0, ok: 0 });
+});

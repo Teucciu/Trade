@@ -9,7 +9,7 @@
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   const PERIODS = { 6: 182, 12: 365, 30: 912 };
   const WORDS = ['zone', 'fall', 'chance', 'miss', 'stuck', 'live', 'palier', 'stage', 'mom', 'agit', 'flow', 'sweep'];
-  const GONE = ['struct', 'sr', 'profile', 'ema', 'long', 'volume', 'updown', 'masters', 'famous', 'small', 'allin', 'trail', 'fut', 'coins', 'strats'];
+  const GONE = ['struct', 'sr', 'profile', 'ema', 'long', 'volume', 'updown', 'masters', 'red', 'famous', 'small', 'allin', 'trail', 'fut', 'coins', 'strats'];
   let part = 'rule', period = '6', month = '', result = null, busy = false;
   const pad = n => String(n).padStart(2, '0'), name = v => { const [y, m] = v.split('-'); return new Date(+y, m - 1, 1).toLocaleDateString(I18n.locale(), { month: 'long', year: 'numeric' }); };
 

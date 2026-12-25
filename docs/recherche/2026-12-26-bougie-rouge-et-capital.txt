@@ -1,0 +1,31 @@
+ACHETER UNE GROSSE BOUGIE ROUGE, ET FAIRE PLUS AVEC LES MÊMES ZONES (26 déc. 2026)
+==================================================================================
+Question : « acheter après une grosse bougie rouge, souvent ça remonte après ? », puis : gagner plus sans toucher aux zones.
+Données : BTC et ETH, 5 min, juillet 2020 à décembre 2026 (1 h depuis 2017 pour r3). Scripts : scripts/bougie-rouge/.
+Compte : ALL IN, 66 départs d'un an, 5 regards par jour, oublis, prix décalé, achats ratés. Règle actuelle : +4,6 % par mois du capital de départ.
+
+1. BOUGIE ROUGE SEULE (r1, r2) : +2 % net en 3 jours
+   1 h, 4 fois la taille normale et plus : BTC 62 % (n'importe quand 59), ETH 64-67 % (67). Volume triplé : pas mieux.
+   La même bougie VERTE fait aussi bien ou un peu mieux. Bloqué plus de 30 jours : un peu plus souvent après une rouge.
+   En ALL IN, meilleure version : +1,9 % par mois contre +5,0 pour la zone, 7 pires départs -4,0 % par mois.
+2. LA CHUTE, PAS LA BOUGIE (r3) : -10 % en 72 h dans une tendance haussière : 82, 86, 86 % (2017-20, 2020-22, 2023-26).
+   L'app l'annonçait déjà : 83 % en 2020-22, 71 % en 2023-26.
+3. ACCEPTER UNE ZONE MOINS SÛRE PENDANT UNE CHUTE (r4, r10, r11)
+   24 à 72 h : +4,64 au mieux contre +4,61. Chute éclair (-7 % en 2 à 6 h, dès 77 %) : +0,18 sur le modèle de l'app,
+   0,0 en moyenne sur 6 modèles × 75 réglages. Rejeté.
+   Piège évité : un ordre jamais remonté faisait croire que TOUT était pire (23 ventes au lieu de 29). Une variante qui ne peut presque
+   rien changer doit rendre le même résultat que la règle : toujours l'ajouter comme témoin.
+4. POSITIONS À CRÉDIT QUI SAUTENT (r9) : chute de 4 % en 4 h avec 6 % des positions fermées : -4 points par rapport à l'app en 2020-22,
+   +17 en 2023-26 (49 cas). Signes inverses, rejeté.
+5. EXÉCUTION (r5, r6) : un ordre sur chaque crypto à la fois : -0,3 (5 regards par jour) ; +0,1 (chaque heure). Vente posée au regard
+   suivant au lieu de tout de suite : égal à 5 regards par jour, -0,2 à 2 regards. Mèches de BTC/USDC : 1 à 2 % d'ordres exécutés en moins
+   que sur USDT, aucune mèche à exploiter.
+6. ARGENT QUI ATTEND : placé à 3,5 % par an, 5 500 € rapportent 0,5 € par jour. Un ordre à 8 % sous le prix a 2 % de chance par jour
+   d'être touché, et vaut environ 100 € : 2 € par jour. Garder l'ordre.
+7. TENIR BTC OU ETH QUAND LA TENDANCE MONTE, SINON LA ZONE (r7) : +5,2 à +7,3 mais tout vient de 2020 et 2023 ; moins bien que la zone dans
+   45 à 58 % des départs, ventes à perte, baisses de 43 à 121 % du capital de départ. Rejeté.
+8. OBJECTIF SELON LA TENDANCE (r7, r8) : +2,5 % en tendance baissière gagnait 0,16 sur le modèle de l'app, mieux chaque année.
+   Sur 6 modèles : -0,24. Rejeté, +2 % confirmé. Deux demi-comptes BTC / ETH : +2,9 contre +4,6.
+9. PRÉDICTION 6 H QUI SE CORRIGE SELON SES ERREURS (ac) : 16 réglages, aucun gain en 2024-26 (-0,02 à +0,15 % d'erreur).
+   Après 10 mauvais jours, la bande suivante est juste 79 % du temps, comme d'habitude.
+   Relecture sur 60 jours jamais vus par le modèle : 190 sur 240 (BTC), 189 sur 240 (ETH), 79 % pour 80 annoncés.

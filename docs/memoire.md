@@ -854,3 +854,12 @@ Aucun changement dans l'app. Détail : `docs/recherche/2026-12-25-echeance-et-ev
 - **La chance au prix touché** suit le marché et passe de 24 h à 6 h avec le bouton Prédiction. Compte à rebours aussi large que l'étiquette du prix. Couleurs de hausse et de baisse lisibles aussi sur le fond du thème Clair.
 - **La zone remonte-t-elle si le prix se calme en haut ? Non, pas forcément** (affirmé à tort dans le chat, puis testé : `scripts/semaine/zmonte.py`). BTC, 2020 à 2026, zone à 8-10 % sous le prix, prix resté à ±2,5 % : 1 à 7 jours plus tard, elle est plus haute environ 4 fois sur 10, plus basse 35 à 39 fois sur 100 (parmi les cas où elle existe encore), et absente environ 4 fois sur 10. Partie de 6-8 %, elle descend plus souvent qu'elle ne monte. Le calme éloigne la zone.
 - **Attente jusqu'au prochain achat ALL IN** (BTC à 81 % ou ETH à 83 %, règle de chute comprise, `zattente.py`) : depuis 2024, 25 jours une fois sur deux, 57 jours trois fois sur quatre. Le lexique (v56) disait 15 et 37 jours : c'était la zone à 80 % sans règle de chute. Quand BTC est à 7,5 % ou plus de sa zone et ETH à 6 % ou plus : 13 % d'achats sous 7 jours, 47 % sous 30 jours (environ 17 périodes distinctes seulement : ordre de grandeur).
+
+## 60. Bougie rouge, et prédiction relue par l'app (v57, 26 déc. 2026)
+
+**Demande** : acheter après une grosse bougie rouge ? Continuer d'inventer et de tester. Détail : `docs/recherche/2026-12-26-bougie-rouge-et-capital.txt`, scripts `docs/recherche/scripts/bougie-rouge/`.
+
+- **Bougie rouge : rejeté.** Réussite égale à un achat au hasard ; une bougie verte fait aussi bien. Ce qui compte est la chute sur plusieurs heures, déjà dans la zone. Mot ajouté au lexique (`x.red`).
+- **Rejeté aussi** : seuil plus bas pendant une chute (24 à 72 h, ou éclair), positions à crédit fermées, deux ordres à la fois, tenir BTC en tendance haussière, objectif selon la tendance, deux demi-comptes, bande de prédiction qui se corrige seule.
+- **Méthode** : deux réglages paraissaient bons partout sur le modèle de l'app (+0,16 et +0,18 % par mois) et tombent à zéro ou moins sur 6 modèles. **Ne jamais adopter un réglage sans les 6 modèles** (`r8.py`, `r11.py`), et toujours ajouter un témoin qui ne doit rien changer.
+- **L'app relit ses prédictions** (`Forecast.check`, `verify` dans `forecast-view.js`) : une prévision toutes les 6 heures sur 20 jours, avec ce qu'on savait alors ; « Vérifié : 62 des 80 dernières prévisions étaient justes ». 80 et pas 40 : sur 10 jours, le hasard seul fait bouger le chiffre de 6 points. Attendu : 64 sur 80.
