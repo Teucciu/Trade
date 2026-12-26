@@ -1,0 +1,21 @@
+APRÈS UNE VENTE, ET VALEUR DE L'ATTENTE (26 déc. 2026)
+======================================================
+Compte ALL IN, 66 départs d'un an (juillet 2020 à décembre 2025), 6 modèles, prix décalé, achats ratés, 10 % de regards oubliés. % du capital de départ par mois.
+Scripts : scripts/apres-vente/. Règle : 81 % BTC, 83 % ETH, règle de chute. « Alertes » = prix ronds dans OKX (note du même jour, quand-regarder).
+
+1. VALEUR DE L'ATTENTE (b1, b2) : à chaque heure, le prix qui maximise chance d'être touché x (gain - coût d'un blocage), 60 réglages.
+   Horizon de 24 h ou plus : -0,4 à -3,5. Horizon de 1,5 à 10 h : au mieux +0,24, dont +0,94 en 2020-22 et -0,34 en 2023-25. Rejeté.
+
+2. ORDRE SUIVANT POSÉ JUSTE APRÈS LA VENTE (b3), OKX annonçant la vente
+   1 regard par jour : sans alertes +3,24 -> +3,97 (93 % des départs, mieux sur les 6 modèles, 2020-22 +1,11, 2023-25 +0,41) ; avec alertes +4,41 -> +4,45.
+   2 regards : sans alertes +4,39 -> +4,54 ; avec alertes +4,75 -> +4,83.
+   Ordre du soir plus prudent (+1 à +3 points) ou moins (-1) : -0,4 à +0,1. Rejeté.
+
+3. GARDER L'ORDRE (b4), avec alertes et ordre après la vente, règle +4,88
+   Largeur 0 / 1 / 2 / 3 / 4 / 6 / 7-8 points : -0,43 / -0,27 / -0,22 / -0,17 / 0 / -0,22 / -0,36. Asymétrique : -0,10 à -0,24.
+   Choix BTC ou ETH : selon l'agitation +0,04 (rien en 2023-25), préférence ETH -0,29, préférence BTC -0,15. Inchangé.
+
+4. APRÈS UNE VENTE, PENDANT D HEURES (b5), règle +4,88, 32 ventes par an dont 19 suivies d'un achat en moins de 24 h
+   Racheter au prix du dernier achat s'il est au-dessus de la zone : 12 h -0,83, 24 h -1,04, 72 h -1,92, 7 jours -2,46 (à 0,5 ou 1 % plus bas : -0,4 à -2,1).
+   Seuil +1 ou +2 points : -0,2 à -0,3. Seuil -1 ou -2 : -0,4 à -0,6. Pause de 3 / 12 / 24 h : -0,30 / -0,68 / -1,02.
+   -> la zone juste après une vente vaut celle des autres moments : l'ordre se pose tout de suite, au prix donné par l'app.

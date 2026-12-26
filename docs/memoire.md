@@ -873,3 +873,14 @@ Aucun changement dans l'app. Détail : `docs/recherche/2026-12-25-echeance-et-ev
 - **Dans l'app** : Réglages, « Alertes de prix OKX » : 3 prix de chaque côté pour BTC et ETH (`Orders.rings`, écarts `Orders.GAP`), à recopier une fois. « C'est fait » enregistre la liste (`prefs.rings`, propre à l'appareil) ; elle est à refaire quand le prix sort de la liste. Lien sur l'accueil tant qu'elles ne sont pas posées, caché quand tout le capital est placé.
 - **Rejeté** : mélanger les 6 modèles, zone qui se juge sur ses résultats récents, seuil différent quand on regarde peu, alertes d'un seul côté.
 - Chemin dans OKX : Trader, trois points en haut à droite, Alertes, Ajouter une alerte (aide officielle, lue le 26 déc. 2026). Elle ne dit pas si une alerte se répète.
+
+## 62. Après une vente (v59 et v60, 26 déc. 2026)
+
+**Demande** : continuer d'inventer. Détail : `docs/recherche/2026-12-26-apres-une-vente.txt`, scripts `docs/recherche/scripts/apres-vente/`.
+
+- **Gardé : poser l'ordre suivant dès qu'une vente passe.** Un regard par jour sans alertes : +3,2 → +4,0 % par mois, mieux sur les 6 modèles ; deux regards et alertes : +0,1. Dit dans le texte d'une vente (`v.soldSub`) et des alertes (`rg.intro`).
+- **Rejeté** : racheter au même prix qu'avant la vente (−0,8 à −2,5), pause (−0,3 à −1,0), seuil plus haut ou plus bas après une vente. Mot ajouté au lexique (`x.again`).
+- **Rejeté** : « valeur de l'attente » (prix choisi à chaque heure selon la chance d'être touché, le gain et le coût d'un blocage, au lieu de 81 et 83 %) : bon en 2020-22, perdant ensuite.
+- **Confirmé** : garder l'ordre à 4 points près (`Orders.KEEP`) reste la meilleure des 11 largeurs, et choisir entre BTC et ETH le prix le plus proche en % est aussi bon que de tenir compte de l'agitation. Ordre plus prudent le soir : rejeté.
+- **Pas de bouton « Ouvrir OKX »** : les liens que l'app OKX déclare (`apple-app-site-association`) ne comprennent pas la page de trading ; le bouton ouvrirait le site.
+- **Nouvel An 2027 vérifié** en décalant l'horloge de 8 jours : prix, prédiction, calendrier, mois au choix.
