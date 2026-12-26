@@ -16,6 +16,9 @@ Chiffres en % du capital de départ par mois.
    - Exception gardée : l'autre crypto est dans sa zone maintenant, on annule et on achète. Utile avant la v63 (+0,19 avec
      alertes, +0,04 sans), égal depuis.
    - Contrôle : le nouveau moteur redonne exactement l'ancien résultat pour la même règle (+4,801 des deux côtés).
+   - Le PREMIER ordre aussi compte (g5). Le poser toujours sur BTC au lieu de la crypto la plus proche : -0,41 avec alertes, -0,53 sans, moins
+     bien sur les 6 modèles et dans les deux périodes. Reprendre la dernière crypto tradée : +0,04 et -0,15, rien de net. L'app affiche déjà
+     « ETH est plus près de sa zone » avant de poser l'ordre : c'est la ligne à suivre.
 
 2. REJETÉ : UN ORDRE SUR CHAQUE CRYPTO À LA FOIS (g1), le premier touché prend tout l'argent : -0,02 à -0,50 selon le rythme, 7 pires départs
    moins bons. Confirme r5 (bougie-rouge) avec les alertes et 6 modèles.
