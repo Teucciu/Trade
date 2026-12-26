@@ -47,5 +47,25 @@
     return Object.assign(out, { state: chance > s.need + KEEP && out.target > o.price ? 'up' : 'keep' });
   }
 
-  return { KEEP, tidy, place, cancel, newest, active, touched, check };
+  // ---------- alertes de prix à mettre sur OKX ----------
+  const GAP = { BTCUSDT: 2, ETHUSDT: 3 }, SIDE = 3, NEAR = 0.3; // écart visé entre deux alertes (%) ; alertes de chaque côté ; trop près du prix (%)
+  /**
+   * Prix ronds à mettre en alerte autour du prix, une fois pour toutes. L'app est alors rouverte quand le marché bouge : dans les tests
+   * (docs/memoire.md §61), un regard par jour plus ces alertes rapporte plus que deux regards sans elles.
+   */
+  function rings(price, pct) {
+    if (!(price > 0)) return [];
+    const want = (price * pct) / 100, ten = 10 ** Math.floor(Math.log10(want)), far = x => Math.abs(Math.log(x / want));
+    const step = [1, 2, 2.5, 5, 10].map(x => x * ten).reduce((a, b) => (far(b) < far(a) ? b : a)), out = [], round = x => Number(x.toPrecision(12));
+    let lo = Math.floor(price / step), hi = lo + 1;
+    if (price - lo * step < (price * NEAR) / 100) lo--;
+    if (hi * step - price < (price * NEAR) / 100) hi++;
+    for (let i = SIDE - 1; i >= 0; i--) if (lo - i > 0) out.push(round((lo - i) * step));
+    for (let i = 0; i < SIDE; i++) out.push(round((hi + i) * step));
+    return out;
+  }
+  /** Les alertes notées comme posées servent encore : le prix est toujours entre la première et la dernière. */
+  const ringing = (list, price) => Array.isArray(list) && list.length > 1 && price > list[0] && price < list[list.length - 1];
+
+  return { KEEP, GAP, tidy, place, cancel, newest, active, touched, check, rings, ringing };
 });

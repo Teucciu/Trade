@@ -85,7 +85,7 @@ main { padding-bottom: calc(var(--bar) + var(--sab) + 24px); }
 .verdict.buy h1 { color: var(--accent-text); }
 #nearer { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; text-align: left; font-weight: 580; background: var(--surface); border-radius: 12px; }
 #nearer::after { content: ""; flex: none; width: 8px; height: 8px; border: solid var(--muted); border-width: 2px 2px 0 0; transform: rotate(45deg); }
-#add-pos { justify-self: center; margin: -8px 0 -10px; }
+#add-pos, #to-rings { justify-self: center; margin: -8px 0 -10px; } #rings { scroll-margin-top: 90px; } .rg { display: grid; gap: 6px; } .rg dt { font-weight: 600; } .rg dd { display: grid; grid-template-columns: repeat(3, max-content); gap: 2px 26px; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
 .way .down { color: var(--muted); } .way .down b { font-weight: 560; }
 #choice, #hold { display: grid; gap: 14px; } #choice h2 + .fine { margin-top: -10px; } #steps + #hold { margin-top: 14px; } .way { display: grid; gap: 8px; } .way .duo { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .way .duo b { white-space: nowrap; font-size: 22px; font-weight: 680; font-stretch: 108%; } .way.ok .duo b { color: var(--accent-text); } .way.ok .meter i { background: var(--accent); }

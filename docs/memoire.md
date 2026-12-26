@@ -863,3 +863,13 @@ Aucun changement dans l'app. Détail : `docs/recherche/2026-12-25-echeance-et-ev
 - **Rejeté aussi** : seuil plus bas pendant une chute (24 à 72 h, ou éclair), positions à crédit fermées, deux ordres à la fois, tenir BTC en tendance haussière, objectif selon la tendance, deux demi-comptes, bande de prédiction qui se corrige seule.
 - **Méthode** : deux réglages paraissaient bons partout sur le modèle de l'app (+0,16 et +0,18 % par mois) et tombent à zéro ou moins sur 6 modèles. **Ne jamais adopter un réglage sans les 6 modèles** (`r8.py`, `r11.py`), et toujours ajouter un témoin qui ne doit rien changer.
 - **L'app relit ses prédictions** (`Forecast.check`, `verify` dans `forecast-view.js`) : une prévision toutes les 6 heures sur 20 jours, avec ce qu'on savait alors ; « Vérifié : 62 des 80 dernières prévisions étaient justes ». 80 et pas 40 : sur 10 jours, le hasard seul fait bouger le chiffre de 6 points. Attendu : 64 sur 80.
+
+## 61. Alertes de prix OKX (v58, 26 déc. 2026)
+
+**Demande** : continuer d'inventer. Détail : `docs/recherche/2026-12-26-quand-regarder.txt`, scripts `docs/recherche/scripts/alertes/`.
+
+- **Constat** : le gain dépend beaucoup du nombre de regards (un par jour +3,2 % par mois, deux +4,2, toutes les heures +5,4), pas de l'heure exacte.
+- **Gardé** : des alertes à prix ronds dans l'app OKX (l'utilisateur ne veut pas de notifications de notre part). Un regard par jour passe à +4,4, deux à +4,7. Mieux sur les 6 modèles.
+- **Dans l'app** : Réglages, « Alertes de prix OKX » : 3 prix de chaque côté pour BTC et ETH (`Orders.rings`, écarts `Orders.GAP`), à recopier une fois. « C'est fait » enregistre la liste (`prefs.rings`, propre à l'appareil) ; elle est à refaire quand le prix sort de la liste. Lien sur l'accueil tant qu'elles ne sont pas posées, caché quand tout le capital est placé.
+- **Rejeté** : mélanger les 6 modèles, zone qui se juge sur ses résultats récents, seuil différent quand on regarde peu, alertes d'un seul côté.
+- Chemin dans OKX : Trader, trois points en haut à droite, Alertes, Ajouter une alerte (aide officielle, lue le 26 déc. 2026). Elle ne dit pas si une alerte se répète.

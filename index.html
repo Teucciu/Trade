@@ -54,6 +54,7 @@
         <section id="order" class="card" hidden></section>
         <section id="ladder" class="card" hidden><h2 id="st-title"></h2><ol id="steps"></ol><div id="hold"></div><button type="button" class="text" id="to-widget" data-i18n="st.widget"></button></section>
         <button type="button" id="add-pos" class="text" data-i18n="pos.add"></button>
+        <button type="button" id="to-rings" class="text" data-i18n="rg.go" hidden></button>
       </div>
       <div class="chart-col">
         <section id="trades" hidden></section>
@@ -209,6 +210,13 @@
         </form></div>
         <p id="sync-status" class="fine push-status" role="status"></p>
         <div id="sync-on" hidden><button type="button" id="sync-stop" class="mini" data-i18n="sy.stop"></button></div>
+      </div></details>
+      <details class="row" id="rings"><summary><h2 data-i18n="rg.title"></h2><span class="val" id="sv-rings"></span></summary><div class="group">
+        <p class="fine" data-i18n="rg.intro"></p>
+        <dl id="rg-list" class="rg"></dl>
+        <ol class="fine push-steps"><li data-i18n="rg.step1"></li><li data-i18n="rg.step2"></li><li data-i18n="rg.step3"></li></ol>
+        <button type="button" id="rg-done" class="line"></button>
+        <p class="fine" data-i18n="rg.proof"></p>
       </div></details>
       <details class="row" id="push"><summary><h2 data-i18n="push.title"></h2><span class="val" id="sv-push"></span></summary><div class="group">
         <p class="fine" data-i18n="push.intro"></p>

@@ -64,3 +64,19 @@ test('deux appareils : le plus récent gagne, dans les deux sens', () => {
   assert.deepEqual(O.newest(a, null), a); assert.equal(O.newest(null, null), null);
   assert.deepEqual(O.newest(a, { price: 98, time: 1000 }), O.newest({ price: 98, time: 1000 }, a));
 });
+
+test('alertes OKX : trois prix ronds de chaque côté, jamais collés au prix', () => {
+  assert.deepEqual(O.rings(49930, O.GAP.BTCUSDT), [47000, 48000, 49000, 51000, 52000, 53000]); // 50 000 est à 0,14 % : trop près
+  assert.deepEqual(O.rings(49500, O.GAP.BTCUSDT), [47000, 48000, 49000, 50000, 51000, 52000]);
+  assert.deepEqual(O.rings(1590, O.GAP.ETHUSDT), [1450, 1500, 1550, 1600, 1650, 1700]);
+  for (let p = 0.7; p < 3e5; p *= 1.013) for (const g of [2, 3]) {
+    const l = O.rings(p, g), low = l.filter(x => x < p), high = l.filter(x => x > p);
+    assert.equal(high.length, 3); assert.equal(low.length, 3, `${p}`);
+    for (let i = 1; i < l.length; i++) assert.ok(l[i] > l[i - 1]);
+    assert.ok(Math.min(p - low[2], high[0] - p) >= p * 0.003 - 1e-9, `${p} : trop près`);
+    const step = ((l[1] - l[0]) / p) * 100; assert.ok(step > g * 0.6 && step < g * 1.6, `${p} : ${step} %`);
+    assert.ok(O.ringing(l, p)); assert.ok(!O.ringing(l, l[0] * 0.99)); assert.ok(!O.ringing(l, l[5] * 1.01));
+  }
+  for (const bad of [null, undefined, NaN, 0, -1]) assert.deepEqual(O.rings(bad, 2), []);
+  for (const bad of [null, undefined, {}, [], [5]]) assert.equal(O.ringing(bad, 5), false);
+});

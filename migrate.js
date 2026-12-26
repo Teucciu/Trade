@@ -27,6 +27,7 @@
       if (p.allIn === true) out.allIn = true;
       if (p.forecast === true) out.forecast = true; // bouton Prédiction (forecast-view.js)
       if (p.grow === false) out.grow = false; // gains ajoutés au capital à chaque vente, sauf refus (home-view.js)
+      if (isObj(p.rings)) for (const s of SYMS) if (Array.isArray(p.rings[s]) && p.rings[s].every(x => x > 0)) (out.rings = out.rings || {})[s] = p.rings[s]; // alertes de prix posées sur OKX (settings-view.js)
       if (p.patience > 0) out.patience = p.patience; // dernier « Compris » du rappel (patience-view.js)
       return out;
     }

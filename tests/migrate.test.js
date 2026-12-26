@@ -45,3 +45,9 @@ test('bouton Prédiction : allumé, il le reste ; sinon rien n\'est écrit', () 
   assert.equal(M.v23({ v: 23, forecast: true }).forecast, true);
   assert.ok(!('forecast' in M.v23({ v: 23, forecast: 'x' })) && !('forecast' in M.v23({})));
 });
+
+test('les alertes de prix notées comme posées sont gardées, une liste abîmée non', () => {
+  const M = require('../migrate.js'), ok = [1, 2, 3];
+  assert.deepEqual(M.v23({ v: 23, rings: { BTCUSDT: ok, ETHUSDT: [1, 'x'], DOGE: ok } }).rings, { BTCUSDT: ok });
+  for (const bad of [undefined, null, [], 'x', { BTCUSDT: 5 }]) assert.equal('rings' in M.v23({ v: 23, rings: bad }), false);
+});

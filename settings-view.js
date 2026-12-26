@@ -93,6 +93,30 @@
     $('sv-capital').textContent = App.eur(c.totalEur, false);
     $('sv-look').textContent = t('th.' + Object.assign({}, Theme.DEFAULT, prefs.theme).theme);
   }
+  // ---------- alertes de prix à mettre sur OKX (orders.js) ----------
+  const last = s => { const k = Feed.get(s).h1; return k && k.length ? k[k.length - 1].close : null; };
+  /** Posées et toujours autour du prix, pour les deux cryptos. */
+  const ringing = () => App.SYMBOLS.every(s => !last(s) || Orders.ringing((prefs.rings || {})[s], last(s)));
+  function rings() {
+    const box = $('rg-list'), set = !!prefs.rings, ok = set && ringing();
+    box.textContent = '';
+    for (const s of App.SYMBOLS) {
+      const p = last(s), mine = (prefs.rings || {})[s], list = Orders.ringing(mine, p) ? mine : Orders.rings(p, Orders.GAP[s]), dt = el('dt'), dd = el('dd');
+      if (!list.length) continue;
+      dt.textContent = App.coin(s) + '/USDC';
+      for (const x of list) { const i = el('span'); i.textContent = App.num(x, Number.isInteger(x) ? 0 : 1); dd.append(i); }
+      box.append(dt, dd);
+    }
+    $('sv-rings').textContent = t(ok ? 'rg.on' : set ? 'rg.again' : 'rg.off');
+    $('rg-done').hidden = !box.children.length; $('rg-done').textContent = t(ok ? 'rg.undo' : 'rg.done'); $('rg-done').dataset.on = ok ? '1' : '';
+    $('to-rings').hidden = ok || !box.children.length || (!!prefs.allIn && Object.values(prefs.held).some(a => a.length)); // tout est placé : rien à surveiller
+  }
+  function ringsDone() {
+    if ($('rg-done').dataset.on) delete prefs.rings;
+    else prefs.rings = Object.fromEntries(App.SYMBOLS.filter(last).map(s => { const m = (prefs.rings || {})[s]; return [s, Orders.ringing(m, last(s)) ? m : Orders.rings(last(s), Orders.GAP[s])]; }));
+    App.save(); rings();
+  }
+
   /** Version vraiment installée sur cet appareil : le nom du cache de sw.js. */
   let asked = 0;
   async function version() {
@@ -108,10 +132,14 @@
     build(); built = true; sync(App.colors());
     $('capital').value = App.num(prefs.capital, 0); split();
     $('capital').addEventListener('change', capital);
+    $('rg-done').addEventListener('click', ringsDone);
+    $('to-rings').addEventListener('click', () => { App.showTab('settings'); $('rings').open = true; $('rings').scrollIntoView({ block: 'start' }); });
     $('capital').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
   });
   App.on('capital', () => { $('capital').value = App.num(prefs.capital, 0); split(); }); // changé sur un autre appareil
   App.on('theme', c => { sync(c); if (built) split(); });
+  App.on('feed', () => { if (built) rings(); });
+  App.on('home', () => { if (built) rings(); });
   App.on('tab', x => { if (x === 'settings') { split(); version(); } });
-  I18n.onChange(() => { if ($('accent-custom')) { $('accent-custom').parentNode.title = t('set.custom'); $('accent-custom').setAttribute('aria-label', t('set.custom')); } if ($('capital')) { $('capital').value = App.num(prefs.capital, 0); split(); } if (!$('view-settings').hidden) version(); });
+  I18n.onChange(() => { if ($('accent-custom')) { $('accent-custom').parentNode.title = t('set.custom'); $('accent-custom').setAttribute('aria-label', t('set.custom')); } if ($('capital')) { $('capital').value = App.num(prefs.capital, 0); split(); } if (built) rings(); if (!$('view-settings').hidden) version(); });
 })();

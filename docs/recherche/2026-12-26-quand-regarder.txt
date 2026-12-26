@@ -1,0 +1,18 @@
+QUAND REGARDER L'APP, ET ALERTES DE PRIX (26 déc. 2026)
+=======================================================
+Compte ALL IN, 66 départs d'un an (juillet 2020 à décembre 2025), 6 modèles, prix décalé, achats ratés, 10 % de regards oubliés. % du capital de départ par mois.
+Scripts : scripts/alertes/. L'ordre d'achat n'est déplacé qu'à un regard ; la vente est posée dès l'achat.
+
+1. COMBIEN DE REGARDS (a2, a4) : une fois par jour +3,2 ; matin et soir +4,2 ; toutes les 3 h de 8 h à 23 h +5,0 ; toutes les heures +5,1 à +5,4.
+   L'heure exacte ne compte presque pas (corrélation 2020-22 / 2023-25 de 0,3 à 0,46). Ce qui compte : un regard le matin et un le soir.
+2. MATIN ET SOIR + ALERTE quand BTC ou ETH a bougé de x % depuis le dernier regard (a5, a6, a7), moyenne de 8 horaires à 2 regards :
+   sans +4,15 | ±2 % +5,02 (89 % des départs, 1,9 alerte par jour) | BTC 2 ETH 3 +4,81 | ±3 % +4,65 | BTC 3 ETH 4,5 +4,51.
+   Un regard par jour : sans +3,19 | ±2 % +4,83 (97 %) | BTC 2 ETH 3 +4,67 | ±3 % +4,55. Mieux sur les 6 modèles et presque chaque année.
+   Un seul côté (hausse ou baisse seulement) ne suffit pas. Répondre la nuit n'apporte rien.
+3. PLUS SIMPLE (a8, a9) : des prix ronds, mis une fois pour toutes. BTC environ tous les 2 %, ETH tous les 3 % (1 000 et 50 en décembre 2026).
+   2 regards +4,71, 1 regard +4,43, environ 1,9 alerte par jour. Alerte vue jusqu'à 3 h après : +4,50 et +4,53. La moitié ratée : +4,47 et +4,44.
+   → gardé, dans Réglages « Alertes de prix OKX » (v58).
+4. MÉLANGER LES 6 MODÈLES (a1) : médiane, moyenne, la plus basse, la plus haute, 5 seuils : +2,8 à +4,5 contre +4,45 pour le modèle de l'app seul. Rejeté.
+5. LA ZONE SE JUGE SUR SES RÉSULTATS RÉCENTS (a3) : seuil relevé quand les dernières zones ont raté, baissé quand elles ont réussi, 36 réglages.
+   Meilleur : +0,20 dont -0,06 en 2023-25. Choisi sur 2020-22 → -0,06 ensuite. Rejeté.
+6. SEUIL SELON LA RARETÉ DES REGARDS (a5) : 81 et 83 % restent les meilleurs avec un ou deux regards par jour.
