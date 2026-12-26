@@ -4,14 +4,14 @@
  * puis app.js recharge la page au bon moment. Les données de marché (OKX) ne passent JAMAIS par ce cache.
  * Après toute modification d'un fichier : node scripts/version.js (les tests le vérifient).
  */
-const VERSION = 'v58';
+const VERSION = 'v59';
 const FILES = {
   'index.html': '9990910e7fd7',
   'style.css': '8cb6f279a60e',
   'manifest.webmanifest': '47c996de216c',
   'vendor/archivo.woff2': 'e3a28eade21a',
   'vendor/lightweight-charts.standalone.production.js': 'c7dda807d662',
-  'i18n.js': '01d61d8d86b2',
+  'i18n.js': '785db3e75c54',
   'okx.js': '6d49f226e69b',
   'past.js': 'e84d5e90436f',
   'ladder.js': 'c55b7d5c94c8',
