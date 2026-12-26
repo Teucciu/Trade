@@ -80,3 +80,14 @@ test('alertes OKX : trois prix ronds de chaque côté, jamais collés au prix', 
   for (const bad of [null, undefined, NaN, 0, -1]) assert.deepEqual(O.rings(bad, 2), []);
   for (const bad of [null, undefined, {}, [], [5]]) assert.equal(O.ringing(bad, 5), false);
 });
+
+test('ALL IN : un ordre à refaire va sur la crypto la plus proche de sa zone', () => {
+  assert.equal(O.elsewhere('up', 8, 5), true, 'l\'autre est nettement plus proche');
+  assert.equal(O.elsewhere('down', 5, 8), false);
+  assert.equal(O.elsewhere('up', 5.4, 5), false, 'presque à égalité : on ne change pas');
+  assert.equal(O.elsewhere('cancel', null, 9), true, 'plus de zone ici');
+  assert.equal(O.elsewhere('cancel', null, null), false, 'aucune zone nulle part');
+  assert.equal(O.elsewhere('keep', 8, 1), false, 'un ordre encore bon reste où il est');
+  assert.equal(O.elsewhere('hit', 8, 1), false);
+  assert.equal(O.elsewhere('up', 0, 3), false, 'le prix est déjà dans la zone ici');
+});

@@ -47,6 +47,13 @@
     return Object.assign(out, { state: chance > s.need + KEEP && out.target > o.price ? 'up' : 'keep' });
   }
 
+  const SWITCH = 0.5; // presque à égalité, inutile de changer de crypto (points)
+  /**
+   * ALL IN : l'ordre est à refaire (state : check), faut-il le refaire sur l'autre crypto ? here, there : distance du prix à la zone (%), null sans zone.
+   * Mesuré (docs/memoire.md §64) : garder un ordre encore bon même si l'autre crypto se rapproche ; le refaire sur la plus proche.
+   */
+  const elsewhere = (state, here, there) => ['up', 'down', 'cancel'].includes(state) && there != null && (here == null || here >= there + SWITCH);
+
   // ---------- alertes de prix à mettre sur OKX ----------
   const GAP = { BTCUSDT: 2, ETHUSDT: 3 }, SIDE = 3, NEAR = 0.3; // écart visé entre deux alertes (%) ; alertes de chaque côté ; trop près du prix (%)
   /**
@@ -67,5 +74,5 @@
   /** Les alertes notées comme posées servent encore : le prix est toujours entre la première et la dernière. */
   const ringing = (list, price) => Array.isArray(list) && list.length > 1 && price > list[0] && price < list[list.length - 1];
 
-  return { KEEP, GAP, tidy, place, cancel, newest, active, touched, check, rings, ringing };
+  return { KEEP, GAP, tidy, place, cancel, newest, active, touched, check, elsewhere, rings, ringing };
 });

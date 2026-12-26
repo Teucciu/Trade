@@ -23,14 +23,23 @@
     if (live) for (const s of slots) if (s.kind === 'held') s.live = Direct.track(live, App.cfg(), s.tranche); // chance d'atteindre la vente, au prix du moment
     const nx = slots.find(x => x.next), order = away || (prefs.allIn && held.length) ? null : orderState(prefs.symbol, price, nx && !nx.wait ? nx.buy : null, mine);
     const other = prefs.allIn && !held.length && !away ? App.SYMBOLS.filter(q => q !== prefs.symbol).map(q => ({ sym: q, o: activeOrder(q) })).find(x => x.o) : null; // ALL IN : l'ordre est déjà posé sur l'autre crypto
-    return { away, price, rb, zone, held, mine, verdict: v, start, slots, live, order, other: order ? null : other || null, error: d.error, phase: d.phase };
+    const o2 = prefs.allIn && !held.length && !away ? across() : null; // l'autre crypto : l'ordre, s'il est à refaire, irait-il mieux là-bas ?
+    if (other && o2) { const st = orderState(other.sym, o2.price, o2.v && (o2.v.kind === 'buy' ? o2.price : o2.v.price), []); other.move = !!st && Orders.elsewhere(st.state, far(o2.v), far(v)); }
+    return { away, price, rb, zone, held, mine, verdict: v, start, slots, live, order, other: order ? null : other || null, across: o2, better: order && o2 && Orders.elsewhere(order.state, far(v), far(o2.v)) ? o2 : null, error: d.error, phase: d.phase };
+  }
+  /** Distance du prix à la zone (%), 0 s'il y est déjà, null sans zone. */
+  const far = v => (!v ? null : v.kind === 'buy' ? 0 : v.kind === 'order' ? v.dist : null);
+  /** L'autre crypto : son dernier prix et son verdict (null tant qu'elle n'est pas chargée). */
+  function across() {
+    const sym = App.SYMBOLS.find(q => q !== prefs.symbol), d = Feed.get(sym), price = d.h1 && d.h1.length ? d.h1[d.h1.length - 1].close : null;
+    return { sym, price, v: d.rb && price ? Rebound.verdict(Object.assign({}, d.rb, { now: Rebound.chance(d.rb.f, price) }), price, true) : null };
   }
   const activeOrder = sym => Orders.active(prefs.orders[sym], prefs.allIn ? App.SYMBOLS.flatMap(q => App.held(q)) : App.held(sym), prefs.journal.filter(x => x.sym === sym));
   /** L'ordre posé sur OKX pour cette crypto, et ce qu'il faut en faire (orders.js). null : aucun. target : prix que l'app poserait maintenant. */
   function orderState(sym, price, target, mine) {
     const o = activeOrder(sym), d = Feed.get(sym);
     if (!o || !d.rb || !(price > 0)) return null;
-    const need = mine.length ? Rebound.NEXT : App.need(), cap = mine.length ? Math.min(...mine.map(x => x.entry)) * (1 - App.cfg().stepPct / 100) : 0;
+    const need = mine.length ? Rebound.NEXT : Rebound.need(App.cfg(), sym), cap = mine.length ? Math.min(...mine.map(x => x.entry)) * (1 - App.cfg().stepPct / 100) : 0;
     return Object.assign({ price: o.price }, Orders.check(o, { rb: d.rb, need, target, cap, fall: prefs.allIn ? d.rb.fall : null, h1: d.h1, usdc: d.usdc, price, now: Date.now() / 1000 }));
   }
   /** Note l'ordre (prix > 0) ou l'efface (0). ALL IN : un seul ordre pour les deux cryptos. */
@@ -84,13 +93,13 @@
     if (s.away) return ['hold', t('v.away', { c: App.coin(s.away) }), t('v.awaySub', { c: App.coin(s.away) })];
     const o = s.order && orderText(s, s.order);
     if (o) return o;
-    if (s.other && v.kind !== 'buy') return ['hold', t('v.other', { c: App.coin(s.other.sym), p: App.exact(s.other.o.price, s.other.sym) }), t('v.otherSub', { c: App.coin(s.other.sym) })];
+    if (s.other && v.kind !== 'buy' && !s.other.move) return ['hold', t('v.other', { c: App.coin(s.other.sym), p: App.exact(s.other.o.price, s.other.sym) }), t('v.otherSub', { c: App.coin(s.other.sym) })];
     if (v.kind === 'fall') return ['wait', t('v.fall'), t('v.fallSub', { p: App.price(v.low), d: App.date(v.time), u: App.date(v.until) })];
     const c = Math.floor(v.chance);
     if (v.kind === 'buy') return ['buy', t('v.buy'), t('v.buySub', { c })];
     if (v.kind === 'order') {
       const maybe = s.rb.now >= MAYBE, d = App.num(v.dist / (1 + v.dist / 100), 1); // ALL IN : jamais d'achat sous la zone, le capital resterait bloqué (docs/memoire.md §51)
-      return ['order', t(maybe && !prefs.allIn ? 'v.maybe' : v.near ? 'v.near' : 'v.order', { p: App.price(v.price) }), t('v.orderSub', { d, s: seen(v.price) }) + (maybe && prefs.allIn ? ' ' + t('v.allInWait', { m: App.need() }) : '')];
+      return ['order', t(maybe && !prefs.allIn ? 'v.maybe' : v.near ? 'v.near' : 'v.order', { p: App.price(v.price) }), t('v.orderSub', { d, s: seen(v.price) }) + (s.other ? ' ' + t('v.oFirst', { c: App.coin(s.other.sym), p: App.exact(s.other.o.price, s.other.sym) }) : '') + (maybe && prefs.allIn ? ' ' + t('v.allInWait', { m: App.need() }) : '')];
     }
     return ['wait', t('v.wait'), t('v.waitSub', { c: Math.floor(s.rb.best.chance), m: App.need() })];
   }
@@ -99,6 +108,7 @@
     const p = App.exact(o.price), n = o.target ? App.exact(Market.limitOrder(prefs.symbol, 'buy', o.target, 1).price) : '', c = Math.floor(o.chance), v = s.verdict;
     if (o.state === 'hit') return ['buy', t('v.oHit', { p }), t('v.oHitSub', { d: App.date(o.time) })];
     if (v.kind === 'buy') return null;
+    if (s.better) { const c2 = App.coin(s.better.sym), d2 = far(s.better.v); return ['order', t('v.oSwitch', { c: c2 }), t(d2 > 0 ? 'v.oSwitchSub' : 'v.oSwitchNow', { p, c: c2, a: App.coin(), d: App.num(d2 / (1 + d2 / 100), 1) })]; }
     if (o.state === 'keep') return ['order', t('v.oKeep', { p }), t('v.oKeepSub', { c, d: App.num((1 - o.price / s.price) * 100, 1) })];
     if (o.state === 'up') return ['order', t('v.oUp', { n }), t('v.oUpSub', { p })];
     if (o.state === 'down') return ['order', t('v.oDown', { n }), t('v.oDownSub', { p, c })];
@@ -107,10 +117,9 @@
   /** ALL IN, une seule position : passer sur l'autre crypto si l'argent, l'ordre ou la zone la plus proche y est. → [crypto, texte] ou null. */
   function nearer(s) {
     if (!prefs.allIn || s.held.length) return null;
-    const sym = App.SYMBOLS.find(q => q !== prefs.symbol), c = App.coin(sym), buy = s.verdict && s.verdict.kind === 'buy';
+    const { sym, price: p, v } = s.across || across(), c = App.coin(sym), buy = s.verdict && s.verdict.kind === 'buy';
     if (s.other && buy) return [sym, t('ai.swap', { c })];
-    if (s.away || s.other) return [sym, t('ai.see', { c })];
-    const o = Feed.get(sym), p = o.h1 && o.h1[o.h1.length - 1].close, v = o.rb && p ? Rebound.verdict(Object.assign({}, o.rb, { now: Rebound.chance(o.rb.f, p) }), p, true) : null;
+    if (s.away || s.other || s.better) return [sym, t('ai.see', { c })];
     if (s.order || !v || (v.kind !== 'order' && v.kind !== 'buy') || !s.verdict || buy || (s.verdict.kind === 'order' && s.verdict.dist < v.dist + 0.5)) return null; // presque à égalité : inutile de changer
     return [sym, v.kind === 'buy' ? t('ai.otherBuy', { c }) : t('ai.other', { c, d: App.pct((v.price / p - 1) * 100) })];
   }
@@ -165,11 +174,11 @@
   const btn = (cls, txt, act, val) => { const b = el('button', cls, txt); b.type = 'button'; b.dataset.act = act; if (val) b.dataset.val = val; return b; };
   function renderOrder(s) {
     const box = $('order'), nx = s.slots.find(x => x.next), u = part(), o = s.order, c = App.cfg(), now = s.verdict && s.verdict.kind === 'buy' && !s.mine.length;
-    box.hidden = !s.price || !!s.away || (!o && (!nx || nx.wait || (!!s.other && !now)));
+    box.hidden = !s.price || !!s.away || (!o && (!nx || nx.wait || (!!s.other && !s.other.move && !now)));
     box.textContent = '';
     if (box.hidden) return;
     // le prix dont parle la carte : l'ordre déjà posé s'il est bon, sinon celui où le mettre
-    const st = o ? (now && o.state !== 'hit' ? 'now' : o.state) : null, stay = st === 'keep' || st === 'hit' || st === 'cancel', want = stay ? o.price : nx.buy, x = Market.limitOrder(prefs.symbol, 'buy', want, u || 1), price = stay ? o.price : x.price;
+    const st = o ? (now && o.state !== 'hit' ? 'now' : s.better ? 'cancel' : o.state) : null, stay = st === 'keep' || st === 'hit' || st === 'cancel', want = stay ? o.price : nx.buy, x = Market.limitOrder(prefs.symbol, 'buy', want, u || 1), price = stay ? o.price : x.price;
     box.append(el('h2', '', o && st !== 'now' ? t(stay ? 'or.mine' : 'or.move', { c: App.coin() }) : t(want >= s.price ? 'or.now' : nx.start ? 'or.title' : 'or.next', { n: nx.n, c: App.coin() })));
     const row = el('div', 'copies');
     row.append(copyBtn(t(st === 'up' || st === 'down' ? 'or.newPrice' : 'or.price'), App.exact(price), String(price)));
@@ -245,7 +254,7 @@
     $('chg').className = chg > 0 ? 'up' : chg < 0 ? 'down' : '';
     document.title = `${App.price(p)} ${App.coin()}`;
     Feed.follow(prefs.symbol, p);
-    const s = state(), k = [prefs.symbol, I18n.getLang(), s.rb && s.rb.f.time, s.rb && s.rb.f.open, s.rb && Math.floor(s.rb.now), s.verdict && [s.verdict.kind, Math.floor(s.verdict.chance), (s.verdict.dist || 0).toFixed(1)], s.held.length, s.verdict && s.verdict.kind === 'buy' ? App.price(p) : '', s.order && [s.order.state, s.order.price, Math.floor(s.order.chance), s.order.state === 'keep' ? '' : s.order.target], s.other && s.other.o.price, s.slots.map(x => x.kind === 'held' && p >= x.sell).join(), s.held.map(x => Math.round(Ladder.pnl(App.cfg(), x, p).usdt)).join(), s.slots.map(x => x.live && x.live.sell && [Math.floor(x.live.sell), x.live.back == null ? '' : Math.floor(x.live.back)].join('/')).join(), !!r].join('|');
+    const s = state(), k = [prefs.symbol, I18n.getLang(), s.rb && s.rb.f.time, s.rb && s.rb.f.open, s.rb && Math.floor(s.rb.now), s.verdict && [s.verdict.kind, Math.floor(s.verdict.chance), (s.verdict.dist || 0).toFixed(1)], s.held.length, s.verdict && s.verdict.kind === 'buy' ? App.price(p) : '', s.order && [s.order.state, s.order.price, Math.floor(s.order.chance), s.order.state === 'keep' ? '' : s.order.target], s.other && [s.other.o.price, s.other.move], s.better && [s.better.sym, far(s.better.v).toFixed(1)], s.slots.map(x => x.kind === 'held' && p >= x.sell).join(), s.held.map(x => Math.round(Ladder.pnl(App.cfg(), x, p).usdt)).join(), s.slots.map(x => x.live && x.live.sell && [Math.floor(x.live.sell), x.live.back == null ? '' : Math.floor(x.live.back)].join('/')).join(), !!r].join('|');
     if (k !== key) { key = k; render(); }
     alerts(s, prev, p);
     prev = p;
@@ -358,7 +367,7 @@
       const act = b.dataset.act;
       if (act === 'buy') open('buy', +b.dataset.val);
       else if (act === 'place') setOrder(+b.dataset.val);
-      else if (act === 'cancel') setOrder(0);
+      else if (act === 'cancel') { const to = shown && shown.better; setOrder(0); if (to) { App.setSymbol(to.sym); window.scrollTo({ top: 0 }); } } // la suite se passe sur l'autre crypto
       else if (act === 'edit') open('order', o ? o.price : 0);
       else if (act === 'again' && o) setOrder(o.price); // pas encore passé : on repart de maintenant
     });

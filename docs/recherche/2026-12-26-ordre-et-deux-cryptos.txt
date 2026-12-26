@@ -1,0 +1,42 @@
+OÙ REFAIRE L'ORDRE, ET 12 MESURES NEUVES POUR TRIER LES ZONES (26 déc. 2026)
+============================================================================
+Demande : améliorer encore la précision des zones d'achat. Scripts : scripts/deux-cryptos/ (à placer dans r40/, à côté de r21, r25, r28, r35,
+r37, r38, r39). Compte ALL IN, bougies 5 min, 66 départs d'un an (juillet 2020 à décembre 2025), prix décalé, achats ratés, 6 modèles.
+Chiffres en % du capital de départ par mois.
+
+1. GARDÉ (v63) : UN ORDRE À REFAIRE VA SUR LA CRYPTO LA PLUS PROCHE DE SA ZONE (g2, g3, g4)
+   Écart trouvé entre la règle testée et l'app : quand l'ordre était trop bas ou trop haut, l'app disait de le monter ou de le descendre sur la
+   MÊME crypto, sans regarder l'autre. La règle testée prend la plus proche des deux.
+                                                     avec alertes          sans alerte
+     app jusqu'à la v62                               +4,53                 +4,06
+     ordre à refaire : la plus proche (0,5 pt d'écart au moins)   +4,69 (+0,16)   +4,21 (+0,15)
+   Mieux sur les 6 modèles, en 2020-22 et en 2023-25, et dans 88 à 94 % des départs ; sans l'écart de 0,5 pt, mieux dans les 8 rythmes de
+   regards (+0,07 à +0,32). 7 pires départs avec alertes : +1,30 contre +1,24. C'est petit : 100 à 150 € par an pour 5 500 €, mais c'est le gain le plus régulier mesuré depuis les alertes.
+   - Un ordre ENCORE BON reste où il est : passer à l'autre crypto dès qu'elle est plus proche coûte jusqu'à 0,6 (g2).
+   - Exception gardée : l'autre crypto est dans sa zone maintenant, on annule et on achète. Utile avant la v63 (+0,19 avec
+     alertes, +0,04 sans), égal depuis.
+   - Contrôle : le nouveau moteur redonne exactement l'ancien résultat pour la même règle (+4,801 des deux côtés).
+
+2. REJETÉ : UN ORDRE SUR CHAQUE CRYPTO À LA FOIS (g1), le premier touché prend tout l'argent : -0,02 à -0,50 selon le rythme, 7 pires départs
+   moins bons. Confirme r5 (bougie-rouge) avec les alertes et 6 modèles.
+
+3. REJETÉ : TRIER LES ORDRES SELON LEUR PLACE (d1 à d5), 12 mesures neuves, 48 refus puis 42 seuils décalés
+   Prix de l'ordre par rapport au plus bas de 5, 7, 14, 30 jours ; raideur de la courbe des chances ; zone qui bouge ou non depuis 24 et 72 h ;
+   distance de l'autre crypto à sa zone. Refuser un ordre coûte toujours (de -0,07 à -2,33) sauf deux cas à +0,02 et +0,05.
+   Seul positif : exiger 2 points de plus quand la zone n'a presque pas bougé depuis 72 h : +0,21, 12 témoins décalés tous plus bas (-0,14 en
+   moyenne). Mais ces zones calmes ne tiennent pas moins bien leur promesse (89 et 92 % de réussite, comme les autres ou mieux depuis 2023),
+   le gain vient de 2021, 2022 et 2025 seulement et disparaît à 20 ou 45 %. Une cause absente : hasard. Non gardé.
+
+4. REJETÉ : BAISSE D'UNE SEULE CRYPTO OU DES DEUX ENSEMBLE (d5, e2)
+   À l'arrivée dans la zone, réussite de 80 et 82 % quand l'autre est aussi près de la sienne, 89 et 98 % quand elle en est loin : tentant, mais
+   sur 45 et 25 cas. Sur toutes les heures (20 000 cas au-dessus de 75 %), la chance annoncée est déjà juste dans les deux situations, et la
+   correction ne fait pas mieux que l'autre crypto décalée de 5, 13 ou 27 semaines.
+
+5. REJETÉ : 2e GÉNÉRATION DE FORMULES ÉVOLUÉES (f1, f2), apprises année par année sur le passé seulement
+   Gain de vraisemblance (dix-millièmes) contre l'app, dose 0,03 || réussite à 80 et 83 %, à nombre d'achats égal :
+     nouvelles graines                 +0,5 (t +0,3)   +0,27 ±0,42   +0,03 ±0,64
+     ce que la 1re n'explique pas      +3,5 (t +2,0)   +0,32 ±0,41   +0,09 ±0,57
+     plusieurs objectifs à la fois     +3,0 (t +1,5)   +0,37 ±0,36   -0,03 ±0,55
+     durée d'attente avant la vente    +1,1 (t +0,9)   +0,19 ±0,38   +0,12 ±0,52
+     témoin (erreurs décalées)         -5,0 (t -2,5)   -0,27 ±0,40   -0,09 ±0,37
+   Une vraie petite information (le témoin est négatif), mais rien en 2024-26 là où l'on achète. evo.js n'est pas changé.

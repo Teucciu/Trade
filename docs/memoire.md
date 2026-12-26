@@ -898,3 +898,12 @@ Aucun changement dans l'app. Détail : `docs/recherche/2026-12-25-echeance-et-ev
 - **Minuit** : un achat exécuté à 23 h 50 et noté après minuit n'était pas reconnu à l'import, la position restait ouverte (`Journal.sameDay`). Trouvé parce que la suite tournait pour la première fois après minuit : un test qui casse à une certaine heure est un vrai bug jusqu'à preuve du contraire.
 - **App ouverte longtemps** (`pannes/duree.js`) : mémoire stable (14 Mo), un seul flux ouvert après 24 changements de graphique. Heure d'été, heure d'hiver et fins de mois 2027 vérifiées.
 - **Rejeté le même jour** : interdire ou abaisser les achats à moins de 2 à 10 % du plus haut des 3 à 30 derniers jours (`apres-vente/c1.py`) : −0,04 à −2,25 % par mois. 11 des 14 plus longues attentes étaient pourtant des achats près d'un sommet, mais la plupart des bons achats aussi.
+
+## 64. Où refaire l'ordre (v63, 26 déc. 2026)
+
+**Demande** : améliorer encore la précision des zones. Détail : `docs/recherche/2026-12-26-ordre-et-deux-cryptos.txt`, scripts `docs/recherche/scripts/deux-cryptos/`.
+
+- **Gardé : un ordre à refaire va sur la crypto la plus proche de sa zone** (`Orders.elsewhere`, 0,5 point d'écart au moins). Avant, l'app le faisait monter ou descendre sur la même crypto, ce que la règle testée ne fait pas : +0,15 % par mois, mieux sur les 6 modèles, dans les deux périodes et les 8 rythmes de regards. Un ordre encore bon reste où il est, même si l'autre crypto se rapproche (en changer coûte jusqu'à 0,6).
+- **Leçon : comparer de temps en temps ce que dit l'app à la règle simulée**, état par état. L'écart se trouvait dans l'écran, pas dans le modèle.
+- **À l'écran** : `state().better` (l'autre crypto est meilleure), `state().other.move` (l'ordre posé là-bas est à refaire ici) ; textes `v.oSwitch`, `v.oSwitchNow`, `v.oFirst`. « Je l'ai annulé » passe alors sur l'autre crypto. Test : `node docs/recherche/scripts/deux-cryptos/deplacer.js <adresse>` (16 vérifications).
+- **Rejeté** : un ordre sur chaque crypto à la fois ; refuser ou durcir selon la place de l'ordre par rapport aux plus bas récents, la raideur de la courbe des chances, une zone calme depuis 72 h ; baisse isolée ou commune aux deux cryptos (la chance annoncée est déjà juste dans les deux cas) ; 2e génération de formules évoluées (vraie information, mais rien au-dessus de 80 % depuis 2024).
