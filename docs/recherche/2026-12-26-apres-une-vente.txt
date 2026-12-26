@@ -29,3 +29,7 @@ Scripts : scripts/apres-vente/. Règle : 81 % BTC, 83 % ETH, règle de chute. «
    Sortir au prix d'achat après 7 à 14 jours : +0,05, mais -0,12 en 2020-22. Changer de crypto si l'autre touche sa zone après 7 jours : +0,08, mais l'effet
    vient surtout d'un seul modèle et 38 % des départs seulement y gagnent. Non gardé.
    Limite : BTC et ETH sont toujours remontés sur la période. Pire achat : -60 % environ, 161 jours.
+
+7. SEUILS REJUGÉS (c3), avec alertes et ordre après la vente, 49 couples, règle 81 / 83 : +4,71
+   Meilleurs : 79 / 83 et 81 / 84 +4,83, 80 / 83 +4,81, mais selon les modèles de -0,39 à +0,65. Choisi sur 2020-22 (80 / 83) : 0,00 en 2023-25.
+   ETH à 80 / 81 / 82 / 83 / 84 / 85 / 86 avec BTC 81 : +2,49 / +3,22 / +4,22 / +4,71 / +4,83 / +4,61 / +4,27. Inchangé.

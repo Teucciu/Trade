@@ -883,6 +883,7 @@ Aucun changement dans l'app. Détail : `docs/recherche/2026-12-25-echeance-et-ev
 - **Rejeté** : « valeur de l'attente » (prix choisi à chaque heure selon la chance d'être touché, le gain et le coût d'un blocage, au lieu de 81 et 83 %) : bon en 2020-22, perdant ensuite.
 - **Confirmé** : garder l'ordre à 4 points près (`Orders.KEEP`) reste la meilleure des 11 largeurs, et choisir entre BTC et ETH le prix le plus proche en % est aussi bon que de tenir compte de l'agitation. Ordre plus prudent le soir : rejeté.
 - **Ne jamais vendre à perte est confirmé en ALL IN** (`c2.py`, 6 modèles) : stop à −5, −10, −20, −30 % : −4,1, −2,5, −1,3, −0,3 % par mois ; tout vendre après 3 à 60 jours : −1,3 à −0,2 ; sortir au prix d'achat après une longue attente, ou changer de crypto quand l'autre touche sa zone : +0,1 au mieux, contraire en 2020-22 ou selon le modèle. Mot ajouté au lexique (`x.stop`, v62), avec sa limite : BTC et ETH sont toujours remontés jusqu'ici.
+- **Seuils rejugés avec les alertes et l'ordre après la vente** (`c3.py`, 49 couples) : 81 % BTC et 83 % ETH sont au milieu du plateau (BTC 79 à 82, ETH 83 à 84 : +4,6 à +4,8 % par mois). Descendre ETH à 80 % coûte 2,2 points par mois. Inchangé.
 - **Pas de bouton « Ouvrir OKX »** : les liens que l'app OKX déclare (`apple-app-site-association`) ne comprennent pas la page de trading ; le bouton ouvrirait le site.
 - **Nouvel An 2027 vérifié** en décalant l'horloge de 8 jours : prix, prédiction, calendrier, mois au choix.
 
