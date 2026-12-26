@@ -51,3 +51,10 @@ test('les alertes de prix notées comme posées sont gardées, une liste abîmé
   assert.deepEqual(M.v23({ v: 23, rings: { BTCUSDT: ok, ETHUSDT: [1, 'x'], DOGE: ok } }).rings, { BTCUSDT: ok });
   for (const bad of [undefined, null, [], 'x', { BTCUSDT: 5 }]) assert.equal('rings' in M.v23({ v: 23, rings: bad }), false);
 });
+
+test('journal ou position abîmés : les lignes illisibles sont retirées, les autres gardées', () => {
+  const a = { id: 'a', sym: 'BTCUSDT', entry: 1, exit: 2, amount: 3 };
+  const p = M.v23({ v: 23, journal: [null, 3, { id: 'x' }, a, { id: 'c', sym: 'SOL', entry: 1, exit: 2, amount: 3 }, { id: 'd', sym: 'ETHUSDT', entry: 'z', exit: 2, amount: 3 }], held: { BTCUSDT: [null, { id: 'h', entry: 5 }, 'x'], ETHUSDT: 'x' } });
+  assert.deepEqual(p.journal, [a]);
+  assert.deepEqual(p.held, { BTCUSDT: [{ id: 'h', entry: 5 }], ETHUSDT: [] });
+});

@@ -44,7 +44,7 @@
   const ids = s => s.journal.map(x => x.id).concat(steps(s));
   const mix = (a, b) => { const o = Object.assign({}, a); for (const k of Object.keys(b)) if (o[k] == null) o[k] = b[k]; return plain(o); }; // a gagne, b complète
 
-  const sameTrade = (a, b) => a.sym === b.sym && Journal.dayKey(a.sellTime) === Journal.dayKey(b.sellTime) && near(a.entry, b.entry, 0.003) && near(a.exit, b.exit, 0.003) && near(a.amount, b.amount, 0.02);
+  const sameTrade = (a, b) => a.sym === b.sym && Journal.sameDay(a.sellTime, b.sellTime, 3600) && near(a.entry, b.entry, 0.003) && near(a.exit, b.exit, 0.003) && near(a.amount, b.amount, 0.02);
   const sameStep = (a, b) => near(a.entry, b.entry, 0.003) && near(a.amountUsdt, b.amountUsdt, 0.02);
 
   /**

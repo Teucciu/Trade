@@ -209,3 +209,77 @@ test('countdown : temps avant la fin de la bougie', () => {
   assert.equal(O.countdown('4h', at(20, 47, 55)), '3:12:05'); // bougie de 20 h à minuit UTC
   assert.equal(O.countdown('1d', at(23, 59, 59)), '0:00:01');
 });
+
+test('flux bloqué : le prix est relu toutes les 10 s, puis le direct reprend la main', async t => {
+  setupFake(t);
+  const calls = fakeOkx(t), got = [], st = [];
+  const stop = M.subscribe('BTCUSDT', '1h', k => got.push(k.time), s => st.push(s));
+  const turn = async ms => { t.mock.timers.tick(ms); for (let i = 0; i < 40; i++) await Promise.resolve(); };
+  FakeWS.all[0].onerror();
+  await turn(9000);
+  assert.equal(calls.length, 0); // une coupure courte ne demande rien
+  await turn(1500);
+  assert.equal(calls.length, 1);
+  assert.ok(calls[0].includes('/candles?instId=BTC-USDC&bar=1H&limit=2'));
+  assert.equal(got.length, 2);
+  assert.equal(st.at(-1), 'slow');
+  await turn(10000);
+  assert.equal(calls.length, 2);
+  assert.equal(st.at(-1), 'slow'); // les essais ratés du flux ne rallument pas l'alerte
+  while (!FakeWS.all.at(-1).onopen) await turn(500);
+  FakeWS.all.at(-1).onopen();
+  assert.equal(st.at(-1), 'live');
+  const n = calls.length;
+  await turn(25000);
+  assert.equal(calls.length, n);
+  stop();
+});
+
+test('retour du réseau ou de l\'app : reconnexion immédiate si le flux est muet', t => {
+  FakeWS.all = [];
+  const prev = globalThis.WebSocket, on = {};
+  globalThis.WebSocket = FakeWS;
+  globalThis.document = { hidden: false, addEventListener: (e, f) => { on[e] = f; }, removeEventListener: e => { delete on[e]; } };
+  globalThis.addEventListener = (e, f) => { on[e] = f; }; globalThis.removeEventListener = e => { delete on[e]; };
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+  t.after(() => { globalThis.WebSocket = prev; delete globalThis.document; delete globalThis.addEventListener; delete globalThis.removeEventListener; });
+  const stop = M.subscribe('BTCUSDT', '1h', () => {}, () => {});
+  FakeWS.all[0].onopen();
+  t.mock.timers.tick(3000); on.online();
+  assert.equal(FakeWS.all.length, 1); // il parlait il y a 3 s : on n'y touche pas
+  t.mock.timers.tick(6000); document.hidden = true; on.visibilitychange();
+  assert.equal(FakeWS.all.length, 1); // app cachée : on attend
+  document.hidden = false; on.visibilitychange();
+  assert.equal(FakeWS.all.length, 2);
+  assert.equal(FakeWS.all[0].closed, true);
+  FakeWS.all[1].onerror(); on.online(); // en attente d'un nouvel essai : tout de suite
+  assert.equal(FakeWS.all.length, 3);
+  on.online(); // essai en cours : on n'en lance pas un autre
+  assert.equal(FakeWS.all.length, 3);
+  stop();
+  assert.deepEqual(Object.keys(on), []);
+});
+
+test('port bloqué : l\'autre adresse est essayée tout de suite, puis retenue', t => {
+  setupFake(t);
+  const urls = () => FakeWS.all.map(w => new URL(w.url).host);
+  let stop = M.subscribe('BTCUSDT', '1h', () => {}, () => {});
+  const first = urls()[0], other = first === 'ws.okx.com' ? 'ws.okx.com:8443' : 'ws.okx.com';
+  t.mock.timers.tick(6100); t.mock.timers.tick(600); // aucune réponse : on n'attend pas la minute du navigateur
+  assert.deepEqual(urls(), [first, other]);
+  FakeWS.all[1].onerror();
+  t.mock.timers.tick(2500);
+  assert.deepEqual(urls(), [first, other, first]);
+  FakeWS.all[2].onerror();
+  t.mock.timers.tick(4500);
+  FakeWS.all[3].onopen();
+  FakeWS.all[3].onclose(); // il marchait : la même adresse d'abord
+  t.mock.timers.tick(600);
+  assert.deepEqual(urls().slice(3), [other, other]);
+  stop();
+  stop = M.subscribe('BTCUSDT', '4h', () => {}, () => {}); // nouveau graphique : la bonne adresse du premier coup
+  assert.equal(urls().at(-1), other);
+  FakeWS.all.at(-1).onerror(); t.mock.timers.tick(600); FakeWS.all.at(-1).onopen(); // remise à zéro pour les autres tests
+  stop();
+  assert.equal(urls().at(-1), first);
+});

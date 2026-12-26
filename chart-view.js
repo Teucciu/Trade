@@ -277,11 +277,11 @@
   }
   function status(code) {
     const el = $('status');
-    el.className = 'status ' + (code === 'live' ? 'live' : code === 'loading' || code === 'connecting' ? '' : 'err');
+    el.className = 'status ' + (code === 'live' ? 'live' : code === 'loading' || code === 'connecting' || code === 'slow' ? '' : 'err');
     el.setAttribute('aria-label', t('status.' + code)); el.title = t('status.' + code);
     // message seulement si la coupure dure (OKX coupe et reprend souvent en une seconde)
     clearTimeout(cut);
-    if (code === 'live') $('offline').hidden = true;
+    if (code === 'live' || code === 'slow') $('offline').hidden = true;
     else if (code !== 'loading') cut = setTimeout(() => { $('offline').hidden = false; }, 12000);
   }
   async function load() {

@@ -884,3 +884,14 @@ Aucun changement dans l'app. Détail : `docs/recherche/2026-12-25-echeance-et-ev
 - **Confirmé** : garder l'ordre à 4 points près (`Orders.KEEP`) reste la meilleure des 11 largeurs, et choisir entre BTC et ETH le prix le plus proche en % est aussi bon que de tenir compte de l'agitation. Ordre plus prudent le soir : rejeté.
 - **Pas de bouton « Ouvrir OKX »** : les liens que l'app OKX déclare (`apple-app-site-association`) ne comprennent pas la page de trading ; le bouton ouvrirait le site.
 - **Nouvel An 2027 vérifié** en décalant l'horloge de 8 jours : prix, prédiction, calendrier, mois au choix.
+
+## 63. L'app résiste aux pannes (v61, 26 déc. 2026)
+
+**Demande** : devenir plus fort. Neuf pannes provoquées exprès : `node docs/recherche/scripts/pannes/pannes.js <adresse>` (environ 40 s), à relancer après toute modification de `okx.js`, `past.js` ou `migrate.js`.
+
+- **Port bloqué** (certains Wi-Fi) : le port 8443 d'OKX ne répondait pas et le graphique attendait jusqu'à une minute, à chaque changement d'unité de temps. Maintenant 6 s au plus (`OPEN_MS`), puis l'autre adresse, retenue pour la suite (`best`).
+- **Flux direct impossible** : prix relu par simple requête toutes les 10 s (`SLOW_MS`, état `slow`), au lieu d'un prix figé.
+- **Retour du réseau ou de l'app** : reconnexion en 1 s environ si le flux est muet (`wake`), au lieu de 30 s au pire.
+- **Une ligne illisible dans le Journal ou les positions** ne bloque plus toute l'app (`migrate.js` la retire). **Stockage refusé par Safari** : l'app s'ouvre quand même (`past.js`).
+- **Minuit** : un achat exécuté à 23 h 50 et noté après minuit n'était pas reconnu à l'import, la position restait ouverte (`Journal.sameDay`). Trouvé parce que la suite tournait pour la première fois après minuit : un test qui casse à une certaine heure est un vrai bug jusqu'à preuve du contraire.
+- **Rejeté le même jour** : interdire ou abaisser les achats à moins de 2 à 10 % du plus haut des 3 à 30 derniers jours (`apres-vente/c1.py`) : −0,04 à −2,25 % par mois. 11 des 14 plus longues attentes étaient pourtant des achats près d'un sommet, mais la plupart des bons achats aussi.

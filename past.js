@@ -77,5 +77,8 @@
     return { get: async k => wait(ask((await store('readonly')).get(k))), set: async (k, v) => ask((await store('readwrite')).put(v, k)) };
   }
 
-  return Object.assign({ create }, typeof indexedDB === 'undefined' ? create({ get: async () => null, set: async () => {} }, Market) : create(idb(), Market));
+  /** Cookies bloqués dans Safari : le seul fait de nommer `indexedDB` peut échouer. */
+  function allowed() { try { return !!indexedDB; } catch (e) { return false; } }
+
+  return Object.assign({ create }, !allowed() ? create({ get: async () => null, set: async () => {} }, Market) : create(idb(), Market));
 });

@@ -154,3 +154,13 @@ test('revoir un trade : bougies lisibles, et assez larges pour remonter jusqu\'�
   assert.ok(J.candlesTo('1h', now - 10 * D, now) >= 240 + 12);
   assert.equal(J.reachable('15m', now - 60 * D, now), false);
 });
+
+test('autour de minuit : un achat noté après l\'exécution, ou deux heures proches, restent le même trade', () => {
+  const mid = Date.parse('2026-12-24T00:00:00') / 1000, step = { id: 's', entry: 46040, time: mid + 8 * 3600 }; // acheté à 23 h 50, noté le matin
+  const sale = (b, s) => ({ id: 'v' + b, sym: 'BTCUSDT', entry: 46000, exit: 47000, amount: 5000, buyTime: b, sellTime: s });
+  assert.equal(J.closedBy({ BTCUSDT: [step] }, [sale(mid - 600, mid + 90000)]).length, 1);
+  assert.equal(J.closedBy({ BTCUSDT: [step] }, [sale(mid - 6 * 3600, mid + 90000)]).length, 0); // 14 h d'écart et un autre jour : un autre achat
+  const old = [sale(mid - 9e4, mid - 300)];
+  assert.equal(J.mergeImport(old, [Object.assign(sale(mid - 9e4, mid + 300), { id: 'z' })]).skipped, 1);
+  assert.equal(J.mergeImport(old, [Object.assign(sale(mid - 9e4, mid + 7200), { id: 'z' })]).added, 1);
+});

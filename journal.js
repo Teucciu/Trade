@@ -168,33 +168,37 @@
     });
     return out;
   }
+  /** Même jour, ou moins de `tol` secondes d'écart de part et d'autre de minuit. */
+  const sameDay = (a, b, tol) => dayKey(a) === dayKey(b) || Math.abs(a - b) < tol;
+
   /** Ajoute les trades importés absents du journal (même id, ou même vente saisie à la main : même actif, même jour, prix à 0,3 % près). */
   function mergeImport(list, trades) {
     const res = list.slice();
     let added = 0, skipped = 0;
     for (const t of trades) {
       const dup = res.some(x => x.id === t.id
-        || (x.sym === t.sym && dayKey(x.sellTime) === dayKey(t.sellTime) && Math.abs(x.exit / t.exit - 1) < 0.003 && Math.abs(x.entry / t.entry - 1) < 0.003));
+        || (x.sym === t.sym && sameDay(x.sellTime, t.sellTime, 3600) && Math.abs(x.exit / t.exit - 1) < 0.003 && Math.abs(x.entry / t.entry - 1) < 0.003));
       if (dup) skipped++; else { res.push(t); added++; }
     }
     return { list: res, added, skipped };
   }
 
   /**
-   * Achats suivis à l'accueil que des trades importés viennent de vendre : même actif, acheté le même jour, prix à 0,3 % près.
+   * Achats suivis à l'accueil que des trades importés viennent de vendre : même actif, acheté le même jour (ou à moins
+   * de 12 h : exécuté la nuit, noté le matin), prix à 0,3 % près.
    * held : { BTCUSDT: [...], ETHUSDT: [...] }. Un trade ferme un seul achat, le plus proche en heure. → [{ trade, step }]
    */
   function closedBy(held, trades) {
     const used = new Set(), out = [];
     for (const t of trades) {
-      const step = ((held || {})[t.sym] || []).filter(x => !used.has(x.id) && x.time && dayKey(x.time) === dayKey(t.buyTime) && Math.abs(x.entry / t.entry - 1) < 0.003)
+      const step = ((held || {})[t.sym] || []).filter(x => !used.has(x.id) && x.time && sameDay(x.time, t.buyTime, 43200) && Math.abs(x.entry / t.entry - 1) < 0.003)
         .sort((a, b) => Math.abs(a.time - t.buyTime) - Math.abs(b.time - t.buyTime))[0];
       if (step) { used.add(step.id); out.push({ trade: t, step }); }
     }
     return out;
   }
 
-  const api = { candlesTo, reachable, candleFor, WAIT, buyTime, timed, outcome, compare, tradeResult, dayKey, fromBacktest, fromMine, daily, monthTotals, monthGrid, parseImport, mergeImport, closedBy };
+  const api = { candlesTo, reachable, candleFor, WAIT, buyTime, timed, outcome, compare, tradeResult, dayKey, fromBacktest, fromMine, daily, sameDay, monthTotals, monthGrid, parseImport, mergeImport, closedBy };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Journal = api;
 })(typeof window !== 'undefined' ? window : globalThis);

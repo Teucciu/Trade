@@ -143,14 +143,32 @@
 
   const PING_MS = 20000;     // OKX coupe une connexion muette après 30 s
   const WATCHDOG_MS = 30000; // rien reçu (même pas « pong ») depuis 30 s = connexion morte
+  const OPEN_MS = 6000;      // pas ouverte en 6 s = port bloqué, on essaie l'autre adresse
+  const SLOW_MS = 10000;     // sans flux depuis 10 s : prix relu par simple requête, toutes les 10 s
+  const QUIET_MS = 5000;     // au retour du réseau ou de l'app : flux muet depuis 5 s = à rouvrir tout de suite
 
   /**
-   * Abonnement au flux en direct. Reconnexion automatique (délai croissant), hôte de repli après 2 échecs.
+   * Abonnement au flux en direct. Reconnexion automatique (délai croissant) ; adresse qui ne répond pas : on passe à l'autre.
    * `onReconnect` est appelé quand le flux revient après une coupure (pour recharger l'historique manqué).
+   * Flux bloqué ou coupé plus de 10 s : les 2 dernières bougies sont relues par simple requête (état « slow »).
    * Retourne une fonction pour se désabonner.
    */
   function subscribe(symbol, interval, onCandle, onStatus, onReconnect) {
-    return stream(WS_PATH, { channel: 'candle' + BAR[interval], instId: instId(symbol) }, data => { for (const p of parseWs(data)) onCandle(p.candle, p.isClosed); }, onStatus, onReconnect);
+    let live = false, slow = false, on = true, timer = null;
+    const status = code => onStatus && onStatus(code);
+    const poll = async () => {
+      let list = null;
+      try { list = await fetchCandles(symbol, interval, 2); } catch (e) { /* réseau coupé aussi */ }
+      if (!on || live) return;
+      timer = setTimeout(poll, SLOW_MS);
+      if (list) { slow = true; status('slow'); for (const k of list) onCandle(k, false); } else if (slow) { slow = false; status('disconnected'); }
+    };
+    timer = setTimeout(poll, SLOW_MS);
+    const stop = stream(WS_PATH, { channel: 'candle' + BAR[interval], instId: instId(symbol) }, data => { for (const p of parseWs(data)) onCandle(p.candle, p.isClosed); }, code => {
+      if (code === 'live') { live = true; slow = false; clearTimeout(timer); } else if (live) { live = false; timer = setTimeout(poll, SLOW_MS); }
+      if (!slow) status(code);
+    }, onReconnect);
+    return () => { on = false; clearTimeout(timer); stop(); };
   }
 
   /** Échanges en direct : les 500 derniers d'abord, puis le flux. onTrades([{ time, size, buy }]). Retourne une fonction pour arrêter. */
@@ -161,8 +179,9 @@
     return () => { on = false; stop(); };
   }
 
+  let best = 0; // adresse qui a marché en dernier : la bonne du premier coup au prochain flux
   function stream(path, arg, onData, onStatus, onReconnect) {
-    let ws = null, stopped = false, host = 0, tries = 0, timer = null, dog = null, pinger = null, everOpened = false;
+    let ws = null, stopped = false, host = best, opened = false, tries = 0, timer = null, dog = null, pinger = null, everOpened = false, heard = 0;
     const status = code => onStatus && onStatus(code); // connecting | reconnecting | live | disconnected
 
     function kill() {
@@ -173,6 +192,7 @@
       ws = null;
     }
     function feed() {
+      heard = Date.now();
       clearTimeout(dog);
       dog = setTimeout(() => { kill(); retry(); }, WATCHDOG_MS);
     }
@@ -181,10 +201,13 @@
     }
     function open() {
       if (stopped) return;
+      heard = Date.now();
       status(tries ? 'reconnecting' : 'connecting');
+      opened = false;
       try { ws = new WebSocket(WS_HOSTS[host] + path); } catch (e) { return retry(); }
+      dog = setTimeout(() => { kill(); retry(); }, OPEN_MS);
       ws.onopen = () => {
-        tries = 0;
+        tries = 0; opened = true; best = host;
         try { ws.send(JSON.stringify({ op: 'subscribe', args: [arg] })); } catch (e) { /* géré par onclose */ }
         status('live');
         feed(); ping();
@@ -202,14 +225,22 @@
       if (stopped) return;
       clearTimeout(timer);
       tries++;
-      if (tries % 2 === 0) host = (host + 1) % WS_HOSTS.length;
+      if (!opened) host = (host + 1) % WS_HOSTS.length;
       status('disconnected');
-      timer = setTimeout(open, Math.min(30000, 1000 * 2 ** Math.min(tries, 5)));
+      timer = setTimeout(open, tries === 1 ? 500 : Math.min(30000, 1000 * 2 ** Math.min(tries - 1, 5)));
     }
+    /** Réseau revenu, ou app de nouveau à l'écran : ne pas attendre le prochain essai. */
+    function wake() {
+      if (stopped || document.hidden || (ws && Date.now() - heard < QUIET_MS)) return;
+      clearTimeout(timer); kill(); tries = 0; open();
+    }
+    const page = typeof document !== 'undefined';
+    if (page) { document.addEventListener('visibilitychange', wake); root.addEventListener('online', wake); }
     open();
 
     return function unsubscribe() {
       stopped = true;
+      if (page) { document.removeEventListener('visibilitychange', wake); root.removeEventListener('online', wake); }
       clearTimeout(timer);
       kill();
     };

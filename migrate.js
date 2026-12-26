@@ -9,19 +9,21 @@
   const SYMS = ['BTCUSDT', 'ETHUSDT'];
   const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
 
+  const okTrade = x => isObj(x) && SYMS.includes(x.sym) && x.entry > 0 && x.exit > 0 && x.amount > 0; // le reste ferait planter le Journal
+
   function v23(p) {
     p = isObj(p) ? p : {};
     const out = {
       v: 23, symbol: p.symbol, interval: p.interval, tab: p.tab, lang: p.lang,
       theme: Object.assign({}, Theme.DEFAULT, isObj(p.theme) ? p.theme : {}),
       eur: isObj(p.eur) && p.eur.rate > 0 ? p.eur : null,
-      journal: Array.isArray(p.journal) ? p.journal : [],
+      journal: !Array.isArray(p.journal) ? [] : p.journal.every(okTrade) ? p.journal : p.journal.filter(okTrade),
       held: {}, orders: {},
     };
     const old = isObj(p.ladder) ? p.ladder : {};
     if (p.v === 23) {
       out.capital = Ladder.normalize({ totalEur: p.capital }).totalEur;
-      for (const s of SYMS) out.held[s] = isObj(p.held) && Array.isArray(p.held[s]) ? p.held[s] : [];
+      for (const s of SYMS) out.held[s] = isObj(p.held) && Array.isArray(p.held[s]) ? p.held[s].filter(x => isObj(x) && x.entry > 0) : [];
       if (isObj(p.orders)) for (const s of SYMS) if (isObj(p.orders[s])) out.orders[s] = p.orders[s]; // ordres posés (orders.js les vérifie)
       if (p.jrScope) out.jrScope = p.jrScope;
       if (p.allIn === true) out.allIn = true;

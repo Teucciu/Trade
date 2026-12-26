@@ -4,16 +4,16 @@
  * puis app.js recharge la page au bon moment. Les données de marché (OKX) ne passent JAMAIS par ce cache.
  * Après toute modification d'un fichier : node scripts/version.js (les tests le vérifient).
  */
-const VERSION = 'v60';
+const VERSION = 'v61';
 const FILES = {
   'index.html': '9990910e7fd7',
   'style.css': '8cb6f279a60e',
   'manifest.webmanifest': '47c996de216c',
   'vendor/archivo.woff2': 'e3a28eade21a',
   'vendor/lightweight-charts.standalone.production.js': 'c7dda807d662',
-  'i18n.js': 'b96955fa3d14',
-  'okx.js': '6d49f226e69b',
-  'past.js': 'e84d5e90436f',
+  'i18n.js': 'b3e002621b3b',
+  'okx.js': 'ab11f7bea9b8',
+  'past.js': '812363f93dda',
   'ladder.js': 'c55b7d5c94c8',
   'phase.js': '8c49bc251f91',
   'model.js': 'f9ffdb5faa88',
@@ -28,14 +28,14 @@ const FILES = {
   'proof.js': 'aa37caa86dde',
   'patience.js': '15c84bc149bc',
   'allin.js': '37b1ce97ce3b',
-  'journal.js': 'da1047b1c23e',
-  'sync.js': 'e9b49ebf6557',
+  'journal.js': '85b0504e2142',
+  'sync.js': '44b53a5c5f62',
   'theme.js': '4644822c527c',
-  'migrate.js': '141f784996dc',
+  'migrate.js': 'cb225d0b9871',
   'app.js': 'b90d8fd548d9',
   'pair.js': '3d30b0d86554',
   'feed.js': 'be9f5f870eb7',
-  'chart-view.js': '8106511174b4',
+  'chart-view.js': '02b9eb95c2bb',
   'forecast-view.js': '5491862b9859',
   'draw-view.js': 'd6b7d0762e43',
   'trades-view.js': '62e0ba554d57',
