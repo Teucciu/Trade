@@ -882,6 +882,7 @@ Aucun changement dans l'app. Détail : `docs/recherche/2026-12-25-echeance-et-ev
 - **Rejeté** : racheter au même prix qu'avant la vente (−0,8 à −2,5), pause (−0,3 à −1,0), seuil plus haut ou plus bas après une vente. Mot ajouté au lexique (`x.again`).
 - **Rejeté** : « valeur de l'attente » (prix choisi à chaque heure selon la chance d'être touché, le gain et le coût d'un blocage, au lieu de 81 et 83 %) : bon en 2020-22, perdant ensuite.
 - **Confirmé** : garder l'ordre à 4 points près (`Orders.KEEP`) reste la meilleure des 11 largeurs, et choisir entre BTC et ETH le prix le plus proche en % est aussi bon que de tenir compte de l'agitation. Ordre plus prudent le soir : rejeté.
+- **Ne jamais vendre à perte est confirmé en ALL IN** (`c2.py`, 6 modèles) : stop à −5, −10, −20, −30 % : −4,1, −2,5, −1,3, −0,3 % par mois ; tout vendre après 3 à 60 jours : −1,3 à −0,2 ; sortir au prix d'achat après une longue attente, ou changer de crypto quand l'autre touche sa zone : +0,1 au mieux, contraire en 2020-22 ou selon le modèle. Mot ajouté au lexique (`x.stop`, v62), avec sa limite : BTC et ETH sont toujours remontés jusqu'ici.
 - **Pas de bouton « Ouvrir OKX »** : les liens que l'app OKX déclare (`apple-app-site-association`) ne comprennent pas la page de trading ; le bouton ouvrirait le site.
 - **Nouvel An 2027 vérifié** en décalant l'horloge de 8 jours : prix, prédiction, calendrier, mois au choix.
 
@@ -894,4 +895,5 @@ Aucun changement dans l'app. Détail : `docs/recherche/2026-12-25-echeance-et-ev
 - **Retour du réseau ou de l'app** : reconnexion en 1 s environ si le flux est muet (`wake`), au lieu de 30 s au pire.
 - **Une ligne illisible dans le Journal ou les positions** ne bloque plus toute l'app (`migrate.js` la retire). **Stockage refusé par Safari** : l'app s'ouvre quand même (`past.js`).
 - **Minuit** : un achat exécuté à 23 h 50 et noté après minuit n'était pas reconnu à l'import, la position restait ouverte (`Journal.sameDay`). Trouvé parce que la suite tournait pour la première fois après minuit : un test qui casse à une certaine heure est un vrai bug jusqu'à preuve du contraire.
+- **App ouverte longtemps** (`pannes/duree.js`) : mémoire stable (14 Mo), un seul flux ouvert après 24 changements de graphique. Heure d'été, heure d'hiver et fins de mois 2027 vérifiées.
 - **Rejeté le même jour** : interdire ou abaisser les achats à moins de 2 à 10 % du plus haut des 3 à 30 derniers jours (`apres-vente/c1.py`) : −0,04 à −2,25 % par mois. 11 des 14 plus longues attentes étaient pourtant des achats près d'un sommet, mais la plupart des bons achats aussi.

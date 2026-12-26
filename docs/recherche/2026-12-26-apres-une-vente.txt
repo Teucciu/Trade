@@ -19,3 +19,13 @@ Scripts : scripts/apres-vente/. Règle : 81 % BTC, 83 % ETH, règle de chute. «
    Racheter au prix du dernier achat s'il est au-dessus de la zone : 12 h -0,83, 24 h -1,04, 72 h -1,92, 7 jours -2,46 (à 0,5 ou 1 % plus bas : -0,4 à -2,1).
    Seuil +1 ou +2 points : -0,2 à -0,3. Seuil -1 ou -2 : -0,4 à -0,6. Pause de 3 / 12 / 24 h : -0,30 / -0,68 / -1,02.
    -> la zone juste après une vente vaut celle des autres moments : l'ordre se pose tout de suite, au prix donné par l'app.
+
+5. ACHATS TROP PRÈS DU SOMMET (c0, c1) : 11 des 14 plus longues attentes étaient des achats à moins de 6 % du plus haut de la semaine.
+   Prix abaissé ou refusé à moins de 2 à 10 % du plus haut de 3 à 30 jours, 49 réglages : tous de -0,04 à -2,25. Rejeté.
+
+6. VENDRE À PERTE (c2), règle +4,71 (un et deux regards, alertes)
+   Stop à -5 / -10 / -15 / -20 / -30 % : +0,57 / +2,22 / +2,70 / +3,37 / +4,42. Moins bien sur les 6 modèles (un seul à +0,19 pour -30 %).
+   Tout vendre après 3 / 7 / 14 / 30 / 60 jours : +3,43 / +3,83 / +3,95 / +4,53 / +4,39.
+   Sortir au prix d'achat après 7 à 14 jours : +0,05, mais -0,12 en 2020-22. Changer de crypto si l'autre touche sa zone après 7 jours : +0,08, mais l'effet
+   vient surtout d'un seul modèle et 38 % des départs seulement y gagnent. Non gardé.
+   Limite : BTC et ETH sont toujours remontés sur la période. Pire achat : -60 % environ, 161 jours.
